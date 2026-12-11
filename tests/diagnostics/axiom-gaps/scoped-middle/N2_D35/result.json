@@ -1,0 +1,201 @@
+{
+  "id": "N2_D35",
+  "clause": "D35",
+  "also_clauses": [],
+  "binary": "bridge",
+  "file": "geometry-templates/woodworking/native/section_profile.c",
+  "old": "if(!wood_sp_loop_valid(&p.outline))return wood_sp_error(w,\"I43: profile %u outline is not a simple closed orthogonal polygon\",p.id);",
+  "new": "if(false)return wood_sp_error(w,\"I43: profile %u outline is not a simple closed orthogonal polygon\",p.id);",
+  "patches": [
+    [
+      "geometry-templates/woodworking/native/section_profile.c",
+      "if(!wood_sp_loop_valid(&p.outline))return wood_sp_error(w,\"I43: profile %u outline is not a simple closed orthogonal polygon\",p.id);",
+      "if(false)return wood_sp_error(w,\"I43: profile %u outline is not a simple closed orthogonal polygon\",p.id);"
+    ]
+  ],
+  "tests": [
+    "tests.test_section_profile_native.SectionProfileNative.test_profile_geometry_and_coordinate_rejections"
+  ],
+  "reason": "Remove the orthogonal simple-outline validation of the section definition; this samples D35 geometry, not material or placement isolation.",
+  "source_patches": [
+    {
+      "file": "geometry-templates/woodworking/native/section_profile.c",
+      "old": "if(!wood_sp_loop_valid(&p.outline))return wood_sp_error(w,\"I43: profile %u outline is not a simple closed orthogonal polygon\",p.id);",
+      "new": "if(false)return wood_sp_error(w,\"I43: profile %u outline is not a simple closed orthogonal polygon\",p.id);",
+      "line": 146,
+      "source_sha256": "a0fa9004ea689b0f4964dbe90f1ff80d0c968dde7e166993d675659ecfeec55d",
+      "mutant_sha256": "d0880ca35f1e77426f04f22baedbedbf3685f1832648d0e0074ea7ecc5268af7"
+    }
+  ],
+  "test_sha256": {
+    "tests/test_section_profile_native.py": "d96fec375cc750721558fac6e1ce6997b60850a62d817ff857c2da4873c1329c"
+  },
+  "axiom_lf_lines": {
+    "D35": 785
+  },
+  "status": "prepared_not_executed",
+  "scope": "explicit existing tests only",
+  "head": "16f64b652bf9100c8db1d563dbba5b1c7f42a459",
+  "optimization": "-O0",
+  "source_closure_sha256": "d38271edf0e70c1994b4f9109342ac5f010aa7ba8ff5506670bb331bdbef6f60",
+  "baseline_build": {
+    "command": [
+      "cc",
+      "-std=c11",
+      "-O0",
+      "-pipe",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-pgbkychh/geometry-web/web_bridge.c",
+      "-lm",
+      "-o",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-pgbkychh/baseline-bridge"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 0,
+    "seconds": 4.4796727160000955,
+    "error": null,
+    "stdout": "baseline-build.stdout",
+    "stderr": "baseline-build.stderr",
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "baseline_binary_sha256": "357e501f81bd68fff91e5d3fdf793f4393e9540e1e7aaf5701d5329c3fea2b5f",
+  "baseline": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+      "bridge",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-pgbkychh/baseline-bridge",
+      "357e501f81bd68fff91e5d3fdf793f4393e9540e1e7aaf5701d5329c3fea2b5f",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped-middle/N2_D35/selection.json"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 0,
+    "seconds": 0.5346147600002951,
+    "error": null,
+    "stdout": "baseline.stdout",
+    "stderr": "baseline.stderr",
+    "stdout_sha256": "ac9ecb828f7086b025b950310ac2615a921cef23381d984503938a9bb31cb986",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "result": {
+      "schema": "geometry-bridge-mutation-tests/1",
+      "requested": [
+        "tests.test_section_profile_native.SectionProfileNative.test_profile_geometry_and_coordinate_rejections"
+      ],
+      "started": [
+        "tests.test_section_profile_native.SectionProfileNative.test_profile_geometry_and_coordinate_rejections"
+      ],
+      "total": 1,
+      "failures": [],
+      "errors": [],
+      "skipped": [],
+      "expected_failures": 0,
+      "unexpected_successes": 0
+    },
+    "verdict": "survived",
+    "failed": []
+  },
+  "mutant_build": {
+    "command": [
+      "cc",
+      "-std=c11",
+      "-O0",
+      "-pipe",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-pgbkychh/geometry-web/web_bridge.c",
+      "-lm",
+      "-o",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-pgbkychh/mutant-bridge"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 0,
+    "seconds": 4.618314973000452,
+    "error": null,
+    "stdout": "mutant-build.stdout",
+    "stderr": "mutant-build.stderr",
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "mutant_binary_sha256": "2181ef28ff829424bf3c76dd8574d46fae88e49e139a397e8cb281e2a7604c46",
+  "mutant": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+      "bridge",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-pgbkychh/mutant-bridge",
+      "2181ef28ff829424bf3c76dd8574d46fae88e49e139a397e8cb281e2a7604c46",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped-middle/N2_D35/selection.json"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 1,
+    "seconds": 5.271360325999922,
+    "error": null,
+    "stdout": "mutant.stdout",
+    "stderr": "mutant.stderr",
+    "stdout_sha256": "af521eb2184ba1a12507421018395cf27521cacfbcb093888307440b57e28e3f",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "result": {
+      "schema": "geometry-bridge-mutation-tests/1",
+      "requested": [
+        "tests.test_section_profile_native.SectionProfileNative.test_profile_geometry_and_coordinate_rejections"
+      ],
+      "started": [
+        "tests.test_section_profile_native.SectionProfileNative.test_profile_geometry_and_coordinate_rejections"
+      ],
+      "total": 1,
+      "failures": [
+        {
+          "test": "tests.test_section_profile_native.SectionProfileNative.test_profile_geometry_and_coordinate_rejections",
+          "detail": "-fill-definition-reader/1', 'capability': 'panel-fill/1', 'supportedRecords': ['finish-surface', 'panel-fill', 'derived-placement'], 'complete': False}, 'specs': [], 'materials': [], 'methods': [], 'applications': [], 'sources': [], 'parameters': [], 'assembly': {'capabilities': ['assembly-rule-authoring/1', 'assembly-timber-generation/1', 'assembly-bay-repeat/1'], 'limits': {'instances': 16, 'ownedTimbers': 512, 'worldTimbers': 512, 'instanceRecordBytes': 65535, 'bayPrimaries': 12, 'baySecondaryLines': 24, 'bayOmit': 24}, 'rules': [], 'bindings': [], 'instances': []}, 'sectionProfiles': {'profiles': [{'value': {'id': 1, 'name': 'L 斷面', 'outline': [[0, 0], [400, 0], [400, 60], [60, 60], [60, 250], [0, 250]]}}], 'members': [], 'runs': []}, 'geometry': {'grids': [], 'gridSystems': [], 'datums': [], 'guides': [], 'timbers': []}}, 'after': {'boundary_pair_native': {'schema': 'boundary-pair-native/1', 'capability': 'boundary-pair/1', 'complete': False, 'supported': ['scene-package', 'joint-evaluation', 'preview-confirm-cancel', 'group-delete', 'dump-load-undo-redo', 'host-app-literal-entry'], 'memberDimensionSources': ['literal'], 'unsupported': ['engineering-dimension-source', 'parameter-dimension-source']}, 'capabilities': ['engineering-spec/1', 'parameters/1', 'assembly-rule-authoring/1', 'assembly-timber-generation/1', 'assembly-bay-repeat/1', 'grid-subdivision-rules/1', 'grid-subdivision-rules/2', 'section-profile/1', 'grid-card-reference/1', 'identity-ledger/1', 'definition-import/1'], 'required_capabilities': ['section-profile/1'], 'native_capabilities': ['section-profile-native/1', 'panel-fill-native/1', 'grid-subdivision-native/2', 'panel-fill-builder-native/1'], 'panel_fill_reader': {'schema': 'panel-fill-definition-reader/1', 'capability': 'panel-fill/1', 'supportedRecords': ['finish-surface', 'panel-fill', 'derived-placement'], 'complete': False}, 'specs': [], 'materials': [], 'methods': [], 'applications': [], 'sources': [], 'parameters': [], 'assembly': {'capabilities': ['assembly-rule-authoring/1', 'assembly-timber-generation/1', 'assembly-bay-repeat/1'], 'limits': {'instances': 16, 'ownedTimbers': 512, 'worldTimbers': 512, 'instanceRecordBytes': 65535, 'bayPrimaries': 12, 'baySecondaryLines': 24, 'bayOmit': 24}, 'rules': [], 'bindings': [], 'instances': []}, 'sectionProfiles': {'profiles': [{'value': {'id': 1, 'name': 'L 斷面', 'outline': [[0, 0], [10, 0], [10, 0], [0, 10]]}}], 'members': [], 'runs': []}, 'geometry': {'grids': [], 'gridSystems': [], 'datums': [], 'guides': [], 'timbers': []}}, 'redeclaredReferences': [], 'cardCaptures': [], 'sectionProfiles': {'before': {'profiles': [{'value': {'id': 1, 'name': 'L 斷面', 'outline': [[0, 0], [400, 0], [400, 60], [60, 60], [60, 250], [0, 250]]}}], 'members': [], 'runs': []}, 'after': {'profiles': [{'value': {'id': 1, 'name': 'L 斷面', 'outline': [[0, 0], [10, 0], [10, 0], [0, 10]]}}], 'members': [], 'runs': []}, 'warnings': [], 'diagnosticsComplete': True, 'violations': []}, 'violations': []}\n",
+          "kind": "assertion"
+        }
+      ],
+      "errors": [],
+      "skipped": [],
+      "expected_failures": 0,
+      "unexpected_successes": 0
+    },
+    "verdict": "killed",
+    "failed": [
+      "tests.test_section_profile_native.SectionProfileNative.test_profile_geometry_and_coordinate_rejections"
+    ]
+  },
+  "restored": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+      "bridge",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-pgbkychh/baseline-bridge",
+      "357e501f81bd68fff91e5d3fdf793f4393e9540e1e7aaf5701d5329c3fea2b5f",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped-middle/N2_D35/selection.json"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 0,
+    "seconds": 0.3532249879999654,
+    "error": null,
+    "stdout": "restored.stdout",
+    "stderr": "restored.stderr",
+    "stdout_sha256": "f754224b1b4e465a391d6f281061c06236b1c1b150b42e5e8bdbbc40bfaeae72",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "result": {
+      "schema": "geometry-bridge-mutation-tests/1",
+      "requested": [
+        "tests.test_section_profile_native.SectionProfileNative.test_profile_geometry_and_coordinate_rejections"
+      ],
+      "started": [
+        "tests.test_section_profile_native.SectionProfileNative.test_profile_geometry_and_coordinate_rejections"
+      ],
+      "total": 1,
+      "failures": [],
+      "errors": [],
+      "skipped": [],
+      "expected_failures": 0,
+      "unexpected_successes": 0
+    },
+    "verdict": "survived",
+    "failed": []
+  },
+  "restored_source_closure_sha256": "d38271edf0e70c1994b4f9109342ac5f010aa7ba8ff5506670bb331bdbef6f60",
+  "verdict": "killed"
+}

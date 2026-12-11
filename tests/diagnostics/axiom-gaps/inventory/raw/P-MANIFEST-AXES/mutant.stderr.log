@@ -1,0 +1,26 @@
+test_import_rejects_version_axes_and_hash_tampering (test_modeling_runtime.ModelingAcceptance.test_import_rejects_version_axes_and_hash_tampering) ... 
+  test_import_rejects_version_axes_and_hash_tampering (test_modeling_runtime.ModelingAcceptance.test_import_rejects_version_axes_and_hash_tampering) (field='units') ... FAIL
+  test_import_rejects_version_axes_and_hash_tampering (test_modeling_runtime.ModelingAcceptance.test_import_rejects_version_axes_and_hash_tampering) (field='coordinate_system') ... FAIL
+
+======================================================================
+FAIL: test_import_rejects_version_axes_and_hash_tampering (test_modeling_runtime.ModelingAcceptance.test_import_rejects_version_axes_and_hash_tampering) (field='units')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/axiom-existing-bmz5r8n8/tests/test_modeling_runtime.py", line 554, in test_import_rejects_version_axes_and_hash_tampering
+    with self.assertRaises(ModelError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ModelError not raised
+
+======================================================================
+FAIL: test_import_rejects_version_axes_and_hash_tampering (test_modeling_runtime.ModelingAcceptance.test_import_rejects_version_axes_and_hash_tampering) (field='coordinate_system')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/axiom-existing-bmz5r8n8/tests/test_modeling_runtime.py", line 554, in test_import_rejects_version_axes_and_hash_tampering
+    with self.assertRaises(ModelError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ModelError not raised
+
+----------------------------------------------------------------------
+Ran 1 test in 0.277s
+
+FAILED (failures=2)

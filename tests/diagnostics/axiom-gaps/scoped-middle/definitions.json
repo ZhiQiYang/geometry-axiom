@@ -1,0 +1,1051 @@
+[
+  {
+    "id": "N2_D26",
+    "clause": "D26",
+    "also_clauses": [
+      "I34"
+    ],
+    "binary": "bridge",
+    "file": "geometry-templates/woodworking/native/engineering.c",
+    "old": "wood_eng_version_definition(0,&m.ref,m.content,fingerprint?fingerprint:m.fingerprint,fields,count,key)",
+    "new": "wood_eng_version_definition(0,&m.ref,m.content,m.fingerprint,fields,count,key)",
+    "patches": [
+      [
+        "geometry-templates/woodworking/native/engineering.c",
+        "wood_eng_version_definition(0,&m.ref,m.content,fingerprint?fingerprint:m.fingerprint,fields,count,key)",
+        "wood_eng_version_definition(0,&m.ref,m.content,m.fingerprint,fields,count,key)"
+      ]
+    ],
+    "tests": [
+      "tests.test_engineering_core.EngineeringCore.test_supplied_fingerprints_are_recomputed_and_failed_import_is_atomic"
+    ],
+    "reason": "Ignore a supplied external material fingerprint and silently replace it with the recomputed hash, accepting a forged import.",
+    "source_patches": [
+      {
+        "file": "geometry-templates/woodworking/native/engineering.c",
+        "line": 263,
+        "source_sha256": "4ddb1c5ecaa206a1543040bf6efc6a31ca9466d4be779c0856b8cef77633ab1e",
+        "mutant_sha256": "b82254845954962ce3fde41c8b9ee6c7002bdeb7710523d601ef5f616f473922"
+      }
+    ],
+    "test_sha256": {
+      "tests/test_engineering_core.py": "0f4b109d8fdc325cc70272f78eea4c8b59b8d1f017fff3b6df42abd9fd5393ab"
+    },
+    "axiom_lf_lines": {
+      "D26": 587,
+      "I34": 1611
+    },
+    "status": "prepared_not_executed",
+    "scope": "Only the named existing bridge methods; no claim about unselected suites or the entire clause."
+  },
+  {
+    "id": "N2_D27",
+    "clause": "D27",
+    "also_clauses": [],
+    "binary": "bridge",
+    "file": "geometry-templates/woodworking/native/engineering.c",
+    "old": "fields[0]=(GeoVersionField){WOOD_ENG_VERSION_LONG_AXIS,{m.long_axis,1,GEO_UNIT_SCALAR}};",
+    "new": "fields[0]=(GeoVersionField){WOOD_ENG_VERSION_LONG_AXIS,{1,1,GEO_UNIT_SCALAR}};",
+    "patches": [
+      [
+        "geometry-templates/woodworking/native/engineering.c",
+        "fields[0]=(GeoVersionField){WOOD_ENG_VERSION_LONG_AXIS,{m.long_axis,1,GEO_UNIT_SCALAR}};",
+        "fields[0]=(GeoVersionField){WOOD_ENG_VERSION_LONG_AXIS,{1,1,GEO_UNIT_SCALAR}};"
+      ]
+    ],
+    "tests": [
+      "tests.test_engineering_core.EngineeringCore.test_fixed_versions_face_and_object_overrides_preserve_concrete_anchors"
+    ],
+    "reason": "Persist a method long-axis field as u regardless of the explicit v setting; the fixed method content then resolves to wrong dimensions.",
+    "source_patches": [
+      {
+        "file": "geometry-templates/woodworking/native/engineering.c",
+        "line": 293,
+        "source_sha256": "4ddb1c5ecaa206a1543040bf6efc6a31ca9466d4be779c0856b8cef77633ab1e",
+        "mutant_sha256": "2251b207585bfb2b0fe9c5595b341275b8ab3fe2bd4261f8ef25fa251dedad77"
+      }
+    ],
+    "test_sha256": {
+      "tests/test_engineering_core.py": "0f4b109d8fdc325cc70272f78eea4c8b59b8d1f017fff3b6df42abd9fd5393ab"
+    },
+    "axiom_lf_lines": {
+      "D27": 604
+    },
+    "status": "prepared_not_executed",
+    "scope": "Only the named existing bridge methods; no claim about unselected suites or the entire clause."
+  },
+  {
+    "id": "N2_D28",
+    "clause": "D28",
+    "also_clauses": [
+      "R31"
+    ],
+    "binary": "bridge",
+    "file": "geometry-templates/woodworking/native/engineering.c",
+    "old": "return wood_eng_resolve_terminal(w,b->has_override?&b->override_value:&b->source,&b->target,pid,role,value,path,cap,terminal);",
+    "new": "return wood_eng_resolve_terminal(w,&b->source,&b->target,pid,role,value,path,cap,terminal);",
+    "patches": [
+      [
+        "geometry-templates/woodworking/native/engineering.c",
+        "return wood_eng_resolve_terminal(w,b->has_override?&b->override_value:&b->source,&b->target,pid,role,value,path,cap,terminal);",
+        "return wood_eng_resolve_terminal(w,&b->source,&b->target,pid,role,value,path,cap,terminal);"
+      ]
+    ],
+    "tests": [
+      "tests.test_engineering_core.EngineeringCore.test_fixed_versions_face_and_object_overrides_preserve_concrete_anchors"
+    ],
+    "reason": "Ignore explicit object overrides and resolve the base source instead of the declared highest-priority source.",
+    "source_patches": [
+      {
+        "file": "geometry-templates/woodworking/native/engineering.c",
+        "line": 512,
+        "source_sha256": "4ddb1c5ecaa206a1543040bf6efc6a31ca9466d4be779c0856b8cef77633ab1e",
+        "mutant_sha256": "b3c89df899a115fc59493a0fbd5eb3a51b62ed159f9c4d1121f48d3c372a8a1c"
+      }
+    ],
+    "test_sha256": {
+      "tests/test_engineering_core.py": "0f4b109d8fdc325cc70272f78eea4c8b59b8d1f017fff3b6df42abd9fd5393ab"
+    },
+    "axiom_lf_lines": {
+      "D28": 611,
+      "R31": 2432
+    },
+    "status": "prepared_not_executed",
+    "scope": "Only the named existing bridge methods; no claim about unselected suites or the entire clause."
+  },
+  {
+    "id": "N2_D30",
+    "clause": "D30",
+    "also_clauses": [],
+    "binary": "bridge",
+    "file": "geometry-core/grid_bindings.inc",
+    "old": "if(!b || !boundary_geometry_hash_matches(b,t[at+2])){",
+    "new": "if(!b){",
+    "patches": [
+      [
+        "geometry-core/grid_bindings.inc",
+        "if(!b || !boundary_geometry_hash_matches(b,t[at+2])){",
+        "if(!b){"
+      ]
+    ],
+    "tests": [
+      "tests.test_infinite_grid_contract.InfiniteGridContract.test_geometry_hash_rejects_stale_initial_pick_and_keyed_edit"
+    ],
+    "reason": "Accept a first selected vertex against stale ordered boundary geometry and initialize keys from the wrong selection.",
+    "source_patches": [
+      {
+        "file": "geometry-core/grid_bindings.inc",
+        "line": 36,
+        "source_sha256": "72eae84772ec99223ef29a12b654cfa10979e708db1ecdac73fff8d2cc307acf",
+        "mutant_sha256": "d738c3a2025742c6a97790f2bf7bf48584f3813e07a4e7a8231b873cf3f490fa"
+      }
+    ],
+    "test_sha256": {
+      "tests/test_infinite_grid_contract.py": "5fc18cb92e16a22b6de8d68f786fd1d9dbce93570fcbda48158a3fb35f3b29ce"
+    },
+    "axiom_lf_lines": {
+      "D30": 696
+    },
+    "status": "prepared_not_executed",
+    "scope": "Only the named existing bridge methods; no claim about unselected suites or the entire clause."
+  },
+  {
+    "id": "N2_D31",
+    "clause": "D31",
+    "also_clauses": [
+      "R33"
+    ],
+    "binary": "bridge",
+    "file": "geometry-core/kernel/parameters.c",
+    "old": "if(s->fields[i].parameter_id==id&&s->fields[i].id==field)return (int)i;",
+    "new": "if(s->fields[i].id==field)return (int)i;",
+    "patches": [
+      [
+        "geometry-core/kernel/parameters.c",
+        "if(s->fields[i].parameter_id==id&&s->fields[i].id==field)return (int)i;",
+        "if(s->fields[i].id==field)return (int)i;"
+      ]
+    ],
+    "tests": [
+      "tests.test_parameters_core.ParametersCore.test_field_level_graph_and_stable_identity",
+      "tests.test_parameters_core.ParametersCore.test_exact_units_cross_card_and_native_roundtrip"
+    ],
+    "reason": "Resolve a field by its local field id alone, silently aliasing fields on different parameter cards.",
+    "source_patches": [
+      {
+        "file": "geometry-core/kernel/parameters.c",
+        "line": 29,
+        "source_sha256": "d4e0f6402ef38e82e4192250cbe7617668ec7c0d210fc531d0410e2cb93eda94",
+        "mutant_sha256": "0b8fea71111ae14a45d6c3d67a222ae7c87f9516da6db2322b637b08fb9dd8f7"
+      }
+    ],
+    "test_sha256": {
+      "tests/test_parameters_core.py": "c5f7e38691708b8ba2fe2b8c22bd9d31585f0a4f4740be3b00c8392d8c24e689"
+    },
+    "axiom_lf_lines": {
+      "D31": 717,
+      "R33": 2486
+    },
+    "status": "prepared_not_executed",
+    "scope": "Only the named existing bridge methods; no claim about unselected suites or the entire clause."
+  },
+  {
+    "id": "N2_D32",
+    "clause": "D32",
+    "also_clauses": [],
+    "binary": "bridge",
+    "file": "geometry-templates/woodworking/native/assembly.c",
+    "old": "if(old)return !strcmp(old->fingerprint,rule.fingerprint)||wood_asm_rule_immutable(w,rule.id,rule.version);",
+    "new": "if(old)return true;",
+    "patches": [
+      [
+        "geometry-templates/woodworking/native/assembly.c",
+        "if(old)return !strcmp(old->fingerprint,rule.fingerprint)||wood_asm_rule_immutable(w,rule.id,rule.version);",
+        "if(old)return true;"
+      ]
+    ],
+    "tests": [
+      "tests.test_assembly_rules.AssemblyRules.test_immutable_version_rename_reorder_and_fixed_binding"
+    ],
+    "reason": "Treat publishing changed content under an existing immutable rule version as successful idempotent publication.",
+    "source_patches": [
+      {
+        "file": "geometry-templates/woodworking/native/assembly.c",
+        "line": 96,
+        "source_sha256": "40e2338f8a6b5877e992bbda11148259935556689ddf9f8aceb3a3f9763323c1",
+        "mutant_sha256": "923500f18f32c4b41e56d4bdfb7361b48e3b9529267bf258080b159da990e1a8"
+      }
+    ],
+    "test_sha256": {
+      "tests/test_assembly_rules.py": "506bad21803c1fd32a6a312b1991547a0f2cb8d6131603bccdce5e60e8646974"
+    },
+    "axiom_lf_lines": {
+      "D32": 747
+    },
+    "status": "prepared_not_executed",
+    "scope": "Only the named existing bridge methods; no claim about unselected suites or the entire clause."
+  },
+  {
+    "id": "N2_I40",
+    "clause": "I40",
+    "also_clauses": [],
+    "binary": "bridge",
+    "file": "geometry-templates/woodworking/native/assembly.c",
+    "old": "if(!strcmp(scopes[k],scopes[i]))",
+    "new": "if(false)",
+    "patches": [
+      [
+        "geometry-templates/woodworking/native/assembly.c",
+        "if(!strcmp(scopes[k],scopes[i]))",
+        "if(false)"
+      ]
+    ],
+    "tests": [
+      "tests.test_assembly_rules.AssemblyRules.test_duplicate_scope_and_endpoint_rejected"
+    ],
+    "reason": "Allow conflicting duplicated joint scopes.",
+    "source_patches": [
+      {
+        "file": "geometry-templates/woodworking/native/assembly.c",
+        "line": 68,
+        "source_sha256": "40e2338f8a6b5877e992bbda11148259935556689ddf9f8aceb3a3f9763323c1",
+        "mutant_sha256": "039812b625709587b93167f6b4b0eec04a1cc2b50d5e2080b45f8fb1566d71c4"
+      }
+    ],
+    "test_sha256": {
+      "tests/test_assembly_rules.py": "506bad21803c1fd32a6a312b1991547a0f2cb8d6131603bccdce5e60e8646974"
+    },
+    "axiom_lf_lines": {
+      "I40": 1697
+    },
+    "status": "prepared_not_executed",
+    "scope": "Only the named existing bridge methods; no claim about unselected suites or the entire clause.",
+    "expected_witness": "KILLER[conflict:scope]",
+    "existing_mutation_definition": "tests/assembly_mutation_check.py:conflict"
+  },
+  {
+    "id": "N2_D33",
+    "clause": "D33",
+    "also_clauses": [],
+    "binary": "bridge",
+    "file": "geometry-templates/woodworking/native/assembly.c",
+    "old": "(resolve&&!(w->evaluation&&w->evaluation->slot_dimension?w->evaluation->slot_dimension(w->evaluation->user,b->id,id,axis,&source,&effective,path,sizeof path):wood_eng_resolve(&w->engineering,&source,&target,UINT32_MAX,0,&effective,path,sizeof path)))",
+    "new": "false",
+    "patches": [
+      [
+        "geometry-templates/woodworking/native/assembly.c",
+        "(resolve&&!(w->evaluation&&w->evaluation->slot_dimension?w->evaluation->slot_dimension(w->evaluation->user,b->id,id,axis,&source,&effective,path,sizeof path):wood_eng_resolve(&w->engineering,&source,&target,UINT32_MAX,0,&effective,path,sizeof path)))",
+        "false"
+      ]
+    ],
+    "tests": [
+      "tests.test_assembly_rules.AssemblyRules.test_bad_dimension_sources_rejected_not_incomplete"
+    ],
+    "reason": "Skip resolution of a selected typed binding source, incorrectly admitting invalid instead of merely unselected inputs.",
+    "source_patches": [
+      {
+        "file": "geometry-templates/woodworking/native/assembly.c",
+        "line": 117,
+        "source_sha256": "40e2338f8a6b5877e992bbda11148259935556689ddf9f8aceb3a3f9763323c1",
+        "mutant_sha256": "88e520dfa50ec5f2da73faf6fbbeec875808826ed051b5aaee0becdb988f679c"
+      }
+    ],
+    "test_sha256": {
+      "tests/test_assembly_rules.py": "506bad21803c1fd32a6a312b1991547a0f2cb8d6131603bccdce5e60e8646974"
+    },
+    "axiom_lf_lines": {
+      "D33": 763
+    },
+    "status": "prepared_not_executed",
+    "scope": "Only the named existing bridge methods; no claim about unselected suites or the entire clause.",
+    "expected_witness": "KILLER[missing-source:literal-zero]",
+    "existing_mutation_definition": "tests/assembly_mutation_check.py:missing-source"
+  },
+  {
+    "id": "N2_R34",
+    "clause": "R34",
+    "also_clauses": [],
+    "binary": "bridge",
+    "file": "geometry-web/engineering_bridge.inc",
+    "old": "||!g_preview.ready||!mine||g_preview.token!=token",
+    "new": "||!mine||g_preview.token!=token",
+    "patches": [
+      [
+        "geometry-web/engineering_bridge.inc",
+        "||!g_preview.ready||!mine||g_preview.token!=token",
+        "||!mine||g_preview.token!=token"
+      ],
+      [
+        "geometry-web/engineering_bridge.inc",
+        "if(cancelled){g_preview.ready=false;app_world_candidate_discard(g_preview.transaction);}",
+        "if(cancelled){g_preview.ready=false;}"
+      ]
+    ],
+    "tests": [
+      "tests.test_assembly_rules.AssemblyRules.test_cancel_and_protocol_tokens_do_not_commit"
+    ],
+    "reason": "Allow consuming the same cancelled assembly transaction by removing readiness and discard checks.",
+    "source_patches": [
+      {
+        "file": "geometry-web/engineering_bridge.inc",
+        "line": 233,
+        "source_sha256": "11647bcf1832785292952f62b7f58861c068b3162e8f1775c7c98a3f81627e2f",
+        "mutant_sha256": "2ec99ab5fd4124dc84a4db2360d697cfe01f33f29db1c95f1c4760c8d433c313"
+      },
+      {
+        "file": "geometry-web/engineering_bridge.inc",
+        "line": 256,
+        "source_sha256": "11647bcf1832785292952f62b7f58861c068b3162e8f1775c7c98a3f81627e2f",
+        "mutant_sha256": "a99ccea054379ad4ef7d83a5ede38d62438bb9169ba041b8112c3fb1c3e67429"
+      }
+    ],
+    "test_sha256": {
+      "tests/test_assembly_rules.py": "506bad21803c1fd32a6a312b1991547a0f2cb8d6131603bccdce5e60e8646974"
+    },
+    "axiom_lf_lines": {
+      "R34": 2502
+    },
+    "status": "prepared_not_executed",
+    "scope": "Only the named existing bridge methods; no claim about unselected suites or the entire clause.",
+    "expected_witness": "KILLER[cancelled-preview:confirm-after-cancel]",
+    "existing_mutation_definition": "tests/assembly_mutation_check.py:cancelled-preview"
+  },
+  {
+    "id": "N2_D34",
+    "clause": "D34",
+    "also_clauses": [],
+    "binary": "bridge",
+    "file": "geometry-templates/woodworking/native/assembly.c",
+    "old": "value.timber[m]=old->timber[at];",
+    "new": "value.timber[m]=old->timber[m];",
+    "patches": [
+      [
+        "geometry-templates/woodworking/native/assembly.c",
+        "value.timber[m]=old->timber[at];",
+        "value.timber[m]=old->timber[m];"
+      ]
+    ],
+    "tests": [
+      "tests.test_assembly_generation.Generation.test_reorder_rename_keeps_member_to_timber_mapping"
+    ],
+    "reason": "On an instance edit, pair generated timber identity by array index instead of stable member id.",
+    "source_patches": [
+      {
+        "file": "geometry-templates/woodworking/native/assembly.c",
+        "line": 404,
+        "source_sha256": "40e2338f8a6b5877e992bbda11148259935556689ddf9f8aceb3a3f9763323c1",
+        "mutant_sha256": "24a022506a2d1e7cbaae78d097b1b9df00dd42d57b2b6f95f923e25665abdbb2"
+      }
+    ],
+    "test_sha256": {
+      "tests/test_assembly_generation.py": "f9f0f76190d94401ebbc0ce4b35efdd5f19c4f60cb42b232265908504961cf2a"
+    },
+    "axiom_lf_lines": {
+      "D34": 776
+    },
+    "status": "prepared_not_executed",
+    "scope": "Only the named existing bridge methods; no claim about unselected suites or the entire clause."
+  },
+  {
+    "id": "N2_D35",
+    "clause": "D35",
+    "also_clauses": [],
+    "binary": "bridge",
+    "file": "geometry-templates/woodworking/native/section_profile.c",
+    "old": "if(!wood_sp_loop_valid(&p.outline))return wood_sp_error(w,\"I43: profile %u outline is not a simple closed orthogonal polygon\",p.id);",
+    "new": "if(false)return wood_sp_error(w,\"I43: profile %u outline is not a simple closed orthogonal polygon\",p.id);",
+    "patches": [
+      [
+        "geometry-templates/woodworking/native/section_profile.c",
+        "if(!wood_sp_loop_valid(&p.outline))return wood_sp_error(w,\"I43: profile %u outline is not a simple closed orthogonal polygon\",p.id);",
+        "if(false)return wood_sp_error(w,\"I43: profile %u outline is not a simple closed orthogonal polygon\",p.id);"
+      ]
+    ],
+    "tests": [
+      "tests.test_section_profile_native.SectionProfileNative.test_profile_geometry_and_coordinate_rejections"
+    ],
+    "reason": "Remove the orthogonal simple-outline validation of the section definition; this samples D35 geometry, not material or placement isolation.",
+    "source_patches": [
+      {
+        "file": "geometry-templates/woodworking/native/section_profile.c",
+        "line": 146,
+        "source_sha256": "a0fa9004ea689b0f4964dbe90f1ff80d0c968dde7e166993d675659ecfeec55d",
+        "mutant_sha256": "d0880ca35f1e77426f04f22baedbedbf3685f1832648d0e0074ea7ecc5268af7"
+      }
+    ],
+    "test_sha256": {
+      "tests/test_section_profile_native.py": "d96fec375cc750721558fac6e1ce6997b60850a62d817ff857c2da4873c1329c"
+    },
+    "axiom_lf_lines": {
+      "D35": 785
+    },
+    "status": "prepared_not_executed",
+    "scope": "Only the named existing bridge methods; no claim about unselected suites or the entire clause."
+  },
+  {
+    "id": "N2_I35",
+    "clause": "I35",
+    "also_clauses": [],
+    "binary": "bridge",
+    "file": "geometry-templates/woodworking/native/engineering.c",
+    "old": "if (b->has_override && b->source.kind!=ENG_APPLICATION) {",
+    "new": "if (false && b->has_override && b->source.kind!=ENG_APPLICATION) {",
+    "patches": [
+      [
+        "geometry-templates/woodworking/native/engineering.c",
+        "if (b->has_override && b->source.kind!=ENG_APPLICATION) {",
+        "if (false && b->has_override && b->source.kind!=ENG_APPLICATION) {"
+      ]
+    ],
+    "tests": [
+      "tests.test_engineering_core.EngineeringCore.test_unused_face_override_and_hidden_bad_source_rejected"
+    ],
+    "reason": "Skip validating the base non-application reference when an object override is present; a hidden missing material version must still reject.",
+    "source_patches": [
+      {
+        "file": "geometry-templates/woodworking/native/engineering.c",
+        "line": 508,
+        "source_sha256": "4ddb1c5ecaa206a1543040bf6efc6a31ca9466d4be779c0856b8cef77633ab1e",
+        "mutant_sha256": "94ab95b4251e16f6ae611ef2d5714d708242b8871ce508c0c667c6a562df175c"
+      }
+    ],
+    "test_sha256": {
+      "tests/test_engineering_core.py": "0f4b109d8fdc325cc70272f78eea4c8b59b8d1f017fff3b6df42abd9fd5393ab"
+    },
+    "axiom_lf_lines": {
+      "I35": 1621
+    },
+    "status": "prepared_not_executed",
+    "scope": "Only the named existing bridge methods; no claim about unselected suites or the entire clause."
+  },
+  {
+    "id": "N2_I37",
+    "clause": "I37",
+    "also_clauses": [
+      "R32"
+    ],
+    "binary": "bridge",
+    "file": "geometry-core/kernel/grid.c",
+    "old": "if(out->total>limit && !sample) {",
+    "new": "if(false && out->total>limit && !sample) {",
+    "patches": [
+      [
+        "geometry-core/kernel/grid.c",
+        "if(out->total>limit && !sample) {",
+        "if(false && out->total>limit && !sample) {"
+      ]
+    ],
+    "tests": [
+      "tests.test_infinite_grid_contract.InfiniteGridContract.test_dense_definitions_remain_valid_exact_rejects_and_sample_is_honest"
+    ],
+    "reason": "Remove exact-query capacity rejection; the existing bounded output loop then truncates lines while claiming exact success.",
+    "source_patches": [
+      {
+        "file": "geometry-core/kernel/grid.c",
+        "line": 90,
+        "source_sha256": "88cc8d880f50856e43a2f362a179649de2f9c8583827227cdced45a2024d8b9f",
+        "mutant_sha256": "279c6225678eca6d3b33ed93192635c9f955dad17382894ca077437f8e2f2cfb"
+      }
+    ],
+    "test_sha256": {
+      "tests/test_infinite_grid_contract.py": "5fc18cb92e16a22b6de8d68f786fd1d9dbce93570fcbda48158a3fb35f3b29ce"
+    },
+    "axiom_lf_lines": {
+      "I37": 1636,
+      "R32": 2443
+    },
+    "status": "prepared_not_executed",
+    "scope": "Only the named existing bridge methods; no claim about unselected suites or the entire clause."
+  },
+  {
+    "id": "N2_I39",
+    "clause": "I39",
+    "also_clauses": [],
+    "binary": "bridge",
+    "file": "geometry-core/parameters.inc",
+    "old": "for(size_t i=0;i<geo_parameters_card_count(&w->geo.parameters);++i){const ParameterSet *c=&geo_parameters_cards(&w->geo.parameters)[i];char q[600];geo_json_quote(c->name,q,sizeof q);char record[900],encoded[1300];size_t n;",
+    "new": "for(size_t i=1;i<geo_parameters_card_count(&w->geo.parameters);++i){const ParameterSet *c=&geo_parameters_cards(&w->geo.parameters)[i];char q[600];geo_json_quote(c->name,q,sizeof q);char record[900],encoded[1300];size_t n;",
+    "patches": [
+      [
+        "geometry-core/parameters.inc",
+        "for(size_t i=0;i<geo_parameters_card_count(&w->geo.parameters);++i){const ParameterSet *c=&geo_parameters_cards(&w->geo.parameters)[i];char q[600];geo_json_quote(c->name,q,sizeof q);char record[900],encoded[1300];size_t n;",
+        "for(size_t i=1;i<geo_parameters_card_count(&w->geo.parameters);++i){const ParameterSet *c=&geo_parameters_cards(&w->geo.parameters)[i];char q[600];geo_json_quote(c->name,q,sizeof q);char record[900],encoded[1300];size_t n;"
+      ]
+    ],
+    "tests": [
+      "tests.test_parameters_core.ParametersCore.test_matrix_scene_block_integrity_and_canvas_position_survive_reopen",
+      "tests.test_parameters_core.ParametersCore.test_exact_units_cross_card_and_native_roundtrip"
+    ],
+    "reason": "Omit the first committed parameter card and its field definitions from scene saving, including unused cards.",
+    "source_patches": [
+      {
+        "file": "geometry-core/parameters.inc",
+        "line": 802,
+        "source_sha256": "25fb76c7952644ff15aa4229b4dd070652af94852d0d5ec4cba8383ec0ac40ad",
+        "mutant_sha256": "1f50c4401671965d2d13f206395f1f5c5832076d34f9d9eac957aae6835cb98d"
+      }
+    ],
+    "test_sha256": {
+      "tests/test_parameters_core.py": "c5f7e38691708b8ba2fe2b8c22bd9d31585f0a4f4740be3b00c8392d8c24e689"
+    },
+    "axiom_lf_lines": {
+      "I39": 1681
+    },
+    "status": "prepared_not_executed",
+    "scope": "Only the named existing bridge methods; no claim about unselected suites or the entire clause."
+  },
+  {
+    "id": "N2_I42",
+    "clause": "I42",
+    "also_clauses": [],
+    "binary": "bridge",
+    "file": "geometry-templates/woodworking/native/engineering.c",
+    "old": "if(target->kind&&w->member_owned(w->user,target->id))return wood_eng_fail(w,\"I42: owned timber dimensions come from its assembly binding\");",
+    "new": "if(false)return wood_eng_fail(w,\"I42: owned timber dimensions come from its assembly binding\");",
+    "patches": [
+      [
+        "geometry-templates/woodworking/native/engineering.c",
+        "if(target->kind&&w->member_owned(w->user,target->id))return wood_eng_fail(w,\"I42: owned timber dimensions come from its assembly binding\");",
+        "if(false)return wood_eng_fail(w,\"I42: owned timber dimensions come from its assembly binding\");"
+      ]
+    ],
+    "tests": [
+      "tests.test_assembly_generation.Generation.test_owned_members_refuse_native_place_delete_dimensions_and_record_ingress"
+    ],
+    "reason": "Remove the general engineering entry-point guard against independently changing assembly-owned member dimensions.",
+    "source_patches": [
+      {
+        "file": "geometry-templates/woodworking/native/engineering.c",
+        "line": 190,
+        "source_sha256": "4ddb1c5ecaa206a1543040bf6efc6a31ca9466d4be779c0856b8cef77633ab1e",
+        "mutant_sha256": "d9fd462c842701248ac8ad0ebcde889b8676656cdb2137d8596654fca24d9574"
+      }
+    ],
+    "test_sha256": {
+      "tests/test_assembly_generation.py": "f9f0f76190d94401ebbc0ce4b35efdd5f19c4f60cb42b232265908504961cf2a"
+    },
+    "axiom_lf_lines": {
+      "I42": 1721
+    },
+    "status": "prepared_not_executed",
+    "scope": "Only the named existing bridge methods; no claim about unselected suites or the entire clause."
+  },
+  {
+    "id": "N2_I50",
+    "clause": "I50",
+    "also_clauses": [],
+    "binary": "bridge",
+    "file": "geometry-templates/woodworking/native/section_profile_sources.c",
+    "old": "if(am->profile_id!=bm->profile_id||r.min_u>=r.max_u||r.min_v>=r.max_v)return true;",
+    "new": "if(r.min_u>=r.max_u||r.min_v>=r.max_v)return true;",
+    "patches": [
+      [
+        "geometry-templates/woodworking/native/section_profile_sources.c",
+        "if(am->profile_id!=bm->profile_id||r.min_u>=r.max_u||r.min_v>=r.max_v)return true;",
+        "if(r.min_u>=r.max_u||r.min_v>=r.max_v)return true;"
+      ]
+    ],
+    "tests": [
+      "tests.test_section_profile_native.SectionProfileNative.test_touch_edges_points_and_cross_kind_overlap"
+    ],
+    "reason": "Widen the pair-overlap predicate across distinct section-profile identities. This only samples explicit cross-profile isolation; other cross-system pairs remain unmeasured.",
+    "source_patches": [
+      {
+        "file": "geometry-templates/woodworking/native/section_profile_sources.c",
+        "line": 204,
+        "source_sha256": "749132051ebab1fbc2ca4a47d327133aaa99371b79b66f1069f3fac81b112c20",
+        "mutant_sha256": "16028b83e0cb5f042ed5a0ed6515818d411faa370bf92b68f9bac252e79aa963"
+      }
+    ],
+    "test_sha256": {
+      "tests/test_section_profile_native.py": "d96fec375cc750721558fac6e1ce6997b60850a62d817ff857c2da4873c1329c"
+    },
+    "axiom_lf_lines": {
+      "I50": 1773
+    },
+    "status": "prepared_not_executed",
+    "scope": "Only the named existing bridge methods; no claim about unselected suites or the entire clause."
+  },
+  {
+    "id": "N2_R37",
+    "clause": "R37",
+    "also_clauses": [],
+    "binary": "bridge",
+    "file": "geometry-templates/woodworking/native/section_profile.c",
+    "old": "?w->evaluation->run_length(w->evaluation->user,w,i,&r->length):wood_sp_run_length_direct(w,i,&r->length);",
+    "new": "?w->evaluation->run_length(w->evaluation->user,w,i,&r->length)&&r->length<=wood_sp_panel_spec.sheet_length:wood_sp_run_length_direct(w,i,&r->length)&&r->length<=wood_sp_panel_spec.sheet_length;",
+    "patches": [
+      [
+        "geometry-templates/woodworking/native/section_profile.c",
+        "?w->evaluation->run_length(w->evaluation->user,w,i,&r->length):wood_sp_run_length_direct(w,i,&r->length);",
+        "?w->evaluation->run_length(w->evaluation->user,w,i,&r->length)&&r->length<=wood_sp_panel_spec.sheet_length:wood_sp_run_length_direct(w,i,&r->length)&&r->length<=wood_sp_panel_spec.sheet_length;"
+      ]
+    ],
+    "tests": [
+      "tests.test_section_profile_native.SectionProfileNative.test_panel_strict_width_fixed_spec_and_long_run"
+    ],
+    "reason": "the 1830 mm sheet length is misused as an upper bound for the run length",
+    "source_patches": [
+      {
+        "file": "geometry-templates/woodworking/native/section_profile.c",
+        "line": 271,
+        "source_sha256": "a0fa9004ea689b0f4964dbe90f1ff80d0c968dde7e166993d675659ecfeec55d",
+        "mutant_sha256": "b25f2287a5bb48ef688364e4acfa4b6d07d116dac4b3b892db543a778b90c9c4"
+      }
+    ],
+    "test_sha256": {
+      "tests/test_section_profile_native.py": "d96fec375cc750721558fac6e1ce6997b60850a62d817ff857c2da4873c1329c"
+    },
+    "axiom_lf_lines": {
+      "R37": 2535
+    },
+    "status": "prepared_not_executed",
+    "scope": "Only the named existing bridge methods; no claim about unselected suites or the entire clause.",
+    "existing_mutation_definition": "tests/section_profile_mutation_check.py:SPM33"
+  },
+  {
+    "id": "N2_R40",
+    "clause": "R40",
+    "also_clauses": [],
+    "binary": "bridge",
+    "file": "geometry-templates/woodworking/native/section_profile.c",
+    "old": "m->rect=(GeoRect2){m->u0,m->v0,m->u0+width,m->v0+height};m->resolved=true;",
+    "new": "m->rect=(GeoRect2){0,m->v0,width,m->v0+height};m->resolved=true;",
+    "patches": [
+      [
+        "geometry-templates/woodworking/native/section_profile.c",
+        "m->rect=(GeoRect2){m->u0,m->v0,m->u0+width,m->v0+height};m->resolved=true;",
+        "m->rect=(GeoRect2){0,m->v0,width,m->v0+height};m->resolved=true;"
+      ]
+    ],
+    "tests": [
+      "tests.test_section_profile_native.SectionProfileNative.test_named_sources_rebuild_and_explicit_dependency_transaction"
+    ],
+    "reason": "Reconstruct member rectangles from u=0 instead of their saved direct local origin; positioned members must keep u0 during source edits.",
+    "source_patches": [
+      {
+        "file": "geometry-templates/woodworking/native/section_profile.c",
+        "line": 254,
+        "source_sha256": "a0fa9004ea689b0f4964dbe90f1ff80d0c968dde7e166993d675659ecfeec55d",
+        "mutant_sha256": "52361a28615d06468c2e9ab43df13d5396e244882770f240109f36d38a2d4d78"
+      }
+    ],
+    "test_sha256": {
+      "tests/test_section_profile_native.py": "d96fec375cc750721558fac6e1ce6997b60850a62d817ff857c2da4873c1329c"
+    },
+    "axiom_lf_lines": {
+      "R40": 2563
+    },
+    "status": "prepared_not_executed",
+    "scope": "Only the named existing bridge methods; no claim about unselected suites or the entire clause."
+  },
+  {
+    "id": "N2_D41",
+    "clause": "D41",
+    "also_clauses": [],
+    "binary": "bridge",
+    "file": "geometry-templates/woodworking/native/finish.c",
+    "old": "f->side=(int32_t)side;",
+    "new": "f->side=1;",
+    "patches": [
+      [
+        "geometry-templates/woodworking/native/finish.c",
+        "f->side=(int32_t)side;",
+        "f->side=1;"
+      ]
+    ],
+    "tests": [
+      "tests.test_panel_fill_finish_surface.FinishSurfaceNative.test_world_position_follows_frame_and_structure_side"
+    ],
+    "reason": "Discard the explicit negative structure-side sign on a real completed-surface definition.",
+    "source_patches": [
+      {
+        "file": "geometry-templates/woodworking/native/finish.c",
+        "line": 190,
+        "source_sha256": "a7b59b32550ae57f034bb97383bee5d5f0df55e6b7c7f4b57f152e169f06f76c",
+        "mutant_sha256": "4bda41c707a2c98e755c3e69ea69aa46ff2b29f83130b3ec2d6431ee9566d3e2"
+      }
+    ],
+    "test_sha256": {
+      "tests/test_panel_fill_finish_surface.py": "2bcb61a2f82355bf6bee277e68ee4a9ee24e376a12dc1839a1df26bc1abddde8"
+    },
+    "axiom_lf_lines": {
+      "D41": 845
+    },
+    "status": "prepared_not_executed",
+    "scope": "Only the named existing bridge methods; no claim about unselected suites or the entire clause."
+  },
+  {
+    "id": "N2_D42",
+    "clause": "D42",
+    "also_clauses": [],
+    "binary": "bridge",
+    "file": "geometry-templates/woodworking/native/finish.c",
+    "old": "p->length_axis=axis-1;p->stagger_axis=-1;",
+    "new": "p->length_axis=0;p->stagger_axis=-1;",
+    "patches": [
+      [
+        "geometry-templates/woodworking/native/finish.c",
+        "p->length_axis=axis-1;p->stagger_axis=-1;",
+        "p->length_axis=0;p->stagger_axis=-1;"
+      ]
+    ],
+    "tests": [
+      "tests.test_panel_fill_layout.PanelFillLayout.test_PF03_coverage_matches_independent_integer_cell_oracle",
+      "tests.test_panel_fill_grid_source.PanelFillGridSource.test_C0_oracle_F3_F4_all_eight_layouts_have_every_native_member"
+    ],
+    "reason": "Ignore the explicitly selected lengthAlong mapping and always place length on u; exercise unequal dimensions and both mappings.",
+    "source_patches": [
+      {
+        "file": "geometry-templates/woodworking/native/finish.c",
+        "line": 263,
+        "source_sha256": "a7b59b32550ae57f034bb97383bee5d5f0df55e6b7c7f4b57f152e169f06f76c",
+        "mutant_sha256": "f8dbcf45913e63e5f9227480c5a4c51e9c61d13e002ef7d01b35e7f7d72c6002"
+      }
+    ],
+    "test_sha256": {
+      "tests/test_panel_fill_layout.py": "f3898c73db7ead9c80528e8cf80001d2cd8e2b556de4d582a6f0fe70b74cb0c6",
+      "tests/test_panel_fill_grid_source.py": "8cec7cac8aa1babe035114d805edba58969177f4cf5ccea1f34a5615c52c6d8e"
+    },
+    "axiom_lf_lines": {
+      "D42": 859
+    },
+    "status": "prepared_not_executed",
+    "scope": "Only the named existing bridge methods; no claim about unselected suites or the entire clause."
+  },
+  {
+    "id": "N2_I52",
+    "clause": "I52",
+    "also_clauses": [],
+    "binary": "bridge",
+    "file": "geometry-templates/woodworking/native/finish.c",
+    "old": "return wood_fs_error(w,\"I52: panel-fill thickness must be explicitly set positive integer mm in D1; no rounding\");",
+    "new": "value=1;",
+    "patches": [
+      [
+        "geometry-templates/woodworking/native/finish.c",
+        "return wood_fs_error(w,\"I52: panel-fill thickness must be explicitly set positive integer mm in D1; no rounding\");",
+        "value=1;"
+      ]
+    ],
+    "tests": [
+      "tests.test_panel_fill_layout.PanelFillLayout.test_PF13_thickness_required_even_without_obstacles"
+    ],
+    "reason": "Replace missing or nonintegral material thickness with an invented 1 mm geometry value instead of rejecting the fill.",
+    "source_patches": [
+      {
+        "file": "geometry-templates/woodworking/native/finish.c",
+        "line": 291,
+        "source_sha256": "a7b59b32550ae57f034bb97383bee5d5f0df55e6b7c7f4b57f152e169f06f76c",
+        "mutant_sha256": "57666966f7a2a8a37a787ae255113a0171c75b62b878002b6861479e421410ca"
+      }
+    ],
+    "test_sha256": {
+      "tests/test_panel_fill_layout.py": "f3898c73db7ead9c80528e8cf80001d2cd8e2b556de4d582a6f0fe70b74cb0c6"
+    },
+    "axiom_lf_lines": {
+      "I52": 1784
+    },
+    "status": "prepared_not_executed",
+    "scope": "Only the named existing bridge methods; no claim about unselected suites or the entire clause."
+  },
+  {
+    "id": "N2_I54",
+    "clause": "I54",
+    "also_clauses": [],
+    "binary": "bridge",
+    "file": "geometry-core/panel_fill_support.inc",
+    "old": "bool ok=pf_build(w,p,&d)&&pf_support_build(w,p,&d,&s);pf_support_free(&s);pf_free(&d);if(!ok)return false;",
+    "new": "bool ok=pf_build(w,p,&d)&&pf_support_build(w,p,&d,&s);for(size_t q=0;q<s.part_count;++q)if(!s.parts[q].supported)ok=false;pf_support_free(&s);pf_free(&d);if(!ok)return false;",
+    "patches": [
+      [
+        "geometry-core/panel_fill_support.inc",
+        "bool ok=pf_build(w,p,&d)&&pf_support_build(w,p,&d,&s);pf_support_free(&s);pf_free(&d);if(!ok)return false;",
+        "bool ok=pf_build(w,p,&d)&&pf_support_build(w,p,&d,&s);for(size_t q=0;q<s.part_count;++q)if(!s.parts[q].supported)ok=false;pf_support_free(&s);pf_free(&d);if(!ok)return false;"
+      ]
+    ],
+    "tests": [
+      "tests.test_panel_fill_support.PanelFillSupport.test_PF05_insufficient_can_save_and_X9_recomputes"
+    ],
+    "reason": "Incorrectly turn a geometrically valid insufficient-support comparison into a transaction rejection.",
+    "source_patches": [
+      {
+        "file": "geometry-core/panel_fill_support.inc",
+        "line": 71,
+        "source_sha256": "18a3a5474b764f704310be284dc661fa8e4a3f1a5172282b9e442c2f60ec3ec7",
+        "mutant_sha256": "82c396ca2dbe9816516611e9030295a6934c3da9ac657283c53c2e16af5f89dd"
+      }
+    ],
+    "test_sha256": {
+      "tests/test_panel_fill_support.py": "fc4183f20270cb19c3207cec17b41f42825525c0a629be0d094ea467b5d90136"
+    },
+    "axiom_lf_lines": {
+      "I54": 1812
+    },
+    "status": "prepared_not_executed",
+    "scope": "Only the named existing bridge methods; no claim about unselected suites or the entire clause."
+  },
+  {
+    "id": "N2_I56",
+    "clause": "I56",
+    "also_clauses": [],
+    "binary": "bridge",
+    "file": "geometry-core/finish_surfaces.inc",
+    "old": "return !fs_scene_required||(fs_scene_engineering&&fs_scene_parameters);",
+    "new": "return true;",
+    "patches": [
+      [
+        "geometry-core/finish_surfaces.inc",
+        "return !fs_scene_required||(fs_scene_engineering&&fs_scene_parameters);",
+        "return true;"
+      ]
+    ],
+    "tests": [
+      "tests.test_panel_fill_finish_surface.FinishSurfaceNative.test_reopen_rejects_tampered_or_undeclared_records"
+    ],
+    "reason": "Permit a panel-fill scene capability declaration without the mandatory engineering capability when there are no records to trigger the per-record guard.",
+    "source_patches": [
+      {
+        "file": "geometry-core/finish_surfaces.inc",
+        "line": 127,
+        "source_sha256": "7226ee54fecd327b53eeb1dedae17ae425a5582789b00afab827e9e86a440374",
+        "mutant_sha256": "0b0835ca78cdba12b85b992f88579a7b6c2ceadaf2c5a65ef2b53e7e3a7a8222"
+      }
+    ],
+    "test_sha256": {
+      "tests/test_panel_fill_finish_surface.py": "2bcb61a2f82355bf6bee277e68ee4a9ee24e376a12dc1839a1df26bc1abddde8"
+    },
+    "axiom_lf_lines": {
+      "I56": 1829
+    },
+    "status": "prepared_not_executed",
+    "scope": "Only the named existing bridge methods; no claim about unselected suites or the entire clause."
+  },
+  {
+    "id": "N2_R35",
+    "clause": "R35",
+    "also_clauses": [],
+    "binary": "bridge",
+    "file": "geometry-templates/woodworking/native/assembly.c",
+    "old": "for(int phase=0;phase<2;++phase)for(int m=0;m<3;++m)if(a->secondary[m]==(phase!=0)){",
+    "new": "for(int phase=0;phase<2;++phase)for(int m=0;m<3;++m)if(a->secondary[m]==(phase==0)){",
+    "patches": [
+      [
+        "geometry-templates/woodworking/native/assembly.c",
+        "for(int phase=0;phase<2;++phase)for(int m=0;m<3;++m)if(a->secondary[m]==(phase!=0)){",
+        "for(int phase=0;phase<2;++phase)for(int m=0;m<3;++m)if(a->secondary[m]==(phase==0)){"
+      ]
+    ],
+    "tests": [
+      "tests.test_assembly_generation.Generation.test_preview_then_create_exact_three_native_timbers"
+    ],
+    "reason": "Reverse the reconstruction phases so secondary members resolve before the primary members supporting them.",
+    "source_patches": [
+      {
+        "file": "geometry-templates/woodworking/native/assembly.c",
+        "line": 369,
+        "source_sha256": "40e2338f8a6b5877e992bbda11148259935556689ddf9f8aceb3a3f9763323c1",
+        "mutant_sha256": "fe4a5e7dfc73bf6894e91aedef5acd46fd6f2f6db539b725c9660ce045dcd53f"
+      }
+    ],
+    "test_sha256": {
+      "tests/test_assembly_generation.py": "f9f0f76190d94401ebbc0ce4b35efdd5f19c4f60cb42b232265908504961cf2a"
+    },
+    "axiom_lf_lines": {
+      "R35": 2517
+    },
+    "status": "prepared_not_executed",
+    "scope": "Only the named existing bridge methods; no claim about unselected suites or the entire clause."
+  },
+  {
+    "id": "N2_R41",
+    "clause": "R41",
+    "also_clauses": [],
+    "binary": "bridge",
+    "file": "geometry-templates/woodworking/native/finish.c",
+    "old": "out->q[0]=f->side>0?n[0]:-n[1];out->q[1]=f->side>0?n[1]:-n[0];",
+    "new": "out->q[0]=n[0];out->q[1]=n[1];",
+    "patches": [
+      [
+        "geometry-templates/woodworking/native/finish.c",
+        "out->q[0]=f->side>0?n[0]:-n[1];out->q[1]=f->side>0?n[1]:-n[0];",
+        "out->q[0]=n[0];out->q[1]=n[1];"
+      ]
+    ],
+    "tests": [
+      "tests.test_panel_fill_finish_surface.FinishSurfaceNative.test_world_position_follows_frame_and_structure_side"
+    ],
+    "reason": "Compare obstacle normal-depth intervals without mapping q=s*w for negative structure side.",
+    "source_patches": [
+      {
+        "file": "geometry-templates/woodworking/native/finish.c",
+        "line": 113,
+        "source_sha256": "a7b59b32550ae57f034bb97383bee5d5f0df55e6b7c7f4b57f152e169f06f76c",
+        "mutant_sha256": "91b5ef1ffb3951b97a3b0df4983b8b8ca15ad4083492da7c6005fbef4bfda6ae"
+      }
+    ],
+    "test_sha256": {
+      "tests/test_panel_fill_finish_surface.py": "2bcb61a2f82355bf6bee277e68ee4a9ee24e376a12dc1839a1df26bc1abddde8"
+    },
+    "axiom_lf_lines": {
+      "R41": 2573
+    },
+    "status": "prepared_not_executed",
+    "scope": "Only the named existing bridge methods; no claim about unselected suites or the entire clause."
+  },
+  {
+    "id": "N2_R43",
+    "clause": "R43",
+    "also_clauses": [],
+    "binary": "bridge",
+    "file": "geometry-core/panel_fill_support.inc",
+    "old": "if(!w->wood.timbers[i].placed)continue;uint32_t placement=w->wood.anchors[i].placement_id;",
+    "new": "uint32_t placement=w->wood.anchors[i].placement_id;",
+    "patches": [
+      [
+        "geometry-core/panel_fill_support.inc",
+        "if(!w->wood.timbers[i].placed)continue;uint32_t placement=w->wood.anchors[i].placement_id;",
+        "uint32_t placement=w->wood.anchors[i].placement_id;"
+      ]
+    ],
+    "tests": [
+      "tests.test_panel_fill_support.PanelFillSupport.test_R43_unplaced_timbers_on_zero_id_host_do_not_count"
+    ],
+    "reason": "Count unplaced timber footprints as support for a zero-id host.",
+    "source_patches": [
+      {
+        "file": "geometry-core/panel_fill_support.inc",
+        "line": 23,
+        "source_sha256": "18a3a5474b764f704310be284dc661fa8e4a3f1a5172282b9e442c2f60ec3ec7",
+        "mutant_sha256": "b9a87e43a112c09ca26511e461a48d44972f746ad28791ce1dca3c1c331f662a"
+      }
+    ],
+    "test_sha256": {
+      "tests/test_panel_fill_support.py": "fc4183f20270cb19c3207cec17b41f42825525c0a629be0d094ea467b5d90136"
+    },
+    "axiom_lf_lines": {
+      "R43": 2618
+    },
+    "status": "prepared_not_executed",
+    "scope": "Only the named existing bridge methods; no claim about unselected suites or the entire clause.",
+    "expected_witness": "KILLER[PF3_UNPLACED]",
+    "existing_mutation_definition": "tests/pf3_mutation_check.py:unplaced"
+  },
+  {
+    "id": "N2_D43",
+    "clause": "D43",
+    "also_clauses": [
+      "R42"
+    ],
+    "binary": "bridge",
+    "file": "geometry-templates/woodworking/native/panel_support.c",
+    "old": "if(!present[0]||!present[1])",
+    "new": "if(!present[0]&&!present[1])",
+    "patches": [
+      [
+        "geometry-templates/woodworking/native/panel_support.c",
+        "if(!present[0]||!present[1])",
+        "if(!present[0]&&!present[1])"
+      ]
+    ],
+    "tests": [
+      "tests.test_panel_fill_support.PanelFillSupport.test_D43_holes_notches_and_obstacles_remove_only_one_sided_seams"
+    ],
+    "reason": "Output an effective seam even if a board exists on only one side.",
+    "source_patches": [
+      {
+        "file": "geometry-templates/woodworking/native/panel_support.c",
+        "line": 89,
+        "source_sha256": "4a8476be0dea36677388fdf1128eb03f26f1314718cefaa48139585bfa4f8cff",
+        "mutant_sha256": "d1334f81a2af74763164ca9fd45b511edad2ce397f3895f931bf83963de08ade"
+      }
+    ],
+    "test_sha256": {
+      "tests/test_panel_fill_support.py": "fc4183f20270cb19c3207cec17b41f42825525c0a629be0d094ea467b5d90136"
+    },
+    "axiom_lf_lines": {
+      "D43": 882,
+      "R42": 2598
+    },
+    "status": "prepared_not_executed",
+    "scope": "Only the named existing bridge methods; no claim about unselected suites or the entire clause.",
+    "expected_witness": "KILLER[D43_TWO_SIDES]",
+    "existing_mutation_definition": "tests/pf3_mutation_check.py:two-sides"
+  },
+  {
+    "id": "N2_R44",
+    "clause": "R44",
+    "also_clauses": [],
+    "binary": "bridge",
+    "file": "geometry-templates/woodworking/native/grid_application.c",
+    "old": "a->anchor=fill.origin[axis];a->anchor_explicit=true;",
+    "new": "a->anchor=0;a->anchor_explicit=true;",
+    "patches": [
+      [
+        "geometry-templates/woodworking/native/grid_application.c",
+        "a->anchor=fill.origin[axis];a->anchor_explicit=true;",
+        "a->anchor=0;a->anchor_explicit=true;"
+      ]
+    ],
+    "tests": [
+      "tests.test_panel_fill_grid_source.PanelFillGridSource.test_C0_R44_source_change_cancel_and_history"
+    ],
+    "reason": "Rebuild a live from-fill grid at zero instead of the updated source origin, leaving referenced guides at old coordinates.",
+    "source_patches": [
+      {
+        "file": "geometry-templates/woodworking/native/grid_application.c",
+        "line": 384,
+        "source_sha256": "36d43cb161a9eeb081991ce1631a412b246dbd15811010b8eb41d9d673e9d8e2",
+        "mutant_sha256": "41e78ad980f2caf293e48e059ae868a20a02e2c52c1d469f30b22178f39ed662"
+      }
+    ],
+    "test_sha256": {
+      "tests/test_panel_fill_grid_source.py": "8cec7cac8aa1babe035114d805edba58969177f4cf5ccea1f34a5615c52c6d8e"
+    },
+    "axiom_lf_lines": {
+      "R44": 2636
+    },
+    "status": "prepared_not_executed",
+    "scope": "Only the named existing bridge methods; no claim about unselected suites or the entire clause."
+  }
+]

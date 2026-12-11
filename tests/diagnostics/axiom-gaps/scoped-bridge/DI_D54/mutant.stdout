@@ -1,0 +1,15 @@
+test_empty_target_assigns_from_one_rather_than_keeping_a_high_source_id (tests.test_definition_import.DefinitionImport.test_empty_target_assigns_from_one_rather_than_keeping_a_high_source_id) ... FAIL
+
+======================================================================
+FAIL: test_empty_target_assigns_from_one_rather_than_keeping_a_high_source_id (tests.test_definition_import.DefinitionImport.test_empty_target_assigns_from_one_rather_than_keeping_a_high_source_id)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/axiom-gaps-20261209/tests/test_definition_import.py", line 280, in test_empty_target_assigns_from_one_rather_than_keeping_a_high_source_id
+    self.assertEqual(1, preview["preview"]["map"]["rules"][0]["to"]["id"])
+AssertionError: 1 != 5
+
+----------------------------------------------------------------------
+Ran 1 test in 5.408s
+
+FAILED (failures=1)
+GEOMETRY_BRIDGE_MUTATION_RESULT {"schema": "geometry-bridge-mutation-tests/1", "requested": ["tests.test_definition_import.DefinitionImport.test_empty_target_assigns_from_one_rather_than_keeping_a_high_source_id"], "started": ["tests.test_definition_import.DefinitionImport.test_empty_target_assigns_from_one_rather_than_keeping_a_high_source_id"], "total": 1, "failures": [{"test": "tests.test_definition_import.DefinitionImport.test_empty_target_assigns_from_one_rather_than_keeping_a_high_source_id", "detail": "Traceback (most recent call last):\n  File \"/tmp/axiom-gaps-20261209/tests/test_definition_import.py\", line 280, in test_empty_target_assigns_from_one_rather_than_keeping_a_high_source_id\n    self.assertEqual(1, preview[\"preview\"][\"map\"][\"rules\"][0][\"to\"][\"id\"])\nAssertionError: 1 != 5\n", "kind": "assertion"}], "errors": [], "skipped": [], "expected_failures": 0, "unexpected_successes": 0}

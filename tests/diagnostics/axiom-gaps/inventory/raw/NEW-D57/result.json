@@ -1,0 +1,95 @@
+{
+  "id": "NEW-D57",
+  "clauses": [
+    "D57"
+  ],
+  "source": "geometry-web/feature-attachments.js",
+  "old": "// Empty, incorrect, inactive and whitespace-bearing fields are intentional.",
+  "new": "for (const field of Object.keys(value.rawForm)) value.rawForm[field] = value.rawForm[field].trim();\n    // Empty, incorrect, inactive and whitespace-bearing fields are intentional.",
+  "tests": [
+    "tests/integration/axiom_gaps_drafts.cjs"
+  ],
+  "scope": "保存未提交表單須逐字保留空白與不完整原字串",
+  "runtime": "node",
+  "pattern": "GAP_D57",
+  "source_sha256": "6ffa64e69656abb37e52c731924164e44f1defc0203c4bada86c8479c600fc78",
+  "source_line": 277,
+  "baseline": {
+    "command": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "--test-reporter=/tmp/axiom-existing-1kq6wqrr/audit-helper/node_reporter.mjs",
+      "--test-reporter-destination=stdout",
+      "--test-reporter-destination=/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/NEW-D57/baseline.receipt.jsonl",
+      "--test-name-pattern=GAP_D57",
+      "tests/integration/axiom_gaps_drafts.cjs"
+    ],
+    "exit": 0,
+    "status": "green",
+    "failures": [],
+    "stdout_sha256": "f94f64403dd769b0db6a749835f48574fb47ab0d1e5cd69a878255ad83c1b8e5",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "mutant_sha256": "321ac417e7675caf7f6b7b529870a824be9595e390c21ffd1ea95eacbb7f35db",
+  "mutant": {
+    "command": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "--test-reporter=/tmp/axiom-existing-1kq6wqrr/audit-helper/node_reporter.mjs",
+      "--test-reporter-destination=stdout",
+      "--test-reporter-destination=/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/NEW-D57/mutant.receipt.jsonl",
+      "--test-name-pattern=GAP_D57",
+      "tests/integration/axiom_gaps_drafts.cjs"
+    ],
+    "exit": 1,
+    "status": "red",
+    "failures": [
+      {
+        "type": "test:fail",
+        "name": "GAP_D57 each grid draft retains its own raw strings regardless of draft order",
+        "file": "/tmp/axiom-existing-1kq6wqrr/tests/integration/axiom_gaps_drafts.cjs",
+        "line": 38,
+        "error": {
+          "name": "Error",
+          "code": "ERR_TEST_FAILURE",
+          "message": "D57 string fields belong to this draft ID and stay verbatim\n+ actual - expected\n\n  [\n+   '乙',\n+   '001830',\n+   ''\n-   ' 乙 ',\n-   ' 001830 ',\n-   '   '\n  ]\n",
+          "stack": "Error [ERR_TEST_FAILURE]: D57 string fields belong to this draft ID and stay verbatim\n+ actual - expected\n\n  [\n+   '乙',\n+   '001830',\n+   ''\n-   ' 乙 ',\n-   ' 001830 ',\n-   '   '\n  ]\n",
+          "cause": {
+            "name": "AssertionError",
+            "code": "ERR_ASSERTION",
+            "message": "D57 string fields belong to this draft ID and stay verbatim\n+ actual - expected\n\n  [\n+   '乙',\n+   '001830',\n+   ''\n-   ' 乙 ',\n-   ' 001830 ',\n-   '   '\n  ]\n",
+            "operator": "deepStrictEqual",
+            "stack": "AssertionError [ERR_ASSERTION]: D57 string fields belong to this draft ID and stay verbatim\n+ actual - expected\n\n  [\n+   '乙',\n+   '001830',\n+   ''\n-   ' 乙 ',\n-   ' 001830 ',\n-   '   '\n  ]\n\n    at TestContext.<anonymous> (/tmp/axiom-existing-1kq6wqrr/tests/integration/axiom_gaps_drafts.cjs:46:10)\n    at async Test.run (node:internal/test_runner/test:1409:7)\n    at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)",
+            "cause": null
+          }
+        }
+      }
+    ],
+    "stdout_sha256": "60dd3a1c896ea2f132921819b488190eaf9409589f3131963387fa5b78ce2101",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "restored": {
+    "command": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "--test-reporter=/tmp/axiom-existing-1kq6wqrr/audit-helper/node_reporter.mjs",
+      "--test-reporter-destination=stdout",
+      "--test-reporter-destination=/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/NEW-D57/restored.receipt.jsonl",
+      "--test-name-pattern=GAP_D57",
+      "tests/integration/axiom_gaps_drafts.cjs"
+    ],
+    "exit": 0,
+    "status": "green",
+    "failures": [],
+    "stdout_sha256": "0775878b4fd9813c60b668c45e15a9a10cde78e33455366ea1e6f0a5b5dca0b1",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "verdict": "killed",
+  "measured_test_sha256": {
+    "tests/integration/axiom_gaps_drafts.cjs": "a711ad2a4a017411def4163527f58b9727384058b9a36ab007cf1edcc1a0cd90"
+  },
+  "measurement_completed_at_head": "ea3910fe162ea7305a68d7d2a7968860164c8115"
+}

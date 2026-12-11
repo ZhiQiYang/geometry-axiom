@@ -1,0 +1,44 @@
+{
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+    "-B",
+    "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+    "bridge",
+    "/tmp/axiom-scoped-native-94pcbc3c/mutant-bridge",
+    "f2ce35a20e0a5ff77c2eab85f918b47e3105b83b140015da4dba1081ad9f6a26",
+    "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/persistence/final-audit/run/FINAL_D58/selection.json"
+  ],
+  "cwd": "/tmp/axiom-gaps-20261209",
+  "exit_code": 1,
+  "seconds": 5.552966446000028,
+  "error": null,
+  "stdout": "mutant.stdout",
+  "stderr": "mutant.stderr",
+  "stdout_sha256": "ba0eac776b20b9fa5218b2d8c2d53d19eb254b389e80934ac4b2dbf7609a746a",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "result": {
+    "schema": "geometry-bridge-mutation-tests/1",
+    "requested": [
+      "tests.test_assembly_bay_repeat.BayRepeat.test_br01_exact_rectangle_native_preview_and_confirm"
+    ],
+    "started": [
+      "tests.test_assembly_bay_repeat.BayRepeat.test_br01_exact_rectangle_native_preview_and_confirm"
+    ],
+    "total": 1,
+    "failures": [
+      {
+        "test": "tests.test_assembly_bay_repeat.BayRepeat.test_br01_exact_rectangle_native_preview_and_confirm",
+        "detail": "Traceback (most recent call last):\n  File \"/tmp/axiom-gaps-20261209/tests/test_assembly_bay_repeat.py\", line 296, in test_br01_exact_rectangle_native_preview_and_confirm\n    self.assertEqual(self.rectangle_expected(), got, killer(\"br01:all-bays\", got))\nAssertionError: {('pr[79 chars]101, 10, 20): 973, ('secondary', 101, 20, 30):[66 chars] 973} != {('pr[79 chars]101, 20, 30): 973, ('secondary', 202, 20, 30): 973}\n  {('primary', 10): 2960,\n   ('primary', 20): 2960,\n   ('primary', 30): 2960,\n-  ('secondary', 101, 10, 20): 973,\n   ('secondary', 101, 20, 30): 973,\n-  ('secondary', 202, 10, 20): 973,\n   ('secondary', 202, 20, 30): 973} : KILLER[br01:all-bays] {('primary', 10): 2960, ('primary', 20): 2960, ('primary', 30): 2960, ('secondary', 101, 20, 30): 973, ('secondary', 202, 20, 30): 973}\n",
+        "kind": "assertion"
+      }
+    ],
+    "errors": [],
+    "skipped": [],
+    "expected_failures": 0,
+    "unexpected_successes": 0
+  },
+  "verdict": "killed",
+  "failed": [
+    "tests.test_assembly_bay_repeat.BayRepeat.test_br01_exact_rectangle_native_preview_and_confirm"
+  ]
+}

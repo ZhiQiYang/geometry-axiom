@@ -1,0 +1,15 @@
+test_D21_unknown_explicit_shell_purpose_is_invalid (tests.integration.axiom_gaps_core_modeling.AxiomGapsCoreModeling.test_D21_unknown_explicit_shell_purpose_is_invalid) ... FAIL
+
+======================================================================
+FAIL: test_D21_unknown_explicit_shell_purpose_is_invalid (tests.integration.axiom_gaps_core_modeling.AxiomGapsCoreModeling.test_D21_unknown_explicit_shell_purpose_is_invalid)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/axiom-gaps-20261209/tests/integration/axiom_gaps_core_modeling.py", line 26, in test_D21_unknown_explicit_shell_purpose_is_invalid
+    with self.assertRaises(ModelError) as error:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ModelError not raised
+
+----------------------------------------------------------------------
+Ran 1 test in 0.294s
+
+FAILED (failures=1)

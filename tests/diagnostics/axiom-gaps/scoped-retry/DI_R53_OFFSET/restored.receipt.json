@@ -1,0 +1,36 @@
+{
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "-B",
+    "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+    "bridge",
+    "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-aqlsmdxk/baseline-bridge",
+    "0bae2e32ee6dc4a83053b3cc097a8f7e2b37948655fae93ad7bbee8bd72deae7",
+    "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped-retry/DI_R53_OFFSET/selection.json"
+  ],
+  "cwd": "/tmp/axiom-gaps-20261209",
+  "exit_code": 0,
+  "seconds": 0.4131950989994948,
+  "error": null,
+  "stdout": "restored.stdout",
+  "stderr": "restored.stderr",
+  "stdout_sha256": "f602c45c5f5f86b576382ab9920ccf7516b81259b46495d4c1f3678499e1215a",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "result": {
+    "schema": "geometry-bridge-mutation-tests/1",
+    "requested": [
+      "tests.test_definition_import.DefinitionImport.test_two_versions_share_one_new_rule_id"
+    ],
+    "started": [
+      "tests.test_definition_import.DefinitionImport.test_two_versions_share_one_new_rule_id"
+    ],
+    "total": 1,
+    "failures": [],
+    "errors": [],
+    "skipped": [],
+    "expected_failures": 0,
+    "unexpected_successes": 0
+  },
+  "verdict": "survived",
+  "failed": []
+}

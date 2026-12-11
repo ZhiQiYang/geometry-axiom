@@ -1,0 +1,208 @@
+TAP version 13
+# Subtest: 沒有 module 時載入後 GeometryFeatureAttachments 有定義
+ok 1 - 沒有 module 時載入後 GeometryFeatureAttachments 有定義
+  ---
+  duration_ms: 14.354888
+  type: 'test'
+  ...
+# Subtest: M10 writer selects legacy only for one healthy draft, collection for orphans or lost
+ok 2 - M10 writer selects legacy only for one healthy draft, collection for orphans or lost
+  ---
+  duration_ms: 7.313123
+  type: 'test'
+  ...
+# Subtest: M02 two raw drafts survive real ZIP with collection capability and canonical identity order
+ok 3 - M02 two raw drafts survive real ZIP with collection capability and canonical identity order
+  ---
+  duration_ms: 95.049283
+  type: 'test'
+  ...
+# Subtest: M07 non-orphan target uniqueness rejects the entire collection; orphans do not reserve targets
+ok 4 - M07 non-orphan target uniqueness rejects the entire collection; orphans do not reserve targets
+  ---
+  duration_ms: 3.686041
+  type: 'test'
+  ...
+# Subtest: M08 sixteen drafts accepted; seventeenth rejected without truncation
+ok 5 - M08 sixteen drafts accepted; seventeenth rejected without truncation
+  ---
+  duration_ms: 6.876567
+  type: 'test'
+  ...
+# Subtest: M09 drafts are never valid input references
+ok 6 - M09 drafts are never valid input references
+  ---
+  duration_ms: 0.726512
+  type: 'test'
+  ...
+# Subtest: M10/M14b single orphan or lost collection preserves flags through ZIP reopen
+ok 7 - M10/M14b single orphan or lost collection preserves flags through ZIP reopen
+  ---
+  duration_ms: 93.753074
+  type: 'test'
+  ...
+# Subtest: M11 strict schema, orphan membership, lost placement and flag values reject
+ok 8 - M11 strict schema, orphan membership, lost placement and flag values reject
+  ---
+  duration_ms: 2.635572
+  type: 'test'
+  ...
+# Subtest: M11 downgrade and capability stripping fail on real archive bytes
+ok 9 - M11 downgrade and capability stripping fail on real archive bytes
+  ---
+  duration_ms: 74.843681
+  type: 'test'
+  ...
+# Subtest: P064 save normalizes a shrunken healthy singleton but never orphan or lost
+ok 10 - P064 save normalizes a shrunken healthy singleton but never orphan or lost
+  ---
+  duration_ms: 3156.582322
+  type: 'test'
+  ...
+# Subtest: P064 normal collection retains only a valid oversized single envelope
+ok 11 - P064 normal collection retains only a valid oversized single envelope
+  ---
+  duration_ms: 44.894471
+  type: 'test'
+  ...
+# Subtest: B1 previous collection writer ZIP retains a full-size orphan draft on cold read and re-save
+ok 12 - B1 previous collection writer ZIP retains a full-size orphan draft on cold read and re-save
+  ---
+  duration_ms: 654.265156
+  type: 'test'
+  ...
+# Subtest: B1 legacy near-limit ZIP reads and re-saves without reserving new admission bytes
+ok 13 - B1 legacy near-limit ZIP reads and re-saves without reserving new admission bytes
+  ---
+  duration_ms: 543.815764
+  type: 'test'
+  ...
+# Subtest: B1 marking allowance covers only exact lost and orphan growth, never new raw payload
+ok 14 - B1 marking allowance covers only exact lost and orphan growth, never new raw payload
+  ---
+  duration_ms: 612.605658
+  type: 'test'
+  ...
+# Subtest: B1 existing collection keeps its own byte ceiling after orphan annotation and real ZIP save
+ok 15 - B1 existing collection keeps its own byte ceiling after orphan annotation and real ZIP save
+  ---
+  duration_ms: 7061.813316
+  type: 'test'
+  ...
+# Subtest: B1 collection projection keeps declared shape when the old single envelope is one byte too large
+ok 16 - B1 collection projection keeps declared shape when the old single envelope is one byte too large
+  ---
+  duration_ms: 1069.350409
+  type: 'test'
+  ...
+# Subtest: B1 normalization cannot turn unrelated metadata into marking credit
+ok 17 - B1 normalization cannot turn unrelated metadata into marking credit
+  ---
+  duration_ms: 529.860494
+  type: 'test'
+  ...
+# Subtest: B1 collection record marking credit never admits one extra payload byte
+ok 18 - B1 collection record marking credit never admits one extra payload byte
+  ---
+  duration_ms: 128.805418
+  type: 'test'
+  ...
+# Subtest: B1 complete legacy manifest admits exact marking and format growth but rejects one real byte
+ok 19 - B1 complete legacy manifest admits exact marking and format growth but rejects one real byte
+  ---
+  duration_ms: 1702.389261
+  type: 'test'
+  ...
+# Subtest: M2 healthy singleton collection never subtracts lifecycle capacity
+ok 20 - M2 healthy singleton collection never subtracts lifecycle capacity
+  ---
+  duration_ms: 0.940655
+  type: 'test'
+  ...
+# Subtest: M2 individual draft reserves every automatic lost flag before admission
+ok 21 - M2 individual draft reserves every automatic lost flag before admission
+  ---
+  duration_ms: 1.983556
+  type: 'test'
+  ...
+# Subtest: M2 collection value reserves all lost flags and orphan identifiers
+ok 22 - M2 collection value reserves all lost flags and orphan identifiers
+  ---
+  duration_ms: 26.476208
+  type: 'test'
+  ...
+# Subtest: M2 collection record reserves automatic marking within its own byte limit
+ok 23 - M2 collection record reserves automatic marking within its own byte limit
+  ---
+  duration_ms: 70.237702
+  type: 'test'
+  ...
+# Subtest: M2 exact individual reserve admits a singleton and its marked collection promotion
+ok 24 - M2 exact individual reserve admits a singleton and its marked collection promotion
+  ---
+  duration_ms: 21.054629
+  type: 'test'
+  ...
+# Subtest: M2 complete manifest reserves grid promotion before native deletion or import
+ok 25 - M2 complete manifest reserves grid promotion before native deletion or import
+  ---
+  duration_ms: 196.087392
+  type: 'test'
+  ...
+# Subtest: raw source rule draft survives real ZIP with exact invalid unblurred signed strings and editor-only format13
+ok 26 - raw source rule draft survives real ZIP with exact invalid unblurred signed strings and editor-only format13
+  ---
+  duration_ms: 66.371637
+  type: 'test'
+  ...
+# Subtest: rule-aware source identity changes on rule-only changes or highwater while legacy pin representation remains available
+ok 27 - rule-aware source identity changes on rule-only changes or highwater while legacy pin representation remains available
+  ---
+  duration_ms: 0.596757
+  type: 'test'
+  ...
+# Subtest: legacy raw /1 preserves its exact schema and /10 format instead of receiving invented rule baselines
+ok 28 - legacy raw /1 preserves its exact schema and /10 format instead of receiving invented rule baselines
+  ---
+  duration_ms: 55.440885
+  type: 'test'
+  ...
+# Subtest: rule raw values including future selector, blanks and whitespace stay raw until native validation
+ok 29 - rule raw values including future selector, blanks and whitespace stay raw until native validation
+  ---
+  duration_ms: 6.956668
+  type: 'test'
+  ...
+# Subtest: strict raw rule shapes reject key reservation, foreign targets, nonstrings, excessive fields and unknown schema
+ok 30 - strict raw rule shapes reject key reservation, foreign targets, nonstrings, excessive fields and unknown schema
+  ---
+  duration_ms: 8.503982
+  type: 'test'
+  ...
+# Subtest: raw rule capacity, hostile accessors and duplicate active editor records fail before archive admission
+ok 31 - raw rule capacity, hostile accessors and duplicate active editor records fail before archive admission
+  ---
+  duration_ms: 28.637176
+  type: 'test'
+  ...
+# Subtest: format and required-capability guards refuse every downgrade, false declaration and missing envelope
+ok 32 - format and required-capability guards refuse every downgrade, false declaration and missing envelope
+  ---
+  duration_ms: 134.292801
+  type: 'test'
+  ...
+# Subtest: native rules, raw editor and evidence-only PDF coexist without candidate copies or lost sources
+ok 33 - native rules, raw editor and evidence-only PDF coexist without candidate copies or lost sources
+  ---
+  duration_ms: 48.312261
+  type: 'test'
+  ...
+1..33
+# tests 33
+# suites 0
+# pass 33
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 16125.489571

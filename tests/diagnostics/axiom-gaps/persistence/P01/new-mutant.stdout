@@ -1,0 +1,26 @@
+MUTATION_LOADED P01 geometry-templates/woodworking/cutting.js bbab6ad6e031dc4c87294a1036daad7742dbede27df0a21668cf5ebd4044a559
+✖ GAP_P01 D47: a third section dimension cannot enter saved cutting settings (16.609253ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 123.262066
+
+✖ failing tests:
+
+test at tests/integration/axiom_gaps_persistence.cjs:31:1
+✖ GAP_P01 D47: a third section dimension cannot enter saved cutting settings (16.609253ms)
+  AssertionError [ERR_ASSERTION]: Missing expected rejection: D47 requires exactly the rectangular pair (A,B)
+      at async TestContext.<anonymous> (/tmp/axiom-gaps-20261209/tests/integration/axiom_gaps_persistence.cjs:34:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: /STOCK_INVALID/,
+    operator: 'rejects',
+    diff: 'simple'
+  }

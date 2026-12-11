@@ -1,0 +1,143 @@
+MUTATION_LOADED E06 geometry-web/framing-recipes.js 83e196bdc490b003aa31f8018c4a8a1d043d7dca294d2b2d245aa0d36ffd4c17
+✖ W7_H01 explicit immutable v7 is available and old recipe bytes stay unchanged (30.674608ms)
+✔ W7_H02 sources require an explicit beam choice, including explicit no-beam (13.515986ms)
+✔ W7_H03 exact typed source reaches native with its fixed version and no inferred depth (2.952087ms)
+✔ W7_H04 native beam metadata is validated before selection (1.008716ms)
+✔ W7_H05 a candidate with changed obstacle identity is cancelled before confirmation (0.960303ms)
+✔ W7_H06 clear restore never requests generation or carries beam selection (12.932189ms)
+✔ W7_H07 native refusal releases the normal lease and preserves the saved recipe (0.810909ms)
+✔ W7_H08 source revision changes prevent a previously valid candidate from confirming (0.961816ms)
+✔ W7_H09 contradictory native layer metadata is cancelled before confirmation (6.007891ms)
+✔ W7_H10 dispatch is an explicit (id, version) table: unknown pairs are refused by name with zero requests and zero writes (7.687216ms)
+✔ W7_H11 a bare legacy version keeps naming its shipped template when another id reuses the number (0.367853ms)
+MUTATION_LOADED E06 geometry-web/framing-recipes.js 83e196bdc490b003aa31f8018c4a8a1d043d7dca294d2b2d245aa0d36ffd4c17
+✔ FT_H01 recipe owner is registered as project-only capability (19.468374ms)
+✔ FT_H02 recipe rejects output caches and runtime or identity claims (1.571733ms)
+✖ FT_H03 known policy mismatch rejects; unknown generator is preserved readonly (5.607479ms)
+✔ FT_H04 bounded collection, unique ids, literal defaults and slots reject invalid values (10.111959ms)
+✔ FT_H05 actual ZIP roundtrip preserves recipe plus World, without output lists (66.665889ms)
+✖ FT_H06 malformed or unsupported archive rejects before host replacement (30.246605ms)
+✔ FT_H07 archive keeps an unknown generator exactly, without upgrading it (21.970665ms)
+✔ FT_H08 recipe edits are one local history and leave native World untouched (16.653102ms)
+✔ FT_H18 length is a declared field, square or swapped dimensions keep chosen axis (12.30787ms)
+✔ R03_BROWSER_SCOPE is explicit partial and cannot pretend to be full or mixed (6.59261ms)
+✔ R03_BROWSER_DISPATCH executes the actual guarded statement once only in its owner (4.255938ms)
+✔ R03_BROWSER_EXTENSION preserves every prior count and boundary in synthetic fixtures (3379.867056ms)
+✔ R03_BROWSER_EXTENSION rejects missing golden, count drift, omitted or duplicate owner and wrong order (11342.811932ms)
+✔ R03A_SCOPE keeps the fixed-jig slice explicit, partial and separate from v1 (1.730084ms)
+✔ R03A_DISPATCH executes the real statement only in full, shard two or its own partial path (6.304179ms)
+✔ R03A_ADDITIVE_GOLDEN preserves old raw bytes and rejects missing, moved or altered evidence (1300.190246ms)
+✔ R03A_GOLDEN accepts only one complete zero-failure CDP result matching actual observations (1.280027ms)
+MUTATION_LOADED E06 geometry-web/framing-recipes.js 83e196bdc490b003aa31f8018c4a8a1d043d7dca294d2b2d245aa0d36ffd4c17
+✔ FT_H09 save recipe separately; preview never writes World or history (45.33159ms)
+✔ FT_H10_CANCEL_NO_WRITE cancel uses exact candidate owner and writes nothing (17.211241ms)
+✔ FT_H11_COLD_OPEN_NO_SEARCH actual ZIP restore keeps intent and ordinary World without generation (49.033534ms)
+✔ FT_H12 current source and material semantics require explicit selection each generation (11.232975ms)
+✔ FT_H13 context or revision changes invalidate a candidate before confirm (13.283828ms)
+✔ FT_H14 policy conflict is explicit and cannot confirm or write (4.486764ms)
+✔ FT_H15 unavailable recipe stays readable and cannot silently change generator (17.692814ms)
+✔ FT_H16 late preview after source revision change cancels its exact native token (12.361641ms)
+✔ FT_H17 uncertain confirmation is never resent and only matching receipt settles it (9.086789ms)
+✔ FT_H19 panel and X are explicit live sources, not hidden literals or automatic versions (28.350164ms)
+✔ FT_H20 missing definition chain, changed source or incomplete support cannot be confirmed (42.512953ms)
+✔ FT_H21 unknown preview settles only its receipt and cancels exact owner without retry (5.185695ms)
+✔ R03A_H01 v2 is explicit and v1 policy, schema and default creation retain their identity (0.551179ms)
+✖ R03A_H02 both known versions reject wrong fingerprints; unknown versions remain readonly without upgrade (0.82492ms)
+✔ R03A_H03 source read and generation bind the explicitly selected immutable version (11.976763ms)
+✔ R03A_H04 v1 or unknown read metadata cannot supply a v2 candidate (32.322715ms)
+✔ R03A_H05 wrong preview template is cancelled and never becomes confirmable (75.906128ms)
+✔ R03A_H06 rejected generation cannot write World, attachment or history (18.801692ms)
+✔ R03A_H07 cancellation and confirmation use their exact preview token without a second search (4.675918ms)
+✔ R03A_HOST_COLD_OPEN_NO_SEARCH v2 real ZIP and restoration do not read, preview or silently migrate (11.021998ms)
+✖ R03A_H09 archive rejects output caches and known v2 fingerprint mismatch before replacing the project (7.295456ms)
+✔ R03A_H10 selecting a v1 recipe under a v2 source read cannot silently change either version (7.262837ms)
+ℹ tests 50
+ℹ suites 0
+ℹ pass 45
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 16283.261039
+
+✖ failing tests:
+
+test at tests/test_framing_beam_session.js:21:1
+✖ W7_H01 explicit immutable v7 is available and old recipe bytes stay unchanged (30.674608ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception.
+      at TestContext.<anonymous> (/tmp/axiom-gaps-20261209/tests/test_framing_beam_session.js:26:54)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: /FT_RECIPE_POLICY/,
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at tests/test_framing_recipe_project_store.js:23:1
+✖ FT_H03 known policy mismatch rejects; unknown generator is preserved readonly (5.607479ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception.
+      at TestContext.<anonymous> (/tmp/axiom-gaps-20261209/tests/test_framing_recipe_project_store.js:24:84)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: /FT_RECIPE_POLICY/,
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at tests/test_framing_recipe_project_store.js:41:1
+✖ FT_H06 malformed or unsupported archive rejects before host replacement (30.246605ms)
+  AssertionError [ERR_ASSERTION]: Missing expected rejection.
+      at async TestContext.<anonymous> (/tmp/axiom-gaps-20261209/tests/test_framing_recipe_project_store.js:44:154)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: undefined,
+    operator: 'rejects',
+    diff: 'simple'
+  }
+
+test at tests/test_framing_template_session.js:105:1
+✖ R03A_H02 both known versions reject wrong fingerprints; unknown versions remain readonly without upgrade (0.82492ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception.
+      at TestContext.<anonymous> (/tmp/axiom-gaps-20261209/tests/test_framing_template_session.js:107:152)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: /FT_RECIPE_POLICY/,
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at tests/test_framing_template_session.js:138:1
+✖ R03A_H09 archive rejects output caches and known v2 fingerprint mismatch before replacing the project (7.295456ms)
+  AssertionError [ERR_ASSERTION]: Missing expected rejection.
+      at async TestContext.<anonymous> (/tmp/axiom-gaps-20261209/tests/test_framing_template_session.js:140:361)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: /FT_RECIPE_(POLICY|FIELDS)/,
+    operator: 'rejects',
+    diff: 'simple'
+  }

@@ -1,0 +1,44 @@
+{
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "-B",
+    "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+    "bridge",
+    "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-pgbkychh/mutant-bridge",
+    "ad83cd935af329968f5b1535f1c0402cc52bbc195c215145f76df59710b6e171",
+    "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped-middle/N2_R35/selection.json"
+  ],
+  "cwd": "/tmp/axiom-gaps-20261209",
+  "exit_code": 1,
+  "seconds": 5.599480103000133,
+  "error": null,
+  "stdout": "mutant.stdout",
+  "stderr": "mutant.stderr",
+  "stdout_sha256": "53f3127244ceee9234e6d9ee70f3d95ae58f7130fa06275e9d07915065a30062",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "result": {
+    "schema": "geometry-bridge-mutation-tests/1",
+    "requested": [
+      "tests.test_assembly_generation.Generation.test_preview_then_create_exact_three_native_timbers"
+    ],
+    "started": [
+      "tests.test_assembly_generation.Generation.test_preview_then_create_exact_three_native_timbers"
+    ],
+    "total": 1,
+    "failures": [
+      {
+        "test": "tests.test_assembly_generation.Generation.test_preview_then_create_exact_three_native_timbers",
+        "detail": "mpact': {'schema': 'candidate-geometry/1', 'timbers': [{'id': 90, 'before': {'surface': 1, 'centerline': 10, 'length': 4000, 'u': 0, 'v': 0, 'dir': '+u', 'side': '+n', 'A': 20, 'B': 20, 'origin': [0, 0, 2500], 'axes': [[1, 0, 0], [0, 1, 0], [0, 0, 1]]}, 'after': {'surface': 1, 'centerline': 10, 'length': 4000, 'u': 0, 'v': 0, 'dir': '+u', 'side': '+n', 'A': 20, 'B': 20, 'origin': [0, 0, 2500], 'axes': [[1, 0, 0], [0, 1, 0], [0, 0, 1]]}, 'change': 'kept', 'owner': None}, {'id': 91, 'before': {'surface': 1, 'centerline': 2990, 'length': 4000, 'u': 0, 'v': 2980, 'dir': '+u', 'side': '+n', 'A': 20, 'B': 20, 'origin': [0, 2980, 2500], 'axes': [[1, 0, 0], [0, 1, 0], [0, 0, 1]]}, 'after': {'surface': 1, 'centerline': 2990, 'length': 4000, 'u': 0, 'v': 2980, 'dir': '+u', 'side': '+n', 'A': 20, 'B': 20, 'origin': [0, 2980, 2500], 'axes': [[1, 0, 0], [0, 1, 0], [0, 0, 1]]}, 'change': 'kept', 'owner': None}, {'id': 1, 'before': None, 'after': None, 'change': 'created', 'owner': {'instance': 1, 'identity': {'memberId': 1}}}, {'id': 2, 'before': None, 'after': None, 'change': 'created', 'owner': {'instance': 1, 'identity': {'memberId': 2}}}, {'id': 3, 'before': None, 'after': None, 'change': 'created', 'owner': {'instance': 1, 'identity': {'memberId': 3}}}], 'guides': [{'id': 1, 'before': {'id': 1, 'surface': 1, 'source': 'local', 'datum': 0, 'axis': 'v', 'off': 500, 'expression': 'spec:position1', 'worldPoint': [500, 0, 2500], 'worldDirection': [0, 1, 0], 'segments': [[[500, 0], [500, 3000]]]}, 'after': {'id': 1, 'surface': 1, 'source': 'local', 'datum': 0, 'axis': 'v', 'off': 500, 'expression': 'spec:position1', 'worldPoint': [500, 0, 2500], 'worldDirection': [0, 1, 0], 'segments': [[[500, 0], [500, 3000]]]}}, {'id': 2, 'before': {'id': 2, 'surface': 1, 'source': 'local', 'datum': 0, 'axis': 'v', 'off': 2500, 'expression': 'spec:position2', 'worldPoint': [2500, 0, 2500], 'worldDirection': [0, 1, 0], 'segments': [[[2500, 0], [2500, 3000]]]}, 'after': {'id': 2, 'surface': 1, 'source': 'local', 'datum': 0, 'axis': 'v', 'off': 2500, 'expression': 'spec:position2', 'worldPoint': [2500, 0, 2500], 'worldDirection': [0, 1, 0], 'segments': [[[2500, 0], [2500, 3000]]]}}, {'id': 3, 'before': {'id': 3, 'surface': 1, 'source': 'local', 'datum': 0, 'axis': 'u', 'off': 1500, 'expression': 'spec:position3', 'worldPoint': [0, 1500, 2500], 'worldDirection': [1, 0, 0], 'segments': [[[0, 1500], [4000, 1500]]]}, 'after': {'id': 3, 'surface': 1, 'source': 'local', 'datum': 0, 'axis': 'u', 'off': 1500, 'expression': 'spec:position3', 'worldPoint': [0, 1500, 2500], 'worldDirection': [1, 0, 0], 'segments': [[[0, 1500], [4000, 1500]]]}}]}, 'bayCells': [], 'violations': [{'code': 'ASSEMBLY_INVALID', 'clause': 'I42', 'message': 'I42/V_CUT_PRIORITY: primary requires existing same-face boundary supports; secondary requires its two primary members'}, {'timber': 0, 'clause': 'I8', 'expected': 'all world invariants pass', 'actual': 'candidate rejected', 'message': 'candidate rejected'}]}}\n",
+        "kind": "assertion"
+      }
+    ],
+    "errors": [],
+    "skipped": [],
+    "expected_failures": 0,
+    "unexpected_successes": 0
+  },
+  "verdict": "killed",
+  "failed": [
+    "tests.test_assembly_generation.Generation.test_preview_then_create_exact_three_native_timbers"
+  ]
+}

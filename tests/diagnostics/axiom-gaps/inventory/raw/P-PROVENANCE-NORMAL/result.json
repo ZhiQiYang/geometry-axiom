@@ -1,0 +1,73 @@
+{
+  "id": "P-PROVENANCE-NORMAL",
+  "clauses": [
+    "R28"
+  ],
+  "source": "geometry-core/geometry_kernel/geometry.py",
+  "old": "record = replace(source, normal_sign=sign*face.source_sign)",
+  "new": "record = replace(source, normal_sign=1)",
+  "tests": [
+    "tests/test_geometry_kernel_geometry.py"
+  ],
+  "scope": "DIFFERENCE工具朝向須依結果材料，切削來源normal_sign不可固定為+1",
+  "runtime": "python",
+  "methods": [
+    "KernelGeometryTests.test_boolean_cavity_records_all_shells_and_tool_normal_sign"
+  ],
+  "source_sha256": "7a0fcb0dea449ff1d767b9a47a358ba75f83f572ec3c3200b21768625f422daa",
+  "source_line": 433,
+  "baseline": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/tmp/axiom-existing-bmz5r8n8/audit-helper/python_judge.py",
+      "tests/test_geometry_kernel_geometry.py",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/P-PROVENANCE-NORMAL/baseline.receipt.json",
+      "KernelGeometryTests.test_boolean_cavity_records_all_shells_and_tool_normal_sign"
+    ],
+    "exit": 0,
+    "status": "green",
+    "failures": [],
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "d0a58ce94fb249d65e3356ff05435f263c12d2607e290b3506a9b2c3f69416c0"
+  },
+  "mutant_sha256": "3c2cf0babdf234838c54ab285270a0f7ec6575b6ea96443e5aea969312da0b6d",
+  "mutant": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/tmp/axiom-existing-bmz5r8n8/audit-helper/python_judge.py",
+      "tests/test_geometry_kernel_geometry.py",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/P-PROVENANCE-NORMAL/mutant.receipt.json",
+      "KernelGeometryTests.test_boolean_cavity_records_all_shells_and_tool_normal_sign"
+    ],
+    "exit": 1,
+    "status": "red",
+    "failures": [
+      {
+        "name": "test_geometry_kernel_geometry.KernelGeometryTests.test_boolean_cavity_records_all_shells_and_tool_normal_sign",
+        "type": "failure",
+        "exception": "AssertionError",
+        "message": "False is not true"
+      }
+    ],
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "987ac4791fcac134789a5c4bb92ff9b4a1755c8c73835b189f136e4512a891ca"
+  },
+  "restored": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/tmp/axiom-existing-bmz5r8n8/audit-helper/python_judge.py",
+      "tests/test_geometry_kernel_geometry.py",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/P-PROVENANCE-NORMAL/restored.receipt.json",
+      "KernelGeometryTests.test_boolean_cavity_records_all_shells_and_tool_normal_sign"
+    ],
+    "exit": 0,
+    "status": "green",
+    "failures": [],
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "ea4a18983a747761420b9dc0c1bab4f44abf8a3002a2ef17b8d05e390e58caeb"
+  },
+  "verdict": "killed"
+}

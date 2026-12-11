@@ -1,0 +1,116 @@
+MUTATION_READ P09 geometry-web/source-plane.js bbd1b0b3cb8dff81a15bac18353fc72d6f80bceff6c89c1460e0de10ed4803c9
+✔ 沒有 module 時載入後 GeometryFeatureAttachments 有定義 (7.173461ms)
+MUTATION_LOADED P09 geometry-web/source-plane.js bbd1b0b3cb8dff81a15bac18353fc72d6f80bceff6c89c1460e0de10ed4803c9
+✔ source-room payload keeps one shared basis and only native boundary references (17.98161ms)
+✔ payload rejects missing source, duplicate shared basis, unknown fields and invalid membership (9.055699ms)
+✔ native final references reject missing live rooms while retaining explicit reassociation states (11.587117ms)
+✔ confirmed room pins require the full native fingerprint, and references contain no geometry (5.787457ms)
+MUTATION_LOADED P09 geometry-web/source-plane.js bbd1b0b3cb8dff81a15bac18353fc72d6f80bceff6c89c1460e0de10ed4803c9
+✔ source-rooms/1 remains unchanged and requires collection capability only (77.962911ms)
+✔ v2 true ZIP preserves original PDF once, full raw receipt, unknown record JSON and explicit nulls (72.984768ms)
+✔ v2 historical boundary IDs are archival values, never live candidate references (3.296044ms)
+✔ v2 archive membership requires exact entry keys, existing plane and unique historical tuple (4.41979ms)
+✔ archive receipts preserve old calibration and alignment while enforcing original source/page dimensions (4.420782ms)
+✔ legacy history capacity allows 10000 distinct entries and 1000 original records without expanding either limit (738.971997ms)
+✔ receipt-only archived history survives ZIP without adding historical IDs to native candidate membership (23.167521ms)
+✔ only exact canonical archive receipt geometry gains the scoped 4096-to-100000 string allowance (36.563102ms)
+✔ grid 4096-character and 128KB envelope limits remain enforced beside an archived room record (6.707159ms)
+✔ ZIP reader rejects missing history capability, schema mismatch, asset paths, duplicate members and lost PDF bytes (39.604099ms)
+✔ basis edits, boundary retirement and unlink retain archival history through owner local undo/redo (12.554035ms)
+✔ candidate fingerprint arrays reject for both live-room and unrelated candidate IDs (4.177328ms)
+✔ attachment schema and historical geometry getters are rejected without executing caller code (0.922207ms)
+MUTATION_LOADED P09 geometry-web/source-plane.js bbd1b0b3cb8dff81a15bac18353fc72d6f80bceff6c89c1460e0de10ed4803c9
+✔ known native confirmation rejection can be cancelled and a fresh room can begin (23.876881ms)
+✔ known metadata rejection rolls back native work and leaves a cancellable draft (6.258572ms)
+✔ a lost rollback reply retains the owner lease until receipt recovery settles the group (8.460786ms)
+✔ a known rollback rejection retains an open native group and exposes receipt recovery (7.885212ms)
+✔ a known cancellation rejection retains the candidate lease and exposes recovery without inventing a receipt (6.421729ms)
+✔ receipt recovery clears draft candidate and redraw while lease ownership still blocks other operations (1.988759ms)
+✔ configure rejects each missing owner callback before replacing the integration adapter (1.158248ms)
+✔ shared rendering and native identity use configured callbacks without private context or history access (2.164947ms)
+MUTATION_LOADED P09 geometry-web/source-plane.js bbd1b0b3cb8dff81a15bac18353fc72d6f80bceff6c89c1460e0de10ed4803c9
+✔ sha256 matches the empty string and abc (4.390146ms)
+✔ 撤掉實作：過期列不得接受 (1.954237ms)
+✔ 未接受的列不配房間編號，接受後才保留 (4.786887ms)
+✔ 真 UI 的候選列可以暫停，序號從 1 起且不保存執行期狀態 (1.210168ms)
+✔ 拒收超長原字、斜邊與多餘欄位 (4.132104ms)
+✔ 附件可以往返，而且不是場景能力 (71.649186ms)
+✔ 首房交易建立新邊界，不把目前描繪用面收進房間 (6.084528ms)
+MUTATION_LOADED P09 geometry-web/source-plane.js bbd1b0b3cb8dff81a15bac18353fc72d6f80bceff6c89c1460e0de10ed4803c9
+✔ confirmed association receipt never substitutes for an unread native fingerprint (19.072997ms)
+✔ live D3 with no runtime incarnation is unknown, then its native report proves existence (4.970307ms)
+✔ only an authoritative complete objects response proves a missing D3 (5.342271ms)
+✔ confirmed stale receipt remains unavailable after a definition change and a failed reread (5.430635ms)
+✔ cold restored draft is pending, then fresh without changing its saved anchor or rows (9.740228ms)
+✔ failed restore read stays blocked and recovers after a later successful native read (6.020921ms)
+✔ stable canvas-pos does not discard an in-flight native read, trace=false (2.197436ms)
+✔ stable canvas-pos does not discard an in-flight native read, trace=true (2.176054ms)
+✔ confirmed preview of another D3 preserves this native pin, trace=false (8.729944ms)
+✔ confirmed preview of another D3 preserves this native pin, trace=true (2.652377ms)
+✔ history-abort preserves reports obtained before the group, trace=false (2.128652ms)
+✔ history-abort preserves reports obtained before the group, trace=true (5.107745ms)
+✔ definition-changing command overlapping a read discards that report (13.388267ms)
+✔ native report cannot cross a service session (10.251344ms)
+✔ native read completing in a replacement project cannot populate its current pin (7.10025ms)
+✔ unrelated drag temporarily blocks live candidates, then recovers from unchanged native geometry (23.634132ms)
+✔ changed native geometry stays domain-stale and preserves the persistent anchor (7.718398ms)
+✔ an owner rejection before native delivery preserves authority and does not send (1.719801ms)
+✔ local history short circuit does not masquerade as native delivery (2.694741ms)
+✔ unknown delivery clears authority but a subsequent authoritative read can recover (1.560359ms)
+✔ definition change in flight makes a previously cached fingerprint unavailable (5.444687ms)
+✔ malformed objects response cannot prove absence (1.296899ms)
+✔ revision changing during pending restore cannot be silently adopted by that read (19.954074ms)
+✔ idle revalidation cannot adopt a new revision for an already-started select action (2.325271ms)
+✔ idle revalidation cannot adopt a new revision for an already-started park action (1.950221ms)
+✔ unchanged owner can select an idle candidate through the real room controller (5.794527ms)
+✔ unchanged owner can park idle candidates as one metadata write (9.363106ms)
+✔ targeted confirm preserves authoritative absence of an unrelated room but not a new D3 (2.164326ms)
+✔ an older failed owner check cannot clear a newer authoritative read (12.406406ms)
+MUTATION_LOADED P09 geometry-web/source-plane.js bbd1b0b3cb8dff81a15bac18353fc72d6f80bceff6c89c1460e0de10ed4803c9
+{"case":"R358-02","count":0,"writes":[],"notices":[]}
+{"case":"R358-02","count":1,"writes":[],"notices":[]}
+{"case":"R358-02-discard","writes":[],"notices":["房間候選工作屬於先前的專案或復原前的狀態；未變更目前專案的草稿。"]}
+{"case":"R358-02-undo","sameProject":"same-project","restoredDraft":null}
+{"case":"R358-03","count":0,"confirms":1,"protocol":["discard","analyze","discard"],"collects":1,"savedAfterSync":null}
+{"case":"R358-03","count":1,"confirms":1,"protocol":["discard","analyze","write"],"collects":1,"savedAfterSync":{"kind":"page","boundaryId":2,"pageId":"page-2","pagePin":"220a994758ac02fdeedad5c49b98b06ff3d424e9893e43534fd7b29f838f8844"}}
+{"case":"R358-03-cancel","confirms":1,"collects":0,"writes":0}
+{"case":"R358-04","present":true,"actual":"2aa52b58d20dd297f28d9ccbfa13c26141d651c4d61aa75f4dd08489ab55700a","expected":"2aa52b58d20dd297f28d9ccbfa13c26141d651c4d61aa75f4dd08489ab55700a","nativeResponse":{"ok":true,"id":1,"geometryFingerprint":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb","loops":[{"verts":[[0,0],[1000,0],[1000,1000],[0,1000]]}]},"nativeCallsDuringCapture":[],"associationPin":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}
+{"case":"R358-04","present":false,"actual":"7ac93596703e66c2cbf3af09eb81ab3faa4f3fbd01f13ec653a82b048dddca89","expected":"7ac93596703e66c2cbf3af09eb81ab3faa4f3fbd01f13ec653a82b048dddca89","nativeResponse":{"ok":false,"error":"BOUNDARY_NOT_FOUND"},"nativeCallsDuringCapture":[],"associationPin":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}
+{"case":"R358-08","originalPin":"49018766fe490fc5f9ce08062598362ecb1147a46735623e402f4c38da990845","writtenPin":"49018766fe490fc5f9ce08062598362ecb1147a46735623e402f4c38da990845","reopenedStale":true,"writes":1}
+{"case":"R358-08-collection","original":{"kind":"collection","collectionId":"collection-a","planeId":"plane-a","planePin":"9620db96f5a95d7471676f36ef5f160cf449ab14e37f038e345e19c729e0c9d4","roomsPin":"4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"},"written":{"kind":"collection","collectionId":"collection-a","planeId":"plane-a","planePin":"9620db96f5a95d7471676f36ef5f160cf449ab14e37f038e345e19c729e0c9d4","roomsPin":"4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"},"reopenedStale":true}
+✔ R358-02 project switch cannot delete target draft (13.131407ms)
+✔ R358-02 project switch cannot overwrite target draft (5.768037ms)
+✔ R358-02 stale discard cannot delete the new project draft (3.01679ms)
+✔ R358-02 old frame cannot resurrect a draft removed by local undo (2.284078ms)
+✔ R358-03 cross-anchor analysis explicitly discards saved draft before collecting 0 rows (5.430074ms)
+✔ R358-03 cross-anchor analysis explicitly discards saved draft before collecting 1 rows (1.420807ms)
+✔ R358-03 refusing cross-anchor discard leaves saved draft and analysis untouched (5.261098ms)
+✔ R358-04 roomsPin uses current native geometry (2.538514ms)
+✔ R358-04 roomsPin uses null for a missing D3 (6.032508ms)
+✔ R358-08 saving stale same-project draft preserves original anchor across reopen (6.614783ms)
+✔ R358-08 stale collection draft cannot silently adopt a changed plane (7.039598ms)
+✔ control: fresh same-project pending draft sync retains its rows and anchor (2.178258ms)
+✔ R358-02 control: unchanged owner continues after native preflight (21.934452ms)
+✔ R358-02 native preflight cannot rebind a stale start after project (8.043562ms)
+✔ R358-02 native preflight cannot rebind a stale start after undo (3.192176ms)
+✔ R358-02 native preflight cannot resume a detached inspector (1.306373ms)
+✔ R358-03 stale start never offers or executes B discard, confirm=true (4.94004ms)
+✔ R358-03 stale start never offers or executes B discard, confirm=false (4.612793ms)
+✔ R358-03 control: own discard may redraw inspector before valid analysis (1.317501ms)
+MUTATION_LOADED P09 geometry-web/source-plane.js bbd1b0b3cb8dff81a15bac18353fc72d6f80bceff6c89c1460e0de10ed4803c9
+✔ P-054 shared /17 accepts each registered feature alone and both without discarding attachments (151.904417ms)
+✔ P-054 unsupported other-owner capability and stripped capability reject whole /17 archive (37.31278ms)
+✔ P-054 nested scenario leaves retain each /17 family and reject stripped root capability (83.547786ms)
+MUTATION_LOADED P09 geometry-web/source-plane.js bbd1b0b3cb8dff81a15bac18353fc72d6f80bceff6c89c1460e0de10ed4803c9
+✔ legacy room views use existing defaults and finite upgrade preserves original attachment (14.240169ms)
+✔ closed room display rejects unknown fields, invalid crop/types and future schemas without rewriting input (101.293398ms)
+✔ true portable ZIP retains per-room views, original history and exactly one original PDF; reader capability is required (86.79731ms)
+✔ shared basis change and same-ID retirement preserve separate view data and historical evidence (2.899272ms)
+ℹ tests 88
+ℹ suites 0
+ℹ pass 88
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1321.312546

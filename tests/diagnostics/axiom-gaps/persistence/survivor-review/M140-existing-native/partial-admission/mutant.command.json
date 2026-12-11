@@ -1,0 +1,31 @@
+{
+  "test": "tests.test_geo318_reading_a_native.ReadingANative.test_eleven_actual_source_controls_fail_named_assertions_then_restore",
+  "command": [
+    "/tmp/geometry-tests/geo261-n1a-u65m01t2/geo318-mutant-partial-admission",
+    "eligibility"
+  ],
+  "cwd": "/tmp/axiom-gaps-20261209",
+  "case": "eligibility",
+  "phase": "mutant",
+  "control": "partial-admission",
+  "expected_assertion": "positive-contact-without-new-minimum",
+  "source_sha": "ea3910fe162ea7305a68d7d2a7968860164c8115",
+  "executable_sha256": "85030d4a594c8b2dcb7735683dbbb7429a543f2223a3413f40be5995dd6e1f56",
+  "environment": {
+    "PATH": "/home/agent/.codex/tmp/arg0-linux/codex-arg0QqOi4j:/opt/codex/codex-path:/opt/codex/runtimes/codex-primary-runtime/dependencies/bin/override:/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin:/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin:/opt/codex/runtimes/codex-primary-runtime/dependencies/bin:/opt/codex/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/home/agent/.local/bin:/opt/codex/runtimes/codex-primary-runtime/dependencies/bin/fallback",
+    "LANG": "C.UTF-8",
+    "LC_ALL": "C.UTF-8",
+    "TMPDIR": "/tmp",
+    "CC": null,
+    "CFLAGS": null,
+    "CPPFLAGS": null,
+    "LDFLAGS": null,
+    "GITHUB_SHA": "ea3910fe162ea7305a68d7d2a7968860164c8115",
+    "PYTHONOPTIMIZE": null,
+    "PYTHONDONTWRITEBYTECODE": "1"
+  },
+  "actual_exit": 1,
+  "capture_mode": "original subprocess text stdout/stderr; executable raw bytes are hashed",
+  "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderr_sha256": "98933d92df5a10c32e88d4083522118a3a057d0e50f391082609d6b510b89754"
+}

@@ -1,0 +1,34 @@
+{
+  "base_commit": "16f64b652bf9100c8db1d563dbba5b1c7f42a459",
+  "ssot_sha256_lf": "480708e9b2547b31bd29164bc0310cb69007d9112d6b3bc4376d5c9a7b1bcecd",
+  "total": 228,
+  "families": {
+    "D": 78,
+    "I": 84,
+    "R": 66
+  },
+  "main_axiom_matrix_count": 220,
+  "pr490_numeric_count": 225,
+  "named_clauses_missing_from_both": [
+    "D⟨FT1⟩",
+    "I⟨FT1⟩",
+    "R⟨FT1⟩"
+  ],
+  "numeric_clauses_missed_by_main_parser": [
+    "I63a",
+    "I63b",
+    "I63c",
+    "R58a",
+    "R58b"
+  ],
+  "warning": "文字命中、候選檔案及 PR #490 source review 均不是測試守護證據；只有 mutation_results 的 baseline-green / mutant assertion-red / restored-green 才是本次實跑的 killed。",
+  "status_legend": {
+    "unverified": "尚未完成可執行突變",
+    "unimplemented": "沒有相符可突變實作",
+    "killed": "基準綠、突變 assertion 紅、復原綠",
+    "survived": "確切非等價突變後既有測試綠",
+    "equivalent": "突變沒有實質破壞欲查條文",
+    "blocked": "編譯、import、timeout、基準紅等阻擋；不是殺死",
+    "invalid": "錨點不存在或不唯一"
+  }
+}

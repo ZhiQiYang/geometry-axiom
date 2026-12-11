@@ -1,0 +1,26 @@
+{
+  "execution": {
+    "cmd": [
+      "{python}",
+      "{root}/tests/_unittest_runner.py",
+      "{root}/tests/integration/axiom_gaps_core_native.py"
+    ],
+    "extra_env": {},
+    "kind": "unittest",
+    "label": "tests/integration/axiom_gaps_core_native.py",
+    "needs": [],
+    "needs_node": false,
+    "timeout": 1200
+  },
+  "expected": {
+    "count": 1,
+    "mode": "count",
+    "unit": "test"
+  },
+  "files": [
+    "tests/integration/axiom_gaps_core_native.py"
+  ],
+  "name": "py:axiom_gaps_core_native",
+  "order": "new/py__axiom_gaps_core_native",
+  "schema": "geometry-native-suite/1"
+}

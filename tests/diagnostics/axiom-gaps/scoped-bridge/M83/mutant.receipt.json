@@ -1,0 +1,44 @@
+{
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "-B",
+    "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+    "bridge",
+    "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-a352naeb/mutant-bridge",
+    "465a4f75d8be8a8c90d7d120909417aeb02b718348365ffd573310eff6561c90",
+    "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped-bridge/M83/selection.json"
+  ],
+  "cwd": "/tmp/axiom-gaps-20261209",
+  "exit_code": 1,
+  "seconds": 6.0363523670002905,
+  "error": null,
+  "stdout": "mutant.stdout",
+  "stderr": "mutant.stderr",
+  "stdout_sha256": "8d5fc692ce72aeb0330be2be86afe3d9b4d2515ba1e97117ba4164f0967ec3b1",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "result": {
+    "schema": "geometry-bridge-mutation-tests/1",
+    "requested": [
+      "tests.test_grid_card_reference.GridCardReference.test_P142_S2_INTEGRATED_FIELD_AND_CARD_REBUILD_READS_99"
+    ],
+    "started": [
+      "tests.test_grid_card_reference.GridCardReference.test_P142_S2_INTEGRATED_FIELD_AND_CARD_REBUILD_READS_99"
+    ],
+    "total": 1,
+    "failures": [
+      {
+        "test": "tests.test_grid_card_reference.GridCardReference.test_P142_S2_INTEGRATED_FIELD_AND_CARD_REBUILD_READS_99",
+        "detail": "native/1'], 'panel_fill_reader': {'schema': 'panel-fill-definition-reader/1', 'capability': 'panel-fill/1', 'supportedRecords': ['finish-surface', 'panel-fill', 'derived-placement'], 'complete': False}, 'specs': [], 'materials': [], 'methods': [], 'applications': [], 'sources': [{'target': {'field': 'A', 'id': 1, 'kind': 'timber'}, 'source': {'kind': 'parameter', 'parameterId': 10, 'fieldId': 9}, 'override': None, 'effective': None, 'path': None, 'error': 'I38 GEOMETRY: [10:9 P.9] must resolve to integer mm in D1 range (got 0/0)', 'terminal': None}], 'parameters': [{'id': 10, 'name': 'P', 'nextFieldId': 10, 'fields': [{'id': 3, 'name': 'a', 'type': 'dimension', 'expression': {'den': '1', 'num': '99', 'op': 'literal', 'unit': 'mm'}, 'value': {'num': '0', 'den': '0', 'unit': '1'}}, {'id': 8, 'name': 'b', 'type': 'dimension', 'expression': {'den': '1', 'num': '47', 'op': 'literal', 'unit': 'mm'}, 'value': {'num': '0', 'den': '0', 'unit': '1'}}, {'id': 9, 'name': '9', 'type': 'dimension', 'expression': {'den': '1', 'num': '99', 'op': 'literal', 'unit': 'mm'}, 'value': {'num': '0', 'den': '0', 'unit': '1'}}]}], 'assembly': {'capabilities': ['assembly-rule-authoring/1', 'assembly-timber-generation/1', 'assembly-bay-repeat/1'], 'limits': {'instances': 16, 'ownedTimbers': 512, 'worldTimbers': 512, 'instanceRecordBytes': 65535, 'bayPrimaries': 12, 'baySecondaryLines': 24, 'bayOmit': 24}, 'rules': [], 'bindings': [], 'instances': []}, 'sectionProfiles': {'profiles': [], 'members': [], 'runs': []}, 'geometry': {'grids': [], 'gridSystems': [{'kind': 'grid-system', 'id': 4, 'name': 'G', 'mode': 'infinite', 'cardReference': {'parameterId': 10, 'uFieldId': 3, 'vFieldId': 8}, 'mainAlong': None, 'uDefinition': {'source': 'repeat', 'phase': -5, 'effectiveStep': 12, 'stepSource': 'card'}, 'vDefinition': {'source': 'repeat', 'phase': 7, 'effectiveStep': 30, 'stepSource': 'card'}, 'nextRuleKey': 1, 'rules': [], 'applications': [], 'bindings': [], 'cx': 0, 'cy': 0, 'hasPos': False}], 'datums': [], 'guides': [], 'timbers': [{'id': 1, 'role': 'boundary', 'geometry': {'surface': 1, 'centerline': 13, 'length': 4000, 'u': 0, 'v': 0, 'dir': '+u', 'side': '+n', 'A': 27, 'B': 33, 'origin': [0, 0, 2500], 'axes': [[1, 0, 0], [0, 1, 0], [0, 0, 1]]}}]}}, 'redeclaredReferences': [], 'cardCaptures': [], 'sectionProfiles': {'before': {'profiles': [], 'members': [], 'runs': []}, 'after': {'profiles': [], 'members': [], 'runs': []}, 'warnings': [], 'diagnosticsComplete': True, 'violations': [{'code': 'SECTION_PROFILE_INVALID', 'clause': 'I43-I49', 'message': 'I38 GEOMETRY: [10:9 P.9] must resolve to integer mm in D1 range (got 0/0)', 'expected': 'valid atomic transaction', 'actual': 'rejected input or upstream dependency'}]}, 'violations': [{'code': 'ENGINEERING_INVALID', 'clause': 'I8/I35', 'message': 'R60 capture grid-system 4 parameter 10: deleted earlier in this candidate'}, {'timber': 0, 'clause': 'I8', 'expected': 'all world invariants pass', 'message': 'candidate rejected'}]}}\n",
+        "kind": "assertion"
+      }
+    ],
+    "errors": [],
+    "skipped": [],
+    "expected_failures": 0,
+    "unexpected_successes": 0
+  },
+  "verdict": "killed",
+  "failed": [
+    "tests.test_grid_card_reference.GridCardReference.test_P142_S2_INTEGRATED_FIELD_AND_CARD_REBUILD_READS_99"
+  ]
+}

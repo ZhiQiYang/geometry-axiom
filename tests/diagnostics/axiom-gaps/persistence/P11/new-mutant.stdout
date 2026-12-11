@@ -1,0 +1,33 @@
+MUTATION_LOADED P11 geometry-web/room-candidate-draft.js 437a1afc4d1cc878e0929588daa2ae6a2f4a91e86753fdf72a5aa1a0bfc5eeec
+✖ GAP_P11 R51: rotating the anchored page changes the prescribed digest (2.133859ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 102.048826
+
+✖ failing tests:
+
+test at tests/integration/axiom_gaps_persistence.cjs:161:1
+✖ GAP_P11 R51: rotating the anchored page changes the prescribed digest (2.133859ms)
+  AssertionError [ERR_ASSERTION]: R51 fixes the array and includes rot
+  + actual - expected
+  
+  + '85241e3c84b81691a11430220c711d01a43320f97090b7f81272598b7e53a187'
+  - '90ccb6904a2f0b25bf5921673d71a1e960c4018a3dd2f2252e3ae4235b003621'
+  
+      at TestContext.<anonymous> (/tmp/axiom-gaps-20261209/tests/integration/axiom_gaps_persistence.cjs:167:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: '85241e3c84b81691a11430220c711d01a43320f97090b7f81272598b7e53a187',
+    expected: '90ccb6904a2f0b25bf5921673d71a1e960c4018a3dd2f2252e3ae4235b003621',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

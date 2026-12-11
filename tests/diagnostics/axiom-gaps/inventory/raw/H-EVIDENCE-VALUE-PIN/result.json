@@ -1,0 +1,87 @@
+{
+  "id": "H-EVIDENCE-VALUE-PIN",
+  "clauses": [
+    "D62"
+  ],
+  "source": "geometry-web/evidence-links.js",
+  "old": "if(current.target.definitionPin!==link.target.definitionPin||current.target.valuePin!==link.target.valuePin)return {status:'target-changed',canConfirm:true};",
+  "new": "if(current.target.definitionPin!==link.target.definitionPin)return {status:'target-changed',canConfirm:true};",
+  "tests": [
+    "tests/test_evidence_ledger_links.js"
+  ],
+  "scope": "有效值內容指紋獨立於定義內容指紋",
+  "runtime": "node",
+  "source_sha256": "09101ccae2c69340d4bc1d6492514caf81e2d9790ed43a3d0021b3485e4ca721",
+  "source_line": 150,
+  "baseline": {
+    "command": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "--test-reporter=/tmp/axiom-existing-bsny3tvb/audit-helper/node_reporter.mjs",
+      "--test-reporter-destination=stdout",
+      "--test-reporter-destination=/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/H-EVIDENCE-VALUE-PIN/baseline.receipt.jsonl",
+      "tests/test_evidence_ledger_links.js"
+    ],
+    "exit": 0,
+    "status": "green",
+    "failures": [],
+    "stdout_sha256": "9bcca942efffe0ef6cda04a5c8b10e943859aed4099fbb7e76038831a24c00a3",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "mutant_sha256": "39fee7031ad67f6611cf26fd103dc80b71fd80be869ca0ce7eb573aa24ea0320",
+  "mutant": {
+    "command": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "--test-reporter=/tmp/axiom-existing-bsny3tvb/audit-helper/node_reporter.mjs",
+      "--test-reporter-destination=stdout",
+      "--test-reporter-destination=/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/H-EVIDENCE-VALUE-PIN/mutant.receipt.jsonl",
+      "tests/test_evidence_ledger_links.js"
+    ],
+    "exit": 1,
+    "status": "red",
+    "failures": [
+      {
+        "type": "test:fail",
+        "name": "撤掉實作：忽略有效值內容指紋",
+        "file": "/tmp/axiom-existing-bsny3tvb/tests/test_evidence_ledger_links.js",
+        "line": 71,
+        "error": {
+          "name": "Error",
+          "code": "ERR_TEST_FAILURE",
+          "message": "Expected values to be strictly equal:\n+ actual - expected\n\n+ 'unchecked'\n- 'target-changed'\n",
+          "stack": "Error [ERR_TEST_FAILURE]: Expected values to be strictly equal:\n+ actual - expected\n\n+ 'unchecked'\n- 'target-changed'\n",
+          "cause": {
+            "name": "AssertionError",
+            "code": "ERR_ASSERTION",
+            "message": "Expected values to be strictly equal:\n+ actual - expected\n\n+ 'unchecked'\n- 'target-changed'\n",
+            "operator": "strictEqual",
+            "stack": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n+ actual - expected\n\n+ 'unchecked'\n- 'target-changed'\n\n    at TestContext.<anonymous> (/tmp/axiom-existing-bsny3tvb/tests/test_evidence_ledger_links.js:76:10)\n    at Test.runInAsyncScope (node:async_hooks:227:14)\n    at Test.run (node:internal/test_runner/test:1402:25)\n    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n    at Test.postRun (node:internal/test_runner/test:1542:19)\n    at Test.run (node:internal/test_runner/test:1467:12)\n    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)",
+            "cause": null
+          }
+        }
+      }
+    ],
+    "stdout_sha256": "b614522983e53aa239a9539df1dbd1e8a5a6245c24b2e5f5c8bb114d584ad698",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "restored": {
+    "command": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "--test-reporter=/tmp/axiom-existing-bsny3tvb/audit-helper/node_reporter.mjs",
+      "--test-reporter-destination=stdout",
+      "--test-reporter-destination=/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/H-EVIDENCE-VALUE-PIN/restored.receipt.jsonl",
+      "tests/test_evidence_ledger_links.js"
+    ],
+    "exit": 0,
+    "status": "green",
+    "failures": [],
+    "stdout_sha256": "8be3e73ab71094c85ae93c12c4bf01c2fa1660859f84b181a51ed2834978669f",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "verdict": "killed"
+}

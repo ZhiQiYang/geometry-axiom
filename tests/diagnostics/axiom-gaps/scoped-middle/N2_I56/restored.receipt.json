@@ -1,0 +1,36 @@
+{
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "-B",
+    "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+    "bridge",
+    "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-pgbkychh/baseline-bridge",
+    "357e501f81bd68fff91e5d3fdf793f4393e9540e1e7aaf5701d5329c3fea2b5f",
+    "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped-middle/N2_I56/selection.json"
+  ],
+  "cwd": "/tmp/axiom-gaps-20261209",
+  "exit_code": 0,
+  "seconds": 0.8162180239996815,
+  "error": null,
+  "stdout": "restored.stdout",
+  "stderr": "restored.stderr",
+  "stdout_sha256": "0962190c548ea1675fc4f8e5d7c33bb60d82cbbf716da21e29fc04497189e392",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "result": {
+    "schema": "geometry-bridge-mutation-tests/1",
+    "requested": [
+      "tests.test_panel_fill_finish_surface.FinishSurfaceNative.test_reopen_rejects_tampered_or_undeclared_records"
+    ],
+    "started": [
+      "tests.test_panel_fill_finish_surface.FinishSurfaceNative.test_reopen_rejects_tampered_or_undeclared_records"
+    ],
+    "total": 1,
+    "failures": [],
+    "errors": [],
+    "skipped": [],
+    "expected_failures": 0,
+    "unexpected_successes": 0
+  },
+  "verdict": "survived",
+  "failed": []
+}

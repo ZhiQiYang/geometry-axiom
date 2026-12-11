@@ -1,0 +1,217 @@
+{
+  "id": "B_FRAME",
+  "clause": "D2/I1",
+  "binary": "core",
+  "file": "geometry-core/kernel/geometry.c",
+  "old": "geo_vector_dot(frame->axis_u, frame->axis_v) == 0",
+  "new": "geo_vector_dot(frame->axis_u, frame->axis_v) != 0",
+  "tests": [
+    "_wit_d2_wall_frame.scene",
+    "_ax_i1_frame_degenerate.scene"
+  ],
+  "scope": "explicit existing tests only",
+  "head": "16f64b652bf9100c8db1d563dbba5b1c7f42a459",
+  "optimization": "-O0",
+  "source_closure_sha256": "d38271edf0e70c1994b4f9109342ac5f010aa7ba8ff5506670bb331bdbef6f60",
+  "source_patches": [
+    {
+      "file": "geometry-core/kernel/geometry.c",
+      "old": "geo_vector_dot(frame->axis_u, frame->axis_v) == 0",
+      "new": "geo_vector_dot(frame->axis_u, frame->axis_v) != 0",
+      "line": 58,
+      "source_sha256": "67025ac086dd48a5f9564d0122198de34589db4701109388d378586fd337dc00",
+      "mutant_sha256": "9f698acdace5edc53e19c9e3594c1aca91d3221c7cb6199c0aa80452bf2250a7"
+    }
+  ],
+  "baseline_build": {
+    "command": [
+      "cc",
+      "-std=c11",
+      "-O0",
+      "-pipe",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-81yxapdj/current_geometry.c",
+      "-lm",
+      "-o",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-81yxapdj/baseline-core"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 0,
+    "seconds": 3.044272213000113,
+    "error": null,
+    "stdout": "baseline-build.stdout",
+    "stderr": "baseline-build.stderr",
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "baseline_binary_sha256": "a704536931235ec8693f2d67166187268a09d3f9661fe11108286e5aaf6ea208",
+  "baseline": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+      "core",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-81yxapdj/baseline-core",
+      "a704536931235ec8693f2d67166187268a09d3f9661fe11108286e5aaf6ea208",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped-core/B_FRAME/selection.json"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 0,
+    "seconds": 0.3635516430003918,
+    "error": null,
+    "stdout": "baseline.stdout",
+    "stderr": "baseline.stderr",
+    "stdout_sha256": "c4faa6d4a52150701d27d43f00b3e2477c87186df22d0a3c9fba6217b151b6f4",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "result": {
+      "schema": "geometry-native-tests/1",
+      "total": 2,
+      "counts": {
+        "pass": 2,
+        "fail": 0,
+        "infrastructure": 0
+      },
+      "oracle_counts": {
+        "geometry-output": 1,
+        "rejection-diagnostic": 1
+      },
+      "cases": [
+        {
+          "scene": "_wit_d2_wall_frame.scene",
+          "status": "pass",
+          "detail": "ok",
+          "oracle": "geometry-output"
+        },
+        {
+          "scene": "_ax_i1_frame_degenerate.scene",
+          "status": "pass",
+          "detail": "ok",
+          "oracle": "rejection-diagnostic"
+        }
+      ]
+    },
+    "verdict": "survived",
+    "failed": []
+  },
+  "mutant_build": {
+    "command": [
+      "cc",
+      "-std=c11",
+      "-O0",
+      "-pipe",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-81yxapdj/current_geometry.c",
+      "-lm",
+      "-o",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-81yxapdj/mutant-core"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 0,
+    "seconds": 3.232537085000331,
+    "error": null,
+    "stdout": "mutant-build.stdout",
+    "stderr": "mutant-build.stderr",
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "mutant_binary_sha256": "3285e5bf62d78ef1be9cc1d0e98325c23b8ad8bf4223b6a25030c4a40cb086d7",
+  "mutant": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+      "core",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-81yxapdj/mutant-core",
+      "3285e5bf62d78ef1be9cc1d0e98325c23b8ad8bf4223b6a25030c4a40cb086d7",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped-core/B_FRAME/selection.json"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 1,
+    "seconds": 0.194475065000006,
+    "error": null,
+    "stdout": "mutant.stdout",
+    "stderr": "mutant.stderr",
+    "stdout_sha256": "e82f99ae3976852edfc64a07e0b64d25e3851c7990e53830753bddd91cffefc4",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "result": {
+      "schema": "geometry-native-tests/1",
+      "total": 2,
+      "counts": {
+        "pass": 0,
+        "fail": 2,
+        "infrastructure": 0
+      },
+      "oracle_counts": {
+        "geometry-output": 1,
+        "rejection-diagnostic": 1
+      },
+      "cases": [
+        {
+          "scene": "_wit_d2_wall_frame.scene",
+          "status": "fail",
+          "detail": "FAIL 應接受但拒絕: /tmp/axiom-gaps-20261209/_wit_d2_wall_frame.scene:5: u 軸與 v 軸必須互相垂直",
+          "oracle": "geometry-output"
+        },
+        {
+          "scene": "_ax_i1_frame_degenerate.scene",
+          "status": "fail",
+          "detail": "FAIL 應拒絕但接受 (L=[])",
+          "oracle": "rejection-diagnostic"
+        }
+      ]
+    },
+    "verdict": "killed",
+    "failed": [
+      "_wit_d2_wall_frame.scene",
+      "_ax_i1_frame_degenerate.scene"
+    ]
+  },
+  "restored": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+      "core",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-81yxapdj/baseline-core",
+      "a704536931235ec8693f2d67166187268a09d3f9661fe11108286e5aaf6ea208",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped-core/B_FRAME/selection.json"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 0,
+    "seconds": 0.35600607600008516,
+    "error": null,
+    "stdout": "restored.stdout",
+    "stderr": "restored.stderr",
+    "stdout_sha256": "c4faa6d4a52150701d27d43f00b3e2477c87186df22d0a3c9fba6217b151b6f4",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "result": {
+      "schema": "geometry-native-tests/1",
+      "total": 2,
+      "counts": {
+        "pass": 2,
+        "fail": 0,
+        "infrastructure": 0
+      },
+      "oracle_counts": {
+        "geometry-output": 1,
+        "rejection-diagnostic": 1
+      },
+      "cases": [
+        {
+          "scene": "_wit_d2_wall_frame.scene",
+          "status": "pass",
+          "detail": "ok",
+          "oracle": "geometry-output"
+        },
+        {
+          "scene": "_ax_i1_frame_degenerate.scene",
+          "status": "pass",
+          "detail": "ok",
+          "oracle": "rejection-diagnostic"
+        }
+      ]
+    },
+    "verdict": "survived",
+    "failed": []
+  },
+  "restored_source_closure_sha256": "d38271edf0e70c1994b4f9109342ac5f010aa7ba8ff5506670bb331bdbef6f60",
+  "verdict": "killed"
+}

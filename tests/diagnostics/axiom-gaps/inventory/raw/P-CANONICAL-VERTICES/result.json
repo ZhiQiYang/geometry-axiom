@@ -1,0 +1,66 @@
+{
+  "id": "P-CANONICAL-VERTICES",
+  "clauses": [
+    "R29"
+  ],
+  "source": "geometry-core/geometry_kernel/geometry.py",
+  "old": "vertices = sorted({p for tri in triangles for p in tri})",
+  "new": "vertices = sorted({p for tri in triangles for p in tri}, reverse=True)",
+  "tests": [
+    "tests/test_geometry_kernel_geometry.py"
+  ],
+  "scope": "各分量頂點必XYZ數值序；單一既有測試可能只檢幾何不檢排序",
+  "runtime": "python",
+  "methods": [
+    "KernelGeometryTests.test_through_hole_extrusion_has_exact_volume_and_inward_hole_faces"
+  ],
+  "source_sha256": "7a0fcb0dea449ff1d767b9a47a358ba75f83f572ec3c3200b21768625f422daa",
+  "source_line": 467,
+  "baseline": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/tmp/axiom-existing-bmz5r8n8/audit-helper/python_judge.py",
+      "tests/test_geometry_kernel_geometry.py",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/P-CANONICAL-VERTICES/baseline.receipt.json",
+      "KernelGeometryTests.test_through_hole_extrusion_has_exact_volume_and_inward_hole_faces"
+    ],
+    "exit": 0,
+    "status": "green",
+    "failures": [],
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "0f585c22babfbf0891006c0178f2a4ca95e66a405fd07e350cd14270bf8a85a5"
+  },
+  "mutant_sha256": "dbb7b866ffdbeac0e87b3213848bcecbbffe6b81c68cdf70e864165dcf95389b",
+  "mutant": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/tmp/axiom-existing-bmz5r8n8/audit-helper/python_judge.py",
+      "tests/test_geometry_kernel_geometry.py",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/P-CANONICAL-VERTICES/mutant.receipt.json",
+      "KernelGeometryTests.test_through_hole_extrusion_has_exact_volume_and_inward_hole_faces"
+    ],
+    "exit": 0,
+    "status": "green",
+    "failures": [],
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "0aba759e5f30f7c7d9d9b9488756c684772b891a7d4d37267ec90afa4807ba6e"
+  },
+  "restored": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/tmp/axiom-existing-bmz5r8n8/audit-helper/python_judge.py",
+      "tests/test_geometry_kernel_geometry.py",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/P-CANONICAL-VERTICES/restored.receipt.json",
+      "KernelGeometryTests.test_through_hole_extrusion_has_exact_volume_and_inward_hole_faces"
+    ],
+    "exit": 0,
+    "status": "green",
+    "failures": [],
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "0f585c22babfbf0891006c0178f2a4ca95e66a405fd07e350cd14270bf8a85a5"
+  },
+  "verdict": "survived"
+}

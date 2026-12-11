@@ -1,0 +1,74 @@
+{
+  "id": "P-EXTRUSION-EMPTY",
+  "clauses": [
+    "D20",
+    "R24"
+  ],
+  "source": "geometry-core/geometry_kernel/geometry.py",
+  "old": "return lo < h < hi and region.location(uv) == 2",
+  "new": "return False",
+  "tests": [
+    "tests/test_geometry_kernel_geometry.py"
+  ],
+  "scope": "擠出材料集合不得被輸出為空，須保留真實孔與厚度體積",
+  "runtime": "python",
+  "methods": [
+    "KernelGeometryTests.test_through_hole_extrusion_has_exact_volume_and_inward_hole_faces"
+  ],
+  "source_sha256": "7a0fcb0dea449ff1d767b9a47a358ba75f83f572ec3c3200b21768625f422daa",
+  "source_line": 185,
+  "baseline": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/tmp/axiom-existing-bmz5r8n8/audit-helper/python_judge.py",
+      "tests/test_geometry_kernel_geometry.py",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/P-EXTRUSION-EMPTY/baseline.receipt.json",
+      "KernelGeometryTests.test_through_hole_extrusion_has_exact_volume_and_inward_hole_faces"
+    ],
+    "exit": 0,
+    "status": "green",
+    "failures": [],
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "0f585c22babfbf0891006c0178f2a4ca95e66a405fd07e350cd14270bf8a85a5"
+  },
+  "mutant_sha256": "abb708f8d3ac0935a969c022ef9fff4b16477633d139e39878f8594e8d1bc704",
+  "mutant": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/tmp/axiom-existing-bmz5r8n8/audit-helper/python_judge.py",
+      "tests/test_geometry_kernel_geometry.py",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/P-EXTRUSION-EMPTY/mutant.receipt.json",
+      "KernelGeometryTests.test_through_hole_extrusion_has_exact_volume_and_inward_hole_faces"
+    ],
+    "exit": 1,
+    "status": "red",
+    "failures": [
+      {
+        "name": "test_geometry_kernel_geometry.KernelGeometryTests.test_through_hole_extrusion_has_exact_volume_and_inward_hole_faces",
+        "type": "failure",
+        "exception": "AssertionError",
+        "message": "'6000' != '0'\n- 6000\n+ 0\n"
+      }
+    ],
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "314019b24436e79a9b5cea3654a0bab614ca2e1c0e1ec2acdcc7bb9fd0965c81"
+  },
+  "restored": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/tmp/axiom-existing-bmz5r8n8/audit-helper/python_judge.py",
+      "tests/test_geometry_kernel_geometry.py",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/P-EXTRUSION-EMPTY/restored.receipt.json",
+      "KernelGeometryTests.test_through_hole_extrusion_has_exact_volume_and_inward_hole_faces"
+    ],
+    "exit": 0,
+    "status": "green",
+    "failures": [],
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "0f585c22babfbf0891006c0178f2a4ca95e66a405fd07e350cd14270bf8a85a5"
+  },
+  "verdict": "killed"
+}

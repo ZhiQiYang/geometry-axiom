@@ -1,0 +1,54 @@
+[
+  {
+    "id": "H-GRID-RAW-COMPLETE",
+    "clauses": [
+      "D56",
+      "D57"
+    ],
+    "source": "geometry-web/feature-attachments.js",
+    "old": "// Empty, incorrect, inactive and whitespace-bearing fields are intentional.",
+    "new": "for (const field of Object.keys(value.rawForm)) value.rawForm[field] = value.rawForm[field].trim();\n    // Empty, incorrect, inactive and whitespace-bearing fields are intentional.",
+    "tests": [
+      "tests/test_grid_drafts_collection.js",
+      "tests/test_grid_rule_draft.js",
+      "tests/test_feature_attachments_vm.js",
+      "tests/test_grid_drafts_lifecycle_capacity.js"
+    ],
+    "scope": "保存未提交表單須逐字保留空白與不完整原字串；擴大現有測試範圍確認",
+    "runtime": "node",
+    "extra_fixtures": [
+      "tests/evidence/k2a-collection-capacity-20261012/legacy6a.gcanvas",
+      "tests/evidence/k2a-boundary-review-20261012/legacy/base49-capacity.gcanvas"
+    ]
+  },
+  {
+    "id": "NEW-D56",
+    "clauses": [
+      "D56"
+    ],
+    "source": "geometry-web/feature-attachments.js",
+    "old": "// Empty, incorrect, inactive and whitespace-bearing fields are intentional.",
+    "new": "for (const field of Object.keys(value.rawForm)) value.rawForm[field] = value.rawForm[field].trim();\n    // Empty, incorrect, inactive and whitespace-bearing fields are intentional.",
+    "tests": [
+      "tests/integration/axiom_gaps_drafts.cjs"
+    ],
+    "scope": "保存未提交表單須逐字保留空白與不完整原字串",
+    "runtime": "node",
+    "pattern": "GAP_D56"
+  },
+  {
+    "id": "NEW-D57",
+    "clauses": [
+      "D57"
+    ],
+    "source": "geometry-web/feature-attachments.js",
+    "old": "// Empty, incorrect, inactive and whitespace-bearing fields are intentional.",
+    "new": "for (const field of Object.keys(value.rawForm)) value.rawForm[field] = value.rawForm[field].trim();\n    // Empty, incorrect, inactive and whitespace-bearing fields are intentional.",
+    "tests": [
+      "tests/integration/axiom_gaps_drafts.cjs"
+    ],
+    "scope": "保存未提交表單須逐字保留空白與不完整原字串",
+    "runtime": "node",
+    "pattern": "GAP_D57"
+  }
+]

@@ -1,0 +1,43 @@
+TAP version 13
+# Traceback (most recent call last):
+#   File "<string>", line 1, in <module>
+#   File "/tmp/axiom-existing-j9k2r99n/tests/_bridge.py", line 91, in find_bridge
+#     raise unittest.SkipTest(value)
+# unittest.case.SkipTest: bridge stale（沒有 sidecar（這支 exe 不是 binaries.py 建的，來源是否相符無從證明）），而且無法自己建：另一個「build」正在執行（鎖檔 /tmp/geometry-tests/build.lock 被占用）；等它結束再跑，或確認沒有殘留行程。
+# Subtest: K2a M06/M14 deletion receipt marks orphans and lost even when identical ids still exist
+not ok 1 - K2a M06/M14 deletion receipt marks orphans and lost even when identical ids still exist
+  ---
+  duration_ms: 2.440084
+  type: 'test'
+  location: '/tmp/axiom-existing-j9k2r99n/tests/test_reference_workspace_races.js:4:42'
+  failureType: 'hookFailed'
+  error: |-
+    Command failed: python -c import sys,json;sys.path[:0]=['geometry-web','geometry-core'];from rule_cases.catalog import cases;from rule_cases.request import run_case_request;from tests._bridge import find_bridge;print(json.dumps(run_case_request(json.dumps(cases()[0]).encode(),project_id='snapshot-original',generation=1,binary=find_bridge())))
+    Traceback (most recent call last):
+      File "<string>", line 1, in <module>
+      File "/tmp/axiom-existing-j9k2r99n/tests/_bridge.py", line 91, in find_bridge
+        raise unittest.SkipTest(value)
+    unittest.case.SkipTest: bridge stale（沒有 sidecar（這支 exe 不是 binaries.py 建的，來源是否相符無從證明）），而且無法自己建：另一個「build」正在執行（鎖檔 /tmp/geometry-tests/build.lock 被占用）；等它結束再跑，或確認沒有殘留行程。
+    
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    genericNodeError (node:internal/errors:986:15)
+    wrappedFn (node:internal/errors:540:14)
+    checkExecSyncError (node:child_process:943:11)
+    Object.execFileSync (node:child_process:979:15)
+    before.timeout (/tmp/axiom-existing-j9k2r99n/tests/test_reference_workspace_races.js:1232:95)
+    TestHook.runInAsyncScope (node:async_hooks:227:14)
+    TestHook.run (node:internal/test_runner/test:1402:25)
+    TestHook.run (node:internal/test_runner/test:1757:18)
+    TestHook.run (node:internal/util:581:20)
+    Test.createHook (node:internal/test_runner/test:1117:33)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 463.71031

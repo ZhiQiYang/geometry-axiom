@@ -1,0 +1,35 @@
+{
+  "id": "H-PROFILE-COMPLETE",
+  "clauses": [
+    "I73"
+  ],
+  "source": "geometry-web/space_modeling.py",
+  "old": "_fail(\"SPACE_PROFILE_RUNS_INCOMPLETE\", \"每條拉伸件須恰有一個包絡及全部原生構件。\", clause=\"I73\")",
+  "new": "pass",
+  "tests": [
+    "tests/test_space_profile_runs.py"
+  ],
+  "scope": "已選拉伸件不得少構件而宣稱完整",
+  "runtime": "python",
+  "methods": [
+    "SpaceProfileRuns.test_q08_missing_member_is_never_partial_success"
+  ],
+  "source_sha256": "6a851292e2f25ca382555d1cf1c95eb4a89c22a0b8c95e16cb732625f1c4d874",
+  "source_line": 311,
+  "baseline": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/tmp/axiom-existing-j9k2r99n/audit-helper/python_judge.py",
+      "tests/test_space_profile_runs.py",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/H-PROFILE-COMPLETE/baseline.receipt.json",
+      "SpaceProfileRuns.test_q08_missing_member_is_never_partial_success"
+    ],
+    "exit": 0,
+    "status": "blocked",
+    "failures": [],
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "d5986a9906659fb978f2242ab89322c21a3a10b5ebdeb4c0b94adc191342e0da"
+  },
+  "verdict": "blocked"
+}

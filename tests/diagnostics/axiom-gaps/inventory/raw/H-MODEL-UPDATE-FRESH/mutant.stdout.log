@@ -1,0 +1,40 @@
+TAP version 13
+# Subtest: a source changed before confirmation never invokes the confirmation producer
+not ok 1 - a source changed before confirmation never invokes the confirmation producer
+  ---
+  duration_ms: 15.232248
+  type: 'test'
+  location: '/tmp/axiom-existing-bm718v1e/tests/test_model_update.js:218:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input did not match the regular expression /確認前來源已變更/. Input:
+    
+    'Error: 重驗期間來源已變更，未更新模型。'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+  error: '重驗期間來源已變更，未更新模型。'
+  stack: |-
+    Object.confirm (/tmp/axiom-existing-bm718v1e/geometry-web/model-update.js:216:53)
+    async waitForActual (node:assert:646:5)
+    async strict.rejects (node:assert:769:25)
+    async TestContext.<anonymous> (/tmp/axiom-existing-bm718v1e/tests/test_model_update.js:221:3)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  operator: 'rejects'
+  stack: |-
+    async TestContext.<anonymous> (/tmp/axiom-existing-bm718v1e/tests/test_model_update.js:221:3)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 166.538745

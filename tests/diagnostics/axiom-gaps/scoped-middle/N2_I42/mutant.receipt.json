@@ -1,0 +1,44 @@
+{
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "-B",
+    "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+    "bridge",
+    "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-pgbkychh/mutant-bridge",
+    "34f5236c8426a25a76ccfb0924865a20323576a991aa2e15aaf44f8ab8b9edf9",
+    "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped-middle/N2_I42/selection.json"
+  ],
+  "cwd": "/tmp/axiom-gaps-20261209",
+  "exit_code": 1,
+  "seconds": 5.811984850999579,
+  "error": null,
+  "stdout": "mutant.stdout",
+  "stderr": "mutant.stderr",
+  "stdout_sha256": "6b4a7208ee1c8cdf512fc96dbb71221d625c47d1bb915ae3ba81f0f9a69e8ff5",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "result": {
+    "schema": "geometry-bridge-mutation-tests/1",
+    "requested": [
+      "tests.test_assembly_generation.Generation.test_owned_members_refuse_native_place_delete_dimensions_and_record_ingress"
+    ],
+    "started": [
+      "tests.test_assembly_generation.Generation.test_owned_members_refuse_native_place_delete_dimensions_and_record_ingress"
+    ],
+    "total": 1,
+    "failures": [
+      {
+        "test": "tests.test_assembly_generation.Generation.test_owned_members_refuse_native_place_delete_dimensions_and_record_ingress",
+        "detail": "', 'side': '+n', 'A': 20, 'B': 20, 'origin': [0, 2980, 2500], 'axes': [[1, 0, 0], [0, 1, 0], [0, 0, 1]]}, 'change': 'kept', 'owner': None}, {'id': 1, 'before': {'surface': 1, 'centerline': 500, 'length': 2960, 'u': 514, 'v': 20, 'dir': '+v', 'side': '+n', 'A': 27, 'B': 33, 'origin': [514, 20, 2500], 'axes': [[0, 1, 0], [-1, 0, 0], [0, 0, 1]]}, 'after': {'surface': 1, 'centerline': 500, 'length': 2960, 'u': 514, 'v': 20, 'dir': '+v', 'side': '+n', 'A': 27, 'B': 33, 'origin': [514, 20, 2500], 'axes': [[0, 1, 0], [-1, 0, 0], [0, 0, 1]]}, 'change': 'kept', 'owner': {'instance': 1, 'identity': {'memberId': 1}}}, {'id': 2, 'before': {'surface': 1, 'centerline': 2500, 'length': 2960, 'u': 2514, 'v': 20, 'dir': '+v', 'side': '+n', 'A': 27, 'B': 33, 'origin': [2514, 20, 2500], 'axes': [[0, 1, 0], [-1, 0, 0], [0, 0, 1]]}, 'after': {'surface': 1, 'centerline': 2500, 'length': 2960, 'u': 2514, 'v': 20, 'dir': '+v', 'side': '+n', 'A': 27, 'B': 33, 'origin': [2514, 20, 2500], 'axes': [[0, 1, 0], [-1, 0, 0], [0, 0, 1]]}, 'change': 'kept', 'owner': {'instance': 1, 'identity': {'memberId': 2}}}, {'id': 3, 'before': {'surface': 1, 'centerline': 1500, 'length': 1973, 'u': 514, 'v': 1487, 'dir': '+u', 'side': '+n', 'A': 27, 'B': 33, 'origin': [514, 1487, 2500], 'axes': [[1, 0, 0], [0, 1, 0], [0, 0, 1]]}, 'after': {'surface': 1, 'centerline': 1500, 'length': 1973, 'u': 514, 'v': 1487, 'dir': '+u', 'side': '+n', 'A': 27, 'B': 33, 'origin': [514, 1487, 2500], 'axes': [[1, 0, 0], [0, 1, 0], [0, 0, 1]]}, 'change': 'kept', 'owner': {'instance': 1, 'identity': {'memberId': 3}}}], 'guides': [{'id': 1, 'before': {'id': 1, 'surface': 1, 'source': 'local', 'datum': 0, 'axis': 'v', 'off': 500, 'expression': 'spec:position1', 'worldPoint': [500, 0, 2500], 'worldDirection': [0, 1, 0], 'segments': [[[500, 0], [500, 3000]]]}, 'after': {'id': 1, 'surface': 1, 'source': 'local', 'datum': 0, 'axis': 'v', 'off': 500, 'expression': 'spec:position1', 'worldPoint': [500, 0, 2500], 'worldDirection': [0, 1, 0], 'segments': [[[500, 0], [500, 3000]]]}}, {'id': 2, 'before': {'id': 2, 'surface': 1, 'source': 'local', 'datum': 0, 'axis': 'v', 'off': 2500, 'expression': 'spec:position2', 'worldPoint': [2500, 0, 2500], 'worldDirection': [0, 1, 0], 'segments': [[[2500, 0], [2500, 3000]]]}, 'after': {'id': 2, 'surface': 1, 'source': 'local', 'datum': 0, 'axis': 'v', 'off': 2500, 'expression': 'spec:position2', 'worldPoint': [2500, 0, 2500], 'worldDirection': [0, 1, 0], 'segments': [[[2500, 0], [2500, 3000]]]}}, {'id': 3, 'before': {'id': 3, 'surface': 1, 'source': 'local', 'datum': 0, 'axis': 'u', 'off': 1500, 'expression': 'spec:position3', 'worldPoint': [0, 1500, 2500], 'worldDirection': [1, 0, 0], 'segments': [[[0, 1500], [4000, 1500]]]}, 'after': {'id': 3, 'surface': 1, 'source': 'local', 'datum': 0, 'axis': 'u', 'off': 1500, 'expression': 'spec:position3', 'worldPoint': [0, 1500, 2500], 'worldDirection': [1, 0, 0], 'segments': [[[0, 1500], [4000, 1500]]]}}]}, 'bayCells': [], 'violations': []}}\n",
+        "kind": "assertion"
+      }
+    ],
+    "errors": [],
+    "skipped": [],
+    "expected_failures": 0,
+    "unexpected_successes": 0
+  },
+  "verdict": "killed",
+  "failed": [
+    "tests.test_assembly_generation.Generation.test_owned_members_refuse_native_place_delete_dimensions_and_record_ingress"
+  ]
+}

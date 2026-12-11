@@ -1,0 +1,88 @@
+TAP version 13
+1..0
+# Subtest: /workspace/scratch/b04f79de1789/compiler-tmp/geometry-k1-js-x3z4lv1n/tests/test_cutting_owner.js
+ok 1 - /workspace/scratch/b04f79de1789/compiler-tmp/geometry-k1-js-x3z4lv1n/tests/test_cutting_owner.js
+  ---
+  duration_ms: 195.161394
+  type: 'test'
+  ...
+1..0
+# Subtest: /workspace/scratch/b04f79de1789/compiler-tmp/geometry-k1-js-x3z4lv1n/tests/test_cutting_plan.js
+ok 2 - /workspace/scratch/b04f79de1789/compiler-tmp/geometry-k1-js-x3z4lv1n/tests/test_cutting_plan.js
+  ---
+  duration_ms: 189.831199
+  type: 'test'
+  ...
+1..0
+# Subtest: /workspace/scratch/b04f79de1789/compiler-tmp/geometry-k1-js-x3z4lv1n/tests/test_cutting_project_store.js
+ok 3 - /workspace/scratch/b04f79de1789/compiler-tmp/geometry-k1-js-x3z4lv1n/tests/test_cutting_project_store.js
+  ---
+  duration_ms: 189.91893
+  type: 'test'
+  ...
+# Subtest: T16 world invalidates export without producing a Blob
+ok 4 - T16 world invalidates export without producing a Blob
+  ---
+  duration_ms: 28.671138
+  type: 'test'
+  ...
+# Subtest: T16 settings invalidates export without producing a Blob
+ok 5 - T16 settings invalidates export without producing a Blob
+  ---
+  duration_ms: 3.754443
+  type: 'test'
+  ...
+# Subtest: T16 context invalidates export without producing a Blob
+ok 6 - T16 context invalidates export without producing a Blob
+  ---
+  duration_ms: 1.237789
+  type: 'test'
+  ...
+# Subtest: T16 revision invalidates export without producing a Blob
+not ok 7 - T16 revision invalidates export without producing a Blob
+  ---
+  duration_ms: 5.929695
+  type: 'test'
+  location: '/workspace/scratch/b04f79de1789/compiler-tmp/geometry-k1-js-x3z4lv1n/tests/test_cutting_session.js:9:69'
+  failureType: 'testCodeFailure'
+  error: 'Missing expected rejection.'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  operator: 'rejects'
+  stack: |-
+    async TestContext.<anonymous> (/workspace/scratch/b04f79de1789/compiler-tmp/geometry-k1-js-x3z4lv1n/tests/test_cutting_session.js:11:2)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: T16 scope invalidates export without producing a Blob
+ok 8 - T16 scope invalidates export without producing a Blob
+  ---
+  duration_ms: 1.512922
+  type: 'test'
+  ...
+# Subtest: T16 late references and repeated clicks produce zero or one download respectively
+not ok 9 - T16 late references and repeated clicks produce zero or one download respectively
+  ---
+  duration_ms: 1.209176
+  type: 'test'
+  location: '/workspace/scratch/b04f79de1789/compiler-tmp/geometry-k1-js-x3z4lv1n/tests/test_cutting_session.js:13:1'
+  failureType: 'testCodeFailure'
+  error: 'Missing expected rejection.'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  operator: 'rejects'
+  stack: |-
+    async TestContext.<anonymous> (/workspace/scratch/b04f79de1789/compiler-tmp/geometry-k1-js-x3z4lv1n/tests/test_cutting_session.js:14:430)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 7
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 228.327071

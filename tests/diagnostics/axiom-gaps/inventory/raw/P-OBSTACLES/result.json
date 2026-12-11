@@ -1,0 +1,74 @@
+{
+  "id": "P-OBSTACLES",
+  "clauses": [
+    "D22",
+    "R26"
+  ],
+  "source": "geometry-app/geometry_app/model_runtime.py",
+  "old": "if record[\"obstacles\"]:",
+  "new": "if False:",
+  "tests": [
+    "tests/test_modeling_runtime.py"
+  ],
+  "scope": "明選障礙必扣除殼內交集，不能輸出原包圍體積",
+  "runtime": "python",
+  "methods": [
+    "ModelingAcceptance.test_clearance_clips_only_declared_obstacles"
+  ],
+  "source_sha256": "e073428e78422bbc6b26ab70bd456b9456c45fc4560480d213784637df7f0685",
+  "source_line": 213,
+  "baseline": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/tmp/axiom-existing-bmz5r8n8/audit-helper/python_judge.py",
+      "tests/test_modeling_runtime.py",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/P-OBSTACLES/baseline.receipt.json",
+      "ModelingAcceptance.test_clearance_clips_only_declared_obstacles"
+    ],
+    "exit": 0,
+    "status": "green",
+    "failures": [],
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "a06a52bc5f4f218644a87a65417f1a9f1b2e69604503817f8353b9919a0ac32d"
+  },
+  "mutant_sha256": "03dc2b55b77022d3fedb45e43e1198d49e0a357ad6cfd2ab9ebc0b6479946a95",
+  "mutant": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/tmp/axiom-existing-bmz5r8n8/audit-helper/python_judge.py",
+      "tests/test_modeling_runtime.py",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/P-OBSTACLES/mutant.receipt.json",
+      "ModelingAcceptance.test_clearance_clips_only_declared_obstacles"
+    ],
+    "exit": 1,
+    "status": "red",
+    "failures": [
+      {
+        "name": "test_modeling_runtime.ModelingAcceptance.test_clearance_clips_only_declared_obstacles",
+        "type": "failure",
+        "exception": "AssertionError",
+        "message": "68040000000 != 65240000000"
+      }
+    ],
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "b81d361fef24be04e0b10e610d886e10f1a87d3fad51ed58920698beb2a674a5"
+  },
+  "restored": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/tmp/axiom-existing-bmz5r8n8/audit-helper/python_judge.py",
+      "tests/test_modeling_runtime.py",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/P-OBSTACLES/restored.receipt.json",
+      "ModelingAcceptance.test_clearance_clips_only_declared_obstacles"
+    ],
+    "exit": 0,
+    "status": "green",
+    "failures": [],
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e12444f8c9fd848361b1542a51bd22fbce89aeb95aba3f9b7b8f707d99e5e4a2"
+  },
+  "verdict": "killed"
+}

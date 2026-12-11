@@ -1,0 +1,87 @@
+{
+  "id": "H-EVIDENCE-REBIND-CLEAR-RETRY",
+  "clauses": [
+    "R63"
+  ],
+  "source": "geometry-web/evidence-links.js",
+  "old": "l.target=ledgerTarget(s.projectScope,target,read);l.identityBasis='ledger';l.humanConfirmation=null;l.adoption=null;",
+  "new": "l.target=ledgerTarget(s.projectScope,target,read);l.identityBasis='ledger';l.adoption=null;",
+  "tests": [
+    "tests/test_evidence_ledger_links.js"
+  ],
+  "scope": "圖面證據重新關聯後新目標須回到未核對；此行另有既有足跡遺失缺陷",
+  "runtime": "node",
+  "source_sha256": "09101ccae2c69340d4bc1d6492514caf81e2d9790ed43a3d0021b3485e4ca721",
+  "source_line": 299,
+  "baseline": {
+    "command": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "--test-reporter=/tmp/axiom-existing-47ahsvl1/audit-helper/node_reporter.mjs",
+      "--test-reporter-destination=stdout",
+      "--test-reporter-destination=/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/H-EVIDENCE-REBIND-CLEAR-RETRY/baseline.receipt.jsonl",
+      "tests/test_evidence_ledger_links.js"
+    ],
+    "exit": 0,
+    "status": "green",
+    "failures": [],
+    "stdout_sha256": "67f9d33eccd097ec3416e0d05be498789728d14b2515b634f816b117a094d67d",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "mutant_sha256": "dda615030bd32cf58871d37ff2d23726ccab3e5477bac5f62de1b5bbd026fc7c",
+  "mutant": {
+    "command": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "--test-reporter=/tmp/axiom-existing-47ahsvl1/audit-helper/node_reporter.mjs",
+      "--test-reporter-destination=stdout",
+      "--test-reporter-destination=/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/H-EVIDENCE-REBIND-CLEAR-RETRY/mutant.receipt.jsonl",
+      "tests/test_evidence_ledger_links.js"
+    ],
+    "exit": 1,
+    "status": "red",
+    "failures": [
+      {
+        "type": "test:fail",
+        "name": "replaced target blocks confirmation until rebind",
+        "file": "/tmp/axiom-existing-47ahsvl1/tests/test_evidence_ledger_links.js",
+        "line": 52,
+        "error": {
+          "name": "Error",
+          "code": "ERR_TEST_FAILURE",
+          "message": "Expected values to be strictly equal:\n+ actual - expected\n\n+ {\n+   confirmedAt: '2026-10-30T01:02:03.000Z',\n+   definitionPin: 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb',\n+   documentHash: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',\n+   valuePin: 'cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc'\n+ }\n- null\n",
+          "stack": "Error [ERR_TEST_FAILURE]: Expected values to be strictly equal:\n+ actual - expected\n\n+ {\n+   confirmedAt: '2026-10-30T01:02:03.000Z',\n+   definitionPin: 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb',\n+   documentHash: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',\n+   valuePin: 'cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc'\n+ }\n- null\n",
+          "cause": {
+            "name": "AssertionError",
+            "code": "ERR_ASSERTION",
+            "message": "Expected values to be strictly equal:\n+ actual - expected\n\n+ {\n+   confirmedAt: '2026-10-30T01:02:03.000Z',\n+   definitionPin: 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb',\n+   documentHash: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',\n+   valuePin: 'cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc'\n+ }\n- null\n",
+            "operator": "strictEqual",
+            "stack": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n+ actual - expected\n\n+ {\n+   confirmedAt: '2026-10-30T01:02:03.000Z',\n+   definitionPin: 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb',\n+   documentHash: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',\n+   valuePin: 'cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc'\n+ }\n- null\n\n    at TestContext.<anonymous> (/tmp/axiom-existing-47ahsvl1/tests/test_evidence_ledger_links.js:63:86)\n    at async Test.run (node:internal/test_runner/test:1409:7)\n    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)",
+            "cause": null
+          }
+        }
+      }
+    ],
+    "stdout_sha256": "af6b8142f9e4fb409702654f6852de4afa45fee002f88d006836eb328c1224dd",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "restored": {
+    "command": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "--test-reporter=/tmp/axiom-existing-47ahsvl1/audit-helper/node_reporter.mjs",
+      "--test-reporter-destination=stdout",
+      "--test-reporter-destination=/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/H-EVIDENCE-REBIND-CLEAR-RETRY/restored.receipt.jsonl",
+      "tests/test_evidence_ledger_links.js"
+    ],
+    "exit": 0,
+    "status": "green",
+    "failures": [],
+    "stdout_sha256": "ce825952a451953bdd0ee39d8f2c0dc1d629d54580c5300c1661a7d52e650271",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "verdict": "killed"
+}

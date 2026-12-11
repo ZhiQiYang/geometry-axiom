@@ -1,0 +1,185 @@
+{
+  "id": "DI_D54",
+  "clause": "D54",
+  "binary": "bridge",
+  "file": "geometry-web/definition_import_bridge.inc",
+  "old": "p->rules[q].to_id = fresh;",
+  "new": "p->rules[q].to_id = p->rules[q].from_id;",
+  "tests": [
+    "tests.test_definition_import.DefinitionImport.test_empty_target_assigns_from_one_rather_than_keeping_a_high_source_id"
+  ],
+  "head": "16f64b652bf9100c8db1d563dbba5b1c7f42a459",
+  "optimization": "-O0",
+  "source_closure_sha256": "d38271edf0e70c1994b4f9109342ac5f010aa7ba8ff5506670bb331bdbef6f60",
+  "scope": "explicit existing tests only",
+  "source_patches": [
+    {
+      "file": "geometry-web/definition_import_bridge.inc",
+      "old": "p->rules[q].to_id = fresh;",
+      "new": "p->rules[q].to_id = p->rules[q].from_id;",
+      "line": 319,
+      "source_sha256": "db63539dd6d7ee9f3aea08aed9a2bb607604af4ba385cc99dfdbb76e050159ef",
+      "mutant_sha256": "18c8e0866a9ed0d8b06eaa70564b4391a6210c283f276ee8651292d3cfcd1b24"
+    }
+  ],
+  "baseline_build": {
+    "command": [
+      "cc",
+      "-std=c11",
+      "-O0",
+      "-pipe",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-a352naeb/geometry-web/web_bridge.c",
+      "-lm",
+      "-o",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-a352naeb/baseline-bridge"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 0,
+    "seconds": 4.743349464000403,
+    "error": null,
+    "stdout": "baseline-build.stdout",
+    "stderr": "baseline-build.stderr",
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "baseline_binary_sha256": "7fa331587338dd46bc93eceb4f4eee85d613dc05060efbf475eabfd67756b3ee",
+  "baseline": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+      "bridge",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-a352naeb/baseline-bridge",
+      "7fa331587338dd46bc93eceb4f4eee85d613dc05060efbf475eabfd67756b3ee",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped-bridge/DI_D54/selection.json"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 0,
+    "seconds": 0.47271274400009133,
+    "error": null,
+    "stdout": "baseline.stdout",
+    "stderr": "baseline.stderr",
+    "stdout_sha256": "57bd1dacec4a123403b73b22aa77a0162e10da840f0135c01c4c52bd6db1354a",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "result": {
+      "schema": "geometry-bridge-mutation-tests/1",
+      "requested": [
+        "tests.test_definition_import.DefinitionImport.test_empty_target_assigns_from_one_rather_than_keeping_a_high_source_id"
+      ],
+      "started": [
+        "tests.test_definition_import.DefinitionImport.test_empty_target_assigns_from_one_rather_than_keeping_a_high_source_id"
+      ],
+      "total": 1,
+      "failures": [],
+      "errors": [],
+      "skipped": [],
+      "expected_failures": 0,
+      "unexpected_successes": 0
+    },
+    "verdict": "survived",
+    "failed": []
+  },
+  "mutant_build": {
+    "command": [
+      "cc",
+      "-std=c11",
+      "-O0",
+      "-pipe",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-a352naeb/geometry-web/web_bridge.c",
+      "-lm",
+      "-o",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-a352naeb/mutant-bridge"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 0,
+    "seconds": 5.022034700000404,
+    "error": null,
+    "stdout": "mutant-build.stdout",
+    "stderr": "mutant-build.stderr",
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "mutant_binary_sha256": "9095dd5886344e35f330e9f85034bca3e808567eb14d8787e3bc25127aca712c",
+  "mutant": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+      "bridge",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-a352naeb/mutant-bridge",
+      "9095dd5886344e35f330e9f85034bca3e808567eb14d8787e3bc25127aca712c",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped-bridge/DI_D54/selection.json"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 1,
+    "seconds": 5.477931614999761,
+    "error": null,
+    "stdout": "mutant.stdout",
+    "stderr": "mutant.stderr",
+    "stdout_sha256": "adabbe1d0b33559692fccae248c82933060bc7874bfe2383d6babbd8141ca970",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "result": {
+      "schema": "geometry-bridge-mutation-tests/1",
+      "requested": [
+        "tests.test_definition_import.DefinitionImport.test_empty_target_assigns_from_one_rather_than_keeping_a_high_source_id"
+      ],
+      "started": [
+        "tests.test_definition_import.DefinitionImport.test_empty_target_assigns_from_one_rather_than_keeping_a_high_source_id"
+      ],
+      "total": 1,
+      "failures": [
+        {
+          "test": "tests.test_definition_import.DefinitionImport.test_empty_target_assigns_from_one_rather_than_keeping_a_high_source_id",
+          "detail": "Traceback (most recent call last):\n  File \"/tmp/axiom-gaps-20261209/tests/test_definition_import.py\", line 280, in test_empty_target_assigns_from_one_rather_than_keeping_a_high_source_id\n    self.assertEqual(1, preview[\"preview\"][\"map\"][\"rules\"][0][\"to\"][\"id\"])\nAssertionError: 1 != 5\n",
+          "kind": "assertion"
+        }
+      ],
+      "errors": [],
+      "skipped": [],
+      "expected_failures": 0,
+      "unexpected_successes": 0
+    },
+    "verdict": "killed",
+    "failed": [
+      "tests.test_definition_import.DefinitionImport.test_empty_target_assigns_from_one_rather_than_keeping_a_high_source_id"
+    ]
+  },
+  "restored": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+      "bridge",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-a352naeb/baseline-bridge",
+      "7fa331587338dd46bc93eceb4f4eee85d613dc05060efbf475eabfd67756b3ee",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped-bridge/DI_D54/selection.json"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 0,
+    "seconds": 0.4890380639999421,
+    "error": null,
+    "stdout": "restored.stdout",
+    "stderr": "restored.stderr",
+    "stdout_sha256": "e48cbe978683c7ae8faea5bb4bd0fdb1b9423f14fe9af9be849199b4b93eec73",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "result": {
+      "schema": "geometry-bridge-mutation-tests/1",
+      "requested": [
+        "tests.test_definition_import.DefinitionImport.test_empty_target_assigns_from_one_rather_than_keeping_a_high_source_id"
+      ],
+      "started": [
+        "tests.test_definition_import.DefinitionImport.test_empty_target_assigns_from_one_rather_than_keeping_a_high_source_id"
+      ],
+      "total": 1,
+      "failures": [],
+      "errors": [],
+      "skipped": [],
+      "expected_failures": 0,
+      "unexpected_successes": 0
+    },
+    "verdict": "survived",
+    "failed": []
+  },
+  "restored_source_closure_sha256": "d38271edf0e70c1994b4f9109342ac5f010aa7ba8ff5506670bb331bdbef6f60",
+  "verdict": "killed"
+}

@@ -1,0 +1,17 @@
+test_PF13_thickness_required_even_without_obstacles (tests.test_panel_fill_layout.PanelFillLayout.test_PF13_thickness_required_even_without_obstacles) ... FAIL
+
+======================================================================
+FAIL: test_PF13_thickness_required_even_without_obstacles (tests.test_panel_fill_layout.PanelFillLayout.test_PF13_thickness_required_even_without_obstacles)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/axiom-gaps-20261209/tests/test_panel_fill_layout.py", line 204, in test_PF13_thickness_required_even_without_obstacles
+    self.reject([fill()],"I52")
+  File "/tmp/axiom-gaps-20261209/tests/test_panel_fill_finish_surface.py", line 105, in reject
+    self.assertIn(reason, json.dumps(preview["violations"], ensure_ascii=False))
+AssertionError: 'I52' not found in '[{"status": "INVALID", "code": "PANEL_FILL_INVALID", "clause": "場景重驗失敗", "message": "場景重驗失敗"}, {"status": "INVALID", "code": "PANEL_FILL_DEPENDENCY", "timber": 0, "clause": "I8", "message": "candidate rejected"}]'
+
+----------------------------------------------------------------------
+Ran 1 test in 5.385s
+
+FAILED (failures=1)
+GEOMETRY_BRIDGE_MUTATION_RESULT {"schema": "geometry-bridge-mutation-tests/1", "requested": ["tests.test_panel_fill_layout.PanelFillLayout.test_PF13_thickness_required_even_without_obstacles"], "started": ["tests.test_panel_fill_layout.PanelFillLayout.test_PF13_thickness_required_even_without_obstacles"], "total": 1, "failures": [{"test": "tests.test_panel_fill_layout.PanelFillLayout.test_PF13_thickness_required_even_without_obstacles", "detail": "Traceback (most recent call last):\n  File \"/tmp/axiom-gaps-20261209/tests/test_panel_fill_layout.py\", line 204, in test_PF13_thickness_required_even_without_obstacles\n    self.reject([fill()],\"I52\")\n  File \"/tmp/axiom-gaps-20261209/tests/test_panel_fill_finish_surface.py\", line 105, in reject\n    self.assertIn(reason, json.dumps(preview[\"violations\"], ensure_ascii=False))\nAssertionError: 'I52' not found in '[{\"status\": \"INVALID\", \"code\": \"PANEL_FILL_INVALID\", \"clause\": \"場景重驗失敗\", \"message\": \"場景重驗失敗\"}, {\"status\": \"INVALID\", \"code\": \"PANEL_FILL_DEPENDENCY\", \"timber\": 0, \"clause\": \"I8\", \"message\": \"candidate rejected\"}]'\n", "kind": "assertion"}], "errors": [], "skipped": [], "expected_failures": 0, "unexpected_successes": 0}

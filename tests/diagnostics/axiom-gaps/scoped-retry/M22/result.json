@@ -1,0 +1,214 @@
+{
+  "id": "M22",
+  "desc": "R6(d)：拿掉 FREE 擋面拒絕",
+  "file": "geometry-templates/woodworking/native/member_reference.c",
+  "old": "    if (stop->fixity == WOOD_STOP_FREE) {\n        snprintf(err, err_cap, \"跨距終點頂到自由邊\");",
+  "new": "    if (0) {\n        snprintf(err, err_cap, \"跨距終點頂到自由邊\");",
+  "clause": "I6",
+  "tests": [
+    "_test_free.scene",
+    "_edge_free.scene"
+  ],
+  "scope": "explicit existing tests only",
+  "head": "16f64b652bf9100c8db1d563dbba5b1c7f42a459",
+  "optimization": "-O0",
+  "source_closure_sha256": "d38271edf0e70c1994b4f9109342ac5f010aa7ba8ff5506670bb331bdbef6f60",
+  "source_patches": [
+    {
+      "file": "geometry-templates/woodworking/native/member_reference.c",
+      "old": "    if (stop->fixity == WOOD_STOP_FREE) {\n        snprintf(err, err_cap, \"跨距終點頂到自由邊\");",
+      "new": "    if (0) {\n        snprintf(err, err_cap, \"跨距終點頂到自由邊\");",
+      "line": 708,
+      "source_sha256": "d83212292245588171b6c0107c77b3b2f4891edaf8cae6833a63367efa99ebb6",
+      "mutant_sha256": "d4693d097cfc7fe3ad9a3c01e86f491998e89174bfc563effe9c9f497d042876"
+    }
+  ],
+  "baseline_build": {
+    "command": [
+      "cc",
+      "-std=c11",
+      "-O0",
+      "-pipe",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-aqlsmdxk/current_geometry.c",
+      "-lm",
+      "-o",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-aqlsmdxk/baseline-core"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 0,
+    "seconds": 2.9861342320000404,
+    "error": null,
+    "stdout": "baseline-build.stdout",
+    "stderr": "baseline-build.stderr",
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "baseline_binary_sha256": "94fb2a2a18bfa04f0e63d8476445de9728b9afc91236ac5df5c6106b957f1b8a",
+  "baseline": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+      "core",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-aqlsmdxk/baseline-core",
+      "94fb2a2a18bfa04f0e63d8476445de9728b9afc91236ac5df5c6106b957f1b8a",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped-retry/M22/selection.json"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 0,
+    "seconds": 0.1973583859999053,
+    "error": null,
+    "stdout": "baseline.stdout",
+    "stderr": "baseline.stderr",
+    "stdout_sha256": "d071f641bf185a5aa7215ebcd0d52188c45088911e20f319515ae4a226b77c75",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "result": {
+      "schema": "geometry-native-tests/1",
+      "total": 2,
+      "counts": {
+        "pass": 2,
+        "fail": 0,
+        "infrastructure": 0
+      },
+      "oracle_counts": {
+        "rejection-diagnostic": 2
+      },
+      "cases": [
+        {
+          "scene": "_test_free.scene",
+          "status": "pass",
+          "detail": "ok",
+          "oracle": "rejection-diagnostic"
+        },
+        {
+          "scene": "_edge_free.scene",
+          "status": "pass",
+          "detail": "ok",
+          "oracle": "rejection-diagnostic"
+        }
+      ]
+    },
+    "verdict": "survived",
+    "failed": []
+  },
+  "mutant_build": {
+    "command": [
+      "cc",
+      "-std=c11",
+      "-O0",
+      "-pipe",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-aqlsmdxk/current_geometry.c",
+      "-lm",
+      "-o",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-aqlsmdxk/mutant-core"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 0,
+    "seconds": 3.0491915430002337,
+    "error": null,
+    "stdout": "mutant-build.stdout",
+    "stderr": "mutant-build.stderr",
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "mutant_binary_sha256": "5955bcbe5b78a54ec4a6eb284cdad0176846abcc426f04b67d20e208f38efee5",
+  "mutant": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+      "core",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-aqlsmdxk/mutant-core",
+      "5955bcbe5b78a54ec4a6eb284cdad0176846abcc426f04b67d20e208f38efee5",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped-retry/M22/selection.json"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 1,
+    "seconds": 0.2276120759997866,
+    "error": null,
+    "stdout": "mutant.stdout",
+    "stderr": "mutant.stderr",
+    "stdout_sha256": "e91db5282a44c2a1ed5b49acf66b3c40d8f8ae0a0167b3ea535df7f487b4b6c7",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "result": {
+      "schema": "geometry-native-tests/1",
+      "total": 2,
+      "counts": {
+        "pass": 0,
+        "fail": 2,
+        "infrastructure": 0
+      },
+      "oracle_counts": {
+        "rejection-diagnostic": 2
+      },
+      "cases": [
+        {
+          "scene": "_test_free.scene",
+          "status": "fail",
+          "detail": "FAIL 錯誤不符: 期望含「自由邊」實得「/tmp/axiom-gaps-20261209/_test_free.scene:7: R6/I5/I6 timber 1: I5/I6 footprint outside effective region or FREE edge」",
+          "oracle": "rejection-diagnostic"
+        },
+        {
+          "scene": "_edge_free.scene",
+          "status": "fail",
+          "detail": "FAIL 錯誤不符: 期望含「自由邊」實得「/tmp/axiom-gaps-20261209/_edge_free.scene:8: V_CUT_PRIORITY：角材 1 端面頂到外輪廓邊（RC）——那條邊還沒鋪邊界材；只有 boundary 可頂 RC」",
+          "oracle": "rejection-diagnostic"
+        }
+      ]
+    },
+    "verdict": "killed",
+    "failed": [
+      "_test_free.scene",
+      "_edge_free.scene"
+    ]
+  },
+  "restored": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+      "core",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-aqlsmdxk/baseline-core",
+      "94fb2a2a18bfa04f0e63d8476445de9728b9afc91236ac5df5c6106b957f1b8a",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped-retry/M22/selection.json"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 0,
+    "seconds": 0.20322848500018154,
+    "error": null,
+    "stdout": "restored.stdout",
+    "stderr": "restored.stderr",
+    "stdout_sha256": "d071f641bf185a5aa7215ebcd0d52188c45088911e20f319515ae4a226b77c75",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "result": {
+      "schema": "geometry-native-tests/1",
+      "total": 2,
+      "counts": {
+        "pass": 2,
+        "fail": 0,
+        "infrastructure": 0
+      },
+      "oracle_counts": {
+        "rejection-diagnostic": 2
+      },
+      "cases": [
+        {
+          "scene": "_test_free.scene",
+          "status": "pass",
+          "detail": "ok",
+          "oracle": "rejection-diagnostic"
+        },
+        {
+          "scene": "_edge_free.scene",
+          "status": "pass",
+          "detail": "ok",
+          "oracle": "rejection-diagnostic"
+        }
+      ]
+    },
+    "verdict": "survived",
+    "failed": []
+  },
+  "restored_source_closure_sha256": "d38271edf0e70c1994b4f9109342ac5f010aa7ba8ff5506670bb331bdbef6f60",
+  "verdict": "killed"
+}

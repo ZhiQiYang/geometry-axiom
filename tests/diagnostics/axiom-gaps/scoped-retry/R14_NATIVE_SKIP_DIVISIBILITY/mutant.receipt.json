@@ -1,0 +1,44 @@
+{
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "-B",
+    "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+    "bridge",
+    "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-aqlsmdxk/mutant-bridge",
+    "e75be2a0c7abefb033d378427ba495216eb61404f470e71f0b3748211e3fa8ad",
+    "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped-retry/R14_NATIVE_SKIP_DIVISIBILITY/selection.json"
+  ],
+  "cwd": "/tmp/axiom-gaps-20261209",
+  "exit_code": 1,
+  "seconds": 5.418012898999223,
+  "error": null,
+  "stdout": "mutant.stdout",
+  "stderr": "mutant.stderr",
+  "stdout_sha256": "ebe1cdae94ec7a011ebc97012d42f8843884f27624dc5e0fe624f0919e715e32",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "result": {
+    "schema": "geometry-bridge-mutation-tests/1",
+    "requested": [
+      "tests.test_r14_repeat_panel.R14RepeatPanelNative.test_04_nonintegral_full_pitch_never_rounds_or_allocates_remainder"
+    ],
+    "started": [
+      "tests.test_r14_repeat_panel.R14RepeatPanelNative.test_04_nonintegral_full_pitch_never_rounds_or_allocates_remainder"
+    ],
+    "total": 1,
+    "failures": [
+      {
+        "test": "tests.test_r14_repeat_panel.R14RepeatPanelNative.test_04_nonintegral_full_pitch_never_rounds_or_allocates_remainder (case='panel918-over7')",
+        "detail": "Traceback (most recent call last):\n  File \"/tmp/axiom-gaps-20261209/tests/test_r14_repeat_panel.py\", line 216, in test_04_nonintegral_full_pitch_never_rounds_or_allocates_remainder\n    self.reject(self.rule(case[\"divisions\"]), case[\"reason\"])\n  File \"/tmp/axiom-gaps-20261209/tests/test_r14_repeat_panel.py\", line 98, in reject\n    self.assertFalse(result[\"preview\"][\"valid\"], (\"R14_REJECTION_REQUIRED\", value, reason(result)))\nAssertionError: True is not false : ('R14_REJECTION_REQUIRED', 'grid-source-rule 0 create name-hex 523134 selector all-cells divide 7 2', 'line 4: I8a: impact preview required; inspect preview, then confirm token (World unchanged)')\n",
+        "kind": "assertion"
+      }
+    ],
+    "errors": [],
+    "skipped": [],
+    "expected_failures": 0,
+    "unexpected_successes": 0
+  },
+  "verdict": "killed",
+  "failed": [
+    "tests.test_r14_repeat_panel.R14RepeatPanelNative.test_04_nonintegral_full_pitch_never_rounds_or_allocates_remainder (case='panel918-over7')"
+  ]
+}

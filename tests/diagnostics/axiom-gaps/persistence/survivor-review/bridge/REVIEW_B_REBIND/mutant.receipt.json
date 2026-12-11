@@ -1,0 +1,44 @@
+{
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+    "-B",
+    "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+    "bridge",
+    "/tmp/axiom-scoped-native-qtod_5r9/mutant-bridge",
+    "fd951d71aacb7957d0e2ec1a0321f949ac9bf53e2abf069ec5b807dfa4cd5d6a",
+    "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/persistence/survivor-review/bridge/REVIEW_B_REBIND/selection.json"
+  ],
+  "cwd": "/tmp/axiom-gaps-20261209",
+  "exit_code": 1,
+  "seconds": 5.830275098000129,
+  "error": null,
+  "stdout": "mutant.stdout",
+  "stderr": "mutant.stderr",
+  "stdout_sha256": "e54214619b0046474b1a395ffc377a4b12484213148e264e3edc204982f2f033",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "result": {
+    "schema": "geometry-bridge-mutation-tests/1",
+    "requested": [
+      "tests.test_datum_contract.DatumContract.test_hidden_guide_split_rejects_and_datum_identity_follows_piece"
+    ],
+    "started": [
+      "tests.test_datum_contract.DatumContract.test_hidden_guide_split_rejects_and_datum_identity_follows_piece"
+    ],
+    "total": 1,
+    "failures": [
+      {
+        "test": "tests.test_datum_contract.DatumContract.test_hidden_guide_split_rejects_and_datum_identity_follows_piece",
+        "detail": "Traceback (most recent call last):\n  File \"/tmp/axiom-gaps-20261209/tests/test_datum_contract.py\", line 208, in test_hidden_guide_split_rejects_and_datum_identity_follows_piece\n    self.ok('apply-proj 5 c1')\n  File \"/tmp/axiom-gaps-20261209/tests/test_datum_contract.py\", line 26, in ok\n    self.assertTrue(r['ok'], (command, r))\nAssertionError: False is not true : ('apply-proj 5 c1', {'ok': False, 'history_changed': False, 'revision': 27, 'before_revision': 27, 'error': 'line 18: 拆分後參考線/網格/角材失去承載面', 'deletedObjects': []})\n",
+        "kind": "assertion"
+      }
+    ],
+    "errors": [],
+    "skipped": [],
+    "expected_failures": 0,
+    "unexpected_successes": 0
+  },
+  "verdict": "killed",
+  "failed": [
+    "tests.test_datum_contract.DatumContract.test_hidden_guide_split_rejects_and_datum_identity_follows_piece"
+  ]
+}

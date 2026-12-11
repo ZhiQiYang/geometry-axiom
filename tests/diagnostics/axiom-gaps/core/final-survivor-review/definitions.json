@@ -1,0 +1,16 @@
+[
+  {
+    "id": "D19-existing-finite-subgrid-64-lines",
+    "clauses": [
+      "D19"
+    ],
+    "file": "geometry-core/kernel/grid.c",
+    "old": "if((size_t)n-1>capacity)return GEO_GRID_CAPACITY;",
+    "new": "if((size_t)n-1>=capacity)return GEO_GRID_CAPACITY;",
+    "binary": "bridge",
+    "tests": [
+      "test_subgrid_contract.SubgridContract.test_s03_exact_divisions_one_axis_empty_and_64_line_limit"
+    ],
+    "description": "Reuse the exact deferred D19 capacity mutation against the existing public finite-subgrid n=65 oracle; preserve prior scoped survivor evidence."
+  }
+]

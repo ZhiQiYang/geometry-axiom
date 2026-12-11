@@ -1,0 +1,87 @@
+{
+  "id": "H-RC-NO-PREALLOC",
+  "clauses": [
+    "D53"
+  ],
+  "source": "geometry-web/room-candidate-draft.js",
+  "old": "else if (Object.hasOwn(row, \"roomId\")) fail(\"未接受的房間候選不得預先配號。\");",
+  "new": "else if (false) fail(\"未接受的房間候選不得預先配號。\");",
+  "tests": [
+    "tests/test_room_candidate_draft.js"
+  ],
+  "scope": "保存驗證拒絕未接受候選已帶正式房間 id",
+  "runtime": "node",
+  "source_sha256": "41f00d73d22d5ef58ac62d447428fdf0c3d887de18ebe81b1368584a1b2de535",
+  "source_line": 144,
+  "baseline": {
+    "command": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "--test-reporter=/tmp/axiom-existing-bmz5r8n8/audit-helper/node_reporter.mjs",
+      "--test-reporter-destination=stdout",
+      "--test-reporter-destination=/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/H-RC-NO-PREALLOC/baseline.receipt.jsonl",
+      "tests/test_room_candidate_draft.js"
+    ],
+    "exit": 0,
+    "status": "green",
+    "failures": [],
+    "stdout_sha256": "cf7fd4240aa2c15bcda98ecf1a537967a0341af379b547db305633cdca871951",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "mutant_sha256": "713081c45b2c4d68ec628c279dd60e64340cab8556929b2430e34139f450637b",
+  "mutant": {
+    "command": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "--test-reporter=/tmp/axiom-existing-bmz5r8n8/audit-helper/node_reporter.mjs",
+      "--test-reporter-destination=stdout",
+      "--test-reporter-destination=/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/H-RC-NO-PREALLOC/mutant.receipt.jsonl",
+      "tests/test_room_candidate_draft.js"
+    ],
+    "exit": 1,
+    "status": "red",
+    "failures": [
+      {
+        "type": "test:fail",
+        "name": "未接受的列不配房間編號，接受後才保留",
+        "file": "/tmp/axiom-existing-bmz5r8n8/tests/test_room_candidate_draft.js",
+        "line": 69,
+        "error": {
+          "name": "Error",
+          "code": "ERR_TEST_FAILURE",
+          "message": "Missing expected exception.",
+          "stack": "Error [ERR_TEST_FAILURE]: Missing expected exception.",
+          "cause": {
+            "name": "AssertionError",
+            "code": "ERR_ASSERTION",
+            "message": "Missing expected exception.",
+            "operator": "throws",
+            "stack": "AssertionError [ERR_ASSERTION]: Missing expected exception.\n    at TestContext.<anonymous> (/tmp/axiom-existing-bmz5r8n8/tests/test_room_candidate_draft.js:79:10)\n    at Test.runInAsyncScope (node:async_hooks:227:14)\n    at Test.run (node:internal/test_runner/test:1402:25)\n    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n    at Test.postRun (node:internal/test_runner/test:1542:19)\n    at Test.run (node:internal/test_runner/test:1467:12)\n    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)",
+            "cause": null
+          }
+        }
+      }
+    ],
+    "stdout_sha256": "5c7f0c22f0edbb68d8a5a82278f43966f4cae103ab4ca8727f0d907200fc01d7",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "restored": {
+    "command": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "--test-reporter=/tmp/axiom-existing-bmz5r8n8/audit-helper/node_reporter.mjs",
+      "--test-reporter-destination=stdout",
+      "--test-reporter-destination=/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/H-RC-NO-PREALLOC/restored.receipt.jsonl",
+      "tests/test_room_candidate_draft.js"
+    ],
+    "exit": 0,
+    "status": "green",
+    "failures": [],
+    "stdout_sha256": "67b25f3cd3cb55bd444146a75a0c4df32dc57d4654eacf52e646fbee438a0779",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "verdict": "killed"
+}

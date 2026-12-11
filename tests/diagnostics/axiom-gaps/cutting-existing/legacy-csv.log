@@ -1,0 +1,64 @@
+TAP version 13
+1..0
+# Subtest: /workspace/scratch/b04f79de1789/compiler-tmp/geometry-k1-js-x3z4lv1n/tests/test_cutting_owner.js
+ok 1 - /workspace/scratch/b04f79de1789/compiler-tmp/geometry-k1-js-x3z4lv1n/tests/test_cutting_owner.js
+  ---
+  duration_ms: 144.127596
+  type: 'test'
+  ...
+# Subtest: F4a CSV byte equality removes terminal while owned rows retain the native slot terminal
+not ok 2 - F4a CSV byte equality removes terminal while owned rows retain the native slot terminal
+  ---
+  duration_ms: 3.195459
+  type: 'test'
+  location: '/workspace/scratch/b04f79de1789/compiler-tmp/geometry-k1-js-x3z4lv1n/tests/test_cutting_plan.js:101:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+      '﻿"kind","timber_id","surface_id","role","A_mm","B_mm","finished_length_mm","direction","depth_side","dimension_source","anchor","span_selector","start_world_mm","finish_world_mm","source_fingerprint","material","machining","dimension_source_definitions","assembly_instance_id","assembly_member_id","binding_id","rule_id","rule_version","rule_fingerprint","binding_fingerprint"\r\n' +
+    +   `"timber","1","1","primary","27","33","100","'+v","'+n","A: 不可解析的顯示文字","未提供","依 R6 自動推導；支撐身分未提供","[0,0,0]","[0,100,0]","aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","未知／未設定","未知／未設定","[{""target"":{""kind"":""timber"",""id"":1,""field"":""A""},""terminal"":{""kind"":""literal""},""path"":""不可解析的顯示文字""}]","","","","","","",""\r\n`
+    -   `"timber","1","1","primary","27","33","100","'+v","'+n","A: 不可解析的顯示文字","未提供","依 R6 自動推導；支撐身分未提供","[0,0,0]","[0,100,0]","aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","未知／未設定","未知／未設定","[{""target"":{""kind"":""timber"",""id"":1,""field"":""A""},""path"":""不可解析的顯示文字""}]","","","","","","",""\r\n`
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: |-
+    ﻿"kind","timber_id","surface_id","role","A_mm","B_mm","finished_length_mm","direction","depth_side","dimension_source","anchor","span_selector","start_world_mm","finish_world_mm","source_fingerprint","material","machining","dimension_source_definitions","assembly_instance_id","assembly_member_id","binding_id","rule_id","rule_version","rule_fingerprint","binding_fingerprint"
+    "timber","1","1","primary","27","33","100","'+v","'+n","A: 不可解析的顯示文字","未提供","依 R6 自動推導；支撐身分未提供","[0,0,0]","[0,100,0]","aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","未知／未設定","未知／未設定","[{""target"":{""kind"":""timber"",""id"":1,""field"":""A""},""path"":""不可解析的顯示文字""}]","","","","","","",""
+    
+  actual: |-
+    ﻿"kind","timber_id","surface_id","role","A_mm","B_mm","finished_length_mm","direction","depth_side","dimension_source","anchor","span_selector","start_world_mm","finish_world_mm","source_fingerprint","material","machining","dimension_source_definitions","assembly_instance_id","assembly_member_id","binding_id","rule_id","rule_version","rule_fingerprint","binding_fingerprint"
+    "timber","1","1","primary","27","33","100","'+v","'+n","A: 不可解析的顯示文字","未提供","依 R6 自動推導；支撐身分未提供","[0,0,0]","[0,100,0]","aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","未知／未設定","未知／未設定","[{""target"":{""kind"":""timber"",""id"":1,""field"":""A""},""terminal"":{""kind"":""literal""},""path"":""不可解析的顯示文字""}]","","","","","","",""
+    
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/b04f79de1789/compiler-tmp/geometry-k1-js-x3z4lv1n/tests/test_cutting_plan.js:103:9)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.start (node:internal/test_runner/test:1262:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+  ...
+1..0
+# Subtest: /workspace/scratch/b04f79de1789/compiler-tmp/geometry-k1-js-x3z4lv1n/tests/test_cutting_project_store.js
+ok 3 - /workspace/scratch/b04f79de1789/compiler-tmp/geometry-k1-js-x3z4lv1n/tests/test_cutting_project_store.js
+  ---
+  duration_ms: 137.656788
+  type: 'test'
+  ...
+1..0
+# Subtest: /workspace/scratch/b04f79de1789/compiler-tmp/geometry-k1-js-x3z4lv1n/tests/test_cutting_session.js
+ok 4 - /workspace/scratch/b04f79de1789/compiler-tmp/geometry-k1-js-x3z4lv1n/tests/test_cutting_session.js
+  ---
+  duration_ms: 112.955282
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 3
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 172.593876

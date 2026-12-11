@@ -1,0 +1,48 @@
+TAP version 13
+1..0
+# Subtest: /workspace/scratch/b04f79de1789/compiler-tmp/geometry-k1-js-x3z4lv1n/tests/test_cutting_owner.js
+ok 1 - /workspace/scratch/b04f79de1789/compiler-tmp/geometry-k1-js-x3z4lv1n/tests/test_cutting_owner.js
+  ---
+  duration_ms: 108.66134
+  type: 'test'
+  ...
+# Subtest: T4 T11 T13 T25 finish trim, allowance, usable threshold and nonnegative usable
+not ok 2 - T4 T11 T13 T25 finish trim, allowance, usable threshold and nonnegative usable
+  ---
+  duration_ms: 17.619598
+  type: 'test'
+  location: '/workspace/scratch/b04f79de1789/compiler-tmp/geometry-k1-js-x3z4lv1n/tests/test_cutting_plan.js:22:1'
+  failureType: 'testCodeFailure'
+  error: 'CONSERVATION：修整、鋸縫或剩料不守恆。'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    verify (/workspace/scratch/b04f79de1789/compiler-tmp/geometry-k1-js-x3z4lv1n/geometry-templates/woodworking/cutting.js:113:296)
+    Object.evaluateRows (/workspace/scratch/b04f79de1789/compiler-tmp/geometry-k1-js-x3z4lv1n/geometry-templates/woodworking/cutting.js:98:23)
+    Object.evaluate (/workspace/scratch/b04f79de1789/compiler-tmp/geometry-k1-js-x3z4lv1n/geometry-web/cutting-plan.js:29:17)
+    async TestContext.<anonymous> (/workspace/scratch/b04f79de1789/compiler-tmp/geometry-k1-js-x3z4lv1n/tests/test_cutting_plan.js:26:20)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+1..0
+# Subtest: /workspace/scratch/b04f79de1789/compiler-tmp/geometry-k1-js-x3z4lv1n/tests/test_cutting_project_store.js
+ok 3 - /workspace/scratch/b04f79de1789/compiler-tmp/geometry-k1-js-x3z4lv1n/tests/test_cutting_project_store.js
+  ---
+  duration_ms: 130.71742
+  type: 'test'
+  ...
+1..0
+# Subtest: /workspace/scratch/b04f79de1789/compiler-tmp/geometry-k1-js-x3z4lv1n/tests/test_cutting_session.js
+ok 4 - /workspace/scratch/b04f79de1789/compiler-tmp/geometry-k1-js-x3z4lv1n/tests/test_cutting_session.js
+  ---
+  duration_ms: 81.493939
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 3
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 146.557341

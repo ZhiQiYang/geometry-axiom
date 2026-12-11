@@ -1,0 +1,17 @@
+test_I1_explicit_frame_rejects_left_handed_unit_axes (tests.integration.axiom_gaps_core_geometry.AxiomGapsCoreGeometry.test_I1_explicit_frame_rejects_left_handed_unit_axes) ... FAIL
+
+======================================================================
+FAIL: test_I1_explicit_frame_rejects_left_handed_unit_axes (tests.integration.axiom_gaps_core_geometry.AxiomGapsCoreGeometry.test_I1_explicit_frame_rejects_left_handed_unit_axes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/axiom-gaps-20261209/tests/integration/axiom_gaps_core_geometry.py", line 51, in test_I1_explicit_frame_rejects_left_handed_unit_axes
+    self.assert_invalid("FACE_FRAME", lambda:
+  File "/tmp/axiom-gaps-20261209/tests/integration/axiom_gaps_core_geometry.py", line 37, in assert_invalid
+    with self.assertRaises(EvaluationError) as error:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: EvaluationError not raised
+
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+FAILED (failures=1)

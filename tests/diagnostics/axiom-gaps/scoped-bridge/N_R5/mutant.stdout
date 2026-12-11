@@ -1,0 +1,15 @@
+test_drag_snap_writes_reference_or_refuses (tests.test_reference_contract.ReferenceContract.test_drag_snap_writes_reference_or_refuses) ... FAIL
+
+======================================================================
+FAIL: test_drag_snap_writes_reference_or_refuses (tests.test_reference_contract.ReferenceContract.test_drag_snap_writes_reference_or_refuses)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/axiom-gaps-20261209/tests/test_reference_contract.py", line 585, in test_drag_snap_writes_reference_or_refuses
+    self.assertFalse(self.s.send('snap 1 v 1 1200 8')['ok'])
+AssertionError: True is not false
+
+----------------------------------------------------------------------
+Ran 1 test in 5.387s
+
+FAILED (failures=1)
+GEOMETRY_BRIDGE_MUTATION_RESULT {"schema": "geometry-bridge-mutation-tests/1", "requested": ["tests.test_reference_contract.ReferenceContract.test_drag_snap_writes_reference_or_refuses"], "started": ["tests.test_reference_contract.ReferenceContract.test_drag_snap_writes_reference_or_refuses"], "total": 1, "failures": [{"test": "tests.test_reference_contract.ReferenceContract.test_drag_snap_writes_reference_or_refuses", "detail": "Traceback (most recent call last):\n  File \"/tmp/axiom-gaps-20261209/tests/test_reference_contract.py\", line 585, in test_drag_snap_writes_reference_or_refuses\n    self.assertFalse(self.s.send('snap 1 v 1 1200 8')['ok'])\nAssertionError: True is not false\n", "kind": "assertion"}], "errors": [], "skipped": [], "expected_failures": 0, "unexpected_successes": 0}

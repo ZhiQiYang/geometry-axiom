@@ -1,0 +1,118 @@
+test_01_literal_mixed_dual_panel_phase_anchor_and_inner_lines (tests.test_r14_repeat_panel.R14RepeatPanelNative.test_01_literal_mixed_dual_panel_phase_anchor_and_inner_lines) ... 
+  test_01_literal_mixed_dual_panel_phase_anchor_and_inner_lines (tests.test_r14_repeat_panel.R14RepeatPanelNative.test_01_literal_mixed_dual_panel_phase_anchor_and_inner_lines) (case='panel917-negative') ... FAIL
+  test_01_literal_mixed_dual_panel_phase_anchor_and_inner_lines (tests.test_r14_repeat_panel.R14RepeatPanelNative.test_01_literal_mixed_dual_panel_phase_anchor_and_inner_lines) (case='panel917-zero') ... FAIL
+  test_01_literal_mixed_dual_panel_phase_anchor_and_inner_lines (tests.test_r14_repeat_panel.R14RepeatPanelNative.test_01_literal_mixed_dual_panel_phase_anchor_and_inner_lines) (case='explicit-anchor-minus916') ... FAIL
+  test_01_literal_mixed_dual_panel_phase_anchor_and_inner_lines (tests.test_r14_repeat_panel.R14RepeatPanelNative.test_01_literal_mixed_dual_panel_phase_anchor_and_inner_lines) (case='odd-gap-floor') ... FAIL
+  test_01_literal_mixed_dual_panel_phase_anchor_and_inner_lines (tests.test_r14_repeat_panel.R14RepeatPanelNative.test_01_literal_mixed_dual_panel_phase_anchor_and_inner_lines) (case='both-panel') ... FAIL
+  test_01_literal_mixed_dual_panel_phase_anchor_and_inner_lines (tests.test_r14_repeat_panel.R14RepeatPanelNative.test_01_literal_mixed_dual_panel_phase_anchor_and_inner_lines) (case='panel-on-v') ... FAIL
+  test_01_literal_mixed_dual_panel_phase_anchor_and_inner_lines (tests.test_r14_repeat_panel.R14RepeatPanelNative.test_01_literal_mixed_dual_panel_phase_anchor_and_inner_lines) (case='one-division-no-inner-u') ... FAIL
+  test_01_literal_mixed_dual_panel_phase_anchor_and_inner_lines (tests.test_r14_repeat_panel.R14RepeatPanelNative.test_01_literal_mixed_dual_panel_phase_anchor_and_inner_lines) (case='valid-panel922-edit') ... FAIL
+
+======================================================================
+FAIL: test_01_literal_mixed_dual_panel_phase_anchor_and_inner_lines (tests.test_r14_repeat_panel.R14RepeatPanelNative.test_01_literal_mixed_dual_panel_phase_anchor_and_inner_lines) (case='panel917-negative')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/axiom-gaps-20261209/tests/test_r14_repeat_panel.py", line 177, in test_01_literal_mixed_dual_panel_phase_anchor_and_inner_lines
+    self.seed(case)
+  File "/tmp/axiom-gaps-20261209/tests/test_r14_repeat_panel.py", line 146, in seed
+    self.commit(self.rule(case["divisions"]))
+  File "/tmp/axiom-gaps-20261209/tests/test_r14_repeat_panel.py", line 55, in commit
+    self.assertTrue(result["preview"]["valid"], ("R14_CANDIDATE_ACCEPT", value, reason(result)))
+AssertionError: False is not true : ('R14_CANDIDATE_ACCEPT', 'grid-source-rule 0 create name-hex 523134 selector all-cells divide 7 2', 'line 4: I25a: DIVISION_NOT_EXACT source 0 rule 1')
+
+======================================================================
+FAIL: test_01_literal_mixed_dual_panel_phase_anchor_and_inner_lines (tests.test_r14_repeat_panel.R14RepeatPanelNative.test_01_literal_mixed_dual_panel_phase_anchor_and_inner_lines) (case='panel917-zero')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/axiom-gaps-20261209/tests/test_r14_repeat_panel.py", line 177, in test_01_literal_mixed_dual_panel_phase_anchor_and_inner_lines
+    self.seed(case)
+  File "/tmp/axiom-gaps-20261209/tests/test_r14_repeat_panel.py", line 146, in seed
+    self.commit(self.rule(case["divisions"]))
+  File "/tmp/axiom-gaps-20261209/tests/test_r14_repeat_panel.py", line 55, in commit
+    self.assertTrue(result["preview"]["valid"], ("R14_CANDIDATE_ACCEPT", value, reason(result)))
+AssertionError: False is not true : ('R14_CANDIDATE_ACCEPT', 'grid-source-rule 0 create name-hex 523134 selector all-cells divide 7 2', 'line 7: I25a: DIVISION_NOT_EXACT source 0 rule 1')
+
+======================================================================
+FAIL: test_01_literal_mixed_dual_panel_phase_anchor_and_inner_lines (tests.test_r14_repeat_panel.R14RepeatPanelNative.test_01_literal_mixed_dual_panel_phase_anchor_and_inner_lines) (case='explicit-anchor-minus916')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/axiom-gaps-20261209/tests/test_r14_repeat_panel.py", line 177, in test_01_literal_mixed_dual_panel_phase_anchor_and_inner_lines
+    self.seed(case)
+  File "/tmp/axiom-gaps-20261209/tests/test_r14_repeat_panel.py", line 146, in seed
+    self.commit(self.rule(case["divisions"]))
+  File "/tmp/axiom-gaps-20261209/tests/test_r14_repeat_panel.py", line 55, in commit
+    self.assertTrue(result["preview"]["valid"], ("R14_CANDIDATE_ACCEPT", value, reason(result)))
+AssertionError: False is not true : ('R14_CANDIDATE_ACCEPT', 'grid-source-rule 0 create name-hex 523134 selector all-cells divide 7 2', 'line 10: I25a: DIVISION_NOT_EXACT source 0 rule 1')
+
+======================================================================
+FAIL: test_01_literal_mixed_dual_panel_phase_anchor_and_inner_lines (tests.test_r14_repeat_panel.R14RepeatPanelNative.test_01_literal_mixed_dual_panel_phase_anchor_and_inner_lines) (case='odd-gap-floor')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/axiom-gaps-20261209/tests/test_r14_repeat_panel.py", line 177, in test_01_literal_mixed_dual_panel_phase_anchor_and_inner_lines
+    self.seed(case)
+  File "/tmp/axiom-gaps-20261209/tests/test_r14_repeat_panel.py", line 146, in seed
+    self.commit(self.rule(case["divisions"]))
+  File "/tmp/axiom-gaps-20261209/tests/test_r14_repeat_panel.py", line 55, in commit
+    self.assertTrue(result["preview"]["valid"], ("R14_CANDIDATE_ACCEPT", value, reason(result)))
+AssertionError: False is not true : ('R14_CANDIDATE_ACCEPT', 'grid-source-rule 0 create name-hex 523134 selector all-cells divide 7 2', 'line 13: I25a: DIVISION_NOT_EXACT source 0 rule 1')
+
+======================================================================
+FAIL: test_01_literal_mixed_dual_panel_phase_anchor_and_inner_lines (tests.test_r14_repeat_panel.R14RepeatPanelNative.test_01_literal_mixed_dual_panel_phase_anchor_and_inner_lines) (case='both-panel')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/axiom-gaps-20261209/tests/test_r14_repeat_panel.py", line 177, in test_01_literal_mixed_dual_panel_phase_anchor_and_inner_lines
+    self.seed(case)
+  File "/tmp/axiom-gaps-20261209/tests/test_r14_repeat_panel.py", line 146, in seed
+    self.commit(self.rule(case["divisions"]))
+  File "/tmp/axiom-gaps-20261209/tests/test_r14_repeat_panel.py", line 55, in commit
+    self.assertTrue(result["preview"]["valid"], ("R14_CANDIDATE_ACCEPT", value, reason(result)))
+AssertionError: False is not true : ('R14_CANDIDATE_ACCEPT', 'grid-source-rule 0 create name-hex 523134 selector all-cells divide 7 2', 'line 16: I25a: DIVISION_NOT_EXACT source 0 rule 1')
+
+======================================================================
+FAIL: test_01_literal_mixed_dual_panel_phase_anchor_and_inner_lines (tests.test_r14_repeat_panel.R14RepeatPanelNative.test_01_literal_mixed_dual_panel_phase_anchor_and_inner_lines) (case='panel-on-v')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/axiom-gaps-20261209/tests/test_r14_repeat_panel.py", line 177, in test_01_literal_mixed_dual_panel_phase_anchor_and_inner_lines
+    self.seed(case)
+  File "/tmp/axiom-gaps-20261209/tests/test_r14_repeat_panel.py", line 146, in seed
+    self.commit(self.rule(case["divisions"]))
+  File "/tmp/axiom-gaps-20261209/tests/test_r14_repeat_panel.py", line 55, in commit
+    self.assertTrue(result["preview"]["valid"], ("R14_CANDIDATE_ACCEPT", value, reason(result)))
+AssertionError: False is not true : ('R14_CANDIDATE_ACCEPT', 'grid-source-rule 0 create name-hex 523134 selector all-cells divide 2 7', 'line 19: I25a: DIVISION_NOT_EXACT source 0 rule 1')
+
+======================================================================
+FAIL: test_01_literal_mixed_dual_panel_phase_anchor_and_inner_lines (tests.test_r14_repeat_panel.R14RepeatPanelNative.test_01_literal_mixed_dual_panel_phase_anchor_and_inner_lines) (case='one-division-no-inner-u')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/axiom-gaps-20261209/tests/test_r14_repeat_panel.py", line 178, in test_01_literal_mixed_dual_panel_phase_anchor_and_inner_lines
+    self.query(case)
+  File "/tmp/axiom-gaps-20261209/tests/test_r14_repeat_panel.py", line 122, in query
+    self.assertEqual((0, 1, case["cell"], case["bounds"]),
+AssertionError: Tuples differ: (0, 1, ['-1', '0'], [-1, 0, 916, 400]) != (0, 1, ['-1', '0'], [1, 0, 916, 400])
+
+First differing element 3:
+[-1, 0, 916, 400]
+[1, 0, 916, 400]
+
+- (0, 1, ['-1', '0'], [-1, 0, 916, 400])
+?                      -
+
++ (0, 1, ['-1', '0'], [1, 0, 916, 400]) : one-division-no-inner-u
+
+======================================================================
+FAIL: test_01_literal_mixed_dual_panel_phase_anchor_and_inner_lines (tests.test_r14_repeat_panel.R14RepeatPanelNative.test_01_literal_mixed_dual_panel_phase_anchor_and_inner_lines) (case='valid-panel922-edit')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/axiom-gaps-20261209/tests/test_r14_repeat_panel.py", line 177, in test_01_literal_mixed_dual_panel_phase_anchor_and_inner_lines
+    self.seed(case)
+  File "/tmp/axiom-gaps-20261209/tests/test_r14_repeat_panel.py", line 146, in seed
+    self.commit(self.rule(case["divisions"]))
+  File "/tmp/axiom-gaps-20261209/tests/test_r14_repeat_panel.py", line 55, in commit
+    self.assertTrue(result["preview"]["valid"], ("R14_CANDIDATE_ACCEPT", value, reason(result)))
+AssertionError: False is not true : ('R14_CANDIDATE_ACCEPT', 'grid-source-rule 0 create name-hex 523134 selector all-cells divide 7 2', 'line 26: I25a: DIVISION_NOT_EXACT source 0 rule 1')
+
+----------------------------------------------------------------------
+Ran 1 test in 5.816s
+
+FAILED (failures=8)
+GEOMETRY_BRIDGE_MUTATION_RESULT {"schema": "geometry-bridge-mutation-tests/1", "requested": ["tests.test_r14_repeat_panel.R14RepeatPanelNative.test_01_literal_mixed_dual_panel_phase_anchor_and_inner_lines"], "started": ["tests.test_r14_repeat_panel.R14RepeatPanelNative.test_01_literal_mixed_dual_panel_phase_anchor_and_inner_lines"], "total": 1, "failures": [{"test": "tests.test_r14_repeat_panel.R14RepeatPanelNative.test_01_literal_mixed_dual_panel_phase_anchor_and_inner_lines (case='panel917-negative')", "detail": "Traceback (most recent call last):\n  File \"/tmp/axiom-gaps-20261209/tests/test_r14_repeat_panel.py\", line 177, in test_01_literal_mixed_dual_panel_phase_anchor_and_inner_lines\n    self.seed(case)\n  File \"/tmp/axiom-gaps-20261209/tests/test_r14_repeat_panel.py\", line 146, in seed\n    self.commit(self.rule(case[\"divisions\"]))\n  File \"/tmp/axiom-gaps-20261209/tests/test_r14_repeat_panel.py\", line 55, in commit\n    self.assertTrue(result[\"preview\"][\"valid\"], (\"R14_CANDIDATE_ACCEPT\", value, reason(result)))\nAssertionError: False is not true : ('R14_CANDIDATE_ACCEPT', 'grid-source-rule 0 create name-hex 523134 selector all-cells divide 7 2', 'line 4: I25a: DIVISION_NOT_EXACT source 0 rule 1')\n", "kind": "assertion"}, {"test": "tests.test_r14_repeat_panel.R14RepeatPanelNative.test_01_literal_mixed_dual_panel_phase_anchor_and_inner_lines (case='panel917-zero')", "detail": "Traceback (most recent call last):\n  File \"/tmp/axiom-gaps-20261209/tests/test_r14_repeat_panel.py\", line 177, in test_01_literal_mixed_dual_panel_phase_anchor_and_inner_lines\n    self.seed(case)\n  File \"/tmp/axiom-gaps-20261209/tests/test_r14_repeat_panel.py\", line 146, in seed\n    self.commit(self.rule(case[\"divisions\"]))\n  File \"/tmp/axiom-gaps-20261209/tests/test_r14_repeat_panel.py\", line 55, in commit\n    self.assertTrue(result[\"preview\"][\"valid\"], (\"R14_CANDIDATE_ACCEPT\", value, reason(result)))\nAssertionError: False is not true : ('R14_CANDIDATE_ACCEPT', 'grid-source-rule 0 create name-hex 523134 selector all-cells divide 7 2', 'line 7: I25a: DIVISION_NOT_EXACT source 0 rule 1')\n", "kind": "assertion"}, {"test": "tests.test_r14_repeat_panel.R14RepeatPanelNative.test_01_literal_mixed_dual_panel_phase_anchor_and_inner_lines (case='explicit-anchor-minus916')", "detail": "Traceback (most recent call last):\n  File \"/tmp/axiom-gaps-20261209/tests/test_r14_repeat_panel.py\", line 177, in test_01_literal_mixed_dual_panel_phase_anchor_and_inner_lines\n    self.seed(case)\n  File \"/tmp/axiom-gaps-20261209/tests/test_r14_repeat_panel.py\", line 146, in seed\n    self.commit(self.rule(case[\"divisions\"]))\n  File \"/tmp/axiom-gaps-20261209/tests/test_r14_repeat_panel.py\", line 55, in commit\n    self.assertTrue(result[\"preview\"][\"valid\"], (\"R14_CANDIDATE_ACCEPT\", value, reason(result)))\nAssertionError: False is not true : ('R14_CANDIDATE_ACCEPT', 'grid-source-rule 0 create name-hex 523134 selector all-cells divide 7 2', 'line 10: I25a: DIVISION_NOT_EXACT source 0 rule 1')\n", "kind": "assertion"}, {"test": "tests.test_r14_repeat_panel.R14RepeatPanelNative.test_01_literal_mixed_dual_panel_phase_anchor_and_inner_lines (case='odd-gap-floor')", "detail": "Traceback (most recent call last):\n  File \"/tmp/axiom-gaps-20261209/tests/test_r14_repeat_panel.py\", line 177, in test_01_literal_mixed_dual_panel_phase_anchor_and_inner_lines\n    self.seed(case)\n  File \"/tmp/axiom-gaps-20261209/tests/test_r14_repeat_panel.py\", line 146, in seed\n    self.commit(self.rule(case[\"divisions\"]))\n  File \"/tmp/axiom-gaps-20261209/tests/test_r14_repeat_panel.py\", line 55, in commit\n    self.assertTrue(result[\"preview\"][\"valid\"], (\"R14_CANDIDATE_ACCEPT\", value, reason(result)))\nAssertionError: False is not true : ('R14_CANDIDATE_ACCEPT', 'grid-source-rule 0 create name-hex 523134 selector all-cells divide 7 2', 'line 13: I25a: DIVISION_NOT_EXACT source 0 rule 1')\n", "kind": "assertion"}, {"test": "tests.test_r14_repeat_panel.R14RepeatPanelNative.test_01_literal_mixed_dual_panel_phase_anchor_and_inner_lines (case='both-panel')", "detail": "Traceback (most recent call last):\n  File \"/tmp/axiom-gaps-20261209/tests/test_r14_repeat_panel.py\", line 177, in test_01_literal_mixed_dual_panel_phase_anchor_and_inner_lines\n    self.seed(case)\n  File \"/tmp/axiom-gaps-20261209/tests/test_r14_repeat_panel.py\", line 146, in seed\n    self.commit(self.rule(case[\"divisions\"]))\n  File \"/tmp/axiom-gaps-20261209/tests/test_r14_repeat_panel.py\", line 55, in commit\n    self.assertTrue(result[\"preview\"][\"valid\"], (\"R14_CANDIDATE_ACCEPT\", value, reason(result)))\nAssertionError: False is not true : ('R14_CANDIDATE_ACCEPT', 'grid-source-rule 0 create name-hex 523134 selector all-cells divide 7 2', 'line 16: I25a: DIVISION_NOT_EXACT source 0 rule 1')\n", "kind": "assertion"}, {"test": "tests.test_r14_repeat_panel.R14RepeatPanelNative.test_01_literal_mixed_dual_panel_phase_anchor_and_inner_lines (case='panel-on-v')", "detail": "Traceback (most recent call last):\n  File \"/tmp/axiom-gaps-20261209/tests/test_r14_repeat_panel.py\", line 177, in test_01_literal_mixed_dual_panel_phase_anchor_and_inner_lines\n    self.seed(case)\n  File \"/tmp/axiom-gaps-20261209/tests/test_r14_repeat_panel.py\", line 146, in seed\n    self.commit(self.rule(case[\"divisions\"]))\n  File \"/tmp/axiom-gaps-20261209/tests/test_r14_repeat_panel.py\", line 55, in commit\n    self.assertTrue(result[\"preview\"][\"valid\"], (\"R14_CANDIDATE_ACCEPT\", value, reason(result)))\nAssertionError: False is not true : ('R14_CANDIDATE_ACCEPT', 'grid-source-rule 0 create name-hex 523134 selector all-cells divide 2 7', 'line 19: I25a: DIVISION_NOT_EXACT source 0 rule 1')\n", "kind": "assertion"}, {"test": "tests.test_r14_repeat_panel.R14RepeatPanelNative.test_01_literal_mixed_dual_panel_phase_anchor_and_inner_lines (case='one-division-no-inner-u')", "detail": "Traceback (most recent call last):\n  File \"/tmp/axiom-gaps-20261209/tests/test_r14_repeat_panel.py\", line 178, in test_01_literal_mixed_dual_panel_phase_anchor_and_inner_lines\n    self.query(case)\n  File \"/tmp/axiom-gaps-20261209/tests/test_r14_repeat_panel.py\", line 122, in query\n    self.assertEqual((0, 1, case[\"cell\"], case[\"bounds\"]),\nAssertionError: Tuples differ: (0, 1, ['-1', '0'], [-1, 0, 916, 400]) != (0, 1, ['-1', '0'], [1, 0, 916, 400])\n\nFirst differing element 3:\n[-1, 0, 916, 400]\n[1, 0, 916, 400]\n\n- (0, 1, ['-1', '0'], [-1, 0, 916, 400])\n?                      -\n\n+ (0, 1, ['-1', '0'], [1, 0, 916, 400]) : one-division-no-inner-u\n", "kind": "assertion"}, {"test": "tests.test_r14_repeat_panel.R14RepeatPanelNative.test_01_literal_mixed_dual_panel_phase_anchor_and_inner_lines (case='valid-panel922-edit')", "detail": "Traceback (most recent call last):\n  File \"/tmp/axiom-gaps-20261209/tests/test_r14_repeat_panel.py\", line 177, in test_01_literal_mixed_dual_panel_phase_anchor_and_inner_lines\n    self.seed(case)\n  File \"/tmp/axiom-gaps-20261209/tests/test_r14_repeat_panel.py\", line 146, in seed\n    self.commit(self.rule(case[\"divisions\"]))\n  File \"/tmp/axiom-gaps-20261209/tests/test_r14_repeat_panel.py\", line 55, in commit\n    self.assertTrue(result[\"preview\"][\"valid\"], (\"R14_CANDIDATE_ACCEPT\", value, reason(result)))\nAssertionError: False is not true : ('R14_CANDIDATE_ACCEPT', 'grid-source-rule 0 create name-hex 523134 selector all-cells divide 7 2', 'line 26: I25a: DIVISION_NOT_EXACT source 0 rule 1')\n", "kind": "assertion"}], "errors": [], "skipped": [], "expected_failures": 0, "unexpected_successes": 0}

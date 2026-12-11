@@ -1,0 +1,15 @@
+test_S2_derived_placement_covered_and_cold_reopened (tests.test_identity_ledger_review.IdentityLedgerReview.test_S2_derived_placement_covered_and_cold_reopened) ... FAIL
+
+======================================================================
+FAIL: test_S2_derived_placement_covered_and_cold_reopened (tests.test_identity_ledger_review.IdentityLedgerReview.test_S2_derived_placement_covered_and_cold_reopened)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/axiom-gaps-20261209/tests/test_identity_ledger_review.py", line 444, in test_S2_derived_placement_covered_and_cold_reopened
+    self.assertIn(("placement", 10, 0), self.marks(), "S2_DERIVED_COVERED")
+AssertionError: ('placement', 10, 0) not found in {('boundary', 1, 0): 'e6099dd9dd088032f9ad96a36fc431f1:1', ('parameter', 90, 0): 'e6099dd9dd088032f9ad96a36fc431f1:2', ('parameter-field', 90, 1): 'e6099dd9dd088032f9ad96a36fc431f1:3'} : S2_DERIVED_COVERED
+
+----------------------------------------------------------------------
+Ran 1 test in 5.564s
+
+FAILED (failures=1)
+GEOMETRY_BRIDGE_MUTATION_RESULT {"schema": "geometry-bridge-mutation-tests/1", "requested": ["tests.test_identity_ledger_review.IdentityLedgerReview.test_S2_derived_placement_covered_and_cold_reopened"], "started": ["tests.test_identity_ledger_review.IdentityLedgerReview.test_S2_derived_placement_covered_and_cold_reopened"], "total": 1, "failures": [{"test": "tests.test_identity_ledger_review.IdentityLedgerReview.test_S2_derived_placement_covered_and_cold_reopened", "detail": "Traceback (most recent call last):\n  File \"/tmp/axiom-gaps-20261209/tests/test_identity_ledger_review.py\", line 444, in test_S2_derived_placement_covered_and_cold_reopened\n    self.assertIn((\"placement\", 10, 0), self.marks(), \"S2_DERIVED_COVERED\")\nAssertionError: ('placement', 10, 0) not found in {('boundary', 1, 0): 'e6099dd9dd088032f9ad96a36fc431f1:1', ('parameter', 90, 0): 'e6099dd9dd088032f9ad96a36fc431f1:2', ('parameter-field', 90, 1): 'e6099dd9dd088032f9ad96a36fc431f1:3'} : S2_DERIVED_COVERED\n", "kind": "assertion"}], "errors": [], "skipped": [], "expected_failures": 0, "unexpected_successes": 0}

@@ -1,0 +1,194 @@
+{
+  "id": "B_DROP",
+  "clause": "R16",
+  "binary": "core",
+  "file": "current_geometry.c",
+  "old": "if (v1 >= ob3)      { cut = v0; keep = -1; }",
+  "new": "if (v1 >= ob3)      { cut = v0; keep = +1; }",
+  "tests": [
+    "_ax_r16_top_drop.scene"
+  ],
+  "scope": "explicit existing tests only",
+  "head": "16f64b652bf9100c8db1d563dbba5b1c7f42a459",
+  "optimization": "-O0",
+  "source_closure_sha256": "d38271edf0e70c1994b4f9109342ac5f010aa7ba8ff5506670bb331bdbef6f60",
+  "source_patches": [
+    {
+      "file": "current_geometry.c",
+      "old": "if (v1 >= ob3)      { cut = v0; keep = -1; }",
+      "new": "if (v1 >= ob3)      { cut = v0; keep = +1; }",
+      "line": 9045,
+      "source_sha256": "898708e9c88bb2bda92e29713a181d0f288ca7d69c6d9fae24d924f591741317",
+      "mutant_sha256": "b594c729716b68f08ac39fe131278a246dca14709c44828d17d212377fed2a3e"
+    }
+  ],
+  "baseline_build": {
+    "command": [
+      "cc",
+      "-std=c11",
+      "-O0",
+      "-pipe",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-81yxapdj/current_geometry.c",
+      "-lm",
+      "-o",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-81yxapdj/baseline-core"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 0,
+    "seconds": 3.044272213000113,
+    "error": null,
+    "stdout": "baseline-build.stdout",
+    "stderr": "baseline-build.stderr",
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "baseline_binary_sha256": "a704536931235ec8693f2d67166187268a09d3f9661fe11108286e5aaf6ea208",
+  "baseline": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+      "core",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-81yxapdj/baseline-core",
+      "a704536931235ec8693f2d67166187268a09d3f9661fe11108286e5aaf6ea208",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped-core/B_DROP/selection.json"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 0,
+    "seconds": 0.29853728099988075,
+    "error": null,
+    "stdout": "baseline.stdout",
+    "stderr": "baseline.stderr",
+    "stdout_sha256": "7d6ecb00b13377ea676e6f9dedf4c77931cf45c3c2286663c61619cb65179aae",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "result": {
+      "schema": "geometry-native-tests/1",
+      "total": 1,
+      "counts": {
+        "pass": 1,
+        "fail": 0,
+        "infrastructure": 0
+      },
+      "oracle_counts": {
+        "geometry-output": 1
+      },
+      "cases": [
+        {
+          "scene": "_ax_r16_top_drop.scene",
+          "status": "pass",
+          "detail": "ok",
+          "oracle": "geometry-output"
+        }
+      ]
+    },
+    "verdict": "survived",
+    "failed": []
+  },
+  "mutant_build": {
+    "command": [
+      "cc",
+      "-std=c11",
+      "-O0",
+      "-pipe",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-81yxapdj/current_geometry.c",
+      "-lm",
+      "-o",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-81yxapdj/mutant-core"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 0,
+    "seconds": 2.858773072999611,
+    "error": null,
+    "stdout": "mutant-build.stdout",
+    "stderr": "mutant-build.stderr",
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "mutant_binary_sha256": "d09e6f874d9efeb9978faab9a5a03c4c19a12f62df28ecdb8c1e34357f72196f",
+  "mutant": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+      "core",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-81yxapdj/mutant-core",
+      "d09e6f874d9efeb9978faab9a5a03c4c19a12f62df28ecdb8c1e34357f72196f",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped-core/B_DROP/selection.json"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 1,
+    "seconds": 0.3161727629994857,
+    "error": null,
+    "stdout": "mutant.stdout",
+    "stderr": "mutant.stderr",
+    "stdout_sha256": "7223331b1feca8bf35640e12e8275a7704626568de89f7f833d6f64338f78f43",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "result": {
+      "schema": "geometry-native-tests/1",
+      "total": 1,
+      "counts": {
+        "pass": 0,
+        "fail": 1,
+        "infrastructure": 0
+      },
+      "oracle_counts": {
+        "geometry-output": 1
+      },
+      "cases": [
+        {
+          "scene": "_ax_r16_top_drop.scene",
+          "status": "fail",
+          "detail": "FAIL 輸出缺少「局部範圍：U=[0,4000]，V=[0,2100]」",
+          "oracle": "geometry-output"
+        }
+      ]
+    },
+    "verdict": "killed",
+    "failed": [
+      "_ax_r16_top_drop.scene"
+    ]
+  },
+  "restored": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+      "core",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-81yxapdj/baseline-core",
+      "a704536931235ec8693f2d67166187268a09d3f9661fe11108286e5aaf6ea208",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped-core/B_DROP/selection.json"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 0,
+    "seconds": 0.30979096600003686,
+    "error": null,
+    "stdout": "restored.stdout",
+    "stderr": "restored.stderr",
+    "stdout_sha256": "7d6ecb00b13377ea676e6f9dedf4c77931cf45c3c2286663c61619cb65179aae",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "result": {
+      "schema": "geometry-native-tests/1",
+      "total": 1,
+      "counts": {
+        "pass": 1,
+        "fail": 0,
+        "infrastructure": 0
+      },
+      "oracle_counts": {
+        "geometry-output": 1
+      },
+      "cases": [
+        {
+          "scene": "_ax_r16_top_drop.scene",
+          "status": "pass",
+          "detail": "ok",
+          "oracle": "geometry-output"
+        }
+      ]
+    },
+    "verdict": "survived",
+    "failed": []
+  },
+  "restored_source_closure_sha256": "d38271edf0e70c1994b4f9109342ac5f010aa7ba8ff5506670bb331bdbef6f60",
+  "verdict": "killed"
+}

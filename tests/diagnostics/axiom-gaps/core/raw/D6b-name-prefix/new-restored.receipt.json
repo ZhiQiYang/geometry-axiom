@@ -1,0 +1,24 @@
+{
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "-B",
+    "-c",
+    "\nimport hashlib, importlib, json, pathlib, sys, unittest\nroot, isolated = map(pathlib.Path, sys.argv[1:3])\nconfig=json.loads(sys.argv[3])\nsys.path[:0]=[str(isolated/'geometry-core'),str(isolated/'geometry-app'),\n             str(root/'geometry-core'),str(root/'geometry-templates/woodworking'),str(root)]\nif config['mode']=='native':\n    from tests.test_geo261_native_kernel import NativeBuild\n    original_compile=NativeBuild.compile\n    touched=[]\n    def compile(self, source, name, defines=()):\n        source=pathlib.Path(source)\n        if source.parent==self.kernel and source.name==pathlib.Path(config['source']).name and str(source) not in touched:\n            text=source.read_text()\n            assert text.count(config['old'])==1, 'mutation anchor must be unique'\n            if config['mutant']:\n                source.write_text(text.replace(config['old'],config['new']))\n            touched.append(str(source))\n            print('COMPILED_SOURCE',source,hashlib.sha256(source.read_bytes()).hexdigest(),flush=True)\n        return original_compile(self,source,name,defines)\n    NativeBuild.compile=compile\nelse:\n    import geometry_kernel\n    if config['mode']=='host':\n        import geometry_app.model_codec\n        loaded=pathlib.Path(geometry_app.model_codec.__file__)\n    else:\n        loaded=pathlib.Path(importlib.import_module('geometry_kernel.'+pathlib.Path(config['source']).stem).__file__)\n    assert loaded.resolve()==(isolated/config['source']).resolve(), str(loaded)\n    print('LOADED_SOURCE',loaded,hashlib.sha256(loaded.read_bytes()).hexdigest(),flush=True)\nsuite=unittest.defaultTestLoader.loadTestsFromNames(config['suites'])\nresult=unittest.TextTestRunner(verbosity=2).run(suite)\nprint('RESULT_JSON '+json.dumps(dict(tests=result.testsRun,failures=len(result.failures),\n      errors=len(result.errors),skipped=[dict(test=str(t),reason=reason) for t,reason in result.skipped])),flush=True)\nif config['mode']=='native':\n    assert touched, 'the intended K module must actually be compiled'\nsys.exit(not result.wasSuccessful())\n",
+    "/tmp/axiom-gaps-20261209",
+    "/tmp/axiom-gap-core-7lkct4sg",
+    "{\"id\": \"D6b-name-prefix\", \"clause\": \"D6b\", \"clauses\": [\"D6b\"], \"source\": \"geometry-core/kernel/named_values.c\", \"old\": \"if(!strcmp(store->values[i].name,name))return &store->values[i];\", \"new\": \"if(!strncmp(store->values[i].name,name,strlen(name)))return &store->values[i];\", \"tests\": [\"tests.integration.axiom_gaps_core_native.AxiomGapsCoreNative.test_D6b_unknown_name_cannot_bind_to_existing_prefix\"], \"behavior\": \"A missing shorter spec name cannot resolve to another spec whose name starts with it.\", \"mode\": \"native\", \"existing_suites\": [\"tests.test_geo261_native_linear\", \"tests.test_geo261_native_document\", \"tests.test_geo261_engineering_sources\", \"tests.test_geo261_application_closure\", \"tests.test_geo261_candidate_product\", \"tests.test_geo261_grid_definitions_product\"], \"mutant\": false, \"suites\": [\"tests.integration.axiom_gaps_core_native.AxiomGapsCoreNative.test_D6b_unknown_name_cannot_bind_to_existing_prefix\"]}"
+  ],
+  "environment": {
+    "GEOMETRY_MODEL_BASE": "/tmp/axiom-gaps-binaries/core-formal/model-base",
+    "GEOMETRY_TEST_BRIDGE": "/tmp/axiom-gaps-binaries/core-formal/bridge",
+    "TMPDIR": "/tmp"
+  },
+  "returncode": 0,
+  "seconds": 1.513,
+  "stdout": "tests/diagnostics/axiom-gaps/core/raw/D6b-name-prefix/new-restored.stdout.log",
+  "stderr": "tests/diagnostics/axiom-gaps/core/raw/D6b-name-prefix/new-restored.stderr.log",
+  "tests": 1,
+  "failures": 0,
+  "errors": 0,
+  "skipped": []
+}

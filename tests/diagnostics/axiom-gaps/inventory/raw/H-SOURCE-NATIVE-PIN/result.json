@@ -1,0 +1,87 @@
+{
+  "id": "H-SOURCE-NATIVE-PIN",
+  "clauses": [
+    "I63"
+  ],
+  "source": "geometry-web/source-plane.js",
+  "old": "if (room.reviewState === \"confirmed\" && native.geometryFingerprint !== room.boundaryRef.associationPin) fail(\"已核對房間的原生邊界指紋不一致。\");",
+  "new": "if (false) fail(\"已核對房間的原生邊界指紋不一致。\");",
+  "tests": [
+    "tests/test_issue77_attachment.js"
+  ],
+  "scope": "已核對房間的原生內容指紋須相符",
+  "runtime": "node",
+  "source_sha256": "caed8443df9fb3d7ab1caafc1952208bc839a2072c7126b529041eced19ca30b",
+  "source_line": 160,
+  "baseline": {
+    "command": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "--test-reporter=/tmp/axiom-existing-bsny3tvb/audit-helper/node_reporter.mjs",
+      "--test-reporter-destination=stdout",
+      "--test-reporter-destination=/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/H-SOURCE-NATIVE-PIN/baseline.receipt.jsonl",
+      "tests/test_issue77_attachment.js"
+    ],
+    "exit": 0,
+    "status": "green",
+    "failures": [],
+    "stdout_sha256": "9a3b99c3d0ea9a8bb407effde7b783465ee832f9c585ebaede78c0edd2c063cc",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "mutant_sha256": "d616bf6558413976859421094c29822223cdd617d493a73ab587c1da30e860f3",
+  "mutant": {
+    "command": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "--test-reporter=/tmp/axiom-existing-bsny3tvb/audit-helper/node_reporter.mjs",
+      "--test-reporter-destination=stdout",
+      "--test-reporter-destination=/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/H-SOURCE-NATIVE-PIN/mutant.receipt.jsonl",
+      "tests/test_issue77_attachment.js"
+    ],
+    "exit": 1,
+    "status": "red",
+    "failures": [
+      {
+        "type": "test:fail",
+        "name": "confirmed room pins require the full native fingerprint, and references contain no geometry",
+        "file": "/tmp/axiom-existing-bsny3tvb/tests/test_issue77_attachment.js",
+        "line": 55,
+        "error": {
+          "name": "Error",
+          "code": "ERR_TEST_FAILURE",
+          "message": "Missing expected exception.",
+          "stack": "Error [ERR_TEST_FAILURE]: Missing expected exception.",
+          "cause": {
+            "name": "AssertionError",
+            "code": "ERR_ASSERTION",
+            "message": "Missing expected exception.",
+            "operator": "throws",
+            "stack": "AssertionError [ERR_ASSERTION]: Missing expected exception.\n    at TestContext.<anonymous> (/tmp/axiom-existing-bsny3tvb/tests/test_issue77_attachment.js:60:10)\n    at async Test.run (node:internal/test_runner/test:1409:7)\n    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)",
+            "cause": null
+          }
+        }
+      }
+    ],
+    "stdout_sha256": "4fef71459340f8761715089e3a697547a85437a2ea0f56c254cc16fdf0d11558",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "restored": {
+    "command": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "--test-reporter=/tmp/axiom-existing-bsny3tvb/audit-helper/node_reporter.mjs",
+      "--test-reporter-destination=stdout",
+      "--test-reporter-destination=/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/H-SOURCE-NATIVE-PIN/restored.receipt.jsonl",
+      "tests/test_issue77_attachment.js"
+    ],
+    "exit": 0,
+    "status": "green",
+    "failures": [],
+    "stdout_sha256": "ce67bcb8a23e46ed434f9dbc98039cd0fc9302b2b57142033fe09b75aa77d2fb",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "verdict": "killed"
+}

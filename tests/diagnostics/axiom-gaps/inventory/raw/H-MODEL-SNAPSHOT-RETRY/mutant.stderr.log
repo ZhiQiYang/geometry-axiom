@@ -1,0 +1,15 @@
+test_r430_native_source_receipt_keeps_raw_snapshot_and_canonical_source (test_space_profile_runs.SpaceProfileRuns.test_r430_native_source_receipt_keeps_raw_snapshot_and_canonical_source) ... FAIL
+
+======================================================================
+FAIL: test_r430_native_source_receipt_keeps_raw_snapshot_and_canonical_source (test_space_profile_runs.SpaceProfileRuns.test_r430_native_source_receipt_keeps_raw_snapshot_and_canonical_source)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/axiom-existing-zkor4qel/tests/test_space_profile_runs.py", line 150, in test_r430_native_source_receipt_keeps_raw_snapshot_and_canonical_source
+    self.assertEqual(receipt, {"schema": "geometry-space-source/1",
+AssertionError: {'sch[132 chars]e': ''} != {'sch[132 chars]e': 'boundary 1 outline 0,0 4000,0 4000,5000 0[1719 chars]=\n'}
+Diff is 2467 characters long. Set self.maxDiff to None to see it. : R430_NATIVE_SOURCE_RECEIPT
+
+----------------------------------------------------------------------
+Ran 1 test in 3.166s
+
+FAILED (failures=1)

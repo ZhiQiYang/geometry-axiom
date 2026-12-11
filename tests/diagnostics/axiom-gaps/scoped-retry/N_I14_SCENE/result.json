@@ -1,0 +1,194 @@
+{
+  "id": "N_I14_SCENE",
+  "clause": "I14",
+  "file": "current_geometry.c",
+  "old": "if (!exists) {\n        scene_error(path, line_no, \"canvas-pos 指的物件不存在\");",
+  "new": "if (false) {\n        scene_error(path, line_no, \"canvas-pos 指的物件不存在\");",
+  "tests": [
+    "_ax_i14_canvas_missing.scene"
+  ],
+  "scope": "explicit existing tests only",
+  "binary": "core",
+  "head": "16f64b652bf9100c8db1d563dbba5b1c7f42a459",
+  "optimization": "-O0",
+  "source_closure_sha256": "d38271edf0e70c1994b4f9109342ac5f010aa7ba8ff5506670bb331bdbef6f60",
+  "source_patches": [
+    {
+      "file": "current_geometry.c",
+      "old": "if (!exists) {\n        scene_error(path, line_no, \"canvas-pos 指的物件不存在\");",
+      "new": "if (false) {\n        scene_error(path, line_no, \"canvas-pos 指的物件不存在\");",
+      "line": 10112,
+      "source_sha256": "898708e9c88bb2bda92e29713a181d0f288ca7d69c6d9fae24d924f591741317",
+      "mutant_sha256": "33e28cf85a1e36144015e5fa446afd2c51b4d43c8d3cf2d846e6a11e28cb6325"
+    }
+  ],
+  "baseline_build": {
+    "command": [
+      "cc",
+      "-std=c11",
+      "-O0",
+      "-pipe",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-aqlsmdxk/current_geometry.c",
+      "-lm",
+      "-o",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-aqlsmdxk/baseline-core"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 0,
+    "seconds": 2.9861342320000404,
+    "error": null,
+    "stdout": "baseline-build.stdout",
+    "stderr": "baseline-build.stderr",
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "baseline_binary_sha256": "94fb2a2a18bfa04f0e63d8476445de9728b9afc91236ac5df5c6106b957f1b8a",
+  "baseline": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+      "core",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-aqlsmdxk/baseline-core",
+      "94fb2a2a18bfa04f0e63d8476445de9728b9afc91236ac5df5c6106b957f1b8a",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped-retry/N_I14_SCENE/selection.json"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 0,
+    "seconds": 0.08497388099931413,
+    "error": null,
+    "stdout": "baseline.stdout",
+    "stderr": "baseline.stderr",
+    "stdout_sha256": "5f606a22b401a111de34d90c8509d72dba6acf4f79e8cbce50251643c66c4ff2",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "result": {
+      "schema": "geometry-native-tests/1",
+      "total": 1,
+      "counts": {
+        "pass": 1,
+        "fail": 0,
+        "infrastructure": 0
+      },
+      "oracle_counts": {
+        "rejection-diagnostic": 1
+      },
+      "cases": [
+        {
+          "scene": "_ax_i14_canvas_missing.scene",
+          "status": "pass",
+          "detail": "ok",
+          "oracle": "rejection-diagnostic"
+        }
+      ]
+    },
+    "verdict": "survived",
+    "failed": []
+  },
+  "mutant_build": {
+    "command": [
+      "cc",
+      "-std=c11",
+      "-O0",
+      "-pipe",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-aqlsmdxk/current_geometry.c",
+      "-lm",
+      "-o",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-aqlsmdxk/mutant-core"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 0,
+    "seconds": 2.999276380000083,
+    "error": null,
+    "stdout": "mutant-build.stdout",
+    "stderr": "mutant-build.stderr",
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "mutant_binary_sha256": "78bf1fd2d7695a11ce72ee881e3facead30cddaf69a669d6a0a8f6ed87c4f77b",
+  "mutant": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+      "core",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-aqlsmdxk/mutant-core",
+      "78bf1fd2d7695a11ce72ee881e3facead30cddaf69a669d6a0a8f6ed87c4f77b",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped-retry/N_I14_SCENE/selection.json"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 1,
+    "seconds": 0.15278471100009483,
+    "error": null,
+    "stdout": "mutant.stdout",
+    "stderr": "mutant.stderr",
+    "stdout_sha256": "287d9a7c1ac7f820f28e2a43d617e5b9e9956c33d2cc442c27f09d84c5d83756",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "result": {
+      "schema": "geometry-native-tests/1",
+      "total": 1,
+      "counts": {
+        "pass": 0,
+        "fail": 1,
+        "infrastructure": 0
+      },
+      "oracle_counts": {
+        "rejection-diagnostic": 1
+      },
+      "cases": [
+        {
+          "scene": "_ax_i14_canvas_missing.scene",
+          "status": "fail",
+          "detail": "FAIL 應拒絕但接受 (L=[])",
+          "oracle": "rejection-diagnostic"
+        }
+      ]
+    },
+    "verdict": "killed",
+    "failed": [
+      "_ax_i14_canvas_missing.scene"
+    ]
+  },
+  "restored": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+      "core",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-aqlsmdxk/baseline-core",
+      "94fb2a2a18bfa04f0e63d8476445de9728b9afc91236ac5df5c6106b957f1b8a",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped-retry/N_I14_SCENE/selection.json"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 0,
+    "seconds": 0.16624346900061937,
+    "error": null,
+    "stdout": "restored.stdout",
+    "stderr": "restored.stderr",
+    "stdout_sha256": "5f606a22b401a111de34d90c8509d72dba6acf4f79e8cbce50251643c66c4ff2",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "result": {
+      "schema": "geometry-native-tests/1",
+      "total": 1,
+      "counts": {
+        "pass": 1,
+        "fail": 0,
+        "infrastructure": 0
+      },
+      "oracle_counts": {
+        "rejection-diagnostic": 1
+      },
+      "cases": [
+        {
+          "scene": "_ax_i14_canvas_missing.scene",
+          "status": "pass",
+          "detail": "ok",
+          "oracle": "rejection-diagnostic"
+        }
+      ]
+    },
+    "verdict": "survived",
+    "failed": []
+  },
+  "restored_source_closure_sha256": "d38271edf0e70c1994b4f9109342ac5f010aa7ba8ff5506670bb331bdbef6f60",
+  "verdict": "killed"
+}

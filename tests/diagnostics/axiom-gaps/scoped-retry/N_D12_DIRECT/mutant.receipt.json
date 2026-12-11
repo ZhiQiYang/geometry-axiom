@@ -1,0 +1,44 @@
+{
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "-B",
+    "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+    "bridge",
+    "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-aqlsmdxk/mutant-bridge",
+    "7103f2c93f61f7e4e730b6984e50d232f54f2c3da421f8d8adeddc7cdefbdfcc",
+    "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped-retry/N_D12_DIRECT/selection.json"
+  ],
+  "cwd": "/tmp/axiom-gaps-20261209",
+  "exit_code": 1,
+  "seconds": 5.39482451799995,
+  "error": null,
+  "stdout": "mutant.stdout",
+  "stderr": "mutant.stderr",
+  "stdout_sha256": "08163028df9cbbbc2e999086bb394d8b8bbfb8bf1a52e245c5f6725cb10cb3d0",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "result": {
+    "schema": "geometry-bridge-mutation-tests/1",
+    "requested": [
+      "tests.test_scene_import.SceneImportTests.test_saved_canvas_positions_replace_prior_positions_on_same_id"
+    ],
+    "started": [
+      "tests.test_scene_import.SceneImportTests.test_saved_canvas_positions_replace_prior_positions_on_same_id"
+    ],
+    "total": 1,
+    "failures": [
+      {
+        "test": "tests.test_scene_import.SceneImportTests.test_saved_canvas_positions_replace_prior_positions_on_same_id",
+        "detail": "Traceback (most recent call last):\n  File \"/tmp/axiom-gaps-20261209/tests/test_scene_import.py\", line 201, in test_saved_canvas_positions_replace_prior_positions_on_same_id\n    self.assertIn('canvas-pos boundary 1 900 900', self.ask('dump')['text'])\nAssertionError: 'canvas-pos boundary 1 900 900' not found in 'boundary 1 outline 0,0 80,0 80,70 0,70\\ncanvas-pos boundary 1 0 900\\n'\n",
+        "kind": "assertion"
+      }
+    ],
+    "errors": [],
+    "skipped": [],
+    "expected_failures": 0,
+    "unexpected_successes": 0
+  },
+  "verdict": "killed",
+  "failed": [
+    "tests.test_scene_import.SceneImportTests.test_saved_canvas_positions_replace_prior_positions_on_same_id"
+  ]
+}

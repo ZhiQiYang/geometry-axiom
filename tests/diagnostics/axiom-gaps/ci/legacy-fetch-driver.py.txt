@@ -1,0 +1,65 @@
+import json, os, re, subprocess
+from pathlib import Path, PurePosixPath
+
+R = Path('/tmp/axiom-gaps-20261209')
+H = Path('/tmp/axiom-gaps-legacy-objects-20261209.git')
+S = 'cd980cae62605d2827d5c693ea6d2b96dcf69e10'
+
+def git(*args, data=None):
+    return subprocess.run(['git','-C',str(H),*args], input=data, capture_output=True, check=True).stdout
+
+assert git('rev-parse', S+'^{tree}').decode().strip() == '3117d63b5303e8f844de4db90f1edba4be0ff761'
+entries = {}
+for row in git('ls-tree','-r','-z',S).split(b'\0'):
+    if not row:
+        continue
+    meta, path = row.split(b'\t',1)
+    mode, kind, oid = meta.decode().split()
+    entries[path.decode()] = (kind,oid)
+wanted = {p for p in entries if p.startswith('tests/') and p.count('/') == 1}
+hint = json.loads((R/'tests/registry-evidence/native-legacy-execution.json').read_bytes())
+assert hint['base_sha'] == S
+for entry in hint['suites'].values():
+    wanted.update(entry['files'])
+    for arg in entry['execution']['cmd'] or ():
+        wanted.add(arg[len('{root}/'):] if arg.startswith('{root}/') else arg)
+wanted.intersection_update(entries)
+
+def with_attributes(paths):
+    paths = set(paths)
+    for path in list(paths):
+        for parent in PurePosixPath(path).parents:
+            attr = (parent/'.gitattributes').as_posix()
+            if attr in entries:
+                paths.add(attr)
+    return paths
+
+wanted = with_attributes(wanted)
+
+def fetch_blobs(paths):
+    ids = sorted({entries[p][1] for p in paths if entries[p][0]=='blob'})
+    payload = ('\n'.join(ids)+'\n').encode()
+    cmd = ['git','-C',str(H),'fetch','--no-tags','--no-write-fetch-head','--no-recurse-submodules','--no-auto-maintenance','--filter=blob:none','--stdin','origin']
+    subprocess.run(cmd,input=payload,check=True)
+    check = subprocess.run(['git','-C',str(H),'cat-file','--batch-check=%(objectname) %(objecttype) %(objectsize)'],input=payload,capture_output=True,check=True,env={**os.environ,'GIT_NO_LAZY_FETCH':'1'})
+    lines = check.stdout.decode().splitlines()
+    assert len(lines)==len(ids) and all(line.split()[1]=='blob' for line in lines), check.stdout
+    print(json.dumps({'paths':len(paths),'unique_blobs':len(ids),'uncompressed_bytes':sum(int(line.split()[2]) for line in lines)},sort_keys=True),flush=True)
+
+fetch_blobs(wanted)
+children = set()
+for p in sorted(wanted):
+    if not re.fullmatch(r'tests/native_shard_added_evidence[A-Za-z0-9_]*\.json',p):
+        continue
+    data=json.loads(git('show', S+':'+p))
+    if data.get('schema') != 'native-shard-workspace-suite-evidence/2':
+        continue
+    descriptors=[data['source']['manifest']]
+    for row in data['observations']:
+        descriptors.extend((row['stdout'],row['receipt']))
+        descriptors.extend(row[key] for key in ('child_report','child_log') if row[key] is not None)
+    children.update('tests/'+d['path'] for d in descriptors)
+assert children <= entries.keys(), sorted(children-entries.keys())
+children = with_attributes(children)
+fetch_blobs(children)
+print(json.dumps({'commit':S,'paths':sorted(wanted|children)},ensure_ascii=False,indent=2))

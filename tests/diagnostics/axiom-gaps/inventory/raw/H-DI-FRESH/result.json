@@ -1,0 +1,149 @@
+{
+  "id": "H-DI-FRESH",
+  "clauses": [
+    "D54",
+    "I66",
+    "R53"
+  ],
+  "source": "geometry-web/definition-import.js",
+  "old": "return candidate; /* DI-FRESH-ID */",
+  "new": "return sourceId; /* DI-FRESH-ID */",
+  "tests": [
+    "tests/test_definition_import.js"
+  ],
+  "scope": "跨專案 World 局部 id 重新配發，不沿用來源 id",
+  "runtime": "node",
+  "source_sha256": "da3dec642cd176b3f3e5a58c763ba8a68737623206d11bd125b9fb352dc0e2e9",
+  "source_line": 18,
+  "baseline": {
+    "command": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "--test-reporter=/tmp/axiom-existing-qa9lsiie/audit-helper/node_reporter.mjs",
+      "--test-reporter-destination=stdout",
+      "--test-reporter-destination=/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/H-DI-FRESH/baseline.receipt.jsonl",
+      "tests/test_definition_import.js"
+    ],
+    "exit": 0,
+    "status": "green",
+    "failures": [],
+    "stdout_sha256": "d1358de98b8912c4f3d75bff0c601d2b316fdd78b3719c4638f53458b01fdd49",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "mutant_sha256": "e50a2f46ddf659f911fdf058f63ac6d2ef89b8cf8d34e0be2c9bc99b0edaae8e",
+  "mutant": {
+    "command": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "--test-reporter=/tmp/axiom-existing-qa9lsiie/audit-helper/node_reporter.mjs",
+      "--test-reporter-destination=stdout",
+      "--test-reporter-destination=/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/H-DI-FRESH/mutant.receipt.jsonl",
+      "tests/test_definition_import.js"
+    ],
+    "exit": 1,
+    "status": "red",
+    "failures": [
+      {
+        "type": "test:fail",
+        "name": "撤掉實作：撞號仍沿用來源號碼",
+        "file": "/tmp/axiom-existing-qa9lsiie/tests/test_definition_import.js",
+        "line": 16,
+        "error": {
+          "name": "Error",
+          "code": "ERR_TEST_FAILURE",
+          "message": "Expected \"actual\" to be strictly unequal to: 1",
+          "stack": "Error [ERR_TEST_FAILURE]: Expected \"actual\" to be strictly unequal to: 1",
+          "cause": {
+            "name": "AssertionError",
+            "code": "ERR_ASSERTION",
+            "message": "Expected \"actual\" to be strictly unequal to: 1",
+            "operator": "notStrictEqual",
+            "stack": "AssertionError [ERR_ASSERTION]: Expected \"actual\" to be strictly unequal to: 1\n    at TestContext.<anonymous> (/tmp/axiom-existing-qa9lsiie/tests/test_definition_import.js:19:10)\n    at Test.runInAsyncScope (node:async_hooks:227:14)\n    at Test.run (node:internal/test_runner/test:1402:25)\n    at Test.start (node:internal/test_runner/test:1262:17)\n    at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)",
+            "cause": null
+          }
+        }
+      },
+      {
+        "type": "test:fail",
+        "name": "empty used set starts at 1",
+        "file": "/tmp/axiom-existing-qa9lsiie/tests/test_definition_import.js",
+        "line": 45,
+        "error": {
+          "name": "Error",
+          "code": "ERR_TEST_FAILURE",
+          "message": "Expected values to be strictly equal:\n\n7 !== 1\n",
+          "stack": "Error [ERR_TEST_FAILURE]: Expected values to be strictly equal:\n\n7 !== 1\n",
+          "cause": {
+            "name": "AssertionError",
+            "code": "ERR_ASSERTION",
+            "message": "Expected values to be strictly equal:\n\n7 !== 1\n",
+            "operator": "strictEqual",
+            "stack": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\n7 !== 1\n\n    at TestContext.<anonymous> (/tmp/axiom-existing-qa9lsiie/tests/test_definition_import.js:47:10)\n    at Test.runInAsyncScope (node:async_hooks:227:14)\n    at Test.run (node:internal/test_runner/test:1402:25)\n    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n    at Test.postRun (node:internal/test_runner/test:1542:19)\n    at Test.run (node:internal/test_runner/test:1467:12)\n    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)",
+            "cause": null
+          }
+        }
+      },
+      {
+        "type": "test:fail",
+        "name": "skip zero and ids already assigned",
+        "file": "/tmp/axiom-existing-qa9lsiie/tests/test_definition_import.js",
+        "line": 50,
+        "error": {
+          "name": "Error",
+          "code": "ERR_TEST_FAILURE",
+          "message": "Expected values to be strictly equal:\n\n0 !== 2\n",
+          "stack": "Error [ERR_TEST_FAILURE]: Expected values to be strictly equal:\n\n0 !== 2\n",
+          "cause": {
+            "name": "AssertionError",
+            "code": "ERR_ASSERTION",
+            "message": "Expected values to be strictly equal:\n\n0 !== 2\n",
+            "operator": "strictEqual",
+            "stack": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\n0 !== 2\n\n    at TestContext.<anonymous> (/tmp/axiom-existing-qa9lsiie/tests/test_definition_import.js:52:10)\n    at Test.runInAsyncScope (node:async_hooks:227:14)\n    at Test.run (node:internal/test_runner/test:1402:25)\n    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n    at Test.postRun (node:internal/test_runner/test:1542:19)\n    at Test.run (node:internal/test_runner/test:1467:12)\n    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)",
+            "cause": null
+          }
+        }
+      },
+      {
+        "type": "test:fail",
+        "name": "uint32 wrap skips zero and used ids",
+        "file": "/tmp/axiom-existing-qa9lsiie/tests/test_definition_import.js",
+        "line": 55,
+        "error": {
+          "name": "Error",
+          "code": "ERR_TEST_FAILURE",
+          "message": "Expected values to be strictly equal:\n\n4294967295 !== 2\n",
+          "stack": "Error [ERR_TEST_FAILURE]: Expected values to be strictly equal:\n\n4294967295 !== 2\n",
+          "cause": {
+            "name": "AssertionError",
+            "code": "ERR_ASSERTION",
+            "message": "Expected values to be strictly equal:\n\n4294967295 !== 2\n",
+            "operator": "strictEqual",
+            "stack": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\n4294967295 !== 2\n\n    at TestContext.<anonymous> (/tmp/axiom-existing-qa9lsiie/tests/test_definition_import.js:57:10)\n    at Test.runInAsyncScope (node:async_hooks:227:14)\n    at Test.run (node:internal/test_runner/test:1402:25)\n    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n    at Test.postRun (node:internal/test_runner/test:1542:19)\n    at Test.run (node:internal/test_runner/test:1467:12)\n    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)",
+            "cause": null
+          }
+        }
+      }
+    ],
+    "stdout_sha256": "8702eaa3a1f9bf33ac20bd47528612b70a2d2eda7e903147193d6e42993881fd",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "restored": {
+    "command": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "--test-reporter=/tmp/axiom-existing-qa9lsiie/audit-helper/node_reporter.mjs",
+      "--test-reporter-destination=stdout",
+      "--test-reporter-destination=/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/H-DI-FRESH/restored.receipt.jsonl",
+      "tests/test_definition_import.js"
+    ],
+    "exit": 0,
+    "status": "green",
+    "failures": [],
+    "stdout_sha256": "5098d49876b4ca91b03098ac268639f19e7d1a8c3e8736a87191f00627cee7eb",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "verdict": "killed"
+}

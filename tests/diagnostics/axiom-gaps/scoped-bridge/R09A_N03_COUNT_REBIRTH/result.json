@@ -1,0 +1,225 @@
+{
+  "id": "R09A_N03_COUNT_REBIRTH",
+  "desc": "D61/L21：漏計重建鍵需用的序號，正式高水位斷言須紅",
+  "binary": "bridge",
+  "file": "geometry-app/native/identity_ledger.inc",
+  "old": "bool fresh = !before_on || identity_explicit_has(explicit_keys, explicit_count, &after_keys[i]) || !identity_find_mark(before, &after_keys[i]);",
+  "new": "bool fresh = !before_on || !identity_find_mark(before, &after_keys[i]);",
+  "tests": [
+    "tests.test_identity_ledger_review.IdentityLedgerReview.test_L21_engineering_same_key_rebuild",
+    "tests.test_identity_ledger_review.IdentityLedgerReview.test_L21_assembly_same_key_rebuild",
+    "tests.test_identity_ledger_review.IdentityLedgerReview.test_L21_generation_same_key_rebuild",
+    "tests.test_identity_ledger_review.IdentityLedgerReview.test_L21_section_same_key_rebuild"
+  ],
+  "clause": "D61",
+  "head": "16f64b652bf9100c8db1d563dbba5b1c7f42a459",
+  "optimization": "-O0",
+  "source_closure_sha256": "d38271edf0e70c1994b4f9109342ac5f010aa7ba8ff5506670bb331bdbef6f60",
+  "scope": "explicit existing tests only",
+  "source_patches": [
+    {
+      "file": "geometry-app/native/identity_ledger.inc",
+      "old": "bool fresh = !before_on || identity_explicit_has(explicit_keys, explicit_count, &after_keys[i]) || !identity_find_mark(before, &after_keys[i]);",
+      "new": "bool fresh = !before_on || !identity_find_mark(before, &after_keys[i]);",
+      "line": 275,
+      "source_sha256": "76ddb9d372c6b856ffed9b7852f02d335ae1454e060b88cf2277076dd62f5d0a",
+      "mutant_sha256": "33fc7d4330fde994ac24c04595af0dc5ea08fefc2bd931664ea09d9789ce264a"
+    }
+  ],
+  "baseline_build": {
+    "command": [
+      "cc",
+      "-std=c11",
+      "-O0",
+      "-pipe",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-a352naeb/geometry-web/web_bridge.c",
+      "-lm",
+      "-o",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-a352naeb/baseline-bridge"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 0,
+    "seconds": 4.743349464000403,
+    "error": null,
+    "stdout": "baseline-build.stdout",
+    "stderr": "baseline-build.stderr",
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "baseline_binary_sha256": "7fa331587338dd46bc93eceb4f4eee85d613dc05060efbf475eabfd67756b3ee",
+  "baseline": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+      "bridge",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-a352naeb/baseline-bridge",
+      "7fa331587338dd46bc93eceb4f4eee85d613dc05060efbf475eabfd67756b3ee",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped-bridge/R09A_N03_COUNT_REBIRTH/selection.json"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 0,
+    "seconds": 2.465918882000551,
+    "error": null,
+    "stdout": "baseline.stdout",
+    "stderr": "baseline.stderr",
+    "stdout_sha256": "344d4b4dd73c61a1d13a47cb22cb4d3708c1f230552cb99537a3bda0fb03b910",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "result": {
+      "schema": "geometry-bridge-mutation-tests/1",
+      "requested": [
+        "tests.test_identity_ledger_review.IdentityLedgerReview.test_L21_engineering_same_key_rebuild",
+        "tests.test_identity_ledger_review.IdentityLedgerReview.test_L21_assembly_same_key_rebuild",
+        "tests.test_identity_ledger_review.IdentityLedgerReview.test_L21_generation_same_key_rebuild",
+        "tests.test_identity_ledger_review.IdentityLedgerReview.test_L21_section_same_key_rebuild"
+      ],
+      "started": [
+        "tests.test_identity_ledger_review.IdentityLedgerReview.test_L21_engineering_same_key_rebuild",
+        "tests.test_identity_ledger_review.IdentityLedgerReview.test_L21_assembly_same_key_rebuild",
+        "tests.test_identity_ledger_review.IdentityLedgerReview.test_L21_generation_same_key_rebuild",
+        "tests.test_identity_ledger_review.IdentityLedgerReview.test_L21_section_same_key_rebuild"
+      ],
+      "total": 4,
+      "failures": [],
+      "errors": [],
+      "skipped": [],
+      "expected_failures": 0,
+      "unexpected_successes": 0
+    },
+    "verdict": "survived",
+    "failed": []
+  },
+  "mutant_build": {
+    "command": [
+      "cc",
+      "-std=c11",
+      "-O0",
+      "-pipe",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-a352naeb/geometry-web/web_bridge.c",
+      "-lm",
+      "-o",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-a352naeb/mutant-bridge"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 0,
+    "seconds": 4.12619148200065,
+    "error": null,
+    "stdout": "mutant-build.stdout",
+    "stderr": "mutant-build.stderr",
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "mutant_binary_sha256": "7454fcf082e4447751cdd6d9d7acc4a7a371fab52d03a5575db32e463d0acf76",
+  "mutant": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+      "bridge",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-a352naeb/mutant-bridge",
+      "7454fcf082e4447751cdd6d9d7acc4a7a371fab52d03a5575db32e463d0acf76",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped-bridge/R09A_N03_COUNT_REBIRTH/selection.json"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 1,
+    "seconds": 23.471937326999978,
+    "error": null,
+    "stdout": "mutant.stdout",
+    "stderr": "mutant.stderr",
+    "stdout_sha256": "3a46316001405787cedcf8c1d7753d72986770291d6624c7ead13e44904f5648",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "result": {
+      "schema": "geometry-bridge-mutation-tests/1",
+      "requested": [
+        "tests.test_identity_ledger_review.IdentityLedgerReview.test_L21_engineering_same_key_rebuild",
+        "tests.test_identity_ledger_review.IdentityLedgerReview.test_L21_assembly_same_key_rebuild",
+        "tests.test_identity_ledger_review.IdentityLedgerReview.test_L21_generation_same_key_rebuild",
+        "tests.test_identity_ledger_review.IdentityLedgerReview.test_L21_section_same_key_rebuild"
+      ],
+      "started": [
+        "tests.test_identity_ledger_review.IdentityLedgerReview.test_L21_engineering_same_key_rebuild",
+        "tests.test_identity_ledger_review.IdentityLedgerReview.test_L21_assembly_same_key_rebuild",
+        "tests.test_identity_ledger_review.IdentityLedgerReview.test_L21_generation_same_key_rebuild",
+        "tests.test_identity_ledger_review.IdentityLedgerReview.test_L21_section_same_key_rebuild"
+      ],
+      "total": 4,
+      "failures": [
+        {
+          "test": "tests.test_identity_ledger_review.IdentityLedgerReview.test_L21_engineering_same_key_rebuild",
+          "detail": "Traceback (most recent call last):\n  File \"/tmp/axiom-gaps-20261209/tests/test_identity_ledger_review.py\", line 320, in test_L21_engineering_same_key_rebuild\n    self.rebuild(\"engineering\")\n  File \"/tmp/axiom-gaps-20261209/tests/test_identity_ledger_review.py\", line 312, in rebuild\n    self.assertEqual(self.ledger()[\"nextSerial\"], 15, \"L21_COMMIT_ALL_NEW_SERIALS_\" + route)\nAssertionError: 12 != 15 : L21_COMMIT_ALL_NEW_SERIALS_engineering\n",
+          "kind": "assertion"
+        },
+        {
+          "test": "tests.test_identity_ledger_review.IdentityLedgerReview.test_L21_assembly_same_key_rebuild",
+          "detail": "Traceback (most recent call last):\n  File \"/tmp/axiom-gaps-20261209/tests/test_identity_ledger_review.py\", line 323, in test_L21_assembly_same_key_rebuild\n    self.rebuild(\"assembly\")\n  File \"/tmp/axiom-gaps-20261209/tests/test_identity_ledger_review.py\", line 312, in rebuild\n    self.assertEqual(self.ledger()[\"nextSerial\"], 15, \"L21_COMMIT_ALL_NEW_SERIALS_\" + route)\nAssertionError: 12 != 15 : L21_COMMIT_ALL_NEW_SERIALS_assembly\n",
+          "kind": "assertion"
+        },
+        {
+          "test": "tests.test_identity_ledger_review.IdentityLedgerReview.test_L21_generation_same_key_rebuild",
+          "detail": "Traceback (most recent call last):\n  File \"/tmp/axiom-gaps-20261209/tests/test_identity_ledger_review.py\", line 326, in test_L21_generation_same_key_rebuild\n    self.rebuild(\"assembly-generation\")\n  File \"/tmp/axiom-gaps-20261209/tests/test_identity_ledger_review.py\", line 312, in rebuild\n    self.assertEqual(self.ledger()[\"nextSerial\"], 15, \"L21_COMMIT_ALL_NEW_SERIALS_\" + route)\nAssertionError: 12 != 15 : L21_COMMIT_ALL_NEW_SERIALS_assembly-generation\n",
+          "kind": "assertion"
+        },
+        {
+          "test": "tests.test_identity_ledger_review.IdentityLedgerReview.test_L21_section_same_key_rebuild",
+          "detail": "Traceback (most recent call last):\n  File \"/tmp/axiom-gaps-20261209/tests/test_identity_ledger_review.py\", line 329, in test_L21_section_same_key_rebuild\n    self.rebuild(\"section-profile\")\n  File \"/tmp/axiom-gaps-20261209/tests/test_identity_ledger_review.py\", line 312, in rebuild\n    self.assertEqual(self.ledger()[\"nextSerial\"], 15, \"L21_COMMIT_ALL_NEW_SERIALS_\" + route)\nAssertionError: 12 != 15 : L21_COMMIT_ALL_NEW_SERIALS_section-profile\n",
+          "kind": "assertion"
+        }
+      ],
+      "errors": [],
+      "skipped": [],
+      "expected_failures": 0,
+      "unexpected_successes": 0
+    },
+    "verdict": "killed",
+    "failed": [
+      "tests.test_identity_ledger_review.IdentityLedgerReview.test_L21_engineering_same_key_rebuild",
+      "tests.test_identity_ledger_review.IdentityLedgerReview.test_L21_assembly_same_key_rebuild",
+      "tests.test_identity_ledger_review.IdentityLedgerReview.test_L21_generation_same_key_rebuild",
+      "tests.test_identity_ledger_review.IdentityLedgerReview.test_L21_section_same_key_rebuild"
+    ]
+  },
+  "restored": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+      "bridge",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-a352naeb/baseline-bridge",
+      "7fa331587338dd46bc93eceb4f4eee85d613dc05060efbf475eabfd67756b3ee",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped-bridge/R09A_N03_COUNT_REBIRTH/selection.json"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 0,
+    "seconds": 3.3930523829994854,
+    "error": null,
+    "stdout": "restored.stdout",
+    "stderr": "restored.stderr",
+    "stdout_sha256": "2aafb5a11868f1c2008e475bc44782129ab6d90929f4859c092a9bde67c70cf1",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "result": {
+      "schema": "geometry-bridge-mutation-tests/1",
+      "requested": [
+        "tests.test_identity_ledger_review.IdentityLedgerReview.test_L21_engineering_same_key_rebuild",
+        "tests.test_identity_ledger_review.IdentityLedgerReview.test_L21_assembly_same_key_rebuild",
+        "tests.test_identity_ledger_review.IdentityLedgerReview.test_L21_generation_same_key_rebuild",
+        "tests.test_identity_ledger_review.IdentityLedgerReview.test_L21_section_same_key_rebuild"
+      ],
+      "started": [
+        "tests.test_identity_ledger_review.IdentityLedgerReview.test_L21_engineering_same_key_rebuild",
+        "tests.test_identity_ledger_review.IdentityLedgerReview.test_L21_assembly_same_key_rebuild",
+        "tests.test_identity_ledger_review.IdentityLedgerReview.test_L21_generation_same_key_rebuild",
+        "tests.test_identity_ledger_review.IdentityLedgerReview.test_L21_section_same_key_rebuild"
+      ],
+      "total": 4,
+      "failures": [],
+      "errors": [],
+      "skipped": [],
+      "expected_failures": 0,
+      "unexpected_successes": 0
+    },
+    "verdict": "survived",
+    "failed": []
+  },
+  "restored_source_closure_sha256": "d38271edf0e70c1994b4f9109342ac5f010aa7ba8ff5506670bb331bdbef6f60",
+  "verdict": "killed"
+}

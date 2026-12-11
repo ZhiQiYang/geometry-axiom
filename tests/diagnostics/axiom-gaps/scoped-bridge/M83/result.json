@@ -1,0 +1,186 @@
+{
+  "id": "M83",
+  "desc": "R60/P142-S2：整卡轉直接值因同候選曾刪除一律拒絕，不讀已重建的當步值",
+  "binary": "bridge",
+  "file": "geometry-core/card_reference.inc",
+  "old": "                char error[512];",
+  "new": "                char error[512];for(int a=0;a<2;++a)if(parameter_field_generation(w,s->card_reference.parameter_id,s->card_reference.fields[a]))return grid_card_fail(\"R60 capture grid-system %u parameter %u: deleted earlier in this candidate\",id,s->card_reference.parameter_id);",
+  "tests": [
+    "tests.test_grid_card_reference.GridCardReference.test_P142_S2_INTEGRATED_FIELD_AND_CARD_REBUILD_READS_99"
+  ],
+  "clause": "R60",
+  "head": "16f64b652bf9100c8db1d563dbba5b1c7f42a459",
+  "optimization": "-O0",
+  "source_closure_sha256": "d38271edf0e70c1994b4f9109342ac5f010aa7ba8ff5506670bb331bdbef6f60",
+  "scope": "explicit existing tests only",
+  "source_patches": [
+    {
+      "file": "geometry-core/card_reference.inc",
+      "old": "                char error[512];",
+      "new": "                char error[512];for(int a=0;a<2;++a)if(parameter_field_generation(w,s->card_reference.parameter_id,s->card_reference.fields[a]))return grid_card_fail(\"R60 capture grid-system %u parameter %u: deleted earlier in this candidate\",id,s->card_reference.parameter_id);",
+      "line": 79,
+      "source_sha256": "6e6016c6479ccf85276f6c9ada1f253a976a33ad035f43198a0fe3b5844183c0",
+      "mutant_sha256": "a561ff213c0603f953623f1b885b2b590a9eebffe3164662b299ab6c796112d7"
+    }
+  ],
+  "baseline_build": {
+    "command": [
+      "cc",
+      "-std=c11",
+      "-O0",
+      "-pipe",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-a352naeb/geometry-web/web_bridge.c",
+      "-lm",
+      "-o",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-a352naeb/baseline-bridge"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 0,
+    "seconds": 4.743349464000403,
+    "error": null,
+    "stdout": "baseline-build.stdout",
+    "stderr": "baseline-build.stderr",
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "baseline_binary_sha256": "7fa331587338dd46bc93eceb4f4eee85d613dc05060efbf475eabfd67756b3ee",
+  "baseline": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+      "bridge",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-a352naeb/baseline-bridge",
+      "7fa331587338dd46bc93eceb4f4eee85d613dc05060efbf475eabfd67756b3ee",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped-bridge/M83/selection.json"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 0,
+    "seconds": 0.7518368190003457,
+    "error": null,
+    "stdout": "baseline.stdout",
+    "stderr": "baseline.stderr",
+    "stdout_sha256": "045f23b61f689985d9c25f09e3fc8b64ef52c206c17314faf961aba4d63f5b2f",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "result": {
+      "schema": "geometry-bridge-mutation-tests/1",
+      "requested": [
+        "tests.test_grid_card_reference.GridCardReference.test_P142_S2_INTEGRATED_FIELD_AND_CARD_REBUILD_READS_99"
+      ],
+      "started": [
+        "tests.test_grid_card_reference.GridCardReference.test_P142_S2_INTEGRATED_FIELD_AND_CARD_REBUILD_READS_99"
+      ],
+      "total": 1,
+      "failures": [],
+      "errors": [],
+      "skipped": [],
+      "expected_failures": 0,
+      "unexpected_successes": 0
+    },
+    "verdict": "survived",
+    "failed": []
+  },
+  "mutant_build": {
+    "command": [
+      "cc",
+      "-std=c11",
+      "-O0",
+      "-pipe",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-a352naeb/geometry-web/web_bridge.c",
+      "-lm",
+      "-o",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-a352naeb/mutant-bridge"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 0,
+    "seconds": 4.383211283000492,
+    "error": null,
+    "stdout": "mutant-build.stdout",
+    "stderr": "mutant-build.stderr",
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "mutant_binary_sha256": "465a4f75d8be8a8c90d7d120909417aeb02b718348365ffd573310eff6561c90",
+  "mutant": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+      "bridge",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-a352naeb/mutant-bridge",
+      "465a4f75d8be8a8c90d7d120909417aeb02b718348365ffd573310eff6561c90",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped-bridge/M83/selection.json"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 1,
+    "seconds": 6.0363523670002905,
+    "error": null,
+    "stdout": "mutant.stdout",
+    "stderr": "mutant.stderr",
+    "stdout_sha256": "8d5fc692ce72aeb0330be2be86afe3d9b4d2515ba1e97117ba4164f0967ec3b1",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "result": {
+      "schema": "geometry-bridge-mutation-tests/1",
+      "requested": [
+        "tests.test_grid_card_reference.GridCardReference.test_P142_S2_INTEGRATED_FIELD_AND_CARD_REBUILD_READS_99"
+      ],
+      "started": [
+        "tests.test_grid_card_reference.GridCardReference.test_P142_S2_INTEGRATED_FIELD_AND_CARD_REBUILD_READS_99"
+      ],
+      "total": 1,
+      "failures": [
+        {
+          "test": "tests.test_grid_card_reference.GridCardReference.test_P142_S2_INTEGRATED_FIELD_AND_CARD_REBUILD_READS_99",
+          "detail": "native/1'], 'panel_fill_reader': {'schema': 'panel-fill-definition-reader/1', 'capability': 'panel-fill/1', 'supportedRecords': ['finish-surface', 'panel-fill', 'derived-placement'], 'complete': False}, 'specs': [], 'materials': [], 'methods': [], 'applications': [], 'sources': [{'target': {'field': 'A', 'id': 1, 'kind': 'timber'}, 'source': {'kind': 'parameter', 'parameterId': 10, 'fieldId': 9}, 'override': None, 'effective': None, 'path': None, 'error': 'I38 GEOMETRY: [10:9 P.9] must resolve to integer mm in D1 range (got 0/0)', 'terminal': None}], 'parameters': [{'id': 10, 'name': 'P', 'nextFieldId': 10, 'fields': [{'id': 3, 'name': 'a', 'type': 'dimension', 'expression': {'den': '1', 'num': '99', 'op': 'literal', 'unit': 'mm'}, 'value': {'num': '0', 'den': '0', 'unit': '1'}}, {'id': 8, 'name': 'b', 'type': 'dimension', 'expression': {'den': '1', 'num': '47', 'op': 'literal', 'unit': 'mm'}, 'value': {'num': '0', 'den': '0', 'unit': '1'}}, {'id': 9, 'name': '9', 'type': 'dimension', 'expression': {'den': '1', 'num': '99', 'op': 'literal', 'unit': 'mm'}, 'value': {'num': '0', 'den': '0', 'unit': '1'}}]}], 'assembly': {'capabilities': ['assembly-rule-authoring/1', 'assembly-timber-generation/1', 'assembly-bay-repeat/1'], 'limits': {'instances': 16, 'ownedTimbers': 512, 'worldTimbers': 512, 'instanceRecordBytes': 65535, 'bayPrimaries': 12, 'baySecondaryLines': 24, 'bayOmit': 24}, 'rules': [], 'bindings': [], 'instances': []}, 'sectionProfiles': {'profiles': [], 'members': [], 'runs': []}, 'geometry': {'grids': [], 'gridSystems': [{'kind': 'grid-system', 'id': 4, 'name': 'G', 'mode': 'infinite', 'cardReference': {'parameterId': 10, 'uFieldId': 3, 'vFieldId': 8}, 'mainAlong': None, 'uDefinition': {'source': 'repeat', 'phase': -5, 'effectiveStep': 12, 'stepSource': 'card'}, 'vDefinition': {'source': 'repeat', 'phase': 7, 'effectiveStep': 30, 'stepSource': 'card'}, 'nextRuleKey': 1, 'rules': [], 'applications': [], 'bindings': [], 'cx': 0, 'cy': 0, 'hasPos': False}], 'datums': [], 'guides': [], 'timbers': [{'id': 1, 'role': 'boundary', 'geometry': {'surface': 1, 'centerline': 13, 'length': 4000, 'u': 0, 'v': 0, 'dir': '+u', 'side': '+n', 'A': 27, 'B': 33, 'origin': [0, 0, 2500], 'axes': [[1, 0, 0], [0, 1, 0], [0, 0, 1]]}}]}}, 'redeclaredReferences': [], 'cardCaptures': [], 'sectionProfiles': {'before': {'profiles': [], 'members': [], 'runs': []}, 'after': {'profiles': [], 'members': [], 'runs': []}, 'warnings': [], 'diagnosticsComplete': True, 'violations': [{'code': 'SECTION_PROFILE_INVALID', 'clause': 'I43-I49', 'message': 'I38 GEOMETRY: [10:9 P.9] must resolve to integer mm in D1 range (got 0/0)', 'expected': 'valid atomic transaction', 'actual': 'rejected input or upstream dependency'}]}, 'violations': [{'code': 'ENGINEERING_INVALID', 'clause': 'I8/I35', 'message': 'R60 capture grid-system 4 parameter 10: deleted earlier in this candidate'}, {'timber': 0, 'clause': 'I8', 'expected': 'all world invariants pass', 'message': 'candidate rejected'}]}}\n",
+          "kind": "assertion"
+        }
+      ],
+      "errors": [],
+      "skipped": [],
+      "expected_failures": 0,
+      "unexpected_successes": 0
+    },
+    "verdict": "killed",
+    "failed": [
+      "tests.test_grid_card_reference.GridCardReference.test_P142_S2_INTEGRATED_FIELD_AND_CARD_REBUILD_READS_99"
+    ]
+  },
+  "restored": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+      "bridge",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-a352naeb/baseline-bridge",
+      "7fa331587338dd46bc93eceb4f4eee85d613dc05060efbf475eabfd67756b3ee",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped-bridge/M83/selection.json"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 0,
+    "seconds": 0.7630182490001971,
+    "error": null,
+    "stdout": "restored.stdout",
+    "stderr": "restored.stderr",
+    "stdout_sha256": "561008883d6b061968245e1f5780a426ad98142c45afaa7f331164654fd9b402",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "result": {
+      "schema": "geometry-bridge-mutation-tests/1",
+      "requested": [
+        "tests.test_grid_card_reference.GridCardReference.test_P142_S2_INTEGRATED_FIELD_AND_CARD_REBUILD_READS_99"
+      ],
+      "started": [
+        "tests.test_grid_card_reference.GridCardReference.test_P142_S2_INTEGRATED_FIELD_AND_CARD_REBUILD_READS_99"
+      ],
+      "total": 1,
+      "failures": [],
+      "errors": [],
+      "skipped": [],
+      "expected_failures": 0,
+      "unexpected_successes": 0
+    },
+    "verdict": "survived",
+    "failed": []
+  },
+  "restored_source_closure_sha256": "d38271edf0e70c1994b4f9109342ac5f010aa7ba8ff5506670bb331bdbef6f60",
+  "verdict": "killed"
+}

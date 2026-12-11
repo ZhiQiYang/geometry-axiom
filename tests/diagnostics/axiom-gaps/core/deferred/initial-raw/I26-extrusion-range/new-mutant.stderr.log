@@ -1,0 +1,17 @@
+test_I26_extrusion_span_limit_applies_with_legal_negative_endpoints (tests.integration.axiom_gaps_core_geometry.AxiomGapsCoreGeometry.test_I26_extrusion_span_limit_applies_with_legal_negative_endpoints) ... FAIL
+
+======================================================================
+FAIL: test_I26_extrusion_span_limit_applies_with_legal_negative_endpoints (tests.integration.axiom_gaps_core_geometry.AxiomGapsCoreGeometry.test_I26_extrusion_span_limit_applies_with_legal_negative_endpoints)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/axiom-gaps-20261209/tests/integration/axiom_gaps_core_geometry.py", line 97, in test_I26_extrusion_span_limit_applies_with_legal_negative_endpoints
+    self.assert_invalid("EXTRUSION_RANGE", lambda:
+  File "/tmp/axiom-gaps-20261209/tests/integration/axiom_gaps_core_geometry.py", line 37, in assert_invalid
+    with self.assertRaises(EvaluationError) as error:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: EvaluationError not raised
+
+----------------------------------------------------------------------
+Ran 1 test in 0.001s
+
+FAILED (failures=1)

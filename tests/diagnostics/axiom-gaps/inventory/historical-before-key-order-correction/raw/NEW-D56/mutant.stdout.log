@@ -1,0 +1,32 @@
+TAP version 13
+# Subtest: GAP_D56 edit draft ZIP keeps incomplete and whitespace-only input verbatim
+not ok 1 - GAP_D56 edit draft ZIP keeps incomplete and whitespace-only input verbatim
+  ---
+  duration_ms: 36.782587
+  type: 'test'
+  location: '/tmp/axiom-existing-ezhx365b/tests/integration/axiom_gaps_drafts.cjs:27:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    D56 raw names retain both spaces
+    
+    '尚未提交' !== '  尚未提交  '
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: '  尚未提交  '
+  actual: '尚未提交'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/tmp/axiom-existing-ezhx365b/tests/integration/axiom_gaps_drafts.cjs:32:10)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 280.233467

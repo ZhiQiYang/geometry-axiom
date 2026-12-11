@@ -1,0 +1,44 @@
+{
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "-B",
+    "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+    "bridge",
+    "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-pgbkychh/mutant-bridge",
+    "8fae2466496cf0e3c090ecb4732890c85d54baf0992dbcbb70c2f90ef6c5d47c",
+    "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped-middle/N2_R34/selection.json"
+  ],
+  "cwd": "/tmp/axiom-gaps-20261209",
+  "exit_code": 1,
+  "seconds": 5.232812385000216,
+  "error": null,
+  "stdout": "mutant.stdout",
+  "stderr": "mutant.stderr",
+  "stdout_sha256": "afe9c4a277525fb435acfd2ccb287ab536bf6608d6a1e2067df52943fe23325c",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "result": {
+    "schema": "geometry-bridge-mutation-tests/1",
+    "requested": [
+      "tests.test_assembly_rules.AssemblyRules.test_cancel_and_protocol_tokens_do_not_commit"
+    ],
+    "started": [
+      "tests.test_assembly_rules.AssemblyRules.test_cancel_and_protocol_tokens_do_not_commit"
+    ],
+    "total": 1,
+    "failures": [
+      {
+        "test": "tests.test_assembly_rules.AssemblyRules.test_cancel_and_protocol_tokens_do_not_commit",
+        "detail": "Traceback (most recent call last):\n  File \"/tmp/axiom-gaps-20261209/tests/test_assembly_rules.py\", line 492, in test_cancel_and_protocol_tokens_do_not_commit\n    self.assertFalse(self.command(f\"assembly-confirm {token}\")[\"ok\"],killer(\"cancelled-preview:confirm-after-cancel\"))\nAssertionError: True is not false : KILLER[cancelled-preview:confirm-after-cancel]\n",
+        "kind": "assertion"
+      }
+    ],
+    "errors": [],
+    "skipped": [],
+    "expected_failures": 0,
+    "unexpected_successes": 0
+  },
+  "verdict": "killed",
+  "failed": [
+    "tests.test_assembly_rules.AssemblyRules.test_cancel_and_protocol_tokens_do_not_commit"
+  ]
+}

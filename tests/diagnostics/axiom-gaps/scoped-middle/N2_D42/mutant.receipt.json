@@ -1,0 +1,46 @@
+{
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "-B",
+    "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+    "bridge",
+    "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-pgbkychh/mutant-bridge",
+    "57f998d1158c7477059639adfde13d9cc915416f9f7f1bfff197a9d8b8ab438b",
+    "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped-middle/N2_D42/selection.json"
+  ],
+  "cwd": "/tmp/axiom-gaps-20261209",
+  "exit_code": 1,
+  "seconds": 6.9545920139999,
+  "error": null,
+  "stdout": "mutant.stdout",
+  "stderr": "mutant.stderr",
+  "stdout_sha256": "a226b1eb41f9650bc83fe78669e5cdba38657ecf4ced4ce1c7ed1c59723d81fa",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "result": {
+    "schema": "geometry-bridge-mutation-tests/1",
+    "requested": [
+      "tests.test_panel_fill_layout.PanelFillLayout.test_PF03_coverage_matches_independent_integer_cell_oracle",
+      "tests.test_panel_fill_grid_source.PanelFillGridSource.test_C0_oracle_F3_F4_all_eight_layouts_have_every_native_member"
+    ],
+    "started": [
+      "tests.test_panel_fill_layout.PanelFillLayout.test_PF03_coverage_matches_independent_integer_cell_oracle",
+      "tests.test_panel_fill_grid_source.PanelFillGridSource.test_C0_oracle_F3_F4_all_eight_layouts_have_every_native_member"
+    ],
+    "total": 2,
+    "failures": [
+      {
+        "test": "tests.test_panel_fill_grid_source.PanelFillGridSource.test_C0_oracle_F3_F4_all_eight_layouts_have_every_native_member",
+        "detail": "Traceback (most recent call last):\n  File \"/tmp/axiom-gaps-20261209/tests/test_panel_fill_grid_source.py\", line 272, in test_C0_oracle_F3_F4_all_eight_layouts_have_every_native_member\n    report = run_oracle_cases(self, cold=True)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/axiom-gaps-20261209/tests/pf_from_fill_oracle.py\", line 315, in run_oracle_cases\n    _require(got == plan[\"seams\"][axis], f\"signed {axis} source identity: {got} != {plan['seams'][axis]}\")\n  File \"/tmp/axiom-gaps-20261209/tests/pf_from_fill_oracle.py\", line 39, in _require\n    raise AssertionError(\"C0_ORACLE: \" + message)\nAssertionError: C0_ORACLE: signed u source identity: {'0': 6951, '1': 8783} != {'0': 6036, '1': 6953, '2': 7870, '3': 8787}\n",
+        "kind": "assertion"
+      }
+    ],
+    "errors": [],
+    "skipped": [],
+    "expected_failures": 0,
+    "unexpected_successes": 0
+  },
+  "verdict": "killed",
+  "failed": [
+    "tests.test_panel_fill_grid_source.PanelFillGridSource.test_C0_oracle_F3_F4_all_eight_layouts_have_every_native_member"
+  ]
+}

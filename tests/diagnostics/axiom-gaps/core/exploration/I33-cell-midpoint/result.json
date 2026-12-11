@@ -1,0 +1,15 @@
+{
+  "id": "I33-cell-midpoint",
+  "file": "geometry-core/geometry_kernel/geometry.py",
+  "old": "center = tuple(Fraction(grid[a][i]+grid[a][i+1],2) for a,i in enumerate(cell))",
+  "new": "center = tuple((grid[a][i]+grid[a][i+1])//2 for a,i in enumerate(cell))",
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "-B",
+    "-c",
+    "import sys, unittest; sys.path.insert(0,'/tmp/axiom-core-probe-pggnhlyf'); import geometry_kernel; sys.path.insert(0,'/tmp/axiom-gaps-20261209'); print(\"MUTATED_KERNEL:\",geometry_kernel.__file__,flush=True); result=unittest.TextTestRunner(verbosity=2).run(unittest.defaultTestLoader.loadTestsFromNames(['tests.test_geometry_kernel_geometry', 'tests.test_geometry_kernel_graph', 'tests.test_geometry_kernel_session', 'tests.test_geometry_kernel_compatibility', 'tests.test_geometry_kernel_runtime', 'tests.test_geometry_source_runtime', 'tests.test_geometry_host_sources', 'tests.test_geometry_host_world', 'tests.test_modeling_runtime', 'tests.test_modeling_degenerate', 'tests.test_section_profile_modeling'])); sys.exit(not result.wasSuccessful())"
+  ],
+  "exit": 1,
+  "seconds": 20.360405565999827,
+  "reason": "Existing ModelingAcceptance edge-contact vector kills the mutant; proposed new test removed."
+}

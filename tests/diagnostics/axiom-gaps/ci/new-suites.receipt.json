@@ -1,0 +1,10 @@
+{
+  "command": [
+    "python",
+    "-B",
+    "-c",
+    "import sys\nfrom pathlib import Path\nsys.path.insert(0,'tests')\nimport binaries\nbinaries.OUT_DIR=Path('/tmp/axiom-gaps-binaries/core-formal')\nimport run_all\nraise SystemExit(run_all.main(['--only','axiom_gaps','--report','tests/diagnostics/axiom-gaps/ci/new-suites-run.json']))"
+  ],
+  "exit_code": 0,
+  "seconds": 3.5960106479997194
+}

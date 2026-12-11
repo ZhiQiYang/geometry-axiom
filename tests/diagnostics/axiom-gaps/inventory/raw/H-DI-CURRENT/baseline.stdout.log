@@ -1,0 +1,64 @@
+TAP version 13
+# Subtest: 撤掉實作：撞號仍沿用來源號碼
+ok 1 - 撤掉實作：撞號仍沿用來源號碼
+  ---
+  duration_ms: 1.769459
+  type: 'test'
+  ...
+# Subtest: 撤掉實作：輸入變更後舊預覽仍可確認
+ok 2 - 撤掉實作：輸入變更後舊預覽仍可確認
+  ---
+  duration_ms: 0.281314
+  type: 'test'
+  ...
+# Subtest: a preview built before an edit is never confirmable
+ok 3 - a preview built before an edit is never confirmable
+  ---
+  duration_ms: 0.443319
+  type: 'test'
+  ...
+# Subtest: empty used set starts at 1
+ok 4 - empty used set starts at 1
+  ---
+  duration_ms: 0.156346
+  type: 'test'
+  ...
+# Subtest: skip zero and ids already assigned
+ok 5 - skip zero and ids already assigned
+  ---
+  duration_ms: 0.249336
+  type: 'test'
+  ...
+# Subtest: uint32 wrap skips zero and used ids
+ok 6 - uint32 wrap skips zero and used ids
+  ---
+  duration_ms: 0.118279
+  type: 'test'
+  ...
+# Subtest: parameter cards use the import walk from zero
+ok 7 - parameter cards use the import walk from zero
+  ---
+  duration_ms: 0.105058
+  type: 'test'
+  ...
+# Subtest: spec names reject ascii hyphen and accept chinese
+ok 8 - spec names reject ascii hyphen and accept chinese
+  ---
+  duration_ms: 0.947318
+  type: 'test'
+  ...
+# Subtest: empty roots and unlisted identities stay outside the import
+ok 9 - empty roots and unlisted identities stay outside the import
+  ---
+  duration_ms: 0.377029
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 126.862228

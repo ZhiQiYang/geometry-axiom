@@ -1,0 +1,33 @@
+MUTATION_LOADED P05 geometry-templates/woodworking/cutting.js 8804b5ec2c31b41d89c51dac4e8d66b2ed40796824819877a4793874e13e6a6a
+✖ GAP_P05 R48: equal usable remnants are consumed by ascending key regardless of declaration order (10.078112ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 170.031234
+
+✖ failing tests:
+
+test at tests/integration/axiom_gaps_persistence.cjs:74:1
+✖ GAP_P05 R48: equal usable remnants are consumed by ascending key regardless of declaration order (10.078112ms)
+  AssertionError [ERR_ASSERTION]: both U=1000; key 2 must precede key 9
+  + actual - expected
+  
+    [
+  +   'R9'
+  -   'R2'
+    ]
+  
+      at TestContext.<anonymous> (/tmp/axiom-gaps-20261209/tests/integration/axiom_gaps_persistence.cjs:85:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 'R9' ],
+    expected: [ 'R2' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

@@ -1,0 +1,126 @@
+[
+  {
+    "command": [
+      "git",
+      "rev-parse",
+      "HEAD"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 0,
+    "seconds": 0.003815183999904548,
+    "stdout": "child-001.stdout",
+    "stderr": "child-001.stderr",
+    "stdout_sha256": "1156b25d469af550c064daf091e83eb41ba30ced19b1bea04705e0656b154313",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "/tmp/axiom-gaps-20261209/tests/run_tests.py",
+      "/workspace/scratch/b04f79de1789/native-cache/_baseline/baseline.exe"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 0,
+    "seconds": 38.274850023,
+    "stdout": "child-002.stdout",
+    "stderr": "child-002.stderr",
+    "stdout_sha256": "31f06ad8ff8db6d488916a646150925af8c4e0d8653b85b8e430eab69f3e1699",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "command": [
+      "cc",
+      "-std=c11",
+      "-O2",
+      "/tmp/axiom-gaps-20261209/_mutant_AG_D6b.c",
+      "-o",
+      "/workspace/scratch/b04f79de1789/native-cache/AG_D6b/_mut.exe",
+      "-lm"
+    ],
+    "cwd": "/workspace/scratch/b04f79de1789/native-cache/AG_D6b",
+    "exit_code": 0,
+    "seconds": 23.609085700999458,
+    "stdout": "child-003.stdout",
+    "stderr": "child-003.stderr",
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "/tmp/axiom-gaps-20261209/tests/run_tests.py",
+      "/workspace/scratch/b04f79de1789/native-cache/AG_D6b/_mut.exe"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 0,
+    "seconds": 36.57051964499988,
+    "stdout": "child-004.stdout",
+    "stderr": "child-004.stderr",
+    "stdout_sha256": "31f06ad8ff8db6d488916a646150925af8c4e0d8653b85b8e430eab69f3e1699",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "command": [
+      "cc",
+      "-std=c11",
+      "-O2",
+      "/tmp/axiom-gaps-20261209/_mutant_AG_D19.c",
+      "-o",
+      "/workspace/scratch/b04f79de1789/native-cache/AG_D19/_mut.exe",
+      "-lm"
+    ],
+    "cwd": "/workspace/scratch/b04f79de1789/native-cache/AG_D19",
+    "exit_code": 0,
+    "seconds": 18.303943990000334,
+    "stdout": "child-005.stdout",
+    "stderr": "child-005.stderr",
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "/tmp/axiom-gaps-20261209/tests/run_tests.py",
+      "/workspace/scratch/b04f79de1789/native-cache/AG_D19/_mut.exe"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 0,
+    "seconds": 31.498411714000213,
+    "stdout": "child-006.stdout",
+    "stderr": "child-006.stderr",
+    "stdout_sha256": "31f06ad8ff8db6d488916a646150925af8c4e0d8653b85b8e430eab69f3e1699",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "command": [
+      "cc",
+      "-std=c11",
+      "-O2",
+      "/tmp/axiom-gaps-20261209/_mutant_AG_D10.c",
+      "-o",
+      "/workspace/scratch/b04f79de1789/native-cache/AG_D10/_mut.exe",
+      "-lm"
+    ],
+    "cwd": "/workspace/scratch/b04f79de1789/native-cache/AG_D10",
+    "exit_code": 0,
+    "seconds": 21.5726416109992,
+    "stdout": "child-007.stdout",
+    "stderr": "child-007.stderr",
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "/tmp/axiom-gaps-20261209/tests/run_tests.py",
+      "/workspace/scratch/b04f79de1789/native-cache/AG_D10/_mut.exe"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 0,
+    "seconds": 31.748639416000515,
+    "stdout": "child-008.stdout",
+    "stderr": "child-008.stderr",
+    "stdout_sha256": "31f06ad8ff8db6d488916a646150925af8c4e0d8653b85b8e430eab69f3e1699",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+]

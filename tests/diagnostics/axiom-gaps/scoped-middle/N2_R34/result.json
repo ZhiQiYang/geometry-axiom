@@ -1,0 +1,216 @@
+{
+  "id": "N2_R34",
+  "clause": "R34",
+  "also_clauses": [],
+  "binary": "bridge",
+  "file": "geometry-web/engineering_bridge.inc",
+  "old": "||!g_preview.ready||!mine||g_preview.token!=token",
+  "new": "||!mine||g_preview.token!=token",
+  "patches": [
+    [
+      "geometry-web/engineering_bridge.inc",
+      "||!g_preview.ready||!mine||g_preview.token!=token",
+      "||!mine||g_preview.token!=token"
+    ],
+    [
+      "geometry-web/engineering_bridge.inc",
+      "if(cancelled){g_preview.ready=false;app_world_candidate_discard(g_preview.transaction);}",
+      "if(cancelled){g_preview.ready=false;}"
+    ]
+  ],
+  "tests": [
+    "tests.test_assembly_rules.AssemblyRules.test_cancel_and_protocol_tokens_do_not_commit"
+  ],
+  "reason": "Allow consuming the same cancelled assembly transaction by removing readiness and discard checks.",
+  "source_patches": [
+    {
+      "file": "geometry-web/engineering_bridge.inc",
+      "old": "||!g_preview.ready||!mine||g_preview.token!=token",
+      "new": "||!mine||g_preview.token!=token",
+      "line": 233,
+      "source_sha256": "11647bcf1832785292952f62b7f58861c068b3162e8f1775c7c98a3f81627e2f",
+      "mutant_sha256": "2ec99ab5fd4124dc84a4db2360d697cfe01f33f29db1c95f1c4760c8d433c313"
+    },
+    {
+      "file": "geometry-web/engineering_bridge.inc",
+      "old": "if(cancelled){g_preview.ready=false;app_world_candidate_discard(g_preview.transaction);}",
+      "new": "if(cancelled){g_preview.ready=false;}",
+      "line": 256,
+      "source_sha256": "11647bcf1832785292952f62b7f58861c068b3162e8f1775c7c98a3f81627e2f",
+      "mutant_sha256": "a99ccea054379ad4ef7d83a5ede38d62438bb9169ba041b8112c3fb1c3e67429"
+    }
+  ],
+  "test_sha256": {
+    "tests/test_assembly_rules.py": "506bad21803c1fd32a6a312b1991547a0f2cb8d6131603bccdce5e60e8646974"
+  },
+  "axiom_lf_lines": {
+    "R34": 2502
+  },
+  "status": "prepared_not_executed",
+  "scope": "explicit existing tests only",
+  "expected_witness": "KILLER[cancelled-preview:confirm-after-cancel]",
+  "existing_mutation_definition": "tests/assembly_mutation_check.py:cancelled-preview",
+  "head": "16f64b652bf9100c8db1d563dbba5b1c7f42a459",
+  "optimization": "-O0",
+  "source_closure_sha256": "d38271edf0e70c1994b4f9109342ac5f010aa7ba8ff5506670bb331bdbef6f60",
+  "baseline_build": {
+    "command": [
+      "cc",
+      "-std=c11",
+      "-O0",
+      "-pipe",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-pgbkychh/geometry-web/web_bridge.c",
+      "-lm",
+      "-o",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-pgbkychh/baseline-bridge"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 0,
+    "seconds": 4.4796727160000955,
+    "error": null,
+    "stdout": "baseline-build.stdout",
+    "stderr": "baseline-build.stderr",
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "baseline_binary_sha256": "357e501f81bd68fff91e5d3fdf793f4393e9540e1e7aaf5701d5329c3fea2b5f",
+  "baseline": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+      "bridge",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-pgbkychh/baseline-bridge",
+      "357e501f81bd68fff91e5d3fdf793f4393e9540e1e7aaf5701d5329c3fea2b5f",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped-middle/N2_R34/selection.json"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 0,
+    "seconds": 0.2609563309997611,
+    "error": null,
+    "stdout": "baseline.stdout",
+    "stderr": "baseline.stderr",
+    "stdout_sha256": "52834fcd659ec1815c2d46ac46f87e6457b94a58f5f24127a3b50372d772d7fb",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "result": {
+      "schema": "geometry-bridge-mutation-tests/1",
+      "requested": [
+        "tests.test_assembly_rules.AssemblyRules.test_cancel_and_protocol_tokens_do_not_commit"
+      ],
+      "started": [
+        "tests.test_assembly_rules.AssemblyRules.test_cancel_and_protocol_tokens_do_not_commit"
+      ],
+      "total": 1,
+      "failures": [],
+      "errors": [],
+      "skipped": [],
+      "expected_failures": 0,
+      "unexpected_successes": 0
+    },
+    "verdict": "survived",
+    "failed": []
+  },
+  "mutant_build": {
+    "command": [
+      "cc",
+      "-std=c11",
+      "-O0",
+      "-pipe",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-pgbkychh/geometry-web/web_bridge.c",
+      "-lm",
+      "-o",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-pgbkychh/mutant-bridge"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 0,
+    "seconds": 4.463336154999524,
+    "error": null,
+    "stdout": "mutant-build.stdout",
+    "stderr": "mutant-build.stderr",
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "mutant_binary_sha256": "8fae2466496cf0e3c090ecb4732890c85d54baf0992dbcbb70c2f90ef6c5d47c",
+  "mutant": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+      "bridge",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-pgbkychh/mutant-bridge",
+      "8fae2466496cf0e3c090ecb4732890c85d54baf0992dbcbb70c2f90ef6c5d47c",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped-middle/N2_R34/selection.json"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 1,
+    "seconds": 5.232812385000216,
+    "error": null,
+    "stdout": "mutant.stdout",
+    "stderr": "mutant.stderr",
+    "stdout_sha256": "afe9c4a277525fb435acfd2ccb287ab536bf6608d6a1e2067df52943fe23325c",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "result": {
+      "schema": "geometry-bridge-mutation-tests/1",
+      "requested": [
+        "tests.test_assembly_rules.AssemblyRules.test_cancel_and_protocol_tokens_do_not_commit"
+      ],
+      "started": [
+        "tests.test_assembly_rules.AssemblyRules.test_cancel_and_protocol_tokens_do_not_commit"
+      ],
+      "total": 1,
+      "failures": [
+        {
+          "test": "tests.test_assembly_rules.AssemblyRules.test_cancel_and_protocol_tokens_do_not_commit",
+          "detail": "Traceback (most recent call last):\n  File \"/tmp/axiom-gaps-20261209/tests/test_assembly_rules.py\", line 492, in test_cancel_and_protocol_tokens_do_not_commit\n    self.assertFalse(self.command(f\"assembly-confirm {token}\")[\"ok\"],killer(\"cancelled-preview:confirm-after-cancel\"))\nAssertionError: True is not false : KILLER[cancelled-preview:confirm-after-cancel]\n",
+          "kind": "assertion"
+        }
+      ],
+      "errors": [],
+      "skipped": [],
+      "expected_failures": 0,
+      "unexpected_successes": 0
+    },
+    "verdict": "killed",
+    "failed": [
+      "tests.test_assembly_rules.AssemblyRules.test_cancel_and_protocol_tokens_do_not_commit"
+    ]
+  },
+  "restored": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+      "bridge",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-pgbkychh/baseline-bridge",
+      "357e501f81bd68fff91e5d3fdf793f4393e9540e1e7aaf5701d5329c3fea2b5f",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped-middle/N2_R34/selection.json"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 0,
+    "seconds": 0.2987889189998896,
+    "error": null,
+    "stdout": "restored.stdout",
+    "stderr": "restored.stderr",
+    "stdout_sha256": "a0388bfef527e7cea5e90fa11138a8a18ff2590c3fca6e503036468320b0e170",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "result": {
+      "schema": "geometry-bridge-mutation-tests/1",
+      "requested": [
+        "tests.test_assembly_rules.AssemblyRules.test_cancel_and_protocol_tokens_do_not_commit"
+      ],
+      "started": [
+        "tests.test_assembly_rules.AssemblyRules.test_cancel_and_protocol_tokens_do_not_commit"
+      ],
+      "total": 1,
+      "failures": [],
+      "errors": [],
+      "skipped": [],
+      "expected_failures": 0,
+      "unexpected_successes": 0
+    },
+    "verdict": "survived",
+    "failed": []
+  },
+  "restored_source_closure_sha256": "d38271edf0e70c1994b4f9109342ac5f010aa7ba8ff5506670bb331bdbef6f60",
+  "verdict": "killed"
+}

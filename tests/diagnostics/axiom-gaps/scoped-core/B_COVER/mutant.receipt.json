@@ -1,0 +1,50 @@
+{
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "-B",
+    "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+    "core",
+    "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-81yxapdj/mutant-core",
+    "d9d34536b0c59287b657a4aff7f3ddd3d9db0c328054aa3553b2e12f873e4916",
+    "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped-core/B_COVER/selection.json"
+  ],
+  "cwd": "/tmp/axiom-gaps-20261209",
+  "exit_code": 1,
+  "seconds": 0.5267453030000979,
+  "error": null,
+  "stdout": "mutant.stdout",
+  "stderr": "mutant.stderr",
+  "stdout_sha256": "730f2999a0a50511e33e2bc77b8aeb8c83df674c4104d0ba80fb6a202f779ea5",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "result": {
+    "schema": "geometry-native-tests/1",
+    "total": 2,
+    "counts": {
+      "pass": 0,
+      "fail": 2,
+      "infrastructure": 0
+    },
+    "oracle_counts": {
+      "geometry-output": 2
+    },
+    "cases": [
+      {
+        "scene": "_role_rc_boundary_ok.scene",
+        "status": "fail",
+        "detail": "FAIL 應接受但拒絕: /tmp/axiom-gaps-20261209/_role_rc_boundary_ok.scene:7: V_BOUNDARY_ROLE：角材 1 宣告 boundary，但只覆蓋外輪廓邊 e0 的 4000 / 4000 mm——固定段必須涵蓋整條邊",
+        "oracle": "geometry-output"
+      },
+      {
+        "scene": "_wit_r19_edge_primary_2560.scene",
+        "status": "fail",
+        "detail": "FAIL 應接受但拒絕: /tmp/axiom-gaps-20261209/_wit_r19_edge_primary_2560.scene:11: V_BOUNDARY_ROLE：角材 1 宣告 boundary，但只覆蓋外輪廓邊 e0 的 4000 / 4000 mm——固定段必須涵蓋整條邊",
+        "oracle": "geometry-output"
+      }
+    ]
+  },
+  "verdict": "killed",
+  "failed": [
+    "_role_rc_boundary_ok.scene",
+    "_wit_r19_edge_primary_2560.scene"
+  ]
+}

@@ -1,0 +1,17 @@
+test_inward_and_duplicate_shell_faces_are_rejected (test_geometry_kernel_geometry.KernelGeometryTests.test_inward_and_duplicate_shell_faces_are_rejected) ... FAIL
+
+======================================================================
+FAIL: test_inward_and_duplicate_shell_faces_are_rejected (test_geometry_kernel_geometry.KernelGeometryTests.test_inward_and_duplicate_shell_faces_are_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/axiom-existing-bmz5r8n8/tests/test_geometry_kernel_geometry.py", line 167, in test_inward_and_duplicate_shell_faces_are_rejected
+    self.assert_code("SHELL_INWARD", lambda: geo.enclosed_geometry([replace(f, sign=-f.sign) for f in faces]))
+  File "/tmp/axiom-existing-bmz5r8n8/tests/test_geometry_kernel_geometry.py", line 41, in assert_code
+    with self.assertRaises(EvaluationError) as caught:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: EvaluationError not raised
+
+----------------------------------------------------------------------
+Ran 1 test in 0.002s
+
+FAILED (failures=1)

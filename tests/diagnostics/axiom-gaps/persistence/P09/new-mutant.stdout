@@ -1,0 +1,37 @@
+MUTATION_LOADED P09 geometry-web/source-plane.js bbd1b0b3cb8dff81a15bac18353fc72d6f80bceff6c89c1460e0de10ed4803c9
+✖ GAP_P09 D52: basis change preserves retired identities and only marks its own collection (3.438411ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 102.206703
+
+✖ failing tests:
+
+test at tests/integration/axiom_gaps_persistence.cjs:139:1
+✖ GAP_P09 D52: basis change preserves retired identities and only marks its own collection (3.438411ms)
+  AssertionError [ERR_ASSERTION]: D52 excludes a room that already requires reassociation, and excludes other collections
+  + actual - expected
+  
+    [
+  -   'needs-reassociation',
+      'needs-review',
+  +   'needs-review',
+      'confirmed'
+    ]
+  
+      at TestContext.<anonymous> (/tmp/axiom-gaps-20261209/tests/integration/axiom_gaps_persistence.cjs:143:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 'needs-review', 'needs-review', 'confirmed' ],
+    expected: [ 'needs-reassociation', 'needs-review', 'confirmed' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

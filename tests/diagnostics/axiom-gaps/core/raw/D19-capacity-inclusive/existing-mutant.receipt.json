@@ -1,0 +1,28 @@
+{
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "-B",
+    "-c",
+    "\nimport json, pathlib, sys, unittest\nroot=pathlib.Path(sys.argv[1]); sys.path.insert(0,str(root))\nconfiguration=json.loads(sys.argv[2])\nfrom tests.test_geo261_native_kernel import NativeBuild\ncompile_source=NativeBuild.compile\nmutated=[]\ndef compile(self, source, name, defines=()):\n    source=pathlib.Path(source)\n    if configuration['mutant'] and source.parent==self.kernel and source.name==configuration['file'] and str(source) not in mutated:\n        text=source.read_text(); assert text.count(configuration['old'])==1\n        source.write_text(text.replace(configuration['old'],configuration['new']))\n        mutated.append(str(source)); print('MUTATED_KERNEL',source,flush=True)\n    return compile_source(self,source,name,defines)\nNativeBuild.compile=compile\nresult=unittest.TextTestRunner(verbosity=2).run(unittest.defaultTestLoader.loadTestsFromNames(configuration['suites']))\nprint(json.dumps({'tests':result.testsRun,'failures':len(result.failures),'errors':len(result.errors),'skipped':len(result.skipped),'mutated':mutated}),flush=True)\nassert not configuration['mutant'] or mutated\nsys.exit(not result.wasSuccessful())\n",
+    "/tmp/axiom-gaps-20261209",
+    "{\"file\": \"grid.c\", \"old\": \"if((size_t)n-1>capacity)return GEO_GRID_CAPACITY;\", \"new\": \"if((size_t)n-1>=capacity)return GEO_GRID_CAPACITY;\", \"suites\": [\"tests.test_geo261_native_grid\", \"tests.test_geo261_native_grid_store\", \"tests.test_geo261_native_grid_product\", \"tests.test_geo261_wood_grid_cells\", \"tests.test_geo261_native_grid_rules\", \"tests.test_geo261_wood_grid_application\"], \"mutant\": true}"
+  ],
+  "returncode": 0,
+  "seconds": 18.35889055100006,
+  "stdout": "tests/diagnostics/axiom-gaps/core/raw/D19-capacity-inclusive/existing-mutant.stdout.log",
+  "stderr": "tests/diagnostics/axiom-gaps/core/raw/D19-capacity-inclusive/existing-mutant.stderr.log",
+  "tests": 76,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "mutated": [
+    "/tmp/geometry-tests/geo261-n1a-u61wb3cw/isolated-kernel/grid.c"
+  ],
+  "replay_command": [
+    "python",
+    "tests/diagnostics/axiom-gaps/core/replay.py",
+    "--existing",
+    "--case",
+    "D19-capacity-inclusive"
+  ]
+}

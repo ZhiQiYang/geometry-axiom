@@ -1,0 +1,87 @@
+{
+  "id": "H-SOURCE-NATIVE-REF",
+  "clauses": [
+    "I63"
+  ],
+  "source": "geometry-web/source-plane.js",
+  "old": "if (room.reviewState !== \"needs-reassociation\" && !live.has(room.boundaryRef.id)) fail(\"房間邊界不存在於原生候選場景。\");",
+  "new": "if (false) fail(\"房間邊界不存在於原生候選場景。\");",
+  "tests": [
+    "tests/test_issue77_attachment.js"
+  ],
+  "scope": "目前房間不能引用不存在原生邊界",
+  "runtime": "node",
+  "source_sha256": "caed8443df9fb3d7ab1caafc1952208bc839a2072c7126b529041eced19ca30b",
+  "source_line": 151,
+  "baseline": {
+    "command": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "--test-reporter=/tmp/axiom-existing-bsny3tvb/audit-helper/node_reporter.mjs",
+      "--test-reporter-destination=stdout",
+      "--test-reporter-destination=/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/H-SOURCE-NATIVE-REF/baseline.receipt.jsonl",
+      "tests/test_issue77_attachment.js"
+    ],
+    "exit": 0,
+    "status": "green",
+    "failures": [],
+    "stdout_sha256": "9c3792e233e7bd7467a7c00fb2590cc4154dc0f60ddc67f4e911653fa6fc2baf",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "mutant_sha256": "4d9bd7f3a9fa2aed585df00720d375adc72efb57cd88cacc37dfef8a8b3970d7",
+  "mutant": {
+    "command": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "--test-reporter=/tmp/axiom-existing-bsny3tvb/audit-helper/node_reporter.mjs",
+      "--test-reporter-destination=stdout",
+      "--test-reporter-destination=/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/H-SOURCE-NATIVE-REF/mutant.receipt.jsonl",
+      "tests/test_issue77_attachment.js"
+    ],
+    "exit": 1,
+    "status": "red",
+    "failures": [
+      {
+        "type": "test:fail",
+        "name": "native final references reject missing live rooms while retaining explicit reassociation states",
+        "file": "/tmp/axiom-existing-bsny3tvb/tests/test_issue77_attachment.js",
+        "line": 45,
+        "error": {
+          "name": "Error",
+          "code": "ERR_TEST_FAILURE",
+          "message": "Missing expected exception.",
+          "stack": "Error [ERR_TEST_FAILURE]: Missing expected exception.",
+          "cause": {
+            "name": "AssertionError",
+            "code": "ERR_ASSERTION",
+            "message": "Missing expected exception.",
+            "operator": "throws",
+            "stack": "AssertionError [ERR_ASSERTION]: Missing expected exception.\n    at TestContext.<anonymous> (/tmp/axiom-existing-bsny3tvb/tests/test_issue77_attachment.js:48:10)\n    at async Test.run (node:internal/test_runner/test:1409:7)\n    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)",
+            "cause": null
+          }
+        }
+      }
+    ],
+    "stdout_sha256": "779efecb7e73549d14723b78b0c80ab9eef079d6873ce2af452188b01f3bd661",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "restored": {
+    "command": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "--test-reporter=/tmp/axiom-existing-bsny3tvb/audit-helper/node_reporter.mjs",
+      "--test-reporter-destination=stdout",
+      "--test-reporter-destination=/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/H-SOURCE-NATIVE-REF/restored.receipt.jsonl",
+      "tests/test_issue77_attachment.js"
+    ],
+    "exit": 0,
+    "status": "green",
+    "failures": [],
+    "stdout_sha256": "d307d3c9dccd542d0917e651dfef3b63713760890a827ebd320bedbb63b18275",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "verdict": "killed"
+}

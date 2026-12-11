@@ -1,0 +1,14 @@
+test_clearance_clips_only_declared_obstacles (test_modeling_runtime.ModelingAcceptance.test_clearance_clips_only_declared_obstacles) ... FAIL
+
+======================================================================
+FAIL: test_clearance_clips_only_declared_obstacles (test_modeling_runtime.ModelingAcceptance.test_clearance_clips_only_declared_obstacles)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/axiom-existing-bmz5r8n8/tests/test_modeling_runtime.py", line 501, in test_clearance_clips_only_declared_obstacles
+    self.assertEqual(sum(int(o["volume_mm3"]) for o in objects), 68040000000 - 2800000000)
+AssertionError: 68040000000 != 65240000000
+
+----------------------------------------------------------------------
+Ran 1 test in 0.494s
+
+FAILED (failures=1)

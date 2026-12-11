@@ -1,0 +1,29 @@
+{"type":"test:pass","name":"R362_CURRENT_MARK: replaced to replaced with a different current mark is stale","file":"/tmp/axiom-existing-bsny3tvb/tests/test_model_identity_review.js","line":10,"error":null}
+{"type":"test:pass","name":"R362_CONFLICT: a mark on another key takes precedence over replacement or absence","file":"/tmp/axiom-existing-bsny3tvb/tests/test_model_identity_review.js","line":16,"error":null}
+{"type":"test:pass","name":"R362_INACTIVE: disabled World is unknown even when the saved key no longer exists","file":"/tmp/axiom-existing-bsny3tvb/tests/test_model_identity_review.js","line":23,"error":null}
+{"type":"test:pass","name":"R362_CURRENT_RECEIPT: observed mark is separate from the saved identity pin","file":"/tmp/axiom-existing-bsny3tvb/tests/test_model_identity_review.js","line":28,"error":null}
+{"type":"test:pass","name":"R362_TYPED_CONFIRM: receipt order cannot silently swap different typed roots","file":"/tmp/axiom-existing-bsny3tvb/tests/test_model_identity_review.js","line":33,"error":null}
+{"type":"test:pass","name":"R362_MARK_LIMIT: source identity rejects a serial beyond uint64","file":"/tmp/axiom-existing-bsny3tvb/tests/test_model_identity_review.js","line":38,"error":null}
+{"type":"test:summary","success":true,"counts":{"tests":6,"failed":0,"passed":6,"cancelled":0,"skipped":0,"todo":0,"topLevel":6,"suites":0},"duration_ms":12.255935,"file":"/tmp/axiom-existing-bsny3tvb/tests/test_model_identity_review.js","entryFile":"/tmp/axiom-existing-bsny3tvb/tests/test_model_identity_review.js"}
+{"type":"test:pass","name":"deidentified base matches the project strip and drops ledger marks","file":"/tmp/axiom-existing-bsny3tvb/tests/test_model_source_identity.js","line":51,"error":null}
+{"type":"test:pass","name":"撤掉實作：基準保留記號","file":"/tmp/axiom-existing-bsny3tvb/tests/test_model_source_identity.js","line":58,"error":null}
+{"type":"test:pass","name":"plan and faces roots follow the record, and faces plus timbers is unsupported","file":"/tmp/axiom-existing-bsny3tvb/tests/test_model_source_identity.js","line":63,"error":null}
+{"type":"test:pass","name":"a matching sourceIdentity is optional and survives a model package round trip","file":"/tmp/axiom-existing-bsny3tvb/tests/test_model_source_identity.js","line":75,"error":null}
+{"type":"test:pass","name":"import rejects a mismatched identity, a marked base scene, and leaves the good record valid","file":"/tmp/axiom-existing-bsny3tvb/tests/test_model_source_identity.js","line":88,"error":null}
+{"type":"test:pass","name":"an uncovered assembly timber is accepted from the record alone","file":"/tmp/axiom-existing-bsny3tvb/tests/test_model_source_identity.js","line":104,"error":null}
+{"type":"test:pass","name":"unknown, absent, replaced and conflict keep the saved id and are not prefilled","file":"/tmp/axiom-existing-bsny3tvb/tests/test_model_source_identity.js","line":121,"error":null}
+{"type":"test:pass","name":"only a continuous root is prefilled, and prefill is not confirmation","file":"/tmp/axiom-existing-bsny3tvb/tests/test_model_source_identity.js","line":142,"error":null}
+{"type":"test:pass","name":"撤掉實作：同編號就預填","file":"/tmp/axiom-existing-bsny3tvb/tests/test_model_source_identity.js","line":153,"error":null}
+{"type":"test:pass","name":"edges stay empty unless the boundary stayed continuous with the same definition pin","file":"/tmp/axiom-existing-bsny3tvb/tests/test_model_source_identity.js","line":158,"error":null}
+{"type":"test:pass","name":"撤掉實作：定義指紋變仍預填邊","file":"/tmp/axiom-existing-bsny3tvb/tests/test_model_source_identity.js","line":166,"error":null}
+{"type":"test:pass","name":"absent, replaced and conflict cannot preview until the person removes or retargets them","file":"/tmp/axiom-existing-bsny3tvb/tests/test_model_source_identity.js","line":170,"error":null}
+{"type":"test:pass","name":"confirmIdentity refuses a changed mark and writes nothing itself","file":"/tmp/axiom-existing-bsny3tvb/tests/test_model_source_identity.js","line":179,"error":null}
+{"type":"test:pass","name":"撤掉實作：確認不重比","file":"/tmp/axiom-existing-bsny3tvb/tests/test_model_source_identity.js","line":188,"error":null}
+{"type":"test:pass","name":"faces update reuses orientation and purpose and rejects a different face count","file":"/tmp/axiom-existing-bsny3tvb/tests/test_model_source_identity.js","line":193,"error":null}
+{"type":"test:pass","name":"continuity summary uses the three sentences and does not treat an unjudged record as proved","file":"/tmp/axiom-existing-bsny3tvb/tests/test_model_source_identity.js","line":208,"error":null}
+{"type":"test:pass","name":"building a source identity stamps the live mark and refuses an assembly-owned timber","file":"/tmp/axiom-existing-bsny3tvb/tests/test_model_source_identity.js","line":218,"error":null}
+{"type":"test:pass","name":"an update without the identity hook keeps the old record shape","file":"/tmp/axiom-existing-bsny3tvb/tests/test_model_source_identity.js","line":282,"error":null}
+{"type":"test:pass","name":"a stale identity verdict commits nothing","file":"/tmp/axiom-existing-bsny3tvb/tests/test_model_source_identity.js","line":293,"error":null}
+{"type":"test:pass","name":"a confirmed identity is written onto the same model after preview","file":"/tmp/axiom-existing-bsny3tvb/tests/test_model_source_identity.js","line":302,"error":null}
+{"type":"test:summary","success":true,"counts":{"tests":20,"failed":0,"passed":20,"cancelled":0,"skipped":0,"todo":0,"topLevel":20,"suites":0},"duration_ms":65.848689,"file":"/tmp/axiom-existing-bsny3tvb/tests/test_model_source_identity.js","entryFile":"/tmp/axiom-existing-bsny3tvb/tests/test_model_source_identity.js"}
+{"type":"test:summary","success":true,"counts":{"tests":26,"failed":0,"passed":26,"cancelled":0,"skipped":0,"todo":0,"topLevel":26,"suites":0},"duration_ms":163.043645}

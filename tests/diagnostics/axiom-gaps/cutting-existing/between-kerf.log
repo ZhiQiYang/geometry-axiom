@@ -1,0 +1,147 @@
+TAP version 13
+1..0
+# Subtest: /workspace/scratch/b04f79de1789/compiler-tmp/geometry-k1-js-x3z4lv1n/tests/test_cutting_owner.js
+ok 1 - /workspace/scratch/b04f79de1789/compiler-tmp/geometry-k1-js-x3z4lv1n/tests/test_cutting_owner.js
+  ---
+  duration_ms: 140.897177
+  type: 'test'
+  ...
+# Subtest: T1 exact FFD coordinates, procurement, kerf and both leftover classes
+not ok 2 - T1 exact FFD coordinates, procurement, kerf and both leftover classes
+  ---
+  duration_ms: 11.980569
+  type: 'test'
+  location: '/workspace/scratch/b04f79de1789/compiler-tmp/geometry-k1-js-x3z4lv1n/tests/test_cutting_plan.js:11:1'
+  failureType: 'testCodeFailure'
+  error: 'CONSERVATION：件的位置或加工長度不守恆。'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    verify (/workspace/scratch/b04f79de1789/compiler-tmp/geometry-k1-js-x3z4lv1n/geometry-templates/woodworking/cutting.js:107:126)
+    Object.evaluateRows (/workspace/scratch/b04f79de1789/compiler-tmp/geometry-k1-js-x3z4lv1n/geometry-templates/woodworking/cutting.js:98:23)
+    Object.evaluate (/workspace/scratch/b04f79de1789/compiler-tmp/geometry-k1-js-x3z4lv1n/geometry-web/cutting-plan.js:29:17)
+    async TestContext.<anonymous> (/workspace/scratch/b04f79de1789/compiler-tmp/geometry-k1-js-x3z4lv1n/tests/test_cutting_plan.js:12:10)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Subtest: T4 T11 T13 T25 finish trim, allowance, usable threshold and nonnegative usable
+ok 3 - T4 T11 T13 T25 finish trim, allowance, usable threshold and nonnegative usable
+  ---
+  duration_ms: 6.735979
+  type: 'test'
+  ...
+# Subtest: T7 T18 T21 T22 request phases reject wrong world, capacities, stale selection, and empty scope
+ok 4 - T7 T18 T21 T22 request phases reject wrong world, capacities, stale selection, and empty scope
+  ---
+  duration_ms: 21.725224
+  type: 'test'
+  ...
+# Subtest: T10 T10b T10c unresolved, mixed and missing terminal remain distinct
+ok 5 - T10 T10b T10c unresolved, mixed and missing terminal remain distinct
+  ---
+  duration_ms: 1.668274
+  type: 'test'
+  ...
+# Subtest: T15 T15b canonical settings, candidate order and CSV ignore input/view ordering
+not ok 6 - T15 T15b canonical settings, candidate order and CSV ignore input/view ordering
+  ---
+  duration_ms: 9.011925
+  type: 'test'
+  location: '/workspace/scratch/b04f79de1789/compiler-tmp/geometry-k1-js-x3z4lv1n/tests/test_cutting_plan.js:54:1'
+  failureType: 'testCodeFailure'
+  error: 'CONSERVATION：件的位置或加工長度不守恆。'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    verify (/workspace/scratch/b04f79de1789/compiler-tmp/geometry-k1-js-x3z4lv1n/geometry-templates/woodworking/cutting.js:107:126)
+    Object.evaluateRows (/workspace/scratch/b04f79de1789/compiler-tmp/geometry-k1-js-x3z4lv1n/geometry-templates/woodworking/cutting.js:98:23)
+    Object.evaluate (/workspace/scratch/b04f79de1789/compiler-tmp/geometry-k1-js-x3z4lv1n/geometry-web/cutting-plan.js:29:17)
+    async TestContext.<anonymous> (/workspace/scratch/b04f79de1789/compiler-tmp/geometry-k1-js-x3z4lv1n/tests/test_cutting_plan.js:55:126)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: T19 T28 missing settings follow overlength diagnostics and severity
+ok 7 - T19 T28 missing settings follow overlength diagnostics and severity
+  ---
+  duration_ms: 2.301454
+  type: 'test'
+  ...
+# Subtest: T12 strict settings refuse values without rounding, clamping, ignored keys or defaults
+ok 8 - T12 strict settings refuse values without rounding, clamping, ignored keys or defaults
+  ---
+  duration_ms: 4.965341
+  type: 'test'
+  ...
+# Subtest: T12b referenced stock section/material locked, but name and new-stock trims editable
+ok 9 - T12b referenced stock section/material locked, but name and new-stock trims editable
+  ---
+  duration_ms: 0.789424
+  type: 'test'
+  ...
+# Subtest: T18 settings capacities reject edit rather than truncating
+ok 10 - T18 settings capacities reject edit rather than truncating
+  ---
+  duration_ms: 3.860623
+  type: 'test'
+  ...
+# Subtest: T17 archive roundtrip retains settings and highwater but no plan, scope or World declaration
+ok 11 - T17 archive roundtrip retains settings and highwater but no plan, scope or World declaration
+  ---
+  duration_ms: 21.330411
+  type: 'test'
+  ...
+# Subtest: T17b old project format, missing capability and unknown schema refuse import before changing project
+ok 12 - T17b old project format, missing capability and unknown schema refuse import before changing project
+  ---
+  duration_ms: 12.588702
+  type: 'test'
+  ...
+# Subtest: T14 plan, display and export are read-only; a single references response determines all scopes
+ok 13 - T14 plan, display and export are read-only; a single references response determines all scopes
+  ---
+  duration_ms: 29.248965
+  type: 'test'
+  ...
+# Subtest: T16 world invalidates export without producing a Blob
+ok 14 - T16 world invalidates export without producing a Blob
+  ---
+  duration_ms: 2.482796
+  type: 'test'
+  ...
+# Subtest: T16 settings invalidates export without producing a Blob
+ok 15 - T16 settings invalidates export without producing a Blob
+  ---
+  duration_ms: 3.032341
+  type: 'test'
+  ...
+# Subtest: T16 context invalidates export without producing a Blob
+ok 16 - T16 context invalidates export without producing a Blob
+  ---
+  duration_ms: 6.702729
+  type: 'test'
+  ...
+# Subtest: T16 revision invalidates export without producing a Blob
+ok 17 - T16 revision invalidates export without producing a Blob
+  ---
+  duration_ms: 1.784548
+  type: 'test'
+  ...
+# Subtest: T16 scope invalidates export without producing a Blob
+ok 18 - T16 scope invalidates export without producing a Blob
+  ---
+  duration_ms: 1.139089
+  type: 'test'
+  ...
+# Subtest: T16 late references and repeated clicks produce zero or one download respectively
+ok 19 - T16 late references and repeated clicks produce zero or one download respectively
+  ---
+  duration_ms: 2.895315
+  type: 'test'
+  ...
+1..19
+# tests 19
+# suites 0
+# pass 17
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 182.31267

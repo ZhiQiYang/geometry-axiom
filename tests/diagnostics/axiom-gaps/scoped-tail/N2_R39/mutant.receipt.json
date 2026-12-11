@@ -1,0 +1,44 @@
+{
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+    "-B",
+    "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+    "bridge",
+    "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-8s3cj1_1/mutant-bridge",
+    "9ed867598a67656451105e1522fe3bfc1a619a71908a71f0ed2167f30cba326a",
+    "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped-tail/N2_R39/selection.json"
+  ],
+  "cwd": "/tmp/axiom-gaps-20261209",
+  "exit_code": 1,
+  "seconds": 5.261582170999645,
+  "error": null,
+  "stdout": "mutant.stdout",
+  "stderr": "mutant.stderr",
+  "stdout_sha256": "9d57e2db549b80d7ea0a3096da21f926a83f4d2b89cb081a4684ec9485ed3ff6",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "result": {
+    "schema": "geometry-bridge-mutation-tests/1",
+    "requested": [
+      "tests.test_section_profile_native.SectionProfileNative.test_ac01_03_08_independent_rectangles_volumes_and_scope"
+    ],
+    "started": [
+      "tests.test_section_profile_native.SectionProfileNative.test_ac01_03_08_independent_rectangles_volumes_and_scope"
+    ],
+    "total": 1,
+    "failures": [
+      {
+        "test": "tests.test_section_profile_native.SectionProfileNative.test_ac01_03_08_independent_rectangles_volumes_and_scope",
+        "detail": "Traceback (most recent call last):\n  File \"/tmp/axiom-gaps-20261209/tests/test_section_profile_native.py\", line 240, in test_ac01_03_08_independent_rectangles_volumes_and_scope\n    self.assertEqual([2138400] * 3, volumes)\nAssertionError: Lists differ: [2138400, 2138400, 2138400] != [2137509, 2137509, 2137509]\n\nFirst differing element 0:\n2138400\n2137509\n\n- [2138400, 2138400, 2138400]\n+ [2137509, 2137509, 2137509]\n",
+        "kind": "assertion"
+      }
+    ],
+    "errors": [],
+    "skipped": [],
+    "expected_failures": 0,
+    "unexpected_successes": 0
+  },
+  "verdict": "killed",
+  "failed": [
+    "tests.test_section_profile_native.SectionProfileNative.test_ac01_03_08_independent_rectangles_volumes_and_scope"
+  ]
+}

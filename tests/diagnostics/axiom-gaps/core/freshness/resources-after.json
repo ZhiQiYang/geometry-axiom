@@ -1,0 +1,16 @@
+{
+  "disk_after": {
+    "/tmp": {
+      "total": 5225701376,
+      "used": 4916232192,
+      "free": 309469184
+    },
+    "/workspace": {
+      "total": 20957446144,
+      "used": 19668705280,
+      "free": 198221824
+    }
+  },
+  "note": "Read after SIGKILL; no before counter snapshot, so these counters alone cannot prove which process was OOM-killed.",
+  "protected_git_diff": []
+}

@@ -1,0 +1,73 @@
+{
+  "id": "H-MODEL-SNAPSHOT-RETRY",
+  "clauses": [
+    "D63"
+  ],
+  "source": "geometry-web/space_modeling.py",
+  "old": "\"canonical_scene\": base[\"base_scene\"],",
+  "new": "\"canonical_scene\": \"\",",
+  "tests": [
+    "tests/test_space_profile_runs.py"
+  ],
+  "scope": "全部交換包與保存來源收據須指向同一份完整來源場景",
+  "runtime": "python",
+  "methods": [
+    "SpaceProfileRuns.test_r430_native_source_receipt_keeps_raw_snapshot_and_canonical_source"
+  ],
+  "source_sha256": "6a851292e2f25ca382555d1cf1c95eb4a89c22a0b8c95e16cb732625f1c4d874",
+  "source_line": 578,
+  "baseline": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/tmp/axiom-existing-zkor4qel/audit-helper/python_judge.py",
+      "tests/test_space_profile_runs.py",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/H-MODEL-SNAPSHOT-RETRY/baseline.receipt.json",
+      "SpaceProfileRuns.test_r430_native_source_receipt_keeps_raw_snapshot_and_canonical_source"
+    ],
+    "exit": 0,
+    "status": "green",
+    "failures": [],
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "dee270dc2383aedff4bf6a4b4177128e2a9dcf37735da61685ec91d5b6d8bde5"
+  },
+  "mutant_sha256": "e6542796279410b47be53741249ae9d74e2a2c7147905747ccabb153d37cf8c0",
+  "mutant": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/tmp/axiom-existing-zkor4qel/audit-helper/python_judge.py",
+      "tests/test_space_profile_runs.py",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/H-MODEL-SNAPSHOT-RETRY/mutant.receipt.json",
+      "SpaceProfileRuns.test_r430_native_source_receipt_keeps_raw_snapshot_and_canonical_source"
+    ],
+    "exit": 1,
+    "status": "red",
+    "failures": [
+      {
+        "name": "test_space_profile_runs.SpaceProfileRuns.test_r430_native_source_receipt_keeps_raw_snapshot_and_canonical_source",
+        "type": "failure",
+        "exception": "AssertionError",
+        "message": "{'sch[132 chars]e': ''} != {'sch[132 chars]e': 'boundary 1 outline 0,0 4000,0 4000,5000 0[1719 chars]=\\n'}\nDiff is 2467 characters long. Set self.maxDiff to None to see it. : R430_NATIVE_SOURCE_RECEIPT"
+      }
+    ],
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "33c5f37c0e45912f5370b7ed85f5be796c722911f7a539c74ac7a8fa0d3e590e"
+  },
+  "restored": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/tmp/axiom-existing-zkor4qel/audit-helper/python_judge.py",
+      "tests/test_space_profile_runs.py",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/H-MODEL-SNAPSHOT-RETRY/restored.receipt.json",
+      "SpaceProfileRuns.test_r430_native_source_receipt_keeps_raw_snapshot_and_canonical_source"
+    ],
+    "exit": 0,
+    "status": "green",
+    "failures": [],
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "7902fc46443ece5ffc13272c5368c63df4dcd0ed791b25604b656529284a8738"
+  },
+  "verdict": "killed"
+}

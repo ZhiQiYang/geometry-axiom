@@ -1,0 +1,272 @@
+[
+  {
+    "id": "NEW-D56",
+    "clause": "D56",
+    "source": "geometry-web/feature-attachments.js",
+    "old": "// Empty, incorrect, inactive and whitespace-bearing fields are intentional.",
+    "new": "for (const field of Object.keys(value.rawForm)) value.rawForm[field] = value.rawForm[field].trim();\n    // Empty, incorrect, inactive and whitespace-bearing fields are intentional.",
+    "line": 277,
+    "source_sha256": "6ffa64e69656abb37e52c731924164e44f1defc0203c4bada86c8479c600fc78",
+    "mutant_sha256": "321ac417e7675caf7f6b7b529870a824be9595e390c21ffd1ea95eacbb7f35db",
+    "tests": [
+      "tests/test_grid_drafts_collection.js",
+      "tests/test_grid_rule_draft.js",
+      "tests/test_feature_attachments_vm.js",
+      "tests/test_grid_drafts_lifecycle_capacity.js"
+    ],
+    "reason": "保存未提交表單須逐字保留空白與不完整原字串",
+    "existing_baseline": {
+      "command": [
+        "node",
+        "--test",
+        "--test-reporter=tap",
+        "--test-reporter=/tmp/axiom-existing-47ahsvl1/audit-helper/node_reporter.mjs",
+        "--test-reporter-destination=stdout",
+        "--test-reporter-destination=/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/H-GRID-RAW-COMPLETE/baseline.receipt.jsonl",
+        "tests/test_grid_drafts_collection.js",
+        "tests/test_grid_rule_draft.js",
+        "tests/test_feature_attachments_vm.js",
+        "tests/test_grid_drafts_lifecycle_capacity.js"
+      ],
+      "returncode": 0,
+      "stdout": "baseline.stdout.log",
+      "stderr": "baseline.stderr.log",
+      "directory": "raw/H-GRID-RAW-COMPLETE"
+    },
+    "existing_mutant": {
+      "command": [
+        "node",
+        "--test",
+        "--test-reporter=tap",
+        "--test-reporter=/tmp/axiom-existing-47ahsvl1/audit-helper/node_reporter.mjs",
+        "--test-reporter-destination=stdout",
+        "--test-reporter-destination=/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/H-GRID-RAW-COMPLETE/mutant.receipt.jsonl",
+        "tests/test_grid_drafts_collection.js",
+        "tests/test_grid_rule_draft.js",
+        "tests/test_feature_attachments_vm.js",
+        "tests/test_grid_drafts_lifecycle_capacity.js"
+      ],
+      "returncode": 0,
+      "stdout": "mutant.stdout.log",
+      "stderr": "mutant.stderr.log",
+      "directory": "raw/H-GRID-RAW-COMPLETE"
+    },
+    "existing_restored": {
+      "command": [
+        "node",
+        "--test",
+        "--test-reporter=tap",
+        "--test-reporter=/tmp/axiom-existing-47ahsvl1/audit-helper/node_reporter.mjs",
+        "--test-reporter-destination=stdout",
+        "--test-reporter-destination=/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/H-GRID-RAW-COMPLETE/restored.receipt.jsonl",
+        "tests/test_grid_drafts_collection.js",
+        "tests/test_grid_rule_draft.js",
+        "tests/test_feature_attachments_vm.js",
+        "tests/test_grid_drafts_lifecycle_capacity.js"
+      ],
+      "returncode": 0,
+      "stdout": "restored.stdout.log",
+      "stderr": "restored.stderr.log",
+      "directory": "raw/H-GRID-RAW-COMPLETE"
+    },
+    "new_baseline": {
+      "command": [
+        "node",
+        "--test",
+        "--test-reporter=tap",
+        "--test-reporter=/tmp/axiom-existing-1kq6wqrr/audit-helper/node_reporter.mjs",
+        "--test-reporter-destination=stdout",
+        "--test-reporter-destination=/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/NEW-D56/baseline.receipt.jsonl",
+        "--test-name-pattern=GAP_D56",
+        "tests/integration/axiom_gaps_drafts.cjs"
+      ],
+      "returncode": 0,
+      "stdout": "baseline.stdout.log",
+      "stderr": "baseline.stderr.log",
+      "directory": "raw/NEW-D56",
+      "stdout_sha256": "1383b4ca6abb581c7cf36a20583c5a70394abaf9b95ca8ce30cefb5084845170",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "new_mutant": {
+      "command": [
+        "node",
+        "--test",
+        "--test-reporter=tap",
+        "--test-reporter=/tmp/axiom-existing-1kq6wqrr/audit-helper/node_reporter.mjs",
+        "--test-reporter-destination=stdout",
+        "--test-reporter-destination=/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/NEW-D56/mutant.receipt.jsonl",
+        "--test-name-pattern=GAP_D56",
+        "tests/integration/axiom_gaps_drafts.cjs"
+      ],
+      "returncode": 1,
+      "stdout": "mutant.stdout.log",
+      "stderr": "mutant.stderr.log",
+      "directory": "raw/NEW-D56",
+      "stdout_sha256": "ce4498422c8ac021be6bb30a34054e2c56398da70b96697479ce25686633446d",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "new_restored": {
+      "command": [
+        "node",
+        "--test",
+        "--test-reporter=tap",
+        "--test-reporter=/tmp/axiom-existing-1kq6wqrr/audit-helper/node_reporter.mjs",
+        "--test-reporter-destination=stdout",
+        "--test-reporter-destination=/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/NEW-D56/restored.receipt.jsonl",
+        "--test-name-pattern=GAP_D56",
+        "tests/integration/axiom_gaps_drafts.cjs"
+      ],
+      "returncode": 0,
+      "stdout": "restored.stdout.log",
+      "stderr": "restored.stderr.log",
+      "directory": "raw/NEW-D56",
+      "stdout_sha256": "912d1c54d8768866ef385785fc6014d34a296bc0b73846d85deba35b09c9a45e",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "new_test": "tests/integration/axiom_gaps_drafts.cjs::GAP_D56",
+    "named_assertion_red": true,
+    "mutation_executed": true,
+    "product_source_restored": true,
+    "status": "survived_existing_killed_new",
+    "baseline_commit": "16f64b652bf9100c8db1d563dbba5b1c7f42a459",
+    "new_test_sha256": "a711ad2a4a017411def4163527f58b9727384058b9a36ab007cf1edcc1a0cd90",
+    "new_measurement_head": "ea3910fe162ea7305a68d7d2a7968860164c8115",
+    "historical_test_version": "historical-before-key-order-correction/archive.json",
+    "test_contract_scope": "D57 compares the draft ID set and each independent raw-string literal, regardless of draft order; no alphabetic-order assertion."
+  },
+  {
+    "id": "NEW-D57",
+    "clause": "D57",
+    "source": "geometry-web/feature-attachments.js",
+    "old": "// Empty, incorrect, inactive and whitespace-bearing fields are intentional.",
+    "new": "for (const field of Object.keys(value.rawForm)) value.rawForm[field] = value.rawForm[field].trim();\n    // Empty, incorrect, inactive and whitespace-bearing fields are intentional.",
+    "line": 277,
+    "source_sha256": "6ffa64e69656abb37e52c731924164e44f1defc0203c4bada86c8479c600fc78",
+    "mutant_sha256": "321ac417e7675caf7f6b7b529870a824be9595e390c21ffd1ea95eacbb7f35db",
+    "tests": [
+      "tests/test_grid_drafts_collection.js",
+      "tests/test_grid_rule_draft.js",
+      "tests/test_feature_attachments_vm.js",
+      "tests/test_grid_drafts_lifecycle_capacity.js"
+    ],
+    "reason": "保存未提交表單須逐字保留空白與不完整原字串",
+    "existing_baseline": {
+      "command": [
+        "node",
+        "--test",
+        "--test-reporter=tap",
+        "--test-reporter=/tmp/axiom-existing-47ahsvl1/audit-helper/node_reporter.mjs",
+        "--test-reporter-destination=stdout",
+        "--test-reporter-destination=/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/H-GRID-RAW-COMPLETE/baseline.receipt.jsonl",
+        "tests/test_grid_drafts_collection.js",
+        "tests/test_grid_rule_draft.js",
+        "tests/test_feature_attachments_vm.js",
+        "tests/test_grid_drafts_lifecycle_capacity.js"
+      ],
+      "returncode": 0,
+      "stdout": "baseline.stdout.log",
+      "stderr": "baseline.stderr.log",
+      "directory": "raw/H-GRID-RAW-COMPLETE"
+    },
+    "existing_mutant": {
+      "command": [
+        "node",
+        "--test",
+        "--test-reporter=tap",
+        "--test-reporter=/tmp/axiom-existing-47ahsvl1/audit-helper/node_reporter.mjs",
+        "--test-reporter-destination=stdout",
+        "--test-reporter-destination=/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/H-GRID-RAW-COMPLETE/mutant.receipt.jsonl",
+        "tests/test_grid_drafts_collection.js",
+        "tests/test_grid_rule_draft.js",
+        "tests/test_feature_attachments_vm.js",
+        "tests/test_grid_drafts_lifecycle_capacity.js"
+      ],
+      "returncode": 0,
+      "stdout": "mutant.stdout.log",
+      "stderr": "mutant.stderr.log",
+      "directory": "raw/H-GRID-RAW-COMPLETE"
+    },
+    "existing_restored": {
+      "command": [
+        "node",
+        "--test",
+        "--test-reporter=tap",
+        "--test-reporter=/tmp/axiom-existing-47ahsvl1/audit-helper/node_reporter.mjs",
+        "--test-reporter-destination=stdout",
+        "--test-reporter-destination=/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/H-GRID-RAW-COMPLETE/restored.receipt.jsonl",
+        "tests/test_grid_drafts_collection.js",
+        "tests/test_grid_rule_draft.js",
+        "tests/test_feature_attachments_vm.js",
+        "tests/test_grid_drafts_lifecycle_capacity.js"
+      ],
+      "returncode": 0,
+      "stdout": "restored.stdout.log",
+      "stderr": "restored.stderr.log",
+      "directory": "raw/H-GRID-RAW-COMPLETE"
+    },
+    "new_baseline": {
+      "command": [
+        "node",
+        "--test",
+        "--test-reporter=tap",
+        "--test-reporter=/tmp/axiom-existing-1kq6wqrr/audit-helper/node_reporter.mjs",
+        "--test-reporter-destination=stdout",
+        "--test-reporter-destination=/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/NEW-D57/baseline.receipt.jsonl",
+        "--test-name-pattern=GAP_D57",
+        "tests/integration/axiom_gaps_drafts.cjs"
+      ],
+      "returncode": 0,
+      "stdout": "baseline.stdout.log",
+      "stderr": "baseline.stderr.log",
+      "directory": "raw/NEW-D57",
+      "stdout_sha256": "f94f64403dd769b0db6a749835f48574fb47ab0d1e5cd69a878255ad83c1b8e5",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "new_mutant": {
+      "command": [
+        "node",
+        "--test",
+        "--test-reporter=tap",
+        "--test-reporter=/tmp/axiom-existing-1kq6wqrr/audit-helper/node_reporter.mjs",
+        "--test-reporter-destination=stdout",
+        "--test-reporter-destination=/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/NEW-D57/mutant.receipt.jsonl",
+        "--test-name-pattern=GAP_D57",
+        "tests/integration/axiom_gaps_drafts.cjs"
+      ],
+      "returncode": 1,
+      "stdout": "mutant.stdout.log",
+      "stderr": "mutant.stderr.log",
+      "directory": "raw/NEW-D57",
+      "stdout_sha256": "60dd3a1c896ea2f132921819b488190eaf9409589f3131963387fa5b78ce2101",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "new_restored": {
+      "command": [
+        "node",
+        "--test",
+        "--test-reporter=tap",
+        "--test-reporter=/tmp/axiom-existing-1kq6wqrr/audit-helper/node_reporter.mjs",
+        "--test-reporter-destination=stdout",
+        "--test-reporter-destination=/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/NEW-D57/restored.receipt.jsonl",
+        "--test-name-pattern=GAP_D57",
+        "tests/integration/axiom_gaps_drafts.cjs"
+      ],
+      "returncode": 0,
+      "stdout": "restored.stdout.log",
+      "stderr": "restored.stderr.log",
+      "directory": "raw/NEW-D57",
+      "stdout_sha256": "0775878b4fd9813c60b668c45e15a9a10cde78e33455366ea1e6f0a5b5dca0b1",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "new_test": "tests/integration/axiom_gaps_drafts.cjs::GAP_D57",
+    "named_assertion_red": true,
+    "mutation_executed": true,
+    "product_source_restored": true,
+    "status": "survived_existing_killed_new",
+    "baseline_commit": "16f64b652bf9100c8db1d563dbba5b1c7f42a459",
+    "new_test_sha256": "a711ad2a4a017411def4163527f58b9727384058b9a36ab007cf1edcc1a0cd90",
+    "new_measurement_head": "ea3910fe162ea7305a68d7d2a7968860164c8115",
+    "historical_test_version": "historical-before-key-order-correction/archive.json",
+    "test_contract_scope": "D57 compares the draft ID set and each independent raw-string literal, regardless of draft order; no alphabetic-order assertion."
+  }
+]

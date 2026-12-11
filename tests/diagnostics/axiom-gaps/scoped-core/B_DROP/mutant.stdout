@@ -1,0 +1,5 @@
+_ax_r16_top_drop.scene             FAIL 輸出缺少「局部範圍：U=[0,4000]，V=[0,2100]」
+
+0/1 通過；斷言失敗 1；環境／執行失敗 0
+Oracle coverage: {"geometry-output": 1}
+GEOMETRY_TEST_RESULT {"schema": "geometry-native-tests/1", "total": 1, "counts": {"pass": 0, "fail": 1, "infrastructure": 0}, "oracle_counts": {"geometry-output": 1}, "cases": [{"scene": "_ax_r16_top_drop.scene", "status": "fail", "detail": "FAIL 輸出缺少「局部範圍：U=[0,4000]，V=[0,2100]」", "oracle": "geometry-output"}]}

@@ -1,0 +1,37 @@
+✔ R06 integration keeps explicit K1 reader options (2.65501ms)
+✔ R06 integration preserves R41 and cutting through fresh archive read (35.250074ms)
+✔ R06 integration keeps finite PF-H guards with cutting (10.896813ms)
+✔ R06 integration shares format 19 without requiring unrelated room drafts (3.157072ms)
+✔ R06 integration shares format 19 without requiring unrelated repeat data (17.327511ms)
+✔ R06 integration retains room and repeat drafts together in format 19 (56.315358ms)
+✔ R06 integration rejects missing owners and downgrade in shared format 19 (52.490204ms)
+✔ R06 integration prepare forwards both PF-H and cutting contracts (9.730525ms)
+✔ R06 integration cancels on lease project or revision changes without confirm (14.908295ms)
+✔ R06 integration preserves R08 import history and both draft owners (20.979515ms)
+✔ R06 integration retains R08 pending dirty and scene notifications (3.501719ms)
+✔ R06 integration keeps cutting highwater across repeat draft undo redo (948.180097ms)
+✔ engineering scene remains the sole source and selects v5 with a required capability (18.130344ms)
+✔ unfinished drafts persist exact form values separately from published definitions (3.586255ms)
+✔ empty draft containers do not upgrade legacy projects or add empty engineering fields (1.366208ms)
+✔ manifest downgrade, hidden source capability and unknown capability are rejected (7.79918ms)
+✔ drafts reject duplicate identities, invalid references and unsafe or excessive JSON (18.736654ms)
+✔ engineering model snapshots force v5 even after the live scene has no engineering sources (85.242795ms)
+✔ confirmed engineering candidates occupy one native undo entry and read, preview or rejection occupy none (1.973148ms)
+✔ unfinished drafts survive older core undo after the browser history window is exhausted (1.125968ms)
+✔ draft API clones values, records save revisions and rejects stale same-project context tokens (12.792494ms)
+﹣ delivered engineering project reopens through a private real service, retains seven bound sources and rejects tampering atomically (0.614842ms) # Set both GEOMETRY_ENGINEERING_BRIDGE and GEOMETRY_MODEL_BASE for real source/import verification.
+✔ v5 import validates complete source before mutation and capability or closure failure preserves context (12.033036ms)
+✔ a definitive core upload rejection preserves the entire current draft context and history (3.981988ms)
+✔ clean and read-only startup do not warn; geometry, engineering and draft-only changes all do (9.222393ms)
+﹣ blank and comment commands cannot revive a discarded redo in the actual isolated C bridge (0.123736ms) # Set GEOMETRY_TEST_BRIDGE to verify native/local history interaction.
+✔ R365_STACK_CUTTING strict ZIP preserves v2 evidence, original PDF, identity scene and exact cutting declarations (29.424773ms)
+✔ R365_STACK_R08 format19 keeps v2 evidence and unaccepted room rows out of World with both exact capabilities (21.03003ms)
+✔ R365_STACK_CONFIRM both native import and evidence adoption retain the actual app owner lease and one history step (120.690871ms)
+ℹ tests 29
+ℹ suites 0
+ℹ pass 27
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 2
+ℹ todo 0
+ℹ duration_ms 1318.197796

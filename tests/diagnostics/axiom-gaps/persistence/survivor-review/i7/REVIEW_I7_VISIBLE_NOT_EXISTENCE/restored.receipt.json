@@ -1,0 +1,36 @@
+{
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+    "-B",
+    "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+    "bridge",
+    "/tmp/axiom-scoped-native-pfbb0v3_/baseline-bridge",
+    "5026064903466022509eb83e09d56992ce355fb9e588926199a3eeddf7ec5048",
+    "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/persistence/survivor-review/i7/REVIEW_I7_VISIBLE_NOT_EXISTENCE/selection.json"
+  ],
+  "cwd": "/tmp/axiom-gaps-20261209",
+  "exit_code": 0,
+  "seconds": 1.4012569649994475,
+  "error": null,
+  "stdout": "restored.stdout",
+  "stderr": "restored.stderr",
+  "stdout_sha256": "f89ba467ab33a284de041352ba65565d81882973bdc70eb2a1ede8fc4ecf05ef",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "result": {
+    "schema": "geometry-bridge-mutation-tests/1",
+    "requested": [
+      "tests.test_datum_contract.DatumContract.test_hidden_and_hole_split_are_one_reference_and_no_material_exemption"
+    ],
+    "started": [
+      "tests.test_datum_contract.DatumContract.test_hidden_and_hole_split_are_one_reference_and_no_material_exemption"
+    ],
+    "total": 1,
+    "failures": [],
+    "errors": [],
+    "skipped": [],
+    "expected_failures": 0,
+    "unexpected_successes": 0
+  },
+  "verdict": "survived",
+  "failed": []
+}

@@ -1,0 +1,1281 @@
+[
+  {
+    "id": "P01",
+    "clause": "D47",
+    "file": "geometry-templates/woodworking/cutting.js",
+    "old": "s.section.length!==2",
+    "new": "s.section.length<2",
+    "reason": "三維截面被當成 A/B 長方形原材保存。",
+    "tests": [
+      "tests/test_cutting_plan.js",
+      "tests/test_cutting_project_store.js",
+      "tests/test_cutting_summary.js",
+      "tests/test_cutting_session.js",
+      "tests/test_source_timber_schedule.js",
+      "tests/test_source_schedule_app.js",
+      "tests/test_woodworking_frontend.js",
+      "tests/test_assembly_main_integration.js",
+      "tests/test_identity_main_merge.js",
+      "tests/test_evidence_stack_merge.js"
+    ],
+    "line": 25,
+    "source_sha256": "b2d032b7340c68ebf272c8f08dd476a0097aaa63427eb80757b337df963e187a",
+    "mutant_sha256": "bbab6ad6e031dc4c87294a1036daad7742dbede27df0a21668cf5ebd4044a559",
+    "existing_baseline": {
+      "command": [
+        "node",
+        "--test",
+        "tests/test_cutting_plan.js",
+        "tests/test_cutting_project_store.js",
+        "tests/test_cutting_summary.js",
+        "tests/test_cutting_session.js",
+        "tests/test_source_timber_schedule.js",
+        "tests/test_source_schedule_app.js",
+        "tests/test_woodworking_frontend.js",
+        "tests/test_assembly_main_integration.js",
+        "tests/test_identity_main_merge.js",
+        "tests/test_evidence_stack_merge.js"
+      ],
+      "returncode": 0,
+      "stdout": "existing-baseline.stdout",
+      "stderr": "existing-baseline.stderr",
+      "directory": "P01"
+    },
+    "existing_mutant": {
+      "command": [
+        "node",
+        "--require",
+        "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/persistence/load_mutant.cjs",
+        "--test",
+        "tests/test_cutting_plan.js",
+        "tests/test_cutting_project_store.js",
+        "tests/test_cutting_summary.js",
+        "tests/test_cutting_session.js",
+        "tests/test_source_timber_schedule.js",
+        "tests/test_source_schedule_app.js",
+        "tests/test_woodworking_frontend.js",
+        "tests/test_assembly_main_integration.js",
+        "tests/test_identity_main_merge.js",
+        "tests/test_evidence_stack_merge.js"
+      ],
+      "returncode": 0,
+      "stdout": "existing-mutant.stdout",
+      "stderr": "existing-mutant.stderr"
+    },
+    "axiom_lf_line": 934,
+    "axiom_normalized_sha256": "480708e9b2547b31bd29164bc0310cb69007d9112d6b3bc4376d5c9a7b1bcecd",
+    "new_test": "tests/integration/axiom_gaps_persistence.cjs::GAP_P01",
+    "baseline_commit": "16f64b652bf9100c8db1d563dbba5b1c7f42a459",
+    "scope_note": "Existing results cover only the explicit recorded suite commands; complete native/browser repository mutation coverage is not claimed.",
+    "new_baseline": {
+      "command": [
+        "node",
+        "--test",
+        "--test-name-pattern=GAP_P01 ",
+        "tests/integration/axiom_gaps_persistence.cjs"
+      ],
+      "returncode": 0,
+      "stdout": "new-baseline.stdout",
+      "stderr": "new-baseline.stderr"
+    },
+    "new_mutant": {
+      "command": [
+        "node",
+        "--require",
+        "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/persistence/load_mutant.cjs",
+        "--test",
+        "--test-name-pattern=GAP_P01 ",
+        "tests/integration/axiom_gaps_persistence.cjs"
+      ],
+      "returncode": 1,
+      "stdout": "new-mutant.stdout",
+      "stderr": "new-mutant.stderr"
+    },
+    "new_restored": {
+      "command": [
+        "node",
+        "--test",
+        "--test-name-pattern=GAP_P01 ",
+        "tests/integration/axiom_gaps_persistence.cjs"
+      ],
+      "returncode": 0,
+      "stdout": "new-restored.stdout",
+      "stderr": "new-restored.stderr"
+    },
+    "named_assertion_red": true,
+    "product_source_restored": true,
+    "status": "survived_existing_killed_new",
+    "new_test_sha256": "1f6091a0b56c1b8e077e389a872b7effd9d849b7a9928abaaffc85b75c3865ab",
+    "existing_suite_sha256": {
+      "tests/test_cutting_plan.js": "692f9d4e5384cc084b713f0cd23ba8b4ddd5edc2195718d5cc81b4d5701514c2",
+      "tests/test_cutting_project_store.js": "664ba7ed0dcef71ed4befed82128421c59df348b1f4067b39b83a25f7e7756bb",
+      "tests/test_cutting_summary.js": "91d5e864c3f80951a6a1607606bb3987eddfdf9412b41dd0b56a5e5bff39fce3",
+      "tests/test_cutting_session.js": "7c7485d29296470c36389f389488710abe06b86c0a54e33462083ada88ed3b45",
+      "tests/test_source_timber_schedule.js": "fed815ed562570d92c47e2bfd4c7e1a1f9bbedb655a657bb21877d3023d00b2f",
+      "tests/test_source_schedule_app.js": "424ffcfbf19a9d023f1444755f24ab6735da9ac2d08bc900ab9009bdc8c48e2d",
+      "tests/test_woodworking_frontend.js": "1261448b230dd2216924c5502ec021a382a120a47a2aa76bfa8cac41cce66db8",
+      "tests/test_assembly_main_integration.js": "67f8bbdcefeea626ebf4d6bc2e459fc94e6fa2d7ece9f75e2fc38f3610e67998",
+      "tests/test_identity_main_merge.js": "609f3e8ba17ac1e82518450dabc72bcf6668e61b33086b8617df3381f1d7e2d7",
+      "tests/test_evidence_stack_merge.js": "bb3ebd110237f768cb34237eec7f7e10743d0e52a5b5e2c016547d0fe99984f1"
+    },
+    "mutation_executed": true
+  },
+  {
+    "id": "P02",
+    "clause": "D48",
+    "file": "geometry-templates/woodworking/cutting.js",
+    "old": "!integer(r.headTrim)",
+    "new": "false",
+    "reason": "負起端修整放行，錯誤增加餘料可用長度。",
+    "tests": [
+      "tests/test_cutting_plan.js",
+      "tests/test_cutting_project_store.js",
+      "tests/test_cutting_summary.js",
+      "tests/test_cutting_session.js",
+      "tests/test_source_timber_schedule.js",
+      "tests/test_source_schedule_app.js",
+      "tests/test_woodworking_frontend.js",
+      "tests/test_assembly_main_integration.js",
+      "tests/test_identity_main_merge.js",
+      "tests/test_evidence_stack_merge.js"
+    ],
+    "line": 31,
+    "source_sha256": "b2d032b7340c68ebf272c8f08dd476a0097aaa63427eb80757b337df963e187a",
+    "mutant_sha256": "5bb74e82d2b2c5f000e04d41815e249cf17ed1de69fdc16e6a6b47ca919d7532",
+    "existing_baseline": {
+      "command": [
+        "node",
+        "--test",
+        "tests/test_cutting_plan.js",
+        "tests/test_cutting_project_store.js",
+        "tests/test_cutting_summary.js",
+        "tests/test_cutting_session.js",
+        "tests/test_source_timber_schedule.js",
+        "tests/test_source_schedule_app.js",
+        "tests/test_woodworking_frontend.js",
+        "tests/test_assembly_main_integration.js",
+        "tests/test_identity_main_merge.js",
+        "tests/test_evidence_stack_merge.js"
+      ],
+      "returncode": 0,
+      "stdout": "existing-baseline.stdout",
+      "stderr": "existing-baseline.stderr",
+      "directory": "P01"
+    },
+    "existing_mutant": {
+      "command": [
+        "node",
+        "--require",
+        "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/persistence/load_mutant.cjs",
+        "--test",
+        "tests/test_cutting_plan.js",
+        "tests/test_cutting_project_store.js",
+        "tests/test_cutting_summary.js",
+        "tests/test_cutting_session.js",
+        "tests/test_source_timber_schedule.js",
+        "tests/test_source_schedule_app.js",
+        "tests/test_woodworking_frontend.js",
+        "tests/test_assembly_main_integration.js",
+        "tests/test_identity_main_merge.js",
+        "tests/test_evidence_stack_merge.js"
+      ],
+      "returncode": 0,
+      "stdout": "existing-mutant.stdout",
+      "stderr": "existing-mutant.stderr"
+    },
+    "axiom_lf_line": 947,
+    "axiom_normalized_sha256": "480708e9b2547b31bd29164bc0310cb69007d9112d6b3bc4376d5c9a7b1bcecd",
+    "new_test": "tests/integration/axiom_gaps_persistence.cjs::GAP_P02",
+    "baseline_commit": "16f64b652bf9100c8db1d563dbba5b1c7f42a459",
+    "scope_note": "Existing results cover only the explicit recorded suite commands; complete native/browser repository mutation coverage is not claimed.",
+    "new_baseline": {
+      "command": [
+        "node",
+        "--test",
+        "--test-name-pattern=GAP_P02 ",
+        "tests/integration/axiom_gaps_persistence.cjs"
+      ],
+      "returncode": 0,
+      "stdout": "new-baseline.stdout",
+      "stderr": "new-baseline.stderr"
+    },
+    "new_mutant": {
+      "command": [
+        "node",
+        "--require",
+        "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/persistence/load_mutant.cjs",
+        "--test",
+        "--test-name-pattern=GAP_P02 ",
+        "tests/integration/axiom_gaps_persistence.cjs"
+      ],
+      "returncode": 1,
+      "stdout": "new-mutant.stdout",
+      "stderr": "new-mutant.stderr"
+    },
+    "new_restored": {
+      "command": [
+        "node",
+        "--test",
+        "--test-name-pattern=GAP_P02 ",
+        "tests/integration/axiom_gaps_persistence.cjs"
+      ],
+      "returncode": 0,
+      "stdout": "new-restored.stdout",
+      "stderr": "new-restored.stderr"
+    },
+    "named_assertion_red": true,
+    "product_source_restored": true,
+    "status": "survived_existing_killed_new",
+    "new_test_sha256": "1f6091a0b56c1b8e077e389a872b7effd9d849b7a9928abaaffc85b75c3865ab",
+    "existing_suite_sha256": {
+      "tests/test_cutting_plan.js": "692f9d4e5384cc084b713f0cd23ba8b4ddd5edc2195718d5cc81b4d5701514c2",
+      "tests/test_cutting_project_store.js": "664ba7ed0dcef71ed4befed82128421c59df348b1f4067b39b83a25f7e7756bb",
+      "tests/test_cutting_summary.js": "91d5e864c3f80951a6a1607606bb3987eddfdf9412b41dd0b56a5e5bff39fce3",
+      "tests/test_cutting_session.js": "7c7485d29296470c36389f389488710abe06b86c0a54e33462083ada88ed3b45",
+      "tests/test_source_timber_schedule.js": "fed815ed562570d92c47e2bfd4c7e1a1f9bbedb655a657bb21877d3023d00b2f",
+      "tests/test_source_schedule_app.js": "424ffcfbf19a9d023f1444755f24ab6735da9ac2d08bc900ab9009bdc8c48e2d",
+      "tests/test_woodworking_frontend.js": "1261448b230dd2216924c5502ec021a382a120a47a2aa76bfa8cac41cce66db8",
+      "tests/test_assembly_main_integration.js": "67f8bbdcefeea626ebf4d6bc2e459fc94e6fa2d7ece9f75e2fc38f3610e67998",
+      "tests/test_identity_main_merge.js": "609f3e8ba17ac1e82518450dabc72bcf6668e61b33086b8617df3381f1d7e2d7",
+      "tests/test_evidence_stack_merge.js": "bb3ebd110237f768cb34237eec7f7e10743d0e52a5b5e2c016547d0fe99984f1"
+    },
+    "mutation_executed": true
+  },
+  {
+    "id": "P03",
+    "clause": "I59",
+    "file": "geometry-templates/woodworking/cutting.js",
+    "old": "!sameMaterial(a,b)",
+    "new": "a.id!==b.id",
+    "reason": "同材料 id 的不同版本被合成一個材料鍵。",
+    "tests": [
+      "tests/test_cutting_plan.js",
+      "tests/test_cutting_project_store.js",
+      "tests/test_cutting_summary.js",
+      "tests/test_cutting_session.js",
+      "tests/test_source_timber_schedule.js",
+      "tests/test_source_schedule_app.js",
+      "tests/test_woodworking_frontend.js",
+      "tests/test_assembly_main_integration.js",
+      "tests/test_identity_main_merge.js",
+      "tests/test_evidence_stack_merge.js"
+    ],
+    "line": 57,
+    "source_sha256": "b2d032b7340c68ebf272c8f08dd476a0097aaa63427eb80757b337df963e187a",
+    "mutant_sha256": "98d03103ce2aa8caeef3b95d461bd5974859f8d8c20495db40c3d44de42a884c",
+    "existing_baseline": {
+      "command": [
+        "node",
+        "--test",
+        "tests/test_cutting_plan.js",
+        "tests/test_cutting_project_store.js",
+        "tests/test_cutting_summary.js",
+        "tests/test_cutting_session.js",
+        "tests/test_source_timber_schedule.js",
+        "tests/test_source_schedule_app.js",
+        "tests/test_woodworking_frontend.js",
+        "tests/test_assembly_main_integration.js",
+        "tests/test_identity_main_merge.js",
+        "tests/test_evidence_stack_merge.js"
+      ],
+      "returncode": 0,
+      "stdout": "existing-baseline.stdout",
+      "stderr": "existing-baseline.stderr",
+      "directory": "P01"
+    },
+    "existing_mutant": {
+      "command": [
+        "node",
+        "--require",
+        "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/persistence/load_mutant.cjs",
+        "--test",
+        "tests/test_cutting_plan.js",
+        "tests/test_cutting_project_store.js",
+        "tests/test_cutting_summary.js",
+        "tests/test_cutting_session.js",
+        "tests/test_source_timber_schedule.js",
+        "tests/test_source_schedule_app.js",
+        "tests/test_woodworking_frontend.js",
+        "tests/test_assembly_main_integration.js",
+        "tests/test_identity_main_merge.js",
+        "tests/test_evidence_stack_merge.js"
+      ],
+      "returncode": 0,
+      "stdout": "existing-mutant.stdout",
+      "stderr": "existing-mutant.stderr"
+    },
+    "axiom_lf_line": 1867,
+    "axiom_normalized_sha256": "480708e9b2547b31bd29164bc0310cb69007d9112d6b3bc4376d5c9a7b1bcecd",
+    "new_test": "tests/integration/axiom_gaps_persistence.cjs::GAP_P03",
+    "baseline_commit": "16f64b652bf9100c8db1d563dbba5b1c7f42a459",
+    "scope_note": "Existing results cover only the explicit recorded suite commands; complete native/browser repository mutation coverage is not claimed.",
+    "new_baseline": {
+      "command": [
+        "node",
+        "--test",
+        "--test-name-pattern=GAP_P03 ",
+        "tests/integration/axiom_gaps_persistence.cjs"
+      ],
+      "returncode": 0,
+      "stdout": "new-baseline.stdout",
+      "stderr": "new-baseline.stderr"
+    },
+    "new_mutant": {
+      "command": [
+        "node",
+        "--require",
+        "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/persistence/load_mutant.cjs",
+        "--test",
+        "--test-name-pattern=GAP_P03 ",
+        "tests/integration/axiom_gaps_persistence.cjs"
+      ],
+      "returncode": 1,
+      "stdout": "new-mutant.stdout",
+      "stderr": "new-mutant.stderr"
+    },
+    "new_restored": {
+      "command": [
+        "node",
+        "--test",
+        "--test-name-pattern=GAP_P03 ",
+        "tests/integration/axiom_gaps_persistence.cjs"
+      ],
+      "returncode": 0,
+      "stdout": "new-restored.stdout",
+      "stderr": "new-restored.stderr"
+    },
+    "named_assertion_red": true,
+    "product_source_restored": true,
+    "status": "survived_existing_killed_new",
+    "new_test_sha256": "1f6091a0b56c1b8e077e389a872b7effd9d849b7a9928abaaffc85b75c3865ab",
+    "existing_suite_sha256": {
+      "tests/test_cutting_plan.js": "692f9d4e5384cc084b713f0cd23ba8b4ddd5edc2195718d5cc81b4d5701514c2",
+      "tests/test_cutting_project_store.js": "664ba7ed0dcef71ed4befed82128421c59df348b1f4067b39b83a25f7e7756bb",
+      "tests/test_cutting_summary.js": "91d5e864c3f80951a6a1607606bb3987eddfdf9412b41dd0b56a5e5bff39fce3",
+      "tests/test_cutting_session.js": "7c7485d29296470c36389f389488710abe06b86c0a54e33462083ada88ed3b45",
+      "tests/test_source_timber_schedule.js": "fed815ed562570d92c47e2bfd4c7e1a1f9bbedb655a657bb21877d3023d00b2f",
+      "tests/test_source_schedule_app.js": "424ffcfbf19a9d023f1444755f24ab6735da9ac2d08bc900ab9009bdc8c48e2d",
+      "tests/test_woodworking_frontend.js": "1261448b230dd2216924c5502ec021a382a120a47a2aa76bfa8cac41cce66db8",
+      "tests/test_assembly_main_integration.js": "67f8bbdcefeea626ebf4d6bc2e459fc94e6fa2d7ece9f75e2fc38f3610e67998",
+      "tests/test_identity_main_merge.js": "609f3e8ba17ac1e82518450dabc72bcf6668e61b33086b8617df3381f1d7e2d7",
+      "tests/test_evidence_stack_merge.js": "bb3ebd110237f768cb34237eec7f7e10743d0e52a5b5e2c016547d0fe99984f1"
+    },
+    "mutation_executed": true
+  },
+  {
+    "id": "P04",
+    "clause": "I60",
+    "file": "geometry-templates/woodworking/cutting.js",
+    "old": "s.cuts!==(s.headTrim?1:0)+s.pieces.length-1+s.tail.cuts",
+    "new": "false",
+    "reason": "失去下刀次數守恆自檢，損壞方案可以匯出。",
+    "tests": [
+      "tests/test_cutting_plan.js",
+      "tests/test_cutting_project_store.js",
+      "tests/test_cutting_summary.js",
+      "tests/test_cutting_session.js",
+      "tests/test_source_timber_schedule.js",
+      "tests/test_source_schedule_app.js",
+      "tests/test_woodworking_frontend.js",
+      "tests/test_assembly_main_integration.js",
+      "tests/test_identity_main_merge.js",
+      "tests/test_evidence_stack_merge.js"
+    ],
+    "line": 113,
+    "source_sha256": "b2d032b7340c68ebf272c8f08dd476a0097aaa63427eb80757b337df963e187a",
+    "mutant_sha256": "4b0508108639b1e785e9c836bd9061732d531b84aa0040000a98852db36138c2",
+    "existing_baseline": {
+      "command": [
+        "node",
+        "--test",
+        "tests/test_cutting_plan.js",
+        "tests/test_cutting_project_store.js",
+        "tests/test_cutting_summary.js",
+        "tests/test_cutting_session.js",
+        "tests/test_source_timber_schedule.js",
+        "tests/test_source_schedule_app.js",
+        "tests/test_woodworking_frontend.js",
+        "tests/test_assembly_main_integration.js",
+        "tests/test_identity_main_merge.js",
+        "tests/test_evidence_stack_merge.js"
+      ],
+      "returncode": 0,
+      "stdout": "existing-baseline.stdout",
+      "stderr": "existing-baseline.stderr",
+      "directory": "P01"
+    },
+    "existing_mutant": {
+      "command": [
+        "node",
+        "--require",
+        "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/persistence/load_mutant.cjs",
+        "--test",
+        "tests/test_cutting_plan.js",
+        "tests/test_cutting_project_store.js",
+        "tests/test_cutting_summary.js",
+        "tests/test_cutting_session.js",
+        "tests/test_source_timber_schedule.js",
+        "tests/test_source_schedule_app.js",
+        "tests/test_woodworking_frontend.js",
+        "tests/test_assembly_main_integration.js",
+        "tests/test_identity_main_merge.js",
+        "tests/test_evidence_stack_merge.js"
+      ],
+      "returncode": 0,
+      "stdout": "existing-mutant.stdout",
+      "stderr": "existing-mutant.stderr"
+    },
+    "axiom_lf_line": 1886,
+    "axiom_normalized_sha256": "480708e9b2547b31bd29164bc0310cb69007d9112d6b3bc4376d5c9a7b1bcecd",
+    "new_test": "tests/integration/axiom_gaps_persistence.cjs::GAP_P04",
+    "baseline_commit": "16f64b652bf9100c8db1d563dbba5b1c7f42a459",
+    "scope_note": "Existing results cover only the explicit recorded suite commands; complete native/browser repository mutation coverage is not claimed.",
+    "new_baseline": {
+      "command": [
+        "node",
+        "--test",
+        "--test-name-pattern=GAP_P04 ",
+        "tests/integration/axiom_gaps_persistence.cjs"
+      ],
+      "returncode": 0,
+      "stdout": "new-baseline.stdout",
+      "stderr": "new-baseline.stderr"
+    },
+    "new_mutant": {
+      "command": [
+        "node",
+        "--require",
+        "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/persistence/load_mutant.cjs",
+        "--test",
+        "--test-name-pattern=GAP_P04 ",
+        "tests/integration/axiom_gaps_persistence.cjs"
+      ],
+      "returncode": 1,
+      "stdout": "new-mutant.stdout",
+      "stderr": "new-mutant.stderr"
+    },
+    "new_restored": {
+      "command": [
+        "node",
+        "--test",
+        "--test-name-pattern=GAP_P04 ",
+        "tests/integration/axiom_gaps_persistence.cjs"
+      ],
+      "returncode": 0,
+      "stdout": "new-restored.stdout",
+      "stderr": "new-restored.stderr"
+    },
+    "named_assertion_red": true,
+    "product_source_restored": true,
+    "status": "survived_existing_killed_new",
+    "new_test_sha256": "1f6091a0b56c1b8e077e389a872b7effd9d849b7a9928abaaffc85b75c3865ab",
+    "existing_suite_sha256": {
+      "tests/test_cutting_plan.js": "692f9d4e5384cc084b713f0cd23ba8b4ddd5edc2195718d5cc81b4d5701514c2",
+      "tests/test_cutting_project_store.js": "664ba7ed0dcef71ed4befed82128421c59df348b1f4067b39b83a25f7e7756bb",
+      "tests/test_cutting_summary.js": "91d5e864c3f80951a6a1607606bb3987eddfdf9412b41dd0b56a5e5bff39fce3",
+      "tests/test_cutting_session.js": "7c7485d29296470c36389f389488710abe06b86c0a54e33462083ada88ed3b45",
+      "tests/test_source_timber_schedule.js": "fed815ed562570d92c47e2bfd4c7e1a1f9bbedb655a657bb21877d3023d00b2f",
+      "tests/test_source_schedule_app.js": "424ffcfbf19a9d023f1444755f24ab6735da9ac2d08bc900ab9009bdc8c48e2d",
+      "tests/test_woodworking_frontend.js": "1261448b230dd2216924c5502ec021a382a120a47a2aa76bfa8cac41cce66db8",
+      "tests/test_assembly_main_integration.js": "67f8bbdcefeea626ebf4d6bc2e459fc94e6fa2d7ece9f75e2fc38f3610e67998",
+      "tests/test_identity_main_merge.js": "609f3e8ba17ac1e82518450dabc72bcf6668e61b33086b8617df3381f1d7e2d7",
+      "tests/test_evidence_stack_merge.js": "bb3ebd110237f768cb34237eec7f7e10743d0e52a5b5e2c016547d0fe99984f1"
+    },
+    "mutation_executed": true
+  },
+  {
+    "id": "P05",
+    "clause": "R48",
+    "file": "geometry-templates/woodworking/cutting.js",
+    "old": "(a.length-a.headTrim-a.tailTrim)-(b.length-b.headTrim-b.tailTrim)||a.key-b.key",
+    "new": "(a.length-a.headTrim-a.tailTrim)-(b.length-b.headTrim-b.tailTrim)",
+    "reason": "同可用長度的餘料改依輸入順序，破壞 key 排序與確定性。",
+    "tests": [
+      "tests/test_cutting_plan.js",
+      "tests/test_cutting_project_store.js",
+      "tests/test_cutting_summary.js",
+      "tests/test_cutting_session.js",
+      "tests/test_source_timber_schedule.js",
+      "tests/test_source_schedule_app.js",
+      "tests/test_woodworking_frontend.js",
+      "tests/test_assembly_main_integration.js",
+      "tests/test_identity_main_merge.js",
+      "tests/test_evidence_stack_merge.js"
+    ],
+    "line": 75,
+    "source_sha256": "b2d032b7340c68ebf272c8f08dd476a0097aaa63427eb80757b337df963e187a",
+    "mutant_sha256": "8804b5ec2c31b41d89c51dac4e8d66b2ed40796824819877a4793874e13e6a6a",
+    "existing_baseline": {
+      "command": [
+        "node",
+        "--test",
+        "tests/test_cutting_plan.js",
+        "tests/test_cutting_project_store.js",
+        "tests/test_cutting_summary.js",
+        "tests/test_cutting_session.js",
+        "tests/test_source_timber_schedule.js",
+        "tests/test_source_schedule_app.js",
+        "tests/test_woodworking_frontend.js",
+        "tests/test_assembly_main_integration.js",
+        "tests/test_identity_main_merge.js",
+        "tests/test_evidence_stack_merge.js"
+      ],
+      "returncode": 0,
+      "stdout": "existing-baseline.stdout",
+      "stderr": "existing-baseline.stderr",
+      "directory": "P01"
+    },
+    "existing_mutant": {
+      "command": [
+        "node",
+        "--require",
+        "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/persistence/load_mutant.cjs",
+        "--test",
+        "tests/test_cutting_plan.js",
+        "tests/test_cutting_project_store.js",
+        "tests/test_cutting_summary.js",
+        "tests/test_cutting_session.js",
+        "tests/test_source_timber_schedule.js",
+        "tests/test_source_schedule_app.js",
+        "tests/test_woodworking_frontend.js",
+        "tests/test_assembly_main_integration.js",
+        "tests/test_identity_main_merge.js",
+        "tests/test_evidence_stack_merge.js"
+      ],
+      "returncode": 0,
+      "stdout": "existing-mutant.stdout",
+      "stderr": "existing-mutant.stderr"
+    },
+    "axiom_lf_line": 2684,
+    "axiom_normalized_sha256": "480708e9b2547b31bd29164bc0310cb69007d9112d6b3bc4376d5c9a7b1bcecd",
+    "new_test": "tests/integration/axiom_gaps_persistence.cjs::GAP_P05",
+    "baseline_commit": "16f64b652bf9100c8db1d563dbba5b1c7f42a459",
+    "scope_note": "Existing results cover only the explicit recorded suite commands; complete native/browser repository mutation coverage is not claimed.",
+    "new_baseline": {
+      "command": [
+        "node",
+        "--test",
+        "--test-name-pattern=GAP_P05 ",
+        "tests/integration/axiom_gaps_persistence.cjs"
+      ],
+      "returncode": 0,
+      "stdout": "new-baseline.stdout",
+      "stderr": "new-baseline.stderr"
+    },
+    "new_mutant": {
+      "command": [
+        "node",
+        "--require",
+        "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/persistence/load_mutant.cjs",
+        "--test",
+        "--test-name-pattern=GAP_P05 ",
+        "tests/integration/axiom_gaps_persistence.cjs"
+      ],
+      "returncode": 1,
+      "stdout": "new-mutant.stdout",
+      "stderr": "new-mutant.stderr"
+    },
+    "new_restored": {
+      "command": [
+        "node",
+        "--test",
+        "--test-name-pattern=GAP_P05 ",
+        "tests/integration/axiom_gaps_persistence.cjs"
+      ],
+      "returncode": 0,
+      "stdout": "new-restored.stdout",
+      "stderr": "new-restored.stderr"
+    },
+    "named_assertion_red": true,
+    "product_source_restored": true,
+    "status": "survived_existing_killed_new",
+    "new_test_sha256": "1f6091a0b56c1b8e077e389a872b7effd9d849b7a9928abaaffc85b75c3865ab",
+    "existing_suite_sha256": {
+      "tests/test_cutting_plan.js": "692f9d4e5384cc084b713f0cd23ba8b4ddd5edc2195718d5cc81b4d5701514c2",
+      "tests/test_cutting_project_store.js": "664ba7ed0dcef71ed4befed82128421c59df348b1f4067b39b83a25f7e7756bb",
+      "tests/test_cutting_summary.js": "91d5e864c3f80951a6a1607606bb3987eddfdf9412b41dd0b56a5e5bff39fce3",
+      "tests/test_cutting_session.js": "7c7485d29296470c36389f389488710abe06b86c0a54e33462083ada88ed3b45",
+      "tests/test_source_timber_schedule.js": "fed815ed562570d92c47e2bfd4c7e1a1f9bbedb655a657bb21877d3023d00b2f",
+      "tests/test_source_schedule_app.js": "424ffcfbf19a9d023f1444755f24ab6735da9ac2d08bc900ab9009bdc8c48e2d",
+      "tests/test_woodworking_frontend.js": "1261448b230dd2216924c5502ec021a382a120a47a2aa76bfa8cac41cce66db8",
+      "tests/test_assembly_main_integration.js": "67f8bbdcefeea626ebf4d6bc2e459fc94e6fa2d7ece9f75e2fc38f3610e67998",
+      "tests/test_identity_main_merge.js": "609f3e8ba17ac1e82518450dabc72bcf6668e61b33086b8617df3381f1d7e2d7",
+      "tests/test_evidence_stack_merge.js": "bb3ebd110237f768cb34237eec7f7e10743d0e52a5b5e2c016547d0fe99984f1"
+    },
+    "mutation_executed": true
+  },
+  {
+    "id": "P06",
+    "clause": "D59",
+    "file": "geometry-web/identity-ledger.js",
+    "old": "const MARK = /^[a-f0-9]{32}:[1-9][0-9]*$/;",
+    "new": "const MARK = /^[a-fA-F0-9]{32}:[1-9][0-9]*$/;",
+    "reason": "存在期區段錯誤接受大寫十六進位。",
+    "tests": [
+      "tests/test_identity_ledger.js",
+      "tests/test_model_source_identity.js",
+      "tests/test_model_identity_review.js",
+      "tests/test_model_creation_identity_pin.js",
+      "tests/test_space_profile_ui.js",
+      "tests/test_space_profile_view.js",
+      "tests/test_space_profile_update_ui.js",
+      "tests/test_identity_main_merge.js"
+    ],
+    "line": 23,
+    "source_sha256": "3bcf673afb2a2e63263945762604c07deb90f131686417ac290c071bcc4c6c9b",
+    "mutant_sha256": "a340623e311b40cac8c109f2d09cb70531d343753c9ea34fbb4c31fc0641b5fe",
+    "existing_baseline": {
+      "command": [
+        "node",
+        "--test",
+        "tests/test_identity_ledger.js",
+        "tests/test_model_source_identity.js",
+        "tests/test_model_identity_review.js",
+        "tests/test_model_creation_identity_pin.js",
+        "tests/test_space_profile_ui.js",
+        "tests/test_space_profile_view.js",
+        "tests/test_space_profile_update_ui.js",
+        "tests/test_identity_main_merge.js"
+      ],
+      "returncode": 0,
+      "stdout": "existing-baseline.stdout",
+      "stderr": "existing-baseline.stderr",
+      "directory": "P06"
+    },
+    "existing_mutant": {
+      "command": [
+        "node",
+        "--require",
+        "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/persistence/load_mutant.cjs",
+        "--test",
+        "tests/test_identity_ledger.js",
+        "tests/test_model_source_identity.js",
+        "tests/test_model_identity_review.js",
+        "tests/test_model_creation_identity_pin.js",
+        "tests/test_space_profile_ui.js",
+        "tests/test_space_profile_view.js",
+        "tests/test_space_profile_update_ui.js",
+        "tests/test_identity_main_merge.js"
+      ],
+      "returncode": 0,
+      "stdout": "existing-mutant.stdout",
+      "stderr": "existing-mutant.stderr"
+    },
+    "axiom_lf_line": 1131,
+    "axiom_normalized_sha256": "480708e9b2547b31bd29164bc0310cb69007d9112d6b3bc4376d5c9a7b1bcecd",
+    "new_test": "tests/integration/axiom_gaps_persistence.cjs::GAP_P06",
+    "baseline_commit": "16f64b652bf9100c8db1d563dbba5b1c7f42a459",
+    "scope_note": "Existing results cover only the explicit recorded suite commands; complete native/browser repository mutation coverage is not claimed.",
+    "new_baseline": {
+      "command": [
+        "node",
+        "--test",
+        "--test-name-pattern=GAP_P06 ",
+        "tests/integration/axiom_gaps_persistence.cjs"
+      ],
+      "returncode": 0,
+      "stdout": "new-baseline.stdout",
+      "stderr": "new-baseline.stderr"
+    },
+    "new_mutant": {
+      "command": [
+        "node",
+        "--require",
+        "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/persistence/load_mutant.cjs",
+        "--test",
+        "--test-name-pattern=GAP_P06 ",
+        "tests/integration/axiom_gaps_persistence.cjs"
+      ],
+      "returncode": 1,
+      "stdout": "new-mutant.stdout",
+      "stderr": "new-mutant.stderr"
+    },
+    "new_restored": {
+      "command": [
+        "node",
+        "--test",
+        "--test-name-pattern=GAP_P06 ",
+        "tests/integration/axiom_gaps_persistence.cjs"
+      ],
+      "returncode": 0,
+      "stdout": "new-restored.stdout",
+      "stderr": "new-restored.stderr"
+    },
+    "named_assertion_red": true,
+    "product_source_restored": true,
+    "status": "survived_existing_killed_new",
+    "new_test_sha256": "1f6091a0b56c1b8e077e389a872b7effd9d849b7a9928abaaffc85b75c3865ab",
+    "existing_suite_sha256": {
+      "tests/test_identity_ledger.js": "5eaef17e3ab38bb7bedb13f8f21ec4fad470a8ba820b88f28f5f413f88ff23c1",
+      "tests/test_model_source_identity.js": "96c4f7dae214ab230ac1dded130762fd5c8ddc299351605a281212e0926e85ba",
+      "tests/test_model_identity_review.js": "5ab6cb08faaa17c67f1ce3acd0e1560fdae4ad77ac3b77d445882165f53b2eb7",
+      "tests/test_model_creation_identity_pin.js": "1bcc2e1cc11eb7de611b17dd7111191544fb2d62d7aca49c1c762403f87e9317",
+      "tests/test_space_profile_ui.js": "b68de7fcb293c6e0a003c594d7a18807dc5da08e45785e1cfcb727b10d9de31c",
+      "tests/test_space_profile_view.js": "c9ef46305385d8cd6d7349c859393f53dc7e05dd8b87af9d74d864f8ece97f9d",
+      "tests/test_space_profile_update_ui.js": "e384593b69b959173a1147ac9b39b183958a9412e40d70096d251ebf3c73bbf6",
+      "tests/test_identity_main_merge.js": "609f3e8ba17ac1e82518450dabc72bcf6668e61b33086b8617df3381f1d7e2d7"
+    },
+    "mutation_executed": true
+  },
+  {
+    "id": "P07",
+    "clause": "D59",
+    "file": "geometry-web/identity-ledger.js",
+    "old": "BigInt(value.slice(33)) <= 18446744073709551615n",
+    "new": "BigInt(value.slice(33)) < 18446744073709551615n",
+    "reason": "uint64 最後一個合法序號被錯誤拒絕。",
+    "tests": [
+      "tests/test_identity_ledger.js",
+      "tests/test_model_source_identity.js",
+      "tests/test_model_identity_review.js",
+      "tests/test_model_creation_identity_pin.js",
+      "tests/test_space_profile_ui.js",
+      "tests/test_space_profile_view.js",
+      "tests/test_space_profile_update_ui.js",
+      "tests/test_identity_main_merge.js"
+    ],
+    "line": 25,
+    "source_sha256": "3bcf673afb2a2e63263945762604c07deb90f131686417ac290c071bcc4c6c9b",
+    "mutant_sha256": "996c7181c031bbcadea766aa69e86bca512cd1f7b08418306814c2cd4ac855f9",
+    "existing_baseline": {
+      "command": [
+        "node",
+        "--test",
+        "tests/test_identity_ledger.js",
+        "tests/test_model_source_identity.js",
+        "tests/test_model_identity_review.js",
+        "tests/test_model_creation_identity_pin.js",
+        "tests/test_space_profile_ui.js",
+        "tests/test_space_profile_view.js",
+        "tests/test_space_profile_update_ui.js",
+        "tests/test_identity_main_merge.js"
+      ],
+      "returncode": 0,
+      "stdout": "existing-baseline.stdout",
+      "stderr": "existing-baseline.stderr",
+      "directory": "P06"
+    },
+    "existing_mutant": {
+      "command": [
+        "node",
+        "--require",
+        "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/persistence/load_mutant.cjs",
+        "--test",
+        "tests/test_identity_ledger.js",
+        "tests/test_model_source_identity.js",
+        "tests/test_model_identity_review.js",
+        "tests/test_model_creation_identity_pin.js",
+        "tests/test_space_profile_ui.js",
+        "tests/test_space_profile_view.js",
+        "tests/test_space_profile_update_ui.js",
+        "tests/test_identity_main_merge.js"
+      ],
+      "returncode": 0,
+      "stdout": "existing-mutant.stdout",
+      "stderr": "existing-mutant.stderr"
+    },
+    "axiom_lf_line": 1131,
+    "axiom_normalized_sha256": "480708e9b2547b31bd29164bc0310cb69007d9112d6b3bc4376d5c9a7b1bcecd",
+    "new_test": "tests/integration/axiom_gaps_persistence.cjs::GAP_P07",
+    "baseline_commit": "16f64b652bf9100c8db1d563dbba5b1c7f42a459",
+    "scope_note": "Existing results cover only the explicit recorded suite commands; complete native/browser repository mutation coverage is not claimed.",
+    "new_baseline": {
+      "command": [
+        "node",
+        "--test",
+        "--test-name-pattern=GAP_P07 ",
+        "tests/integration/axiom_gaps_persistence.cjs"
+      ],
+      "returncode": 0,
+      "stdout": "new-baseline.stdout",
+      "stderr": "new-baseline.stderr"
+    },
+    "new_mutant": {
+      "command": [
+        "node",
+        "--require",
+        "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/persistence/load_mutant.cjs",
+        "--test",
+        "--test-name-pattern=GAP_P07 ",
+        "tests/integration/axiom_gaps_persistence.cjs"
+      ],
+      "returncode": 1,
+      "stdout": "new-mutant.stdout",
+      "stderr": "new-mutant.stderr"
+    },
+    "new_restored": {
+      "command": [
+        "node",
+        "--test",
+        "--test-name-pattern=GAP_P07 ",
+        "tests/integration/axiom_gaps_persistence.cjs"
+      ],
+      "returncode": 0,
+      "stdout": "new-restored.stdout",
+      "stderr": "new-restored.stderr"
+    },
+    "named_assertion_red": true,
+    "product_source_restored": true,
+    "status": "survived_existing_killed_new",
+    "new_test_sha256": "1f6091a0b56c1b8e077e389a872b7effd9d849b7a9928abaaffc85b75c3865ab",
+    "existing_suite_sha256": {
+      "tests/test_identity_ledger.js": "5eaef17e3ab38bb7bedb13f8f21ec4fad470a8ba820b88f28f5f413f88ff23c1",
+      "tests/test_model_source_identity.js": "96c4f7dae214ab230ac1dded130762fd5c8ddc299351605a281212e0926e85ba",
+      "tests/test_model_identity_review.js": "5ab6cb08faaa17c67f1ce3acd0e1560fdae4ad77ac3b77d445882165f53b2eb7",
+      "tests/test_model_creation_identity_pin.js": "1bcc2e1cc11eb7de611b17dd7111191544fb2d62d7aca49c1c762403f87e9317",
+      "tests/test_space_profile_ui.js": "b68de7fcb293c6e0a003c594d7a18807dc5da08e45785e1cfcb727b10d9de31c",
+      "tests/test_space_profile_view.js": "c9ef46305385d8cd6d7349c859393f53dc7e05dd8b87af9d74d864f8ece97f9d",
+      "tests/test_space_profile_update_ui.js": "e384593b69b959173a1147ac9b39b183958a9412e40d70096d251ebf3c73bbf6",
+      "tests/test_identity_main_merge.js": "609f3e8ba17ac1e82518450dabc72bcf6668e61b33086b8617df3381f1d7e2d7"
+    },
+    "mutation_executed": true
+  },
+  {
+    "id": "P08",
+    "clause": "D62",
+    "file": "geometry-web/identity-ledger.js",
+    "old": "a.role === b.role && a.kind === b.kind",
+    "new": "a.role === b.role",
+    "reason": "RC 柱與 RC 樑同號時把不同身分鍵配成同一個來源根。",
+    "tests": [
+      "tests/test_identity_ledger.js",
+      "tests/test_model_source_identity.js",
+      "tests/test_model_identity_review.js",
+      "tests/test_model_creation_identity_pin.js",
+      "tests/test_space_profile_ui.js",
+      "tests/test_space_profile_view.js",
+      "tests/test_space_profile_update_ui.js",
+      "tests/test_identity_main_merge.js"
+    ],
+    "line": 81,
+    "source_sha256": "3bcf673afb2a2e63263945762604c07deb90f131686417ac290c071bcc4c6c9b",
+    "mutant_sha256": "7b0170ace8e5418780a7762bae5f342fc0c2d30814deaf6e778a4814e16d3dcc",
+    "existing_baseline": {
+      "command": [
+        "node",
+        "--test",
+        "tests/test_identity_ledger.js",
+        "tests/test_model_source_identity.js",
+        "tests/test_model_identity_review.js",
+        "tests/test_model_creation_identity_pin.js",
+        "tests/test_space_profile_ui.js",
+        "tests/test_space_profile_view.js",
+        "tests/test_space_profile_update_ui.js",
+        "tests/test_identity_main_merge.js"
+      ],
+      "returncode": 0,
+      "stdout": "existing-baseline.stdout",
+      "stderr": "existing-baseline.stderr",
+      "directory": "P08"
+    },
+    "existing_mutant": {
+      "command": [
+        "node",
+        "--require",
+        "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/persistence/load_mutant.cjs",
+        "--test",
+        "tests/test_identity_ledger.js",
+        "tests/test_model_source_identity.js",
+        "tests/test_model_identity_review.js",
+        "tests/test_model_creation_identity_pin.js",
+        "tests/test_space_profile_ui.js",
+        "tests/test_space_profile_view.js",
+        "tests/test_space_profile_update_ui.js",
+        "tests/test_identity_main_merge.js"
+      ],
+      "returncode": 0,
+      "stdout": "existing-mutant.stdout",
+      "stderr": "existing-mutant.stderr"
+    },
+    "axiom_lf_line": 1179,
+    "axiom_normalized_sha256": "480708e9b2547b31bd29164bc0310cb69007d9112d6b3bc4376d5c9a7b1bcecd",
+    "new_test": "tests/integration/axiom_gaps_persistence.cjs::GAP_P08",
+    "baseline_commit": "16f64b652bf9100c8db1d563dbba5b1c7f42a459",
+    "scope_note": "Existing results cover only the explicit recorded suite commands; complete native/browser repository mutation coverage is not claimed.",
+    "new_baseline": {
+      "command": [
+        "node",
+        "--test",
+        "--test-name-pattern=GAP_P08 ",
+        "tests/integration/axiom_gaps_persistence.cjs"
+      ],
+      "returncode": 0,
+      "stdout": "new-baseline.stdout",
+      "stderr": "new-baseline.stderr"
+    },
+    "new_mutant": {
+      "command": [
+        "node",
+        "--require",
+        "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/persistence/load_mutant.cjs",
+        "--test",
+        "--test-name-pattern=GAP_P08 ",
+        "tests/integration/axiom_gaps_persistence.cjs"
+      ],
+      "returncode": 1,
+      "stdout": "new-mutant.stdout",
+      "stderr": "new-mutant.stderr"
+    },
+    "new_restored": {
+      "command": [
+        "node",
+        "--test",
+        "--test-name-pattern=GAP_P08 ",
+        "tests/integration/axiom_gaps_persistence.cjs"
+      ],
+      "returncode": 0,
+      "stdout": "new-restored.stdout",
+      "stderr": "new-restored.stderr"
+    },
+    "named_assertion_red": true,
+    "product_source_restored": true,
+    "status": "survived_existing_killed_new",
+    "new_test_sha256": "1f6091a0b56c1b8e077e389a872b7effd9d849b7a9928abaaffc85b75c3865ab",
+    "existing_suite_sha256": {
+      "tests/test_identity_ledger.js": "5eaef17e3ab38bb7bedb13f8f21ec4fad470a8ba820b88f28f5f413f88ff23c1",
+      "tests/test_model_source_identity.js": "96c4f7dae214ab230ac1dded130762fd5c8ddc299351605a281212e0926e85ba",
+      "tests/test_model_identity_review.js": "5ab6cb08faaa17c67f1ce3acd0e1560fdae4ad77ac3b77d445882165f53b2eb7",
+      "tests/test_model_creation_identity_pin.js": "1bcc2e1cc11eb7de611b17dd7111191544fb2d62d7aca49c1c762403f87e9317",
+      "tests/test_space_profile_ui.js": "b68de7fcb293c6e0a003c594d7a18807dc5da08e45785e1cfcb727b10d9de31c",
+      "tests/test_space_profile_view.js": "c9ef46305385d8cd6d7349c859393f53dc7e05dd8b87af9d74d864f8ece97f9d",
+      "tests/test_space_profile_update_ui.js": "e384593b69b959173a1147ac9b39b183958a9412e40d70096d251ebf3c73bbf6",
+      "tests/test_identity_main_merge.js": "609f3e8ba17ac1e82518450dabc72bcf6668e61b33086b8617df3381f1d7e2d7"
+    },
+    "mutation_executed": true
+  },
+  {
+    "id": "P09",
+    "clause": "D52",
+    "file": "geometry-web/source-plane.js",
+    "old": "planeForRoom(next, room.id)?.id === planeId && room.reviewState !== \"needs-reassociation\"",
+    "new": "planeForRoom(next, room.id)?.id === planeId",
+    "reason": "基準改變把已失去身分關聯的房間誤降為可複核狀態。",
+    "tests": [
+      "tests/test_issue77_attachment.js",
+      "tests/test_shared_room_display.js",
+      "tests/test_issue77_history.js",
+      "tests/test_issue77_workspace.js",
+      "tests/test_room_candidate_draft.js",
+      "tests/test_room_candidate_native_pins.js",
+      "tests/test_room_candidate_workspace_review.js",
+      "tests/test_shared_format17.js",
+      "tests/test_feature_attachments_vm.js"
+    ],
+    "line": 209,
+    "source_sha256": "caed8443df9fb3d7ab1caafc1952208bc839a2072c7126b529041eced19ca30b",
+    "mutant_sha256": "bbd1b0b3cb8dff81a15bac18353fc72d6f80bceff6c89c1460e0de10ed4803c9",
+    "existing_baseline": {
+      "command": [
+        "node",
+        "--test",
+        "tests/test_issue77_attachment.js",
+        "tests/test_shared_room_display.js",
+        "tests/test_issue77_history.js",
+        "tests/test_issue77_workspace.js",
+        "tests/test_room_candidate_draft.js",
+        "tests/test_room_candidate_native_pins.js",
+        "tests/test_room_candidate_workspace_review.js",
+        "tests/test_shared_format17.js",
+        "tests/test_feature_attachments_vm.js"
+      ],
+      "returncode": 0,
+      "stdout": "existing-baseline.stdout",
+      "stderr": "existing-baseline.stderr",
+      "directory": "P09"
+    },
+    "existing_mutant": {
+      "command": [
+        "node",
+        "--require",
+        "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/persistence/load_mutant.cjs",
+        "--test",
+        "tests/test_issue77_attachment.js",
+        "tests/test_shared_room_display.js",
+        "tests/test_issue77_history.js",
+        "tests/test_issue77_workspace.js",
+        "tests/test_room_candidate_draft.js",
+        "tests/test_room_candidate_native_pins.js",
+        "tests/test_room_candidate_workspace_review.js",
+        "tests/test_shared_format17.js",
+        "tests/test_feature_attachments_vm.js"
+      ],
+      "returncode": 0,
+      "stdout": "existing-mutant.stdout",
+      "stderr": "existing-mutant.stderr"
+    },
+    "axiom_lf_line": 1042,
+    "axiom_normalized_sha256": "480708e9b2547b31bd29164bc0310cb69007d9112d6b3bc4376d5c9a7b1bcecd",
+    "new_test": "tests/integration/axiom_gaps_persistence.cjs::GAP_P09",
+    "new_test_sha256": "1f6091a0b56c1b8e077e389a872b7effd9d849b7a9928abaaffc85b75c3865ab",
+    "existing_suite_sha256": {
+      "tests/test_issue77_attachment.js": "b84bde66d225b2077a30ff356924b4040bd8e69e10e28ac4b4ccc7fcffb5af21",
+      "tests/test_shared_room_display.js": "13616a5f5c346ed338a55a8b11842286f9c59a70c8b7e3b4b7b9e9e7543deda5",
+      "tests/test_issue77_history.js": "c5e771a7a8281e25c197fbafb4851979cbb1a572038c34d174096888a48fa137",
+      "tests/test_issue77_workspace.js": "ca9a578f6b2a0475b6a778c0ebb86d957dcfacbcedd10376394666ad84cc096f",
+      "tests/test_room_candidate_draft.js": "920df54e908c49c675a3a6e6d159d7eacdfdadb5e4e039f107cc7496548fd2b0",
+      "tests/test_room_candidate_native_pins.js": "586fdcf2aac5f96bf46eb9afae4fbc199db3422141211f79260edc00e2778de4",
+      "tests/test_room_candidate_workspace_review.js": "fc086712d816e868de0a0c81fc2f0d42169ba7d50f1cfebb3f288c51fa7c1073",
+      "tests/test_shared_format17.js": "4430646f42e0e49366d59ce29ca8e023412c686054b869dc65d6337a4fd3fbb7",
+      "tests/test_feature_attachments_vm.js": "0ae6e8c68cc1bda05dd0f7cd09194bd692b5e7dce7ff9a3f5d6a2ecc934593c1"
+    },
+    "baseline_commit": "16f64b652bf9100c8db1d563dbba5b1c7f42a459",
+    "scope_note": "Existing results cover only the explicit recorded suite commands; complete native/browser repository mutation coverage is not claimed.",
+    "new_baseline": {
+      "command": [
+        "node",
+        "--test",
+        "--test-name-pattern=GAP_P09 ",
+        "tests/integration/axiom_gaps_persistence.cjs"
+      ],
+      "returncode": 0,
+      "stdout": "new-baseline.stdout",
+      "stderr": "new-baseline.stderr"
+    },
+    "new_mutant": {
+      "command": [
+        "node",
+        "--require",
+        "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/persistence/load_mutant.cjs",
+        "--test",
+        "--test-name-pattern=GAP_P09 ",
+        "tests/integration/axiom_gaps_persistence.cjs"
+      ],
+      "returncode": 1,
+      "stdout": "new-mutant.stdout",
+      "stderr": "new-mutant.stderr"
+    },
+    "new_restored": {
+      "command": [
+        "node",
+        "--test",
+        "--test-name-pattern=GAP_P09 ",
+        "tests/integration/axiom_gaps_persistence.cjs"
+      ],
+      "returncode": 0,
+      "stdout": "new-restored.stdout",
+      "stderr": "new-restored.stderr"
+    },
+    "named_assertion_red": true,
+    "mutation_executed": true,
+    "product_source_restored": true,
+    "status": "survived_existing_killed_new"
+  },
+  {
+    "id": "P10",
+    "clause": "I63",
+    "file": "geometry-web/source-plane.js",
+    "old": "room.boundaryRef.id === boundaryId && room.reviewState !== \"needs-reassociation\"",
+    "new": "room.boundaryRef.id === boundaryId",
+    "reason": "同號邊界後續改動把需重新關聯房間誤當仍有可信身分。",
+    "tests": [
+      "tests/test_issue77_attachment.js",
+      "tests/test_shared_room_display.js",
+      "tests/test_issue77_history.js",
+      "tests/test_issue77_workspace.js",
+      "tests/test_room_candidate_draft.js",
+      "tests/test_room_candidate_native_pins.js",
+      "tests/test_room_candidate_workspace_review.js",
+      "tests/test_shared_format17.js",
+      "tests/test_feature_attachments_vm.js"
+    ],
+    "line": 219,
+    "source_sha256": "caed8443df9fb3d7ab1caafc1952208bc839a2072c7126b529041eced19ca30b",
+    "mutant_sha256": "f315b620e7206eea6767c5eacfca2991f022474130fb0a1cf1973dcc21e59138",
+    "existing_baseline": {
+      "command": [
+        "node",
+        "--test",
+        "tests/test_issue77_attachment.js",
+        "tests/test_shared_room_display.js",
+        "tests/test_issue77_history.js",
+        "tests/test_issue77_workspace.js",
+        "tests/test_room_candidate_draft.js",
+        "tests/test_room_candidate_native_pins.js",
+        "tests/test_room_candidate_workspace_review.js",
+        "tests/test_shared_format17.js",
+        "tests/test_feature_attachments_vm.js"
+      ],
+      "returncode": 0,
+      "stdout": "existing-baseline.stdout",
+      "stderr": "existing-baseline.stderr",
+      "directory": "P09"
+    },
+    "existing_mutant": {
+      "command": [
+        "node",
+        "--require",
+        "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/persistence/load_mutant.cjs",
+        "--test",
+        "tests/test_issue77_attachment.js",
+        "tests/test_shared_room_display.js",
+        "tests/test_issue77_history.js",
+        "tests/test_issue77_workspace.js",
+        "tests/test_room_candidate_draft.js",
+        "tests/test_room_candidate_native_pins.js",
+        "tests/test_room_candidate_workspace_review.js",
+        "tests/test_shared_format17.js",
+        "tests/test_feature_attachments_vm.js"
+      ],
+      "returncode": 0,
+      "stdout": "existing-mutant.stdout",
+      "stderr": "existing-mutant.stderr"
+    },
+    "axiom_lf_line": 1920,
+    "axiom_normalized_sha256": "480708e9b2547b31bd29164bc0310cb69007d9112d6b3bc4376d5c9a7b1bcecd",
+    "new_test": "tests/integration/axiom_gaps_persistence.cjs::GAP_P10",
+    "new_test_sha256": "1f6091a0b56c1b8e077e389a872b7effd9d849b7a9928abaaffc85b75c3865ab",
+    "existing_suite_sha256": {
+      "tests/test_issue77_attachment.js": "b84bde66d225b2077a30ff356924b4040bd8e69e10e28ac4b4ccc7fcffb5af21",
+      "tests/test_shared_room_display.js": "13616a5f5c346ed338a55a8b11842286f9c59a70c8b7e3b4b7b9e9e7543deda5",
+      "tests/test_issue77_history.js": "c5e771a7a8281e25c197fbafb4851979cbb1a572038c34d174096888a48fa137",
+      "tests/test_issue77_workspace.js": "ca9a578f6b2a0475b6a778c0ebb86d957dcfacbcedd10376394666ad84cc096f",
+      "tests/test_room_candidate_draft.js": "920df54e908c49c675a3a6e6d159d7eacdfdadb5e4e039f107cc7496548fd2b0",
+      "tests/test_room_candidate_native_pins.js": "586fdcf2aac5f96bf46eb9afae4fbc199db3422141211f79260edc00e2778de4",
+      "tests/test_room_candidate_workspace_review.js": "fc086712d816e868de0a0c81fc2f0d42169ba7d50f1cfebb3f288c51fa7c1073",
+      "tests/test_shared_format17.js": "4430646f42e0e49366d59ce29ca8e023412c686054b869dc65d6337a4fd3fbb7",
+      "tests/test_feature_attachments_vm.js": "0ae6e8c68cc1bda05dd0f7cd09194bd692b5e7dce7ff9a3f5d6a2ecc934593c1"
+    },
+    "baseline_commit": "16f64b652bf9100c8db1d563dbba5b1c7f42a459",
+    "scope_note": "Existing results cover only the explicit recorded suite commands; complete native/browser repository mutation coverage is not claimed.",
+    "new_baseline": {
+      "command": [
+        "node",
+        "--test",
+        "--test-name-pattern=GAP_P10 ",
+        "tests/integration/axiom_gaps_persistence.cjs"
+      ],
+      "returncode": 0,
+      "stdout": "new-baseline.stdout",
+      "stderr": "new-baseline.stderr"
+    },
+    "new_mutant": {
+      "command": [
+        "node",
+        "--require",
+        "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/persistence/load_mutant.cjs",
+        "--test",
+        "--test-name-pattern=GAP_P10 ",
+        "tests/integration/axiom_gaps_persistence.cjs"
+      ],
+      "returncode": 1,
+      "stdout": "new-mutant.stdout",
+      "stderr": "new-mutant.stderr"
+    },
+    "new_restored": {
+      "command": [
+        "node",
+        "--test",
+        "--test-name-pattern=GAP_P10 ",
+        "tests/integration/axiom_gaps_persistence.cjs"
+      ],
+      "returncode": 0,
+      "stdout": "new-restored.stdout",
+      "stderr": "new-restored.stderr"
+    },
+    "named_assertion_red": true,
+    "mutation_executed": true,
+    "product_source_restored": true,
+    "status": "survived_existing_killed_new"
+  },
+  {
+    "id": "P11",
+    "clause": "R51",
+    "file": "geometry-web/room-candidate-draft.js",
+    "old": "fields.mmPerPx, fields.x, fields.y, fields.rot,",
+    "new": "fields.mmPerPx, fields.x, fields.y, 0,",
+    "reason": "圖頁旋轉前後錯用同一個 pagePin；R51 明列的 rot 未參與雜湊。",
+    "tests": [
+      "tests/test_room_candidate_draft.js",
+      "tests/test_room_candidate_native_pins.js",
+      "tests/test_room_candidate_save_warning.js",
+      "tests/test_room_candidate_workspace_review.js",
+      "tests/test_shared_format17.js"
+    ],
+    "line": 79,
+    "source_sha256": "41f00d73d22d5ef58ac62d447428fdf0c3d887de18ebe81b1368584a1b2de535",
+    "mutant_sha256": "437a1afc4d1cc878e0929588daa2ae6a2f4a91e86753fdf72a5aa1a0bfc5eeec",
+    "existing_baseline": {
+      "command": [
+        "node",
+        "--test",
+        "tests/test_room_candidate_draft.js",
+        "tests/test_room_candidate_native_pins.js",
+        "tests/test_room_candidate_save_warning.js",
+        "tests/test_room_candidate_workspace_review.js",
+        "tests/test_shared_format17.js"
+      ],
+      "returncode": 0,
+      "stdout": "existing-baseline.stdout",
+      "stderr": "existing-baseline.stderr",
+      "directory": "P09"
+    },
+    "existing_mutant": {
+      "command": [
+        "node",
+        "--require",
+        "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/persistence/load_mutant.cjs",
+        "--test",
+        "tests/test_room_candidate_draft.js",
+        "tests/test_room_candidate_native_pins.js",
+        "tests/test_room_candidate_save_warning.js",
+        "tests/test_room_candidate_workspace_review.js",
+        "tests/test_shared_format17.js"
+      ],
+      "returncode": 0,
+      "stdout": "existing-mutant.stdout",
+      "stderr": "existing-mutant.stderr"
+    },
+    "axiom_lf_line": 2710,
+    "axiom_normalized_sha256": "480708e9b2547b31bd29164bc0310cb69007d9112d6b3bc4376d5c9a7b1bcecd",
+    "new_test": "tests/integration/axiom_gaps_persistence.cjs::GAP_P11",
+    "baseline_commit": "16f64b652bf9100c8db1d563dbba5b1c7f42a459",
+    "scope_note": "Existing results cover only the explicit recorded suite commands; complete native/browser repository mutation coverage is not claimed.",
+    "new_baseline": {
+      "command": [
+        "node",
+        "--test",
+        "--test-name-pattern=GAP_P11 ",
+        "tests/integration/axiom_gaps_persistence.cjs"
+      ],
+      "returncode": 0,
+      "stdout": "new-baseline.stdout",
+      "stderr": "new-baseline.stderr"
+    },
+    "new_mutant": {
+      "command": [
+        "node",
+        "--require",
+        "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/persistence/load_mutant.cjs",
+        "--test",
+        "--test-name-pattern=GAP_P11 ",
+        "tests/integration/axiom_gaps_persistence.cjs"
+      ],
+      "returncode": 1,
+      "stdout": "new-mutant.stdout",
+      "stderr": "new-mutant.stderr"
+    },
+    "new_restored": {
+      "command": [
+        "node",
+        "--test",
+        "--test-name-pattern=GAP_P11 ",
+        "tests/integration/axiom_gaps_persistence.cjs"
+      ],
+      "returncode": 0,
+      "stdout": "new-restored.stdout",
+      "stderr": "new-restored.stderr"
+    },
+    "named_assertion_red": true,
+    "product_source_restored": true,
+    "status": "survived_existing_killed_new",
+    "new_test_sha256": "1f6091a0b56c1b8e077e389a872b7effd9d849b7a9928abaaffc85b75c3865ab",
+    "existing_suite_sha256": {
+      "tests/test_room_candidate_draft.js": "920df54e908c49c675a3a6e6d159d7eacdfdadb5e4e039f107cc7496548fd2b0",
+      "tests/test_room_candidate_native_pins.js": "586fdcf2aac5f96bf46eb9afae4fbc199db3422141211f79260edc00e2778de4",
+      "tests/test_room_candidate_save_warning.js": "94a78498e847f8a080e78d1c081ff7a980e2aeae98be66e7cbb309ba5f8fba7f",
+      "tests/test_room_candidate_workspace_review.js": "fc086712d816e868de0a0c81fc2f0d42169ba7d50f1cfebb3f288c51fa7c1073",
+      "tests/test_shared_format17.js": "4430646f42e0e49366d59ce29ca8e023412c686054b869dc65d6337a4fd3fbb7"
+    },
+    "mutation_executed": true
+  }
+]

@@ -1,0 +1,28 @@
+test_fixed_versions_face_and_object_overrides_preserve_concrete_anchors (tests.test_engineering_core.EngineeringCore.test_fixed_versions_face_and_object_overrides_preserve_concrete_anchors)
+D26-D28/R31: upgrades are explicit and each override is reversible. ... FAIL
+
+======================================================================
+FAIL: test_fixed_versions_face_and_object_overrides_preserve_concrete_anchors (tests.test_engineering_core.EngineeringCore.test_fixed_versions_face_and_object_overrides_preserve_concrete_anchors)
+D26-D28/R31: upgrades are explicit and each override is reversible.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/axiom-gaps-20261209/tests/test_engineering_core.py", line 258, in test_fixed_versions_face_and_object_overrides_preserve_concrete_anchors
+    self.assertEqual((800, 1600, 7, 5), (grid["uDefinition"]["panel"], grid["vDefinition"]["panel"], grid["uDefinition"]["gap"], grid["vDefinition"]["gap"]))
+AssertionError: Tuples differ: (800, 1600, 7, 5) != (800, 1600, 5, 5)
+
+First differing element 2:
+7
+5
+
+- (800, 1600, 7, 5)
+?             ^
+
++ (800, 1600, 5, 5)
+?             ^
+
+
+----------------------------------------------------------------------
+Ran 1 test in 5.387s
+
+FAILED (failures=1)
+GEOMETRY_BRIDGE_MUTATION_RESULT {"schema": "geometry-bridge-mutation-tests/1", "requested": ["tests.test_engineering_core.EngineeringCore.test_fixed_versions_face_and_object_overrides_preserve_concrete_anchors"], "started": ["tests.test_engineering_core.EngineeringCore.test_fixed_versions_face_and_object_overrides_preserve_concrete_anchors"], "total": 1, "failures": [{"test": "tests.test_engineering_core.EngineeringCore.test_fixed_versions_face_and_object_overrides_preserve_concrete_anchors", "detail": "Traceback (most recent call last):\n  File \"/tmp/axiom-gaps-20261209/tests/test_engineering_core.py\", line 258, in test_fixed_versions_face_and_object_overrides_preserve_concrete_anchors\n    self.assertEqual((800, 1600, 7, 5), (grid[\"uDefinition\"][\"panel\"], grid[\"vDefinition\"][\"panel\"], grid[\"uDefinition\"][\"gap\"], grid[\"vDefinition\"][\"gap\"]))\nAssertionError: Tuples differ: (800, 1600, 7, 5) != (800, 1600, 5, 5)\n\nFirst differing element 2:\n7\n5\n\n- (800, 1600, 7, 5)\n?             ^\n\n+ (800, 1600, 5, 5)\n?             ^\n\n", "kind": "assertion"}], "errors": [], "skipped": [], "expected_failures": 0, "unexpected_successes": 0}

@@ -1,0 +1,87 @@
+{
+  "id": "H-FT-AVAILABLE",
+  "clauses": [
+    "I⟨FT1⟩"
+  ],
+  "source": "geometry-web/framing-recipes.js",
+  "old": "if(!availability(recipe).canGenerate)fail('FT_GENERATOR_UNAVAILABLE','此模板版本不可生成，不會自動換成另一版。');",
+  "new": "if(false)fail('FT_GENERATOR_UNAVAILABLE','此模板版本不可生成，不會自動換成另一版。');",
+  "tests": [
+    "tests/test_framing_recipe_project_store.js"
+  ],
+  "scope": "未知 generator 版本不能生成",
+  "runtime": "node",
+  "source_sha256": "596e272d537af626ebdc22b6033f404761c6f1fea665643281cbc684d647d5d6",
+  "source_line": 49,
+  "baseline": {
+    "command": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "--test-reporter=/tmp/axiom-existing-qa9lsiie/audit-helper/node_reporter.mjs",
+      "--test-reporter-destination=stdout",
+      "--test-reporter-destination=/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/H-FT-AVAILABLE/baseline.receipt.jsonl",
+      "tests/test_framing_recipe_project_store.js"
+    ],
+    "exit": 0,
+    "status": "green",
+    "failures": [],
+    "stdout_sha256": "ef0f3644a5ba6cd9ac1b8ef87fca1ca639348cba47a6683d40a0a3ce29428db2",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "mutant_sha256": "ce0d402cd61350d77cc05dd12d9819fb68e2fd3bf858d9e9a1eb98bde5104fc4",
+  "mutant": {
+    "command": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "--test-reporter=/tmp/axiom-existing-qa9lsiie/audit-helper/node_reporter.mjs",
+      "--test-reporter-destination=stdout",
+      "--test-reporter-destination=/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/H-FT-AVAILABLE/mutant.receipt.jsonl",
+      "tests/test_framing_recipe_project_store.js"
+    ],
+    "exit": 1,
+    "status": "red",
+    "failures": [
+      {
+        "type": "test:fail",
+        "name": "FT_H03 known policy mismatch rejects; unknown generator is preserved readonly",
+        "file": "/tmp/axiom-existing-qa9lsiie/tests/test_framing_recipe_project_store.js",
+        "line": 23,
+        "error": {
+          "name": "Error",
+          "code": "ERR_TEST_FAILURE",
+          "message": "Missing expected exception.",
+          "stack": "Error [ERR_TEST_FAILURE]: Missing expected exception.",
+          "cause": {
+            "name": "AssertionError",
+            "code": "ERR_ASSERTION",
+            "message": "Missing expected exception.",
+            "operator": "throws",
+            "stack": "AssertionError [ERR_ASSERTION]: Missing expected exception.\n    at TestContext.<anonymous> (/tmp/axiom-existing-qa9lsiie/tests/test_framing_recipe_project_store.js:27:9)\n    at Test.runInAsyncScope (node:async_hooks:227:14)\n    at Test.run (node:internal/test_runner/test:1402:25)\n    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n    at Test.postRun (node:internal/test_runner/test:1542:19)\n    at Test.run (node:internal/test_runner/test:1467:12)\n    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)",
+            "cause": null
+          }
+        }
+      }
+    ],
+    "stdout_sha256": "5bd46543329bfc326210c7ab98d92bd4b4dcf7566f10055ff88d71ce747e5dea",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "restored": {
+    "command": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "--test-reporter=/tmp/axiom-existing-qa9lsiie/audit-helper/node_reporter.mjs",
+      "--test-reporter-destination=stdout",
+      "--test-reporter-destination=/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/H-FT-AVAILABLE/restored.receipt.jsonl",
+      "tests/test_framing_recipe_project_store.js"
+    ],
+    "exit": 0,
+    "status": "green",
+    "failures": [],
+    "stdout_sha256": "244e95ddd9a446be3f0e978eb27f4f633b8021b35bc4e1d13a7ebda2f2e70b70",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "verdict": "killed"
+}

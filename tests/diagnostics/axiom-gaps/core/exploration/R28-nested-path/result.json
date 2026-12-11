@@ -1,0 +1,15 @@
+{
+  "id": "R28-nested-path",
+  "file": "geometry-core/geometry_kernel/types.py",
+  "old": "operation_path=(*path, *self.operation_path)",
+  "new": "operation_path=(*self.operation_path, *path)",
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "-B",
+    "-c",
+    "import sys, unittest; sys.path.insert(0,'/tmp/axiom-core-probe-waoqh4g8'); import geometry_kernel; sys.path.insert(0,'/tmp/axiom-gaps-20261209'); print(\"MUTATED_KERNEL:\",geometry_kernel.__file__,flush=True); result=unittest.TextTestRunner(verbosity=2).run(unittest.defaultTestLoader.loadTestsFromNames(['tests.test_geometry_kernel_geometry', 'tests.test_geometry_kernel_graph', 'tests.test_geometry_kernel_session', 'tests.test_geometry_kernel_compatibility', 'tests.test_geometry_kernel_runtime', 'tests.test_geometry_source_runtime'])); sys.exit(not result.wasSuccessful())"
+  ],
+  "exit": 1,
+  "seconds": 4.822936004999974,
+  "reason": "Existing suite assertion kills the mutant; no new gap test added."
+}

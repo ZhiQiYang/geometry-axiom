@@ -1,0 +1,194 @@
+{
+  "id": "B_ROLE_REQUIRED",
+  "clause": "I18",
+  "binary": "core",
+  "file": "geometry-templates/woodworking/native/member_declaration.c",
+  "old": "}else if(supplied)return declaration_refuse(error,\"priority 只能配 custom 角色\");",
+  "new": "}else if(false)return declaration_refuse(error,\"priority 只能配 custom 角色\");",
+  "tests": [
+    "_ax_i18_priority_misuse.scene"
+  ],
+  "scope": "explicit existing tests only",
+  "head": "16f64b652bf9100c8db1d563dbba5b1c7f42a459",
+  "optimization": "-O0",
+  "source_closure_sha256": "d38271edf0e70c1994b4f9109342ac5f010aa7ba8ff5506670bb331bdbef6f60",
+  "source_patches": [
+    {
+      "file": "geometry-templates/woodworking/native/member_declaration.c",
+      "old": "}else if(supplied)return declaration_refuse(error,\"priority 只能配 custom 角色\");",
+      "new": "}else if(false)return declaration_refuse(error,\"priority 只能配 custom 角色\");",
+      "line": 27,
+      "source_sha256": "3c29df14421c350cdb1cf8c4ec08b3c15c60010aa2baab48b354d5854ba8175b",
+      "mutant_sha256": "3633e358daaefe0c0c7bc914ab7dbb0ca43ac6b746500839153661de31a01613"
+    }
+  ],
+  "baseline_build": {
+    "command": [
+      "cc",
+      "-std=c11",
+      "-O0",
+      "-pipe",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-81yxapdj/current_geometry.c",
+      "-lm",
+      "-o",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-81yxapdj/baseline-core"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 0,
+    "seconds": 3.044272213000113,
+    "error": null,
+    "stdout": "baseline-build.stdout",
+    "stderr": "baseline-build.stderr",
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "baseline_binary_sha256": "a704536931235ec8693f2d67166187268a09d3f9661fe11108286e5aaf6ea208",
+  "baseline": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+      "core",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-81yxapdj/baseline-core",
+      "a704536931235ec8693f2d67166187268a09d3f9661fe11108286e5aaf6ea208",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped-core/B_ROLE_REQUIRED/selection.json"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 0,
+    "seconds": 0.10421593299997767,
+    "error": null,
+    "stdout": "baseline.stdout",
+    "stderr": "baseline.stderr",
+    "stdout_sha256": "cba492140056850b64805d4840160da8b21f37a32a2d6f454619eb8fb3ae6c29",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "result": {
+      "schema": "geometry-native-tests/1",
+      "total": 1,
+      "counts": {
+        "pass": 1,
+        "fail": 0,
+        "infrastructure": 0
+      },
+      "oracle_counts": {
+        "rejection-diagnostic": 1
+      },
+      "cases": [
+        {
+          "scene": "_ax_i18_priority_misuse.scene",
+          "status": "pass",
+          "detail": "ok",
+          "oracle": "rejection-diagnostic"
+        }
+      ]
+    },
+    "verdict": "survived",
+    "failed": []
+  },
+  "mutant_build": {
+    "command": [
+      "cc",
+      "-std=c11",
+      "-O0",
+      "-pipe",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-81yxapdj/current_geometry.c",
+      "-lm",
+      "-o",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-81yxapdj/mutant-core"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 0,
+    "seconds": 3.120458822000728,
+    "error": null,
+    "stdout": "mutant-build.stdout",
+    "stderr": "mutant-build.stderr",
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "mutant_binary_sha256": "0848c6ac0eed8a8be7e720949cb797b5092f8ffc3577aec8b1b573509072d047",
+  "mutant": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+      "core",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-81yxapdj/mutant-core",
+      "0848c6ac0eed8a8be7e720949cb797b5092f8ffc3577aec8b1b573509072d047",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped-core/B_ROLE_REQUIRED/selection.json"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 1,
+    "seconds": 0.08780066599956626,
+    "error": null,
+    "stdout": "mutant.stdout",
+    "stderr": "mutant.stderr",
+    "stdout_sha256": "5c15deb0a0236017e115f647080c543306802d745209971343c3974f3d529763",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "result": {
+      "schema": "geometry-native-tests/1",
+      "total": 1,
+      "counts": {
+        "pass": 0,
+        "fail": 1,
+        "infrastructure": 0
+      },
+      "oracle_counts": {
+        "rejection-diagnostic": 1
+      },
+      "cases": [
+        {
+          "scene": "_ax_i18_priority_misuse.scene",
+          "status": "fail",
+          "detail": "FAIL 錯誤不符: 期望含「priority 只能配 custom 角色」實得「/tmp/axiom-gaps-20261209/_ax_i18_priority_misuse.scene:4: timber 行有多餘欄位」",
+          "oracle": "rejection-diagnostic"
+        }
+      ]
+    },
+    "verdict": "killed",
+    "failed": [
+      "_ax_i18_priority_misuse.scene"
+    ]
+  },
+  "restored": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+      "core",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-81yxapdj/baseline-core",
+      "a704536931235ec8693f2d67166187268a09d3f9661fe11108286e5aaf6ea208",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped-core/B_ROLE_REQUIRED/selection.json"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 0,
+    "seconds": 0.0821013499999026,
+    "error": null,
+    "stdout": "restored.stdout",
+    "stderr": "restored.stderr",
+    "stdout_sha256": "cba492140056850b64805d4840160da8b21f37a32a2d6f454619eb8fb3ae6c29",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "result": {
+      "schema": "geometry-native-tests/1",
+      "total": 1,
+      "counts": {
+        "pass": 1,
+        "fail": 0,
+        "infrastructure": 0
+      },
+      "oracle_counts": {
+        "rejection-diagnostic": 1
+      },
+      "cases": [
+        {
+          "scene": "_ax_i18_priority_misuse.scene",
+          "status": "pass",
+          "detail": "ok",
+          "oracle": "rejection-diagnostic"
+        }
+      ]
+    },
+    "verdict": "survived",
+    "failed": []
+  },
+  "restored_source_closure_sha256": "d38271edf0e70c1994b4f9109342ac5f010aa7ba8ff5506670bb331bdbef6f60",
+  "verdict": "killed"
+}

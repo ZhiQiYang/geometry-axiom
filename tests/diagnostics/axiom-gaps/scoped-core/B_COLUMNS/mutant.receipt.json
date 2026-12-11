@@ -1,0 +1,50 @@
+{
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "-B",
+    "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+    "core",
+    "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-81yxapdj/mutant-core",
+    "80bd7569c2fee315308d40507a94943ca2db135c584b59d5448427739dea4d1b",
+    "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped-core/B_COLUMNS/selection.json"
+  ],
+  "cwd": "/tmp/axiom-gaps-20261209",
+  "exit_code": 1,
+  "seconds": 0.6438460989993473,
+  "error": null,
+  "stdout": "mutant.stdout",
+  "stderr": "mutant.stderr",
+  "stdout_sha256": "d84d7a8a1b9d8a2875cba7700c2e808f624557023e1ab9b2846e8181fbc45fce",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "result": {
+    "schema": "geometry-native-tests/1",
+    "total": 2,
+    "counts": {
+      "pass": 0,
+      "fail": 2,
+      "infrastructure": 0
+    },
+    "oracle_counts": {
+      "geometry-output": 2
+    },
+    "cases": [
+      {
+        "scene": "_ax_r08_snapshot.scene",
+        "status": "fail",
+        "detail": "FAIL 輸出缺少「(1000, 1000) -> (1400, 1000)」",
+        "oracle": "geometry-output"
+      },
+      {
+        "scene": "_rc_col_corner.scene",
+        "status": "fail",
+        "detail": "FAIL 應接受但拒絕: /tmp/axiom-gaps-20261209/_rc_col_corner.scene:9: 柱宣告後有物件失效（足跡越界/柱-柱重疊/空間不存在）",
+        "oracle": "geometry-output"
+      }
+    ]
+  },
+  "verdict": "killed",
+  "failed": [
+    "_ax_r08_snapshot.scene",
+    "_rc_col_corner.scene"
+  ]
+}

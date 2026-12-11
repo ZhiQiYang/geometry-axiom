@@ -1,0 +1,17 @@
+test_transaction_preview_confirm_and_live_spec_recompute (test_modeling_runtime.ModelingAcceptance.test_transaction_preview_confirm_and_live_spec_recompute) ... FAIL
+
+======================================================================
+FAIL: test_transaction_preview_confirm_and_live_spec_recompute (test_modeling_runtime.ModelingAcceptance.test_transaction_preview_confirm_and_live_spec_recompute)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/axiom-existing-bmz5r8n8/tests/test_modeling_runtime.py", line 618, in test_transaction_preview_confirm_and_live_spec_recompute
+    self.assertEqual(after["derived"]["objects"][0]["volume_mm3"], "2342400000")
+AssertionError: '1171200000' != '2342400000'
+- 1171200000
++ 2342400000
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.387s
+
+FAILED (failures=1)

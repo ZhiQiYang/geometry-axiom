@@ -1,0 +1,23 @@
+[
+  {
+    "id": "AG_D6b",
+    "desc": "D6b missing exact name must not bind a longer prefix",
+    "file": "geometry-core/kernel/named_values.c",
+    "old": "if(!strcmp(store->values[i].name,name))return &store->values[i];",
+    "new": "if(!strncmp(store->values[i].name,name,strlen(name)))return &store->values[i];"
+  },
+  {
+    "id": "AG_D19",
+    "desc": "D19 exactly 64 derived lines is legal",
+    "file": "geometry-core/kernel/grid.c",
+    "old": "if((size_t)n-1>capacity)return GEO_GRID_CAPACITY;",
+    "new": "if((size_t)n-1>=capacity)return GEO_GRID_CAPACITY;"
+  },
+  {
+    "id": "AG_D10",
+    "desc": "D10 absent grid source is not an empty successful grid",
+    "file": "geometry-core/kernel/grid.c",
+    "old": "if(def->kind==GEO_SEQUENCE_NONE)return GEO_GRID_NO_SOURCE;",
+    "new": "if(def->kind==GEO_SEQUENCE_NONE)return GEO_GRID_OK;"
+  }
+]

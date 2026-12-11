@@ -1,0 +1,88 @@
+{
+  "id": "H-SOURCE-ONE-BASIS",
+  "clauses": [
+    "D52",
+    "I63"
+  ],
+  "source": "geometry-web/source-plane.js",
+  "old": "if (sourcePages.has(sourcePage)) fail(\"同一來源頁只能有一份共享校準與對位。\");",
+  "new": "if (false) fail(\"同一來源頁只能有一份共享校準與對位。\");",
+  "tests": [
+    "tests/test_issue77_attachment.js"
+  ],
+  "scope": "同來源頁不能有第二份共享基準",
+  "runtime": "node",
+  "source_sha256": "caed8443df9fb3d7ab1caafc1952208bc839a2072c7126b529041eced19ca30b",
+  "source_line": 58,
+  "baseline": {
+    "command": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "--test-reporter=/tmp/axiom-existing-bsny3tvb/audit-helper/node_reporter.mjs",
+      "--test-reporter-destination=stdout",
+      "--test-reporter-destination=/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/H-SOURCE-ONE-BASIS/baseline.receipt.jsonl",
+      "tests/test_issue77_attachment.js"
+    ],
+    "exit": 0,
+    "status": "green",
+    "failures": [],
+    "stdout_sha256": "df29589775b2c9498ac9f84750c78291a8d6be1ad7dac9bc1171fb1584063138",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "mutant_sha256": "5183ada4987ad51a4fd14416f9594e2d010f2b60929ac70ffd5d9e6fbfe828aa",
+  "mutant": {
+    "command": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "--test-reporter=/tmp/axiom-existing-bsny3tvb/audit-helper/node_reporter.mjs",
+      "--test-reporter-destination=stdout",
+      "--test-reporter-destination=/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/H-SOURCE-ONE-BASIS/mutant.receipt.jsonl",
+      "tests/test_issue77_attachment.js"
+    ],
+    "exit": 1,
+    "status": "red",
+    "failures": [
+      {
+        "type": "test:fail",
+        "name": "payload rejects missing source, duplicate shared basis, unknown fields and invalid membership",
+        "file": "/tmp/axiom-existing-bsny3tvb/tests/test_issue77_attachment.js",
+        "line": 27,
+        "error": {
+          "name": "Error",
+          "code": "ERR_TEST_FAILURE",
+          "message": "Missing expected exception.",
+          "stack": "Error [ERR_TEST_FAILURE]: Missing expected exception.",
+          "cause": {
+            "name": "AssertionError",
+            "code": "ERR_ASSERTION",
+            "message": "Missing expected exception.",
+            "operator": "throws",
+            "stack": "AssertionError [ERR_ASSERTION]: Missing expected exception.\n    at TestContext.<anonymous> (/tmp/axiom-existing-bsny3tvb/tests/test_issue77_attachment.js:41:53)\n    at async Test.run (node:internal/test_runner/test:1409:7)\n    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)",
+            "cause": null
+          }
+        }
+      }
+    ],
+    "stdout_sha256": "e6f2385984ae6b4d53b4b476e1ced55a9b1c4d0b3f3601930cffe37dd908d80b",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "restored": {
+    "command": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "--test-reporter=/tmp/axiom-existing-bsny3tvb/audit-helper/node_reporter.mjs",
+      "--test-reporter-destination=stdout",
+      "--test-reporter-destination=/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/H-SOURCE-ONE-BASIS/restored.receipt.jsonl",
+      "tests/test_issue77_attachment.js"
+    ],
+    "exit": 0,
+    "status": "green",
+    "failures": [],
+    "stdout_sha256": "0e44365949a60f6327f4eea5d028e4f712d1a3914321c13f0763a037f5c7ebdb",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "verdict": "killed"
+}

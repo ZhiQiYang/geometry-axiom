@@ -1,0 +1,8 @@
+test_P142_S1_REDECLARATION_WITHOUT_REBUILD_REJECTS (tests.test_grid_card_reference.GridCardReference.test_P142_S1_REDECLARATION_WITHOUT_REBUILD_REJECTS)
+P-142 S1 counterexample: [delete-parameter 10, put-grid-system still on card 10]. ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.298s
+
+OK
+GEOMETRY_BRIDGE_MUTATION_RESULT {"schema": "geometry-bridge-mutation-tests/1", "requested": ["tests.test_grid_card_reference.GridCardReference.test_P142_S1_REDECLARATION_WITHOUT_REBUILD_REJECTS"], "started": ["tests.test_grid_card_reference.GridCardReference.test_P142_S1_REDECLARATION_WITHOUT_REBUILD_REJECTS"], "total": 1, "failures": [], "errors": [], "skipped": [], "expected_failures": 0, "unexpected_successes": 0}

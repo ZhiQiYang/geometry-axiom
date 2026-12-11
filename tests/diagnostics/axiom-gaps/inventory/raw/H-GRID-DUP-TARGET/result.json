@@ -1,0 +1,87 @@
+{
+  "id": "H-GRID-DUP-TARGET",
+  "clauses": [
+    "I68"
+  ],
+  "source": "geometry-web/feature-attachments.js",
+  "old": "if (targets.has(target)) fail(\"同目標已有非孤兒網格草稿。\");",
+  "new": "if (false) fail(\"同目標已有非孤兒網格草稿。\");",
+  "tests": [
+    "tests/test_grid_drafts_collection.js"
+  ],
+  "scope": "同一正式目標只能有一份非孤兒編輯草稿",
+  "runtime": "node",
+  "source_sha256": "6ffa64e69656abb37e52c731924164e44f1defc0203c4bada86c8479c600fc78",
+  "source_line": 295,
+  "baseline": {
+    "command": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "--test-reporter=/tmp/axiom-existing-bmz5r8n8/audit-helper/node_reporter.mjs",
+      "--test-reporter-destination=stdout",
+      "--test-reporter-destination=/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/H-GRID-DUP-TARGET/baseline.receipt.jsonl",
+      "tests/test_grid_drafts_collection.js"
+    ],
+    "exit": 0,
+    "status": "green",
+    "failures": [],
+    "stdout_sha256": "307924b25a6aa1139c6a6e632434281a3fcabf36687a4a24aae99cd474431d58",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "mutant_sha256": "5df8079b7c37c29ad48137b8d4f889992c7f79fca1306ed9e20263df02b41609",
+  "mutant": {
+    "command": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "--test-reporter=/tmp/axiom-existing-bmz5r8n8/audit-helper/node_reporter.mjs",
+      "--test-reporter-destination=stdout",
+      "--test-reporter-destination=/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/H-GRID-DUP-TARGET/mutant.receipt.jsonl",
+      "tests/test_grid_drafts_collection.js"
+    ],
+    "exit": 1,
+    "status": "red",
+    "failures": [
+      {
+        "type": "test:fail",
+        "name": "M07 non-orphan target uniqueness rejects the entire collection; orphans do not reserve targets",
+        "file": "/tmp/axiom-existing-bmz5r8n8/tests/test_grid_drafts_collection.js",
+        "line": 21,
+        "error": {
+          "name": "Error",
+          "code": "ERR_TEST_FAILURE",
+          "message": "Missing expected exception.",
+          "stack": "Error [ERR_TEST_FAILURE]: Missing expected exception.",
+          "cause": {
+            "name": "AssertionError",
+            "code": "ERR_ASSERTION",
+            "message": "Missing expected exception.",
+            "operator": "throws",
+            "stack": "AssertionError [ERR_ASSERTION]: Missing expected exception.\n    at TestContext.<anonymous> (/tmp/axiom-existing-bmz5r8n8/tests/test_grid_drafts_collection.js:23:10)\n    at Test.runInAsyncScope (node:async_hooks:227:14)\n    at Test.run (node:internal/test_runner/test:1402:25)\n    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n    at Test.postRun (node:internal/test_runner/test:1542:19)\n    at Test.run (node:internal/test_runner/test:1467:12)\n    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)",
+            "cause": null
+          }
+        }
+      }
+    ],
+    "stdout_sha256": "399f31e6463e6eea6a4fc74c5692eda875291be0c7c757f3a4dbea55d0b184bd",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "restored": {
+    "command": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "--test-reporter=/tmp/axiom-existing-bmz5r8n8/audit-helper/node_reporter.mjs",
+      "--test-reporter-destination=stdout",
+      "--test-reporter-destination=/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/H-GRID-DUP-TARGET/restored.receipt.jsonl",
+      "tests/test_grid_drafts_collection.js"
+    ],
+    "exit": 0,
+    "status": "green",
+    "failures": [],
+    "stdout_sha256": "37bf9edbc926a64ed7bd416c724fd12fc9fa4b8f541083e3f286464335f5c9ab",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "verdict": "killed"
+}

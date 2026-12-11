@@ -1,0 +1,44 @@
+{
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+    "-B",
+    "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+    "bridge",
+    "/tmp/axiom-scoped-native-94pcbc3c/mutant-bridge",
+    "bc496e2fde43b86056931cbcd7da94bbb1924f3bcb4b19d043117b34ebd3a291",
+    "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/persistence/final-audit/run/FINAL_I69/selection.json"
+  ],
+  "cwd": "/tmp/axiom-gaps-20261209",
+  "exit_code": 1,
+  "seconds": 6.510020611999607,
+  "error": null,
+  "stdout": "mutant.stdout",
+  "stderr": "mutant.stderr",
+  "stdout_sha256": "cb23fe7747bf15dfda10852f909f4901d4d6c8ffb36329e3dac69982db678231",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "result": {
+    "schema": "geometry-bridge-mutation-tests/1",
+    "requested": [
+      "tests.test_assembly_bay_repeat.BayRepeat.test_br08_partial_width_band_is_not_a_bay"
+    ],
+    "started": [
+      "tests.test_assembly_bay_repeat.BayRepeat.test_br08_partial_width_band_is_not_a_bay"
+    ],
+    "total": 1,
+    "failures": [
+      {
+        "test": "tests.test_assembly_bay_repeat.BayRepeat.test_br08_partial_width_band_is_not_a_bay",
+        "detail": ", 2500], 'axes': [[0, 1, 0], [-1, 0, 0], [0, 0, 1]]}, 'after': {'surface': 1, 'centerline': 3500, 'length': 1460, 'u': 3514, 'v': 20, 'dir': '+v', 'side': '+n', 'A': 27, 'B': 33, 'origin': [3514, 20, 2500], 'axes': [[0, 1, 0], [-1, 0, 0], [0, 0, 1]]}, 'change': 'kept', 'owner': {'instance': 2, 'identity': {'primary': 5}}}, {'id': 10, 'before': {'surface': 1, 'centerline': 3986, 'length': 1460, 'u': 4000, 'v': 20, 'dir': '+v', 'side': '+n', 'A': 27, 'B': 33, 'origin': [4000, 20, 2500], 'axes': [[0, 1, 0], [-1, 0, 0], [0, 0, 1]]}, 'after': {'surface': 1, 'centerline': 3986, 'length': 1460, 'u': 4000, 'v': 20, 'dir': '+v', 'side': '+n', 'A': 27, 'B': 33, 'origin': [4000, 20, 2500], 'axes': [[0, 1, 0], [-1, 0, 0], [0, 0, 1]]}, 'change': 'kept', 'owner': {'instance': 2, 'identity': {'primary': 6}}}, {'id': 11, 'before': {'surface': 1, 'centerline': 1000, 'length': 973, 'u': 2514, 'v': 987, 'dir': '+u', 'side': '+n', 'A': 27, 'B': 33, 'origin': [2514, 987, 2500], 'axes': [[1, 0, 0], [0, 1, 0], [0, 0, 1]]}, 'after': {'surface': 1, 'centerline': 1000, 'length': 973, 'u': 2514, 'v': 987, 'dir': '+u', 'side': '+n', 'A': 27, 'B': 33, 'origin': [2514, 987, 2500], 'axes': [[1, 0, 0], [0, 1, 0], [0, 0, 1]]}, 'change': 'kept', 'owner': {'instance': 2, 'identity': {'secondary': {'line': 101, 'left': 4, 'right': 5}}}}, {'id': 12, 'before': {'surface': 1, 'centerline': 1000, 'length': 459, 'u': 3514, 'v': 987, 'dir': '+u', 'side': '+n', 'A': 27, 'B': 33, 'origin': [3514, 987, 2500], 'axes': [[1, 0, 0], [0, 1, 0], [0, 0, 1]]}, 'after': {'surface': 1, 'centerline': 1000, 'length': 459, 'u': 3514, 'v': 987, 'dir': '+u', 'side': '+n', 'A': 27, 'B': 33, 'origin': [3514, 987, 2500], 'axes': [[1, 0, 0], [0, 1, 0], [0, 0, 1]]}, 'change': 'kept', 'owner': {'instance': 2, 'identity': {'secondary': {'line': 101, 'left': 5, 'right': 6}}}}, {'id': 93, 'before': {'surface': 1, 'centerline': 1000, 'length': 973, 'u': 1514, 'v': 987, 'dir': '+u', 'side': '+n', 'A': 27, 'B': 33, 'origin': [1514, 987, 2500], 'axes': [[1, 0, 0], [0, 1, 0], [0, 0, 1]]}, 'after': {'surface': 1, 'centerline': 1000, 'length': 973, 'u': 1514, 'v': 987, 'dir': '+u', 'side': '+n', 'A': 27, 'B': 33, 'origin': [1514, 987, 2500], 'axes': [[1, 0, 0], [0, 1, 0], [0, 0, 1]]}, 'change': 'kept', 'owner': None}], 'guides': []}, 'bayCells': [{'instanceId': 1, 'line': 101, 'left': 1, 'right': 2, 'status': 'generated', 'timberId': 4, 'violations': []}, {'instanceId': 1, 'line': 101, 'left': 2, 'right': 3, 'status': 'generated', 'timberId': 5, 'violations': []}, {'instanceId': 1, 'line': 202, 'left': 1, 'right': 2, 'status': 'generated', 'timberId': 6, 'violations': []}, {'instanceId': 1, 'line': 202, 'left': 2, 'right': 3, 'status': 'generated', 'timberId': 7, 'violations': []}, {'instanceId': 2, 'line': 101, 'left': 4, 'right': 5, 'status': 'generated', 'timberId': 11, 'violations': []}, {'instanceId': 2, 'line': 101, 'left': 5, 'right': 6, 'status': 'generated', 'timberId': 12, 'violations': []}], 'violations': []}\n",
+        "kind": "assertion"
+      }
+    ],
+    "errors": [],
+    "skipped": [],
+    "expected_failures": 0,
+    "unexpected_successes": 0
+  },
+  "verdict": "killed",
+  "failed": [
+    "tests.test_assembly_bay_repeat.BayRepeat.test_br08_partial_width_band_is_not_a_bay"
+  ]
+}

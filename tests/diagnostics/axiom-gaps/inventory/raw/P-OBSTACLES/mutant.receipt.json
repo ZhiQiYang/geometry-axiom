@@ -1,0 +1,14 @@
+{
+  "run": 1,
+  "failures": 1,
+  "errors": 0,
+  "skips": 0,
+  "events": [
+    {
+      "name": "test_modeling_runtime.ModelingAcceptance.test_clearance_clips_only_declared_obstacles",
+      "type": "failure",
+      "exception": "AssertionError",
+      "message": "68040000000 != 65240000000"
+    }
+  ]
+}

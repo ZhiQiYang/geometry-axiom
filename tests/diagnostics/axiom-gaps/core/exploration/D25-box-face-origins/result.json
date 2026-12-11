@@ -1,0 +1,15 @@
+{
+  "id": "D25-box-face-origins",
+  "file": "geometry-core/geometry_kernel/geometry.py",
+  "old": "definition.face_origins[2*axis+side]",
+  "new": "definition.face_origins[2*axis+(1-side)]",
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "-B",
+    "-c",
+    "import sys, unittest; sys.path.insert(0,'/tmp/axiom-core-probe-tcekfn2x'); import geometry_kernel; sys.path.insert(0,'/tmp/axiom-gaps-20261209'); print(\"MUTATED_KERNEL:\",geometry_kernel.__file__,flush=True); result=unittest.TextTestRunner(verbosity=2).run(unittest.defaultTestLoader.loadTestsFromNames(['tests.test_geometry_kernel_geometry', 'tests.test_geometry_kernel_graph', 'tests.test_geometry_kernel_session', 'tests.test_geometry_kernel_compatibility', 'tests.test_geometry_kernel_runtime', 'tests.test_geometry_source_runtime'])); sys.exit(not result.wasSuccessful())"
+  ],
+  "exit": 1,
+  "seconds": 4.713984354999866,
+  "reason": "Existing suite assertion kills the mutant; no new gap test added."
+}

@@ -1,0 +1,83 @@
+{
+  "id": "H-GRID-RAW-COMPLETE",
+  "clauses": [
+    "D56",
+    "D57"
+  ],
+  "source": "geometry-web/feature-attachments.js",
+  "old": "// Empty, incorrect, inactive and whitespace-bearing fields are intentional.",
+  "new": "for (const field of Object.keys(value.rawForm)) value.rawForm[field] = value.rawForm[field].trim();\n    // Empty, incorrect, inactive and whitespace-bearing fields are intentional.",
+  "tests": [
+    "tests/test_grid_drafts_collection.js",
+    "tests/test_grid_rule_draft.js",
+    "tests/test_feature_attachments_vm.js",
+    "tests/test_grid_drafts_lifecycle_capacity.js"
+  ],
+  "scope": "保存未提交表單須逐字保留空白與不完整原字串；擴大現有測試範圍確認",
+  "runtime": "node",
+  "extra_fixtures": [
+    "tests/evidence/k2a-collection-capacity-20261012/legacy6a.gcanvas",
+    "tests/evidence/k2a-boundary-review-20261012/legacy/base49-capacity.gcanvas"
+  ],
+  "source_sha256": "6ffa64e69656abb37e52c731924164e44f1defc0203c4bada86c8479c600fc78",
+  "source_line": 277,
+  "baseline": {
+    "command": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "--test-reporter=/tmp/axiom-existing-47ahsvl1/audit-helper/node_reporter.mjs",
+      "--test-reporter-destination=stdout",
+      "--test-reporter-destination=/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/H-GRID-RAW-COMPLETE/baseline.receipt.jsonl",
+      "tests/test_grid_drafts_collection.js",
+      "tests/test_grid_rule_draft.js",
+      "tests/test_feature_attachments_vm.js",
+      "tests/test_grid_drafts_lifecycle_capacity.js"
+    ],
+    "exit": 0,
+    "status": "green",
+    "failures": [],
+    "stdout_sha256": "ddf0241126c78a4c2412f78998389947ca6d0c45f20563489c7ffdcc6b16fd65",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "mutant_sha256": "321ac417e7675caf7f6b7b529870a824be9595e390c21ffd1ea95eacbb7f35db",
+  "mutant": {
+    "command": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "--test-reporter=/tmp/axiom-existing-47ahsvl1/audit-helper/node_reporter.mjs",
+      "--test-reporter-destination=stdout",
+      "--test-reporter-destination=/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/H-GRID-RAW-COMPLETE/mutant.receipt.jsonl",
+      "tests/test_grid_drafts_collection.js",
+      "tests/test_grid_rule_draft.js",
+      "tests/test_feature_attachments_vm.js",
+      "tests/test_grid_drafts_lifecycle_capacity.js"
+    ],
+    "exit": 0,
+    "status": "green",
+    "failures": [],
+    "stdout_sha256": "f2bd2b5b1f66d0d03dcd48c3ca82df4f2d565960d13266723ec9c4770cb9e272",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "restored": {
+    "command": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "--test-reporter=/tmp/axiom-existing-47ahsvl1/audit-helper/node_reporter.mjs",
+      "--test-reporter-destination=stdout",
+      "--test-reporter-destination=/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/H-GRID-RAW-COMPLETE/restored.receipt.jsonl",
+      "tests/test_grid_drafts_collection.js",
+      "tests/test_grid_rule_draft.js",
+      "tests/test_feature_attachments_vm.js",
+      "tests/test_grid_drafts_lifecycle_capacity.js"
+    ],
+    "exit": 0,
+    "status": "green",
+    "failures": [],
+    "stdout_sha256": "702f36b2f0a9f35404f27c98f2c6fcf78163f0e6a1a76665a18d54019bbed6e6",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "verdict": "survived"
+}

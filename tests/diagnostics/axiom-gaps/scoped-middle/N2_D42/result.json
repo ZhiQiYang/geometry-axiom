@@ -1,0 +1,209 @@
+{
+  "id": "N2_D42",
+  "clause": "D42",
+  "also_clauses": [],
+  "binary": "bridge",
+  "file": "geometry-templates/woodworking/native/finish.c",
+  "old": "p->length_axis=axis-1;p->stagger_axis=-1;",
+  "new": "p->length_axis=0;p->stagger_axis=-1;",
+  "patches": [
+    [
+      "geometry-templates/woodworking/native/finish.c",
+      "p->length_axis=axis-1;p->stagger_axis=-1;",
+      "p->length_axis=0;p->stagger_axis=-1;"
+    ]
+  ],
+  "tests": [
+    "tests.test_panel_fill_layout.PanelFillLayout.test_PF03_coverage_matches_independent_integer_cell_oracle",
+    "tests.test_panel_fill_grid_source.PanelFillGridSource.test_C0_oracle_F3_F4_all_eight_layouts_have_every_native_member"
+  ],
+  "reason": "Ignore the explicitly selected lengthAlong mapping and always place length on u; exercise unequal dimensions and both mappings.",
+  "source_patches": [
+    {
+      "file": "geometry-templates/woodworking/native/finish.c",
+      "old": "p->length_axis=axis-1;p->stagger_axis=-1;",
+      "new": "p->length_axis=0;p->stagger_axis=-1;",
+      "line": 263,
+      "source_sha256": "a7b59b32550ae57f034bb97383bee5d5f0df55e6b7c7f4b57f152e169f06f76c",
+      "mutant_sha256": "f8dbcf45913e63e5f9227480c5a4c51e9c61d13e002ef7d01b35e7f7d72c6002"
+    }
+  ],
+  "test_sha256": {
+    "tests/test_panel_fill_layout.py": "f3898c73db7ead9c80528e8cf80001d2cd8e2b556de4d582a6f0fe70b74cb0c6",
+    "tests/test_panel_fill_grid_source.py": "8cec7cac8aa1babe035114d805edba58969177f4cf5ccea1f34a5615c52c6d8e"
+  },
+  "axiom_lf_lines": {
+    "D42": 859
+  },
+  "status": "prepared_not_executed",
+  "scope": "explicit existing tests only",
+  "head": "16f64b652bf9100c8db1d563dbba5b1c7f42a459",
+  "optimization": "-O0",
+  "source_closure_sha256": "d38271edf0e70c1994b4f9109342ac5f010aa7ba8ff5506670bb331bdbef6f60",
+  "baseline_build": {
+    "command": [
+      "cc",
+      "-std=c11",
+      "-O0",
+      "-pipe",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-pgbkychh/geometry-web/web_bridge.c",
+      "-lm",
+      "-o",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-pgbkychh/baseline-bridge"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 0,
+    "seconds": 4.4796727160000955,
+    "error": null,
+    "stdout": "baseline-build.stdout",
+    "stderr": "baseline-build.stderr",
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "baseline_binary_sha256": "357e501f81bd68fff91e5d3fdf793f4393e9540e1e7aaf5701d5329c3fea2b5f",
+  "baseline": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+      "bridge",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-pgbkychh/baseline-bridge",
+      "357e501f81bd68fff91e5d3fdf793f4393e9540e1e7aaf5701d5329c3fea2b5f",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped-middle/N2_D42/selection.json"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 0,
+    "seconds": 44.27191445600056,
+    "error": null,
+    "stdout": "baseline.stdout",
+    "stderr": "baseline.stderr",
+    "stdout_sha256": "3b3f32b5a4cd0834b09a245cd87e9e3e4a128125ed5fe1a3c5b2faf2a285bfd0",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "result": {
+      "schema": "geometry-bridge-mutation-tests/1",
+      "requested": [
+        "tests.test_panel_fill_layout.PanelFillLayout.test_PF03_coverage_matches_independent_integer_cell_oracle",
+        "tests.test_panel_fill_grid_source.PanelFillGridSource.test_C0_oracle_F3_F4_all_eight_layouts_have_every_native_member"
+      ],
+      "started": [
+        "tests.test_panel_fill_layout.PanelFillLayout.test_PF03_coverage_matches_independent_integer_cell_oracle",
+        "tests.test_panel_fill_grid_source.PanelFillGridSource.test_C0_oracle_F3_F4_all_eight_layouts_have_every_native_member"
+      ],
+      "total": 2,
+      "failures": [],
+      "errors": [],
+      "skipped": [],
+      "expected_failures": 0,
+      "unexpected_successes": 0
+    },
+    "verdict": "survived",
+    "failed": []
+  },
+  "mutant_build": {
+    "command": [
+      "cc",
+      "-std=c11",
+      "-O0",
+      "-pipe",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-pgbkychh/geometry-web/web_bridge.c",
+      "-lm",
+      "-o",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-pgbkychh/mutant-bridge"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 0,
+    "seconds": 3.8583593510002174,
+    "error": null,
+    "stdout": "mutant-build.stdout",
+    "stderr": "mutant-build.stderr",
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "mutant_binary_sha256": "57f998d1158c7477059639adfde13d9cc915416f9f7f1bfff197a9d8b8ab438b",
+  "mutant": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+      "bridge",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-pgbkychh/mutant-bridge",
+      "57f998d1158c7477059639adfde13d9cc915416f9f7f1bfff197a9d8b8ab438b",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped-middle/N2_D42/selection.json"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 1,
+    "seconds": 6.9545920139999,
+    "error": null,
+    "stdout": "mutant.stdout",
+    "stderr": "mutant.stderr",
+    "stdout_sha256": "a226b1eb41f9650bc83fe78669e5cdba38657ecf4ced4ce1c7ed1c59723d81fa",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "result": {
+      "schema": "geometry-bridge-mutation-tests/1",
+      "requested": [
+        "tests.test_panel_fill_layout.PanelFillLayout.test_PF03_coverage_matches_independent_integer_cell_oracle",
+        "tests.test_panel_fill_grid_source.PanelFillGridSource.test_C0_oracle_F3_F4_all_eight_layouts_have_every_native_member"
+      ],
+      "started": [
+        "tests.test_panel_fill_layout.PanelFillLayout.test_PF03_coverage_matches_independent_integer_cell_oracle",
+        "tests.test_panel_fill_grid_source.PanelFillGridSource.test_C0_oracle_F3_F4_all_eight_layouts_have_every_native_member"
+      ],
+      "total": 2,
+      "failures": [
+        {
+          "test": "tests.test_panel_fill_grid_source.PanelFillGridSource.test_C0_oracle_F3_F4_all_eight_layouts_have_every_native_member",
+          "detail": "Traceback (most recent call last):\n  File \"/tmp/axiom-gaps-20261209/tests/test_panel_fill_grid_source.py\", line 272, in test_C0_oracle_F3_F4_all_eight_layouts_have_every_native_member\n    report = run_oracle_cases(self, cold=True)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/axiom-gaps-20261209/tests/pf_from_fill_oracle.py\", line 315, in run_oracle_cases\n    _require(got == plan[\"seams\"][axis], f\"signed {axis} source identity: {got} != {plan['seams'][axis]}\")\n  File \"/tmp/axiom-gaps-20261209/tests/pf_from_fill_oracle.py\", line 39, in _require\n    raise AssertionError(\"C0_ORACLE: \" + message)\nAssertionError: C0_ORACLE: signed u source identity: {'0': 6951, '1': 8783} != {'0': 6036, '1': 6953, '2': 7870, '3': 8787}\n",
+          "kind": "assertion"
+        }
+      ],
+      "errors": [],
+      "skipped": [],
+      "expected_failures": 0,
+      "unexpected_successes": 0
+    },
+    "verdict": "killed",
+    "failed": [
+      "tests.test_panel_fill_grid_source.PanelFillGridSource.test_C0_oracle_F3_F4_all_eight_layouts_have_every_native_member"
+    ]
+  },
+  "restored": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+      "bridge",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-pgbkychh/baseline-bridge",
+      "357e501f81bd68fff91e5d3fdf793f4393e9540e1e7aaf5701d5329c3fea2b5f",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped-middle/N2_D42/selection.json"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 0,
+    "seconds": 47.100010363000365,
+    "error": null,
+    "stdout": "restored.stdout",
+    "stderr": "restored.stderr",
+    "stdout_sha256": "189491708196cd32a09d9d153a10c57b5e2310cfba0b7cf4dc4a9444c9210f6d",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "result": {
+      "schema": "geometry-bridge-mutation-tests/1",
+      "requested": [
+        "tests.test_panel_fill_layout.PanelFillLayout.test_PF03_coverage_matches_independent_integer_cell_oracle",
+        "tests.test_panel_fill_grid_source.PanelFillGridSource.test_C0_oracle_F3_F4_all_eight_layouts_have_every_native_member"
+      ],
+      "started": [
+        "tests.test_panel_fill_layout.PanelFillLayout.test_PF03_coverage_matches_independent_integer_cell_oracle",
+        "tests.test_panel_fill_grid_source.PanelFillGridSource.test_C0_oracle_F3_F4_all_eight_layouts_have_every_native_member"
+      ],
+      "total": 2,
+      "failures": [],
+      "errors": [],
+      "skipped": [],
+      "expected_failures": 0,
+      "unexpected_successes": 0
+    },
+    "verdict": "survived",
+    "failed": []
+  },
+  "restored_source_closure_sha256": "d38271edf0e70c1994b4f9109342ac5f010aa7ba8ff5506670bb331bdbef6f60",
+  "verdict": "killed"
+}

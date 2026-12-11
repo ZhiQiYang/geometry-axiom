@@ -1,0 +1,91 @@
+{
+  "id": "H-ID-CONFIRM-OBSERVED",
+  "clauses": [
+    "R57"
+  ],
+  "source": "geometry-web/identity-ledger.js",
+  "old": "if (observed(reviewed[i]) !== observed(live[i])) return {ok: false, code: \"STALE\"};",
+  "new": "if (false) return {ok: false, code: \"STALE\"};",
+  "tests": [
+    "tests/test_model_source_identity.js",
+    "tests/test_model_identity_review.js"
+  ],
+  "scope": "確認時即使狀態同replaced，目前記號改變仍須過期",
+  "runtime": "node",
+  "source_sha256": "3bcf673afb2a2e63263945762604c07deb90f131686417ac290c071bcc4c6c9b",
+  "source_line": 153,
+  "baseline": {
+    "command": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "--test-reporter=/tmp/axiom-existing-bsny3tvb/audit-helper/node_reporter.mjs",
+      "--test-reporter-destination=stdout",
+      "--test-reporter-destination=/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/H-ID-CONFIRM-OBSERVED/baseline.receipt.jsonl",
+      "tests/test_model_source_identity.js",
+      "tests/test_model_identity_review.js"
+    ],
+    "exit": 0,
+    "status": "green",
+    "failures": [],
+    "stdout_sha256": "0bb48ea6313fa06a059469009b856c44b117352b9784c6596ea761cc81138918",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "mutant_sha256": "50222461ff4db5b2018c786d9549ba087a6fea218634922d45b5b8a1552a1617",
+  "mutant": {
+    "command": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "--test-reporter=/tmp/axiom-existing-bsny3tvb/audit-helper/node_reporter.mjs",
+      "--test-reporter-destination=stdout",
+      "--test-reporter-destination=/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/H-ID-CONFIRM-OBSERVED/mutant.receipt.jsonl",
+      "tests/test_model_source_identity.js",
+      "tests/test_model_identity_review.js"
+    ],
+    "exit": 1,
+    "status": "red",
+    "failures": [
+      {
+        "type": "test:fail",
+        "name": "R362_CURRENT_MARK: replaced to replaced with a different current mark is stale",
+        "file": "/tmp/axiom-existing-bsny3tvb/tests/test_model_identity_review.js",
+        "line": 10,
+        "error": {
+          "name": "Error",
+          "code": "ERR_TEST_FAILURE",
+          "message": "R362_CURRENT_MARK_CHANGED\n\ntrue !== false\n",
+          "stack": "Error [ERR_TEST_FAILURE]: R362_CURRENT_MARK_CHANGED\n\ntrue !== false\n",
+          "cause": {
+            "name": "AssertionError",
+            "code": "ERR_ASSERTION",
+            "message": "R362_CURRENT_MARK_CHANGED\n\ntrue !== false\n",
+            "operator": "strictEqual",
+            "stack": "AssertionError [ERR_ASSERTION]: R362_CURRENT_MARK_CHANGED\n\ntrue !== false\n\n    at TestContext.<anonymous> (/tmp/axiom-existing-bsny3tvb/tests/test_model_identity_review.js:13:10)\n    at Test.runInAsyncScope (node:async_hooks:227:14)\n    at Test.run (node:internal/test_runner/test:1402:25)\n    at Test.start (node:internal/test_runner/test:1262:17)\n    at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)",
+            "cause": null
+          }
+        }
+      }
+    ],
+    "stdout_sha256": "2403a88e002b572399d45dad4d18cac50f7a49d725a68f5a4358e5ace1d00278",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "restored": {
+    "command": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "--test-reporter=/tmp/axiom-existing-bsny3tvb/audit-helper/node_reporter.mjs",
+      "--test-reporter-destination=stdout",
+      "--test-reporter-destination=/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/H-ID-CONFIRM-OBSERVED/restored.receipt.jsonl",
+      "tests/test_model_source_identity.js",
+      "tests/test_model_identity_review.js"
+    ],
+    "exit": 0,
+    "status": "green",
+    "failures": [],
+    "stdout_sha256": "f41f36b6175d699f812397ce348bab33367a86ec1aa330c5a9e317c2da168007",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "verdict": "killed"
+}

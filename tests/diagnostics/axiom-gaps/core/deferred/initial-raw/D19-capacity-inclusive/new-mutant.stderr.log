@@ -1,0 +1,17 @@
+test_D19_maximum_subdivision_fits_exact_capacity (tests.integration.axiom_gaps_core_native.AxiomGapsCoreNative.test_D19_maximum_subdivision_fits_exact_capacity) ... FAIL
+
+======================================================================
+FAIL: test_D19_maximum_subdivision_fits_exact_capacity (tests.integration.axiom_gaps_core_native.AxiomGapsCoreNative.test_D19_maximum_subdivision_fits_exact_capacity)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/axiom-gaps-20261209/tests/integration/axiom_gaps_core_native.py", line 35, in test_D19_maximum_subdivision_fits_exact_capacity
+    self.assert_case("D19")
+  File "/tmp/axiom-gaps-20261209/tests/integration/axiom_gaps_core_native.py", line 24, in assert_case
+    self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+AssertionError: 0 != 1 : ASSERT D19 65 exact parts fit the supported capacity of 64 inner lines
+
+
+----------------------------------------------------------------------
+Ran 1 test in 1.944s
+
+FAILED (failures=1)

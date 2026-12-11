@@ -1,0 +1,180 @@
+MUTATION_READ E01 geometry-web/project-store.js 0eb054ca323d424a2b369f75921c73000eb8a24ad1217b699fb055bd25ed6ae0
+✔ R06 integration keeps explicit K1 reader options (1.887765ms)
+MUTATION_READ E01 geometry-web/project-store.js 0eb054ca323d424a2b369f75921c73000eb8a24ad1217b699fb055bd25ed6ae0
+MUTATION_READ E01 geometry-web/project-store.js 0eb054ca323d424a2b369f75921c73000eb8a24ad1217b699fb055bd25ed6ae0
+✔ R06 integration preserves R41 and cutting through fresh archive read (37.248066ms)
+MUTATION_READ E01 geometry-web/project-store.js 0eb054ca323d424a2b369f75921c73000eb8a24ad1217b699fb055bd25ed6ae0
+✔ R06 integration keeps finite PF-H guards with cutting (11.418518ms)
+MUTATION_READ E01 geometry-web/project-store.js 0eb054ca323d424a2b369f75921c73000eb8a24ad1217b699fb055bd25ed6ae0
+✔ R06 integration shares format 19 without requiring unrelated room drafts (3.950924ms)
+MUTATION_READ E01 geometry-web/project-store.js 0eb054ca323d424a2b369f75921c73000eb8a24ad1217b699fb055bd25ed6ae0
+✔ R06 integration shares format 19 without requiring unrelated repeat data (21.406931ms)
+MUTATION_READ E01 geometry-web/project-store.js 0eb054ca323d424a2b369f75921c73000eb8a24ad1217b699fb055bd25ed6ae0
+MUTATION_READ E01 geometry-web/project-store.js 0eb054ca323d424a2b369f75921c73000eb8a24ad1217b699fb055bd25ed6ae0
+MUTATION_READ E01 geometry-web/project-store.js 0eb054ca323d424a2b369f75921c73000eb8a24ad1217b699fb055bd25ed6ae0
+✔ R06 integration retains room and repeat drafts together in format 19 (60.26328ms)
+MUTATION_READ E01 geometry-web/project-store.js 0eb054ca323d424a2b369f75921c73000eb8a24ad1217b699fb055bd25ed6ae0
+MUTATION_READ E01 geometry-web/project-store.js 0eb054ca323d424a2b369f75921c73000eb8a24ad1217b699fb055bd25ed6ae0
+✔ R06 integration rejects missing owners and downgrade in shared format 19 (47.107384ms)
+MUTATION_READ E01 geometry-web/project-store.js 0eb054ca323d424a2b369f75921c73000eb8a24ad1217b699fb055bd25ed6ae0
+✔ R06 integration prepare forwards both PF-H and cutting contracts (9.914532ms)
+MUTATION_READ E01 geometry-web/project-store.js 0eb054ca323d424a2b369f75921c73000eb8a24ad1217b699fb055bd25ed6ae0
+✔ R06 integration cancels on lease project or revision changes without confirm (14.201853ms)
+MUTATION_READ E01 geometry-web/project-store.js 0eb054ca323d424a2b369f75921c73000eb8a24ad1217b699fb055bd25ed6ae0
+✔ R06 integration preserves R08 import history and both draft owners (29.919511ms)
+✔ R06 integration retains R08 pending dirty and scene notifications (2.4219ms)
+MUTATION_READ E01 geometry-web/project-store.js 0eb054ca323d424a2b369f75921c73000eb8a24ad1217b699fb055bd25ed6ae0
+✔ R06 integration keeps cutting highwater across repeat draft undo redo (996.288406ms)
+MUTATION_LOADED E01 geometry-web/project-store.js 0eb054ca323d424a2b369f75921c73000eb8a24ad1217b699fb055bd25ed6ae0
+✔ engineering scene remains the sole source and selects v5 with a required capability (23.957595ms)
+✖ unfinished drafts persist exact form values separately from published definitions (6.026913ms)
+✔ empty draft containers do not upgrade legacy projects or add empty engineering fields (4.307712ms)
+✔ manifest downgrade, hidden source capability and unknown capability are rejected (10.0462ms)
+✔ drafts reject duplicate identities, invalid references and unsafe or excessive JSON (22.113697ms)
+✔ engineering model snapshots force v5 even after the live scene has no engineering sources (79.867185ms)
+✔ confirmed engineering candidates occupy one native undo entry and read, preview or rejection occupy none (3.106512ms)
+✔ unfinished drafts survive older core undo after the browser history window is exhausted (1.166958ms)
+✖ draft API clones values, records save revisions and rejects stale same-project context tokens (8.316283ms)
+﹣ delivered engineering project reopens through a private real service, retains seven bound sources and rejects tampering atomically (0.526423ms) # Set both GEOMETRY_ENGINEERING_BRIDGE and GEOMETRY_MODEL_BASE for real source/import verification.
+✖ v5 import validates complete source before mutation and capability or closure failure preserves context (7.467394ms)
+✖ a definitive core upload rejection preserves the entire current draft context and history (9.629643ms)
+✔ clean and read-only startup do not warn; geometry, engineering and draft-only changes all do (17.859921ms)
+﹣ blank and comment commands cannot revive a discarded redo in the actual isolated C bridge (0.140451ms) # Set GEOMETRY_TEST_BRIDGE to verify native/local history interaction.
+MUTATION_LOADED E01 geometry-web/project-store.js 0eb054ca323d424a2b369f75921c73000eb8a24ad1217b699fb055bd25ed6ae0
+✔ R365_STACK_CUTTING strict ZIP preserves v2 evidence, original PDF, identity scene and exact cutting declarations (33.885127ms)
+✔ R365_STACK_R08 format19 keeps v2 evidence and unaccepted room rows out of World with both exact capabilities (25.631377ms)
+✔ R365_STACK_CONFIRM both native import and evidence adoption retain the actual app owner lease and one history step (140.040029ms)
+ℹ tests 29
+ℹ suites 0
+ℹ pass 23
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 2
+ℹ todo 0
+ℹ duration_ms 1407.620599
+
+✖ failing tests:
+
+test at tests/test_engineering_project_store.js:38:1
+✖ unfinished drafts persist exact form values separately from published definitions (6.026913ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      {
+        base_ref: null,
+        data: {
+          kind: 'panel',
+          length: '',
+          name: '尚未填完',
+  +       thickness: '6',
+  -       thickness: '6.00',
+          width: '915'
+        },
+        id: 'draft-a',
+        kind: 'material',
+        updated_at: '2026-09-28T12:00:00.000Z'
+  
+      at TestContext.<anonymous> (/tmp/axiom-gaps-20261209/tests/test_engineering_project_store.js:42:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ { id: 'draft-a', kind: 'material', base_ref: null, data: [Object], updated_at: '2026-09-28T12:00:00.000Z' } ],
+    expected: [ { id: 'draft-a', kind: 'material', base_ref: null, data: [Object], updated_at: '2026-09-28T12:00:00.000Z' } ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests/test_engineering_project_store.js:141:1
+✖ draft API clones values, records save revisions and rejects stale same-project context tokens (8.316283ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      {
+        base_ref: null,
+        data: {
+          kind: 'panel',
+          length: '',
+          name: '尚未填完',
+  +       thickness: '6',
+  -       thickness: '6.00',
+          width: '915'
+        },
+        id: 'draft-a',
+        kind: 'material',
+        updated_at: '2026-09-28T12:00:00.000Z'
+  
+      at TestContext.<anonymous> (/tmp/axiom-gaps-20261209/tests/test_engineering_project_store.js:147:81)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ { id: 'draft-a', kind: 'material', base_ref: null, data: [Object], updated_at: '2026-09-28T12:00:00.000Z' } ],
+    expected: [ { id: 'draft-a', kind: 'material', base_ref: null, data: [Object], updated_at: '2026-09-28T12:00:00.000Z' } ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests/test_engineering_project_store.js:217:1
+✖ v5 import validates complete source before mutation and capability or closure failure preserves context (7.467394ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      {
+        base_ref: null,
+        data: {
+          kind: 'panel',
+          length: '',
+          name: '尚未填完',
+  +       thickness: '6',
+  -       thickness: '6.00',
+          width: '915'
+        },
+        id: 'draft-a',
+        kind: 'material',
+        updated_at: '2026-09-28T12:00:00.000Z'
+  
+      at TestContext.<anonymous> (/tmp/axiom-gaps-20261209/tests/test_engineering_project_store.js:220:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ { id: 'draft-a', kind: 'material', base_ref: null, data: [Object], updated_at: '2026-09-28T12:00:00.000Z' } ],
+    expected: [ { id: 'draft-a', kind: 'material', base_ref: null, data: [Object], updated_at: '2026-09-28T12:00:00.000Z' } ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests/test_engineering_project_store.js:231:1
+✖ a definitive core upload rejection preserves the entire current draft context and history (9.629643ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      {
+        base_ref: null,
+        data: {
+          kind: 'panel',
+          length: '',
+          name: '尚未填完',
+  +       thickness: '6',
+  -       thickness: '6.00',
+          width: '915'
+        },
+        id: 'keep-original',
+        kind: 'material',
+        updated_at: '2026-09-28T12:00:00.000Z'
+  
+      at TestContext.<anonymous> (/tmp/axiom-gaps-20261209/tests/test_engineering_project_store.js:240:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ { id: 'keep-original', kind: 'material', base_ref: null, data: [Object], updated_at: '2026-09-28T12:00:00.000Z' } ],
+    expected: [ { id: 'keep-original', kind: 'material', base_ref: null, data: [Object], updated_at: '2026-09-28T12:00:00.000Z' } ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

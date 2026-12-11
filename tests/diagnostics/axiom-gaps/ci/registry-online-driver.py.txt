@@ -1,0 +1,54 @@
+"""Transport official GitHub connector responses into the unchanged importer.
+
+The controller answers every request online using the authorized GitHub app.
+This script changes no validation, metadata, reports, counts, or receipts.
+"""
+import hashlib
+import json
+from pathlib import Path
+import sys
+import time
+
+ROOT = Path('/tmp/axiom-gaps-20261209')
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(ROOT / 'tests'))
+import native_registry
+
+manifest = json.loads((HERE / 'import-manifest.json').read_text())
+transport = HERE / 'transport'
+transport.mkdir(exist_ok=True)
+counter = 0
+originals = []
+
+def fetch(endpoint):
+    global counter
+    counter += 1
+    answer = transport / ('response-%03d.bin' % counter)
+    request = {'sequence': counter, 'endpoint': endpoint, 'response_path': str(answer)}
+    temporary = transport / 'request.tmp'
+    temporary.write_text(json.dumps(request))
+    temporary.replace(transport / 'request.json')
+    deadline = time.monotonic() + 180
+    while not answer.exists():
+        if time.monotonic() > deadline:
+            raise TimeoutError('Official GitHub connector did not answer ' + endpoint)
+        time.sleep(0.1)
+    raw = answer.read_bytes()
+    originals.append({**request, 'sha256': hashlib.sha256(raw).hexdigest(), 'bytes': len(raw)})
+    (transport / 'originals.json').write_text(json.dumps(originals, indent=2) + '\n')
+    return raw
+
+import registry_migrate
+original_module = registry_migrate.module
+def connected_module(name):
+    loaded = original_module(name)
+    if name == 'native_registry':
+        loaded._github_bytes = fetch
+    return loaded
+registry_migrate.module = connected_module
+try:
+    result = registry_migrate.check(ROOT, registry_migrate.trusted_base(ROOT, '16f64b652bf9100c8db1d563dbba5b1c7f42a459'))
+    (HERE / 'registry-check.json').write_bytes(registry_migrate.canonical(result))
+    print(registry_migrate.canonical(result).decode(), end='', flush=True)
+finally:
+    (transport / 'finished.json').write_text(json.dumps({'requests': counter}))

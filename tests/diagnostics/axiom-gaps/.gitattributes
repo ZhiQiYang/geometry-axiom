@@ -1,0 +1,7 @@
+# Raw outputs, source snapshots and receipts are byte-addressed evidence.
+# Keep their exact bytes on every platform, including core.autocrlf checkouts.
+* -text
+# Preserve raw process whitespace; it is part of the hashed stdout/stderr.
+*.log -whitespace
+*.stdout -whitespace
+*.stderr -whitespace

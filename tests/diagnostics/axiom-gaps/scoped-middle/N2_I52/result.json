@@ -1,0 +1,201 @@
+{
+  "id": "N2_I52",
+  "clause": "I52",
+  "also_clauses": [],
+  "binary": "bridge",
+  "file": "geometry-templates/woodworking/native/finish.c",
+  "old": "return wood_fs_error(w,\"I52: panel-fill thickness must be explicitly set positive integer mm in D1; no rounding\");",
+  "new": "value=1;",
+  "patches": [
+    [
+      "geometry-templates/woodworking/native/finish.c",
+      "return wood_fs_error(w,\"I52: panel-fill thickness must be explicitly set positive integer mm in D1; no rounding\");",
+      "value=1;"
+    ]
+  ],
+  "tests": [
+    "tests.test_panel_fill_layout.PanelFillLayout.test_PF13_thickness_required_even_without_obstacles"
+  ],
+  "reason": "Replace missing or nonintegral material thickness with an invented 1 mm geometry value instead of rejecting the fill.",
+  "source_patches": [
+    {
+      "file": "geometry-templates/woodworking/native/finish.c",
+      "old": "return wood_fs_error(w,\"I52: panel-fill thickness must be explicitly set positive integer mm in D1; no rounding\");",
+      "new": "value=1;",
+      "line": 291,
+      "source_sha256": "a7b59b32550ae57f034bb97383bee5d5f0df55e6b7c7f4b57f152e169f06f76c",
+      "mutant_sha256": "57666966f7a2a8a37a787ae255113a0171c75b62b878002b6861479e421410ca"
+    }
+  ],
+  "test_sha256": {
+    "tests/test_panel_fill_layout.py": "f3898c73db7ead9c80528e8cf80001d2cd8e2b556de4d582a6f0fe70b74cb0c6"
+  },
+  "axiom_lf_lines": {
+    "I52": 1784
+  },
+  "status": "prepared_not_executed",
+  "scope": "explicit existing tests only",
+  "head": "16f64b652bf9100c8db1d563dbba5b1c7f42a459",
+  "optimization": "-O0",
+  "source_closure_sha256": "d38271edf0e70c1994b4f9109342ac5f010aa7ba8ff5506670bb331bdbef6f60",
+  "baseline_build": {
+    "command": [
+      "cc",
+      "-std=c11",
+      "-O0",
+      "-pipe",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-pgbkychh/geometry-web/web_bridge.c",
+      "-lm",
+      "-o",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-pgbkychh/baseline-bridge"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 0,
+    "seconds": 4.4796727160000955,
+    "error": null,
+    "stdout": "baseline-build.stdout",
+    "stderr": "baseline-build.stderr",
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "baseline_binary_sha256": "357e501f81bd68fff91e5d3fdf793f4393e9540e1e7aaf5701d5329c3fea2b5f",
+  "baseline": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+      "bridge",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-pgbkychh/baseline-bridge",
+      "357e501f81bd68fff91e5d3fdf793f4393e9540e1e7aaf5701d5329c3fea2b5f",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped-middle/N2_I52/selection.json"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 0,
+    "seconds": 0.9396852140007468,
+    "error": null,
+    "stdout": "baseline.stdout",
+    "stderr": "baseline.stderr",
+    "stdout_sha256": "219f67b3c0fcafc2d74729654e3e59b2cfac0d1f6f2cb55f3b61f04d2c893a8b",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "result": {
+      "schema": "geometry-bridge-mutation-tests/1",
+      "requested": [
+        "tests.test_panel_fill_layout.PanelFillLayout.test_PF13_thickness_required_even_without_obstacles"
+      ],
+      "started": [
+        "tests.test_panel_fill_layout.PanelFillLayout.test_PF13_thickness_required_even_without_obstacles"
+      ],
+      "total": 1,
+      "failures": [],
+      "errors": [],
+      "skipped": [],
+      "expected_failures": 0,
+      "unexpected_successes": 0
+    },
+    "verdict": "survived",
+    "failed": []
+  },
+  "mutant_build": {
+    "command": [
+      "cc",
+      "-std=c11",
+      "-O0",
+      "-pipe",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-pgbkychh/geometry-web/web_bridge.c",
+      "-lm",
+      "-o",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-pgbkychh/mutant-bridge"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 0,
+    "seconds": 4.393823379999958,
+    "error": null,
+    "stdout": "mutant-build.stdout",
+    "stderr": "mutant-build.stderr",
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "mutant_binary_sha256": "54f8de3b65284bec23095ddb16fe6327abf20a5bdb647aca30e7b5430021b679",
+  "mutant": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+      "bridge",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-pgbkychh/mutant-bridge",
+      "54f8de3b65284bec23095ddb16fe6327abf20a5bdb647aca30e7b5430021b679",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped-middle/N2_I52/selection.json"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 1,
+    "seconds": 5.485777604000759,
+    "error": null,
+    "stdout": "mutant.stdout",
+    "stderr": "mutant.stderr",
+    "stdout_sha256": "431b86dd039b7bf7cfb2ef3b27f63958f01da354e5281b94c9d0f58ba4d17e9f",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "result": {
+      "schema": "geometry-bridge-mutation-tests/1",
+      "requested": [
+        "tests.test_panel_fill_layout.PanelFillLayout.test_PF13_thickness_required_even_without_obstacles"
+      ],
+      "started": [
+        "tests.test_panel_fill_layout.PanelFillLayout.test_PF13_thickness_required_even_without_obstacles"
+      ],
+      "total": 1,
+      "failures": [
+        {
+          "test": "tests.test_panel_fill_layout.PanelFillLayout.test_PF13_thickness_required_even_without_obstacles",
+          "detail": "Traceback (most recent call last):\n  File \"/tmp/axiom-gaps-20261209/tests/test_panel_fill_layout.py\", line 204, in test_PF13_thickness_required_even_without_obstacles\n    self.reject([fill()],\"I52\")\n  File \"/tmp/axiom-gaps-20261209/tests/test_panel_fill_finish_surface.py\", line 105, in reject\n    self.assertIn(reason, json.dumps(preview[\"violations\"], ensure_ascii=False))\nAssertionError: 'I52' not found in '[{\"status\": \"INVALID\", \"code\": \"PANEL_FILL_INVALID\", \"clause\": \"場景重驗失敗\", \"message\": \"場景重驗失敗\"}, {\"status\": \"INVALID\", \"code\": \"PANEL_FILL_DEPENDENCY\", \"timber\": 0, \"clause\": \"I8\", \"message\": \"candidate rejected\"}]'\n",
+          "kind": "assertion"
+        }
+      ],
+      "errors": [],
+      "skipped": [],
+      "expected_failures": 0,
+      "unexpected_successes": 0
+    },
+    "verdict": "killed",
+    "failed": [
+      "tests.test_panel_fill_layout.PanelFillLayout.test_PF13_thickness_required_even_without_obstacles"
+    ]
+  },
+  "restored": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+      "bridge",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-pgbkychh/baseline-bridge",
+      "357e501f81bd68fff91e5d3fdf793f4393e9540e1e7aaf5701d5329c3fea2b5f",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped-middle/N2_I52/selection.json"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 0,
+    "seconds": 0.8672202460002154,
+    "error": null,
+    "stdout": "restored.stdout",
+    "stderr": "restored.stderr",
+    "stdout_sha256": "14adbca63c5a0ebfa8690e8c707a0a43943bf6739321cd704bcaaf54eba23c63",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "result": {
+      "schema": "geometry-bridge-mutation-tests/1",
+      "requested": [
+        "tests.test_panel_fill_layout.PanelFillLayout.test_PF13_thickness_required_even_without_obstacles"
+      ],
+      "started": [
+        "tests.test_panel_fill_layout.PanelFillLayout.test_PF13_thickness_required_even_without_obstacles"
+      ],
+      "total": 1,
+      "failures": [],
+      "errors": [],
+      "skipped": [],
+      "expected_failures": 0,
+      "unexpected_successes": 0
+    },
+    "verdict": "survived",
+    "failed": []
+  },
+  "restored_source_closure_sha256": "d38271edf0e70c1994b4f9109342ac5f010aa7ba8ff5506670bb331bdbef6f60",
+  "verdict": "killed"
+}

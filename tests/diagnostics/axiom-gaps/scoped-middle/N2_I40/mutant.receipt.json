@@ -1,0 +1,44 @@
+{
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "-B",
+    "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+    "bridge",
+    "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-pgbkychh/mutant-bridge",
+    "e2f7921790f76dff468219b660392c3e26f5334a10442173a694160995b9e92e",
+    "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped-middle/N2_I40/selection.json"
+  ],
+  "cwd": "/tmp/axiom-gaps-20261209",
+  "exit_code": 1,
+  "seconds": 5.272525569999743,
+  "error": null,
+  "stdout": "mutant.stdout",
+  "stderr": "mutant.stderr",
+  "stdout_sha256": "9fef1d36ebf5fc2333d40937e3fd83589aa078217d1a62a8d3a72b6e66f6edcf",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "result": {
+    "schema": "geometry-bridge-mutation-tests/1",
+    "requested": [
+      "tests.test_assembly_rules.AssemblyRules.test_duplicate_scope_and_endpoint_rejected"
+    ],
+    "started": [
+      "tests.test_assembly_rules.AssemblyRules.test_duplicate_scope_and_endpoint_rejected"
+    ],
+    "total": 1,
+    "failures": [
+      {
+        "test": "tests.test_assembly_rules.AssemblyRules.test_duplicate_scope_and_endpoint_rejected",
+        "detail": "Traceback (most recent call last):\n  File \"/tmp/axiom-gaps-20261209/tests/test_assembly_rules.py\", line 235, in test_duplicate_scope_and_endpoint_rejected\n    self.reject([{\"op\": \"publish-rule\", \"value\": value}], \"joints 1 and 2\", tag)\n  File \"/tmp/axiom-gaps-20261209/tests/test_assembly_rules.py\", line 99, in reject\n    self.assertFalse(result[\"preview\"][\"valid\"], result if tag is None else killer(tag, result))\nAssertionError: True is not false : KILLER[conflict:scope] {'ok': True, 'preview': {'token': 1, 'valid': True, 'revision': 11, 'before': {'capabilities': ['assembly-rule-authoring/1', 'assembly-timber-generation/1', 'assembly-bay-repeat/1'], 'limits': {'instances': 16, 'ownedTimbers': 512, 'worldTimbers': 512, 'instanceRecordBytes': 65535, 'bayPrimaries': 12, 'baySecondaryLines': 24, 'bayOmit': 24}, 'rules': [], 'bindings': [], 'instances': []}, 'after': {'capabilities': ['assembly-rule-authoring/1', 'assembly-timber-generation/1', 'assembly-bay-repeat/1'], 'limits': {'instances': 16, 'ownedTimbers': 512, 'worldTimbers': 512, 'instanceRecordBytes': 65535, 'bayPrimaries': 12, 'baySecondaryLines': 24, 'bayOmit': 24}, 'rules': [{'value': {'id': 1, 'joints': [{'dir': 'u', 'end': 'start', 'id': 1, 'kind': 'end-to-side', 'scope': 'left', 'side': '+u', 'targetMember': 1, 'terminatedMember': 3}, {'dir': 'u', 'end': 'finish', 'id': 2, 'kind': 'end-to-side', 'scope': 'left', 'side': '-u', 'targetMember': 2, 'terminatedMember': 3}], 'members': [{'id': 1, 'slotId': 1}, {'id': 2, 'slotId': 1}, {'id': 3, 'slotId': 2}], 'name': '主副支交接', 'slots': [{'id': 1, 'name': '主支'}, {'id': 2, 'name': '副支'}], 'version': 1}, 'fingerprint': '6bcb7a0c61273454455ca6ee061e4e03d5cfec8b0dc2f9ac5c55a62b6040d408'}], 'bindings': [], 'instances': []}, 'redeclaredReferences': [], 'cardCaptures': [], 'impact': {'schema': 'candidate-geometry/1', 'timbers': [], 'guides': []}, 'bayCells': [], 'violations': []}}\n",
+        "kind": "assertion"
+      }
+    ],
+    "errors": [],
+    "skipped": [],
+    "expected_failures": 0,
+    "unexpected_successes": 0
+  },
+  "verdict": "killed",
+  "failed": [
+    "tests.test_assembly_rules.AssemblyRules.test_duplicate_scope_and_endpoint_rejected"
+  ]
+}

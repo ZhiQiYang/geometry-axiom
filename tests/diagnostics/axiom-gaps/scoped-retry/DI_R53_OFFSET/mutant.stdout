@@ -1,0 +1,26 @@
+test_two_versions_share_one_new_rule_id (tests.test_definition_import.DefinitionImport.test_two_versions_share_one_new_rule_id) ... FAIL
+
+======================================================================
+FAIL: test_two_versions_share_one_new_rule_id (tests.test_definition_import.DefinitionImport.test_two_versions_share_one_new_rule_id)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/axiom-gaps-20261209/tests/test_definition_import.py", line 248, in test_two_versions_share_one_new_rule_id
+    self.assertEqual([(2, 1), (2, 2)], [(row["to"]["id"], row["to"]["version"]) for row in rows])
+AssertionError: Lists differ: [(2, 1), (2, 2)] != [(2, 2), (2, 3)]
+
+First differing element 0:
+(2, 1)
+(2, 2)
+
+- [(2, 1), (2, 2)]
+?      ^       ^
+
++ [(2, 2), (2, 3)]
+?      ^       ^
+
+
+----------------------------------------------------------------------
+Ran 1 test in 5.372s
+
+FAILED (failures=1)
+GEOMETRY_BRIDGE_MUTATION_RESULT {"schema": "geometry-bridge-mutation-tests/1", "requested": ["tests.test_definition_import.DefinitionImport.test_two_versions_share_one_new_rule_id"], "started": ["tests.test_definition_import.DefinitionImport.test_two_versions_share_one_new_rule_id"], "total": 1, "failures": [{"test": "tests.test_definition_import.DefinitionImport.test_two_versions_share_one_new_rule_id", "detail": "Traceback (most recent call last):\n  File \"/tmp/axiom-gaps-20261209/tests/test_definition_import.py\", line 248, in test_two_versions_share_one_new_rule_id\n    self.assertEqual([(2, 1), (2, 2)], [(row[\"to\"][\"id\"], row[\"to\"][\"version\"]) for row in rows])\nAssertionError: Lists differ: [(2, 1), (2, 2)] != [(2, 2), (2, 3)]\n\nFirst differing element 0:\n(2, 1)\n(2, 2)\n\n- [(2, 1), (2, 2)]\n?      ^       ^\n\n+ [(2, 2), (2, 3)]\n?      ^       ^\n\n", "kind": "assertion"}], "errors": [], "skipped": [], "expected_failures": 0, "unexpected_successes": 0}

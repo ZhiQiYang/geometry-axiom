@@ -1,0 +1,73 @@
+{
+  "id": "P-INWARD",
+  "clauses": [
+    "I28"
+  ],
+  "source": "geometry-core/geometry_kernel/geometry.py",
+  "old": "if analysis[\"signed_volume\"] <= 0:",
+  "new": "if False:",
+  "tests": [
+    "tests/test_geometry_kernel_geometry.py"
+  ],
+  "scope": "D22有向殼向內時拒絕，不自動翻面",
+  "runtime": "python",
+  "methods": [
+    "KernelGeometryTests.test_inward_and_duplicate_shell_faces_are_rejected"
+  ],
+  "source_sha256": "7a0fcb0dea449ff1d767b9a47a358ba75f83f572ec3c3200b21768625f422daa",
+  "source_line": 379,
+  "baseline": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/tmp/axiom-existing-bmz5r8n8/audit-helper/python_judge.py",
+      "tests/test_geometry_kernel_geometry.py",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/P-INWARD/baseline.receipt.json",
+      "KernelGeometryTests.test_inward_and_duplicate_shell_faces_are_rejected"
+    ],
+    "exit": 0,
+    "status": "green",
+    "failures": [],
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "1dfb6e9061315fd267355057505722254c46961368a63b6cd62c9b2fd011b5cc"
+  },
+  "mutant_sha256": "4b405995334775df7b2a9f6fea08669799fc7d8a9814d1e4933ebb75c27ef8ca",
+  "mutant": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/tmp/axiom-existing-bmz5r8n8/audit-helper/python_judge.py",
+      "tests/test_geometry_kernel_geometry.py",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/P-INWARD/mutant.receipt.json",
+      "KernelGeometryTests.test_inward_and_duplicate_shell_faces_are_rejected"
+    ],
+    "exit": 1,
+    "status": "red",
+    "failures": [
+      {
+        "name": "test_geometry_kernel_geometry.KernelGeometryTests.test_inward_and_duplicate_shell_faces_are_rejected",
+        "type": "failure",
+        "exception": "AssertionError",
+        "message": "EvaluationError not raised"
+      }
+    ],
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "a6545a718ac891524c32298822d8c23cb8adba3c254ed91fa72d6d7a86b31145"
+  },
+  "restored": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/tmp/axiom-existing-bmz5r8n8/audit-helper/python_judge.py",
+      "tests/test_geometry_kernel_geometry.py",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/P-INWARD/restored.receipt.json",
+      "KernelGeometryTests.test_inward_and_duplicate_shell_faces_are_rejected"
+    ],
+    "exit": 0,
+    "status": "green",
+    "failures": [],
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "1dfb6e9061315fd267355057505722254c46961368a63b6cd62c9b2fd011b5cc"
+  },
+  "verdict": "killed"
+}

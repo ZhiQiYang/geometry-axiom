@@ -1,0 +1,8 @@
+test_PF03_coverage_matches_independent_integer_cell_oracle (tests.test_panel_fill_layout.PanelFillLayout.test_PF03_coverage_matches_independent_integer_cell_oracle) ... ok
+test_C0_oracle_F3_F4_all_eight_layouts_have_every_native_member (tests.test_panel_fill_grid_source.PanelFillGridSource.test_C0_oracle_F3_F4_all_eight_layouts_have_every_native_member) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 46.988s
+
+OK
+GEOMETRY_BRIDGE_MUTATION_RESULT {"schema": "geometry-bridge-mutation-tests/1", "requested": ["tests.test_panel_fill_layout.PanelFillLayout.test_PF03_coverage_matches_independent_integer_cell_oracle", "tests.test_panel_fill_grid_source.PanelFillGridSource.test_C0_oracle_F3_F4_all_eight_layouts_have_every_native_member"], "started": ["tests.test_panel_fill_layout.PanelFillLayout.test_PF03_coverage_matches_independent_integer_cell_oracle", "tests.test_panel_fill_grid_source.PanelFillGridSource.test_C0_oracle_F3_F4_all_eight_layouts_have_every_native_member"], "total": 2, "failures": [], "errors": [], "skipped": [], "expected_failures": 0, "unexpected_successes": 0}

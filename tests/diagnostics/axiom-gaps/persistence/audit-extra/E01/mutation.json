@@ -1,0 +1,87 @@
+{
+  "id": "E01",
+  "clause": "D56",
+  "file": "geometry-web/project-store.js",
+  "old": "if (new TextEncoder().encode(JSON.stringify(record)).length > 256 * 1024) fail(\"單份工程規格草稿超過 256 KB。\");",
+  "new": "if (new TextEncoder().encode(JSON.stringify(record)).length > 256 * 1024) fail(\"單份工程規格草稿超過 256 KB。\"); for (const key of Object.keys(record.data)) { const v=record.data[key]; if(typeof v === \"string\" && v.trim() && Number.isFinite(Number(v))) record.data[key]=String(Number(v)); }",
+  "reason": "工程原始文字被數字正規化（例如 6.00 變成 6），違反原樣保存。",
+  "tests": [
+    "tests/test_engineering_project_store.js",
+    "tests/test_assembly_main_integration.js",
+    "tests/test_evidence_stack_merge.js"
+  ],
+  "expected_witness": "unfinished drafts persist exact form values separately from published definitions",
+  "source_sha256": "c0981913d15b8586848f039031e215afda615f1169db44e84896d0ff37b15840",
+  "mutant_sha256": "0eb054ca323d424a2b369f75921c73000eb8a24ad1217b699fb055bd25ed6ae0",
+  "line": 352,
+  "axiom_lf_line": 1084,
+  "axiom_normalized_sha256": "480708e9b2547b31bd29164bc0310cb69007d9112d6b3bc4376d5c9a7b1bcecd",
+  "baseline_commit": "16f64b652bf9100c8db1d563dbba5b1c7f42a459",
+  "existing_suite_sha256": {
+    "tests/test_engineering_project_store.js": "b907b6c095672f80799a66157fd7f982d67fbf8500b54d531af153a938cc2419",
+    "tests/test_assembly_main_integration.js": "67f8bbdcefeea626ebf4d6bc2e459fc94e6fa2d7ece9f75e2fc38f3610e67998",
+    "tests/test_evidence_stack_merge.js": "bb3ebd110237f768cb34237eec7f7e10743d0e52a5b5e2c016547d0fe99984f1"
+  },
+  "scope_note": "Only recorded existing Node suites are covered. Engineering suite has two explicit real-native environment skips; those are not counted as verified. Session tests use controlled transport; native generator completeness is not claimed.",
+  "existing_baseline": {
+    "command": [
+      "node",
+      "--test",
+      "tests/test_engineering_project_store.js",
+      "tests/test_assembly_main_integration.js",
+      "tests/test_evidence_stack_merge.js"
+    ],
+    "returncode": 0,
+    "stdout": "existing-baseline.stdout",
+    "stderr": "existing-baseline.stderr",
+    "directory": "E01",
+    "counts": {
+      "tests": 29,
+      "pass": 27,
+      "fail": 0,
+      "skipped": 2
+    }
+  },
+  "existing_mutant": {
+    "command": [
+      "node",
+      "--require",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/persistence/load_mutant.cjs",
+      "--test",
+      "tests/test_engineering_project_store.js",
+      "tests/test_assembly_main_integration.js",
+      "tests/test_evidence_stack_merge.js"
+    ],
+    "returncode": 1,
+    "stdout": "existing-mutant.stdout",
+    "stderr": "existing-mutant.stderr",
+    "counts": {
+      "tests": 29,
+      "pass": 23,
+      "fail": 4,
+      "skipped": 2
+    }
+  },
+  "existing_restored": {
+    "command": [
+      "node",
+      "--test",
+      "tests/test_engineering_project_store.js",
+      "tests/test_assembly_main_integration.js",
+      "tests/test_evidence_stack_merge.js"
+    ],
+    "returncode": 0,
+    "stdout": "existing-restored.stdout",
+    "stderr": "existing-restored.stderr",
+    "counts": {
+      "tests": 29,
+      "pass": 27,
+      "fail": 0,
+      "skipped": 2
+    }
+  },
+  "mutation_executed": true,
+  "assertion_red": true,
+  "product_source_unchanged": true,
+  "status": "killed_existing"
+}

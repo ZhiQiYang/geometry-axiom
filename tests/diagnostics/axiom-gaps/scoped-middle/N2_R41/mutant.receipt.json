@@ -1,0 +1,44 @@
+{
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "-B",
+    "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+    "bridge",
+    "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-pgbkychh/mutant-bridge",
+    "7fd0d08df7633ae5ae7b33c333eb6356aaecf2f1ae9f8488a953d30b5e0efd9b",
+    "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped-middle/N2_R41/selection.json"
+  ],
+  "cwd": "/tmp/axiom-gaps-20261209",
+  "exit_code": 1,
+  "seconds": 5.247343024000656,
+  "error": null,
+  "stdout": "mutant.stdout",
+  "stderr": "mutant.stderr",
+  "stdout_sha256": "7b0decabb9a6a17605df2b49340a88f28ff5bb25fd15f3d5da30278602a94853",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "result": {
+    "schema": "geometry-bridge-mutation-tests/1",
+    "requested": [
+      "tests.test_panel_fill_finish_surface.FinishSurfaceNative.test_world_position_follows_frame_and_structure_side"
+    ],
+    "started": [
+      "tests.test_panel_fill_finish_surface.FinishSurfaceNative.test_world_position_follows_frame_and_structure_side"
+    ],
+    "total": 1,
+    "failures": [
+      {
+        "test": "tests.test_panel_fill_finish_surface.FinishSurfaceNative.test_world_position_follows_frame_and_structure_side",
+        "detail": "Traceback (most recent call last):\n  File \"/tmp/axiom-gaps-20261209/tests/test_panel_fill_finish_surface.py\", line 144, in test_world_position_follows_frame_and_structure_side\n    self.assertEqual((\"interior\", [3000, 700, 3300, 1000], [-2400, 600]), rel[\"c1\"])\nAssertionError: Tuples differ: ('interior', [3000, 700, 3300, 1000], [-2400, 600]) != ('interior', [3000, 700, 3300, 1000], [-600, 2400])\n\nFirst differing element 2:\n[-2400, 600]\n[-600, 2400]\n\n- ('interior', [3000, 700, 3300, 1000], [-2400, 600])\n?                                             -----\n\n+ ('interior', [3000, 700, 3300, 1000], [-600, 2400])\n?                                         +++++\n\n",
+        "kind": "assertion"
+      }
+    ],
+    "errors": [],
+    "skipped": [],
+    "expected_failures": 0,
+    "unexpected_successes": 0
+  },
+  "verdict": "killed",
+  "failed": [
+    "tests.test_panel_fill_finish_surface.FinishSurfaceNative.test_world_position_follows_frame_and_structure_side"
+  ]
+}

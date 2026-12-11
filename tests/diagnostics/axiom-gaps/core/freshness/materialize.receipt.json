@@ -1,0 +1,22 @@
+{
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "-B",
+    ".github/scripts/evidence_records.py",
+    "materialize",
+    "--root",
+    "/tmp/axiom-gaps-20261209",
+    "--store",
+    "/tmp/axiom-freshness-cas-m5h5rr6p/store",
+    "--destination",
+    "/tmp/axiom-freshness-cas-m5h5rr6p/materialized.json"
+  ],
+  "cwd": "/tmp/axiom-gaps-20261209",
+  "exit_code": -9,
+  "seconds": 38.60844418099987,
+  "error": null,
+  "stdout": "tests/diagnostics/axiom-gaps/core/freshness/materialize.stdout",
+  "stderr": "tests/diagnostics/axiom-gaps/core/freshness/materialize.stderr",
+  "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

@@ -1,0 +1,87 @@
+{
+  "id": "H-RC-FRESH",
+  "clauses": [
+    "I65"
+  ],
+  "source": "geometry-web/room-candidate-draft.js",
+  "old": "if (!report.fresh) fail(\"過期草稿不可選取、預覽或接受。\");",
+  "new": "if (false) fail(\"過期草稿不可選取、預覽或接受。\");",
+  "tests": [
+    "tests/test_room_candidate_draft.js"
+  ],
+  "scope": "過期房間候選禁止選取預覽接受",
+  "runtime": "node",
+  "source_sha256": "41f00d73d22d5ef58ac62d447428fdf0c3d887de18ebe81b1368584a1b2de535",
+  "source_line": 168,
+  "baseline": {
+    "command": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "--test-reporter=/tmp/axiom-existing-qa9lsiie/audit-helper/node_reporter.mjs",
+      "--test-reporter-destination=stdout",
+      "--test-reporter-destination=/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/H-RC-FRESH/baseline.receipt.jsonl",
+      "tests/test_room_candidate_draft.js"
+    ],
+    "exit": 0,
+    "status": "green",
+    "failures": [],
+    "stdout_sha256": "f4a0f3b5866dd200926102d65520d4043b89be499697147deae9001cf95dd6e6",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "mutant_sha256": "5bd7bc8d2d2e913d071ae7161bc25cec923498e079959889addec0bbfea6021a",
+  "mutant": {
+    "command": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "--test-reporter=/tmp/axiom-existing-qa9lsiie/audit-helper/node_reporter.mjs",
+      "--test-reporter-destination=stdout",
+      "--test-reporter-destination=/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/H-RC-FRESH/mutant.receipt.jsonl",
+      "tests/test_room_candidate_draft.js"
+    ],
+    "exit": 1,
+    "status": "red",
+    "failures": [
+      {
+        "type": "test:fail",
+        "name": "撤掉實作：過期列不得接受",
+        "file": "/tmp/axiom-existing-qa9lsiie/tests/test_room_candidate_draft.js",
+        "line": 63,
+        "error": {
+          "name": "Error",
+          "code": "ERR_TEST_FAILURE",
+          "message": "Missing expected exception.",
+          "stack": "Error [ERR_TEST_FAILURE]: Missing expected exception.",
+          "cause": {
+            "name": "AssertionError",
+            "code": "ERR_ASSERTION",
+            "message": "Missing expected exception.",
+            "operator": "throws",
+            "stack": "AssertionError [ERR_ASSERTION]: Missing expected exception.\n    at TestContext.<anonymous> (/tmp/axiom-existing-qa9lsiie/tests/test_room_candidate_draft.js:66:10)\n    at Test.runInAsyncScope (node:async_hooks:227:14)\n    at Test.run (node:internal/test_runner/test:1402:25)\n    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n    at Test.postRun (node:internal/test_runner/test:1542:19)\n    at Test.run (node:internal/test_runner/test:1467:12)\n    at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)",
+            "cause": null
+          }
+        }
+      }
+    ],
+    "stdout_sha256": "1ef5d955e2afcdd0e9d44eaaf7d4395bc89baacf38153f6a088876de106faf54",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "restored": {
+    "command": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "--test-reporter=/tmp/axiom-existing-qa9lsiie/audit-helper/node_reporter.mjs",
+      "--test-reporter-destination=stdout",
+      "--test-reporter-destination=/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/H-RC-FRESH/restored.receipt.jsonl",
+      "tests/test_room_candidate_draft.js"
+    ],
+    "exit": 0,
+    "status": "green",
+    "failures": [],
+    "stdout_sha256": "57ad4bc5c417d745bbe9a70d379c5f23dd98129c8313b230b7b43634ec864853",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "verdict": "killed"
+}

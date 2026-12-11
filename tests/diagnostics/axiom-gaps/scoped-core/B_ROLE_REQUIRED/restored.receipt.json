@@ -1,0 +1,41 @@
+{
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "-B",
+    "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+    "core",
+    "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-81yxapdj/baseline-core",
+    "a704536931235ec8693f2d67166187268a09d3f9661fe11108286e5aaf6ea208",
+    "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped-core/B_ROLE_REQUIRED/selection.json"
+  ],
+  "cwd": "/tmp/axiom-gaps-20261209",
+  "exit_code": 0,
+  "seconds": 0.0821013499999026,
+  "error": null,
+  "stdout": "restored.stdout",
+  "stderr": "restored.stderr",
+  "stdout_sha256": "cba492140056850b64805d4840160da8b21f37a32a2d6f454619eb8fb3ae6c29",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "result": {
+    "schema": "geometry-native-tests/1",
+    "total": 1,
+    "counts": {
+      "pass": 1,
+      "fail": 0,
+      "infrastructure": 0
+    },
+    "oracle_counts": {
+      "rejection-diagnostic": 1
+    },
+    "cases": [
+      {
+        "scene": "_ax_i18_priority_misuse.scene",
+        "status": "pass",
+        "detail": "ok",
+        "oracle": "rejection-diagnostic"
+      }
+    ]
+  },
+  "verdict": "survived",
+  "failed": []
+}

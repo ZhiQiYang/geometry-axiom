@@ -1,0 +1,20 @@
+{
+  "run": 1,
+  "failures": 2,
+  "errors": 0,
+  "skips": 0,
+  "events": [
+    {
+      "name": "test_modeling_runtime.ModelingAcceptance.test_import_rejects_version_axes_and_hash_tampering (field='units')",
+      "type": "failure",
+      "exception": "AssertionError",
+      "message": "ModelError not raised"
+    },
+    {
+      "name": "test_modeling_runtime.ModelingAcceptance.test_import_rejects_version_axes_and_hash_tampering (field='coordinate_system')",
+      "type": "failure",
+      "exception": "AssertionError",
+      "message": "ModelError not raised"
+    }
+  ]
+}

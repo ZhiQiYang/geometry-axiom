@@ -1,0 +1,6 @@
+_mut_col_outside.scene             FAIL 應拒絕但接受 (L=[])
+_ax_i16_beam_outside.scene         FAIL 應拒絕但接受 (L=[])
+
+0/2 通過；斷言失敗 2；環境／執行失敗 0
+Oracle coverage: {"rejection-diagnostic": 2}
+GEOMETRY_TEST_RESULT {"schema": "geometry-native-tests/1", "total": 2, "counts": {"pass": 0, "fail": 2, "infrastructure": 0}, "oracle_counts": {"rejection-diagnostic": 2}, "cases": [{"scene": "_mut_col_outside.scene", "status": "fail", "detail": "FAIL 應拒絕但接受 (L=[])", "oracle": "rejection-diagnostic"}, {"scene": "_ax_i16_beam_outside.scene", "status": "fail", "detail": "FAIL 應拒絕但接受 (L=[])", "oracle": "rejection-diagnostic"}]}

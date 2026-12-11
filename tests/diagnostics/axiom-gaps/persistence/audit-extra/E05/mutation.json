@@ -1,0 +1,92 @@
+{
+  "id": "E05",
+  "clause": "I⟨FT1⟩",
+  "file": "geometry-web/framing-template-session.js",
+  "old": "p.supportComplete===true&&Array.isArray(p.support)",
+  "new": "true&&Array.isArray(p.support)",
+  "reason": "真 Session 的完整性守門略過 supportComplete，可能把部分候選當作可確認。",
+  "tests": [
+    "tests/test_framing_recipe_project_store.js",
+    "tests/test_framing_template_session.js",
+    "tests/test_framing_beam_session.js",
+    "tests/test_framing_template_browser_scope.js"
+  ],
+  "expected_witness": "FT_H20 missing definition chain, changed source or incomplete support cannot be confirmed",
+  "source_sha256": "c2939c716b8ebfe583422723a0164b353bcba19b2026f61aeb9585850a4a6933",
+  "mutant_sha256": "68daf1551ac01289c888396a4dd4dbcbc56014756d4ea3f92d2337f91fe8a746",
+  "line": 86,
+  "axiom_lf_line": 1031,
+  "axiom_normalized_sha256": "480708e9b2547b31bd29164bc0310cb69007d9112d6b3bc4376d5c9a7b1bcecd",
+  "baseline_commit": "16f64b652bf9100c8db1d563dbba5b1c7f42a459",
+  "existing_suite_sha256": {
+    "tests/test_framing_recipe_project_store.js": "4c755c58892d790fb3cabd9d2d9aea774afbb0d5e2bd544a3ea8cc7e4c900442",
+    "tests/test_framing_template_session.js": "49ed5d3cd84987001917a2d48522ec18d490606bbc6a0b8e8685705318308b6c",
+    "tests/test_framing_beam_session.js": "b13cb4e2ccb4394233de518c27f8f4dd422a9e6532f952187b234b43bee72280",
+    "tests/test_framing_template_browser_scope.js": "56784611e8fc686c9c74639764403645bc0a14c6e0bc8005416a274e499aea24"
+  },
+  "scope_note": "Only recorded existing Node suites are covered. Engineering suite has two explicit real-native environment skips; those are not counted as verified. Session tests use controlled transport; native generator completeness is not claimed.",
+  "existing_baseline": {
+    "command": [
+      "node",
+      "--test",
+      "tests/test_framing_recipe_project_store.js",
+      "tests/test_framing_template_session.js",
+      "tests/test_framing_beam_session.js",
+      "tests/test_framing_template_browser_scope.js"
+    ],
+    "returncode": 0,
+    "stdout": "existing-baseline.stdout",
+    "stderr": "existing-baseline.stderr",
+    "directory": "E04",
+    "counts": {
+      "tests": 50,
+      "pass": 50,
+      "fail": 0,
+      "skipped": 0
+    }
+  },
+  "existing_mutant": {
+    "command": [
+      "node",
+      "--require",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/persistence/load_mutant.cjs",
+      "--test",
+      "tests/test_framing_recipe_project_store.js",
+      "tests/test_framing_template_session.js",
+      "tests/test_framing_beam_session.js",
+      "tests/test_framing_template_browser_scope.js"
+    ],
+    "returncode": 1,
+    "stdout": "existing-mutant.stdout",
+    "stderr": "existing-mutant.stderr",
+    "counts": {
+      "tests": 50,
+      "pass": 49,
+      "fail": 1,
+      "skipped": 0
+    }
+  },
+  "existing_restored": {
+    "command": [
+      "node",
+      "--test",
+      "tests/test_framing_recipe_project_store.js",
+      "tests/test_framing_template_session.js",
+      "tests/test_framing_beam_session.js",
+      "tests/test_framing_template_browser_scope.js"
+    ],
+    "returncode": 0,
+    "stdout": "existing-restored.stdout",
+    "stderr": "existing-restored.stderr",
+    "counts": {
+      "tests": 50,
+      "pass": 50,
+      "fail": 0,
+      "skipped": 0
+    }
+  },
+  "mutation_executed": true,
+  "assertion_red": true,
+  "product_source_unchanged": true,
+  "status": "killed_existing"
+}

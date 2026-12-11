@@ -1,0 +1,171 @@
+[
+  {
+    "id": "FINAL_D58",
+    "clause": "D58",
+    "binary": "bridge",
+    "file": "geometry-templates/woodworking/native/assembly.c",
+    "old": "for(size_t k=1;k<count;++k){AsmBayCell cell=",
+    "new": "for(size_t k=2;k<count;++k){AsmBayCell cell=",
+    "patches": [
+      [
+        "geometry-templates/woodworking/native/assembly.c",
+        "for(size_t k=1;k<count;++k){AsmBayCell cell=",
+        "for(size_t k=2;k<count;++k){AsmBayCell cell="
+      ]
+    ],
+    "tests": [
+      "tests.test_assembly_bay_repeat.BayRepeat.test_br01_exact_rectangle_native_preview_and_confirm"
+    ],
+    "expected_witness": "KILLER[br01:all-bays]",
+    "reason": "由 k=2 開始列舉相鄰主支，漏掉第一個應生成的開間。",
+    "existing_definition": "tests/bay_repeat_mutations.json:r06_br01_skip_first_bay",
+    "axiom_lf_line": 1112,
+    "axiom_normalized_sha256": "480708e9b2547b31bd29164bc0310cb69007d9112d6b3bc4376d5c9a7b1bcecd",
+    "source_patches": [
+      {
+        "file": "geometry-templates/woodworking/native/assembly.c",
+        "old": "for(size_t k=1;k<count;++k){AsmBayCell cell=",
+        "new": "for(size_t k=2;k<count;++k){AsmBayCell cell=",
+        "line": 622,
+        "source_sha256": "40e2338f8a6b5877e992bbda11148259935556689ddf9f8aceb3a3f9763323c1",
+        "mutant_sha256": "e7c2437d31508fbf5d1054cc5f65a1ae6148b2c18d9c6b2ec358ce94bfb15761"
+      }
+    ],
+    "test_sha256": {
+      "tests/test_assembly_bay_repeat.py": "0c524b483fb0fb087e3ae94c0eec1117fd47a15ab99b57eac8fd3affadad6080"
+    },
+    "scope_note": "Only this existing real bridge method. No new test, oracle alteration, or whole-suite claim."
+  },
+  {
+    "id": "FINAL_I69",
+    "clause": "I69",
+    "binary": "bridge",
+    "file": "geometry-templates/woodworking/native/assembly.c",
+    "old": "}else if(r->min_v<hi&&lo<r->max_v){wood_assembly_bay_failure",
+    "new": "}else if(false){wood_assembly_bay_failure",
+    "patches": [
+      [
+        "geometry-templates/woodworking/native/assembly.c",
+        "}else if(r->min_v<hi&&lo<r->max_v){wood_assembly_bay_failure",
+        "}else if(false){wood_assembly_bay_failure"
+      ]
+    ],
+    "tests": [
+      "tests.test_assembly_bay_repeat.BayRepeat.test_br08_partial_width_band_is_not_a_bay"
+    ],
+    "expected_witness": "KILLER[br08:full-width-coverage]",
+    "reason": "忽略與副支寬度帶只有部分涵蓋的主支，錯誤允許不完整開間候選。",
+    "existing_definition": "tests/bay_repeat_mutations.json:r06_br08_ignore_partial_band",
+    "axiom_lf_line": 2024,
+    "axiom_normalized_sha256": "480708e9b2547b31bd29164bc0310cb69007d9112d6b3bc4376d5c9a7b1bcecd",
+    "source_patches": [
+      {
+        "file": "geometry-templates/woodworking/native/assembly.c",
+        "old": "}else if(r->min_v<hi&&lo<r->max_v){wood_assembly_bay_failure",
+        "new": "}else if(false){wood_assembly_bay_failure",
+        "line": 620,
+        "source_sha256": "40e2338f8a6b5877e992bbda11148259935556689ddf9f8aceb3a3f9763323c1",
+        "mutant_sha256": "157500da818e1efa78f89cb46822431c27da98e133eb923e533f78297f537de4"
+      }
+    ],
+    "test_sha256": {
+      "tests/test_assembly_bay_repeat.py": "0c524b483fb0fb087e3ae94c0eec1117fd47a15ab99b57eac8fd3affadad6080"
+    },
+    "scope_note": "Only this existing real bridge method. No new test, oracle alteration, or whole-suite claim."
+  },
+  {
+    "id": "FINAL_R55",
+    "clause": "R55",
+    "binary": "bridge",
+    "file": "geometry-templates/woodworking/native/assembly.c",
+    "old": "while(n&&wood_bay_identity_order(plan->next[n-1].identity,id)>0)",
+    "new": "while(false)",
+    "patches": [
+      [
+        "geometry-templates/woodworking/native/assembly.c",
+        "while(n&&wood_bay_identity_order(plan->next[n-1].identity,id)>0)",
+        "while(false)"
+      ]
+    ],
+    "tests": [
+      "tests.test_assembly_bay_repeat.BayRepeat.test_br04_new_ids_append_in_primary_then_sorted_tuple_order"
+    ],
+    "expected_witness": "KILLER[br04:new-order]",
+    "reason": "移除身分 tuple 排序，錯以輸入順序配發新分件的 World 放置順序。",
+    "existing_definition": "tests/bay_repeat_mutations.json:r06_br04_append_source_order",
+    "axiom_lf_line": 2755,
+    "axiom_normalized_sha256": "480708e9b2547b31bd29164bc0310cb69007d9112d6b3bc4376d5c9a7b1bcecd",
+    "source_patches": [
+      {
+        "file": "geometry-templates/woodworking/native/assembly.c",
+        "old": "while(n&&wood_bay_identity_order(plan->next[n-1].identity,id)>0)",
+        "new": "while(false)",
+        "line": 610,
+        "source_sha256": "40e2338f8a6b5877e992bbda11148259935556689ddf9f8aceb3a3f9763323c1",
+        "mutant_sha256": "1821601b2b47686ca35edb315994d104b2ee2b3575ee533efbd10ca2717fbf21"
+      }
+    ],
+    "test_sha256": {
+      "tests/test_assembly_bay_repeat.py": "0c524b483fb0fb087e3ae94c0eec1117fd47a15ab99b57eac8fd3affadad6080"
+    },
+    "scope_note": "Only this existing real bridge method. No new test, oracle alteration, or whole-suite claim."
+  },
+  {
+    "id": "FINAL_D64",
+    "clause": "D64",
+    "binary": "bridge",
+    "file": "geometry-core/kernel/grid_store.c",
+    "old": "GeoParameterRef ref = {true, r->parameter_id, r->fields[axis]};",
+    "new": "GeoParameterRef ref = {true, r->parameter_id, r->fields[1-axis]};",
+    "tests": [
+      "tests.test_grid_card_reference.GridCardReference.test_CR25_EXPLICIT_REVERSED_MAPPING"
+    ],
+    "expected_witness": "EXPLICIT_REVERSED_MAPPING",
+    "reason": "求值時顛倒明選 uFieldId/vFieldId 的來源，破壞固定欄位身分的軸對應。",
+    "axiom_lf_line": 2496,
+    "axiom_normalized_sha256": "480708e9b2547b31bd29164bc0310cb69007d9112d6b3bc4376d5c9a7b1bcecd",
+    "source_patches": [
+      {
+        "file": "geometry-core/kernel/grid_store.c",
+        "old": "GeoParameterRef ref = {true, r->parameter_id, r->fields[axis]};",
+        "new": "GeoParameterRef ref = {true, r->parameter_id, r->fields[1-axis]};",
+        "line": 285,
+        "source_sha256": "89e26432540328ed1c127c4a0dffce92d7371b8ae73e17f9c1efb9e626738d1d",
+        "mutant_sha256": "f4b3189cb637b78cc25a866742ee6f75fb93575c5e1f7601da369dc1db5ec717"
+      }
+    ],
+    "test_sha256": {
+      "tests/test_grid_card_reference.py": "b30f7541e87517364981a8bd7907349db9675f292075b10fc8801019e09e768f"
+    },
+    "scope_note": "Only this existing real bridge method. No new test, oracle alteration, or whole-suite claim."
+  },
+  {
+    "id": "FINAL_I71",
+    "clause": "I71",
+    "binary": "bridge",
+    "file": "geometry-app/native/identity_ledger.inc",
+    "old": "if (!memcmp(w->app.identity_marks[i].epoch, epoch, 16)) {",
+    "new": "if (false) {",
+    "tests": [
+      "tests.test_identity_ledger.IdentityLedgerTests.test_epoch_already_in_marks_is_rejected_and_another_epoch_succeeds"
+    ],
+    "expected_witness": "test_epoch_already_in_marks_is_rejected_and_another_epoch_succeeds",
+    "reason": "容許設定已存在於目前 World 記號中的配號區段，破壞新記號區段的隔離守門。",
+    "axiom_lf_line": 2057,
+    "axiom_normalized_sha256": "480708e9b2547b31bd29164bc0310cb69007d9112d6b3bc4376d5c9a7b1bcecd",
+    "source_patches": [
+      {
+        "file": "geometry-app/native/identity_ledger.inc",
+        "old": "if (!memcmp(w->app.identity_marks[i].epoch, epoch, 16)) {",
+        "new": "if (false) {",
+        "line": 354,
+        "source_sha256": "76ddb9d372c6b856ffed9b7852f02d335ae1454e060b88cf2277076dd62f5d0a",
+        "mutant_sha256": "831170dba856f7c62febb30238925bdfe4a2a0fa8d55cc7768463b2df116c9a7"
+      }
+    ],
+    "test_sha256": {
+      "tests/test_identity_ledger.py": "c89aced25c0ebeba421372acb5fdace0f193972759d1682c6f0349bf1f083be9"
+    },
+    "scope_note": "Only this existing real bridge method. No new test, oracle alteration, or whole-suite claim."
+  }
+]

@@ -1,0 +1,98 @@
+{
+  "schema": "axiom-native-registry-binding-audit/1",
+  "method": "Read existing declarations and call unchanged native_registry.measurement_binding; no fixture or declaration modifications.",
+  "implementation": {
+    "tests/native_registry.py:67": "measurement_binding hashes precisely record.files, no transitive dependency scan",
+    "tests/native_registry.py:213": "unittest declarations require len(files) == 1",
+    "tests/run_all.py:1358": "measurement captures the declared-file binding before execution",
+    "tests/run_all.py:1440": "measurement compares that same binding after execution"
+  },
+  "records": [
+    {
+      "declaration": "tests/suites.d/py__axiom_gaps_core_native.json",
+      "name": "py:axiom_gaps_core_native",
+      "declared_files": [
+        "tests/integration/axiom_gaps_core_native.py"
+      ],
+      "actual_measurement_binding": {
+        "name": "py:axiom_gaps_core_native",
+        "declaration_sha256": "e47a7aab8ca6619ef28de04c86bc78b832b722fbf2a3c77196d756c94f445efe",
+        "files": {
+          "tests/integration/axiom_gaps_core_native.py": {
+            "bytes": 1223,
+            "sha256": "f4426297e32305824371f3d45d77e9a7f756eae179eb92d61f76581e2327ab59",
+            "lf_sha256": "f4426297e32305824371f3d45d77e9a7f756eae179eb92d61f76581e2327ab59"
+          }
+        }
+      },
+      "compiled_c_fixture": "tests/integration/axiom_gaps_core_native.c",
+      "fixture_sha256": "43d8ab09ec07267a833c7c8ddf40ef049ced075a373490078fb11d1c952238e5",
+      "fixture_in_measurement_binding": false
+    },
+    {
+      "declaration": "tests/suites.d/py__test_geo261_native_grid.json",
+      "name": "py:test_geo261_native_grid",
+      "declared_files": [
+        "tests/test_geo261_native_grid.py"
+      ],
+      "actual_measurement_binding": {
+        "name": "py:test_geo261_native_grid",
+        "declaration_sha256": "1b56ccebac9f58a3685e3b8340a2aae4d373482d50f8c506542139c0068bc42a",
+        "files": {
+          "tests/test_geo261_native_grid.py": {
+            "bytes": 7548,
+            "sha256": "1756705820204599a998dcb716cdaaa2e8cb5a696430c8645b65c4adbe36e2fb",
+            "lf_sha256": "1756705820204599a998dcb716cdaaa2e8cb5a696430c8645b65c4adbe36e2fb"
+          }
+        }
+      },
+      "compiled_c_fixture": "tests/geo261_grid_harness.c",
+      "fixture_sha256": "33789c10754009be249a4095d3bb8feec6f6e818ab0f74fa9784c2996dfa114a",
+      "fixture_in_measurement_binding": false
+    },
+    {
+      "declaration": "tests/suites.d/py__test_geo261_wood_contacts.json",
+      "name": "py:test_geo261_wood_contacts",
+      "declared_files": [
+        "tests/test_geo261_wood_contacts.py"
+      ],
+      "actual_measurement_binding": {
+        "name": "py:test_geo261_wood_contacts",
+        "declaration_sha256": "f196dd318580909cb1ee9d5cd044150c28e91a60a7710e3c171e58266a0d0eb3",
+        "files": {
+          "tests/test_geo261_wood_contacts.py": {
+            "bytes": 15098,
+            "sha256": "9114d797f422b5ecc421a8e3aed1e75f0080c948e3aa8435dcf2084e97e3bd2e",
+            "lf_sha256": "9114d797f422b5ecc421a8e3aed1e75f0080c948e3aa8435dcf2084e97e3bd2e"
+          }
+        }
+      },
+      "compiled_c_fixture": "tests/geo261_contacts_harness.c",
+      "fixture_sha256": "4dd3baef14760a210cb20423a6cecbb378c089586b163dc37ffd7cf8903e99c2",
+      "fixture_in_measurement_binding": false
+    },
+    {
+      "declaration": "tests/suites.d/py__test_geo261_wood_world_validation.json",
+      "name": "py:test_geo261_wood_world_validation",
+      "declared_files": [
+        "tests/test_geo261_wood_world_validation.py"
+      ],
+      "actual_measurement_binding": {
+        "name": "py:test_geo261_wood_world_validation",
+        "declaration_sha256": "1da23bab79ead459a7f17aee492c1feefd05b42bd4d25021ef6e97305439a235",
+        "files": {
+          "tests/test_geo261_wood_world_validation.py": {
+            "bytes": 16010,
+            "sha256": "554985b46d1a9752e435dfdfd53904596e7a094da36bd9813fbc38828f5c0a69",
+            "lf_sha256": "554985b46d1a9752e435dfdfd53904596e7a094da36bd9813fbc38828f5c0a69"
+          }
+        }
+      },
+      "compiled_c_fixture": "tests/geo261_world_validation_harness.c",
+      "fixture_sha256": "fcaa5eecc793362a813dc983faede2e86514997f8639484b10c8608c32a0c02f",
+      "fixture_in_measurement_binding": false
+    }
+  ],
+  "finding": "Current unittest declaration schema and existing native harness suites bind only the Python entry point. The new integration native suite follows that pattern; its separate C fixture is not independently bound by measurement_binding.",
+  "limit": "This is not a claim of transitive fixture freshness. The axiom-gap mutation receipts separately hash the .py and .c sources."
+}

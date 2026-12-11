@@ -1,0 +1,16 @@
+TAP version 13
+# Subtest: a source changed before confirmation never invokes the confirmation producer
+ok 1 - a source changed before confirmation never invokes the confirmation producer
+  ---
+  duration_ms: 13.334985
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 168.188691

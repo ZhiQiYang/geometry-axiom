@@ -1,0 +1,78 @@
+TAP version 13
+1..0
+# Subtest: /workspace/scratch/b04f79de1789/compiler-tmp/geometry-k1-js-x3z4lv1n/tests/test_cutting_owner.js
+ok 1 - /workspace/scratch/b04f79de1789/compiler-tmp/geometry-k1-js-x3z4lv1n/tests/test_cutting_owner.js
+  ---
+  duration_ms: 95.972291
+  type: 'test'
+  ...
+# Subtest: R1.1 R5 canonical fingerprints ignore both declaration array orders
+ok 2 - R1.1 R5 canonical fingerprints ignore both declaration array orders
+  ---
+  duration_ms: 7.723549
+  type: 'test'
+  ...
+# Subtest: R1.1 each exhausted material group contributes its first unplaced demand
+not ok 3 - R1.1 each exhausted material group contributes its first unplaced demand
+  ---
+  duration_ms: 4.831567
+  type: 'test'
+  location: '/workspace/scratch/b04f79de1789/compiler-tmp/geometry-k1-js-x3z4lv1n/tests/test_cutting_plan.js:108:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+      [
+        [
+          1,
+          2
+        ],
+    -   [
+    -     2,
+    -     4
+    -   ]
+      ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0:
+      0: 1
+      1: 2
+    1:
+      0: 2
+      1: 4
+  actual:
+    0:
+      0: 1
+      1: 2
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/b04f79de1789/compiler-tmp/geometry-k1-js-x3z4lv1n/tests/test_cutting_plan.js:111:84)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+1..0
+# Subtest: /workspace/scratch/b04f79de1789/compiler-tmp/geometry-k1-js-x3z4lv1n/tests/test_cutting_project_store.js
+ok 3 - /workspace/scratch/b04f79de1789/compiler-tmp/geometry-k1-js-x3z4lv1n/tests/test_cutting_project_store.js
+  ---
+  duration_ms: 109.028268
+  type: 'test'
+  ...
+1..0
+# Subtest: /workspace/scratch/b04f79de1789/compiler-tmp/geometry-k1-js-x3z4lv1n/tests/test_cutting_session.js
+ok 4 - /workspace/scratch/b04f79de1789/compiler-tmp/geometry-k1-js-x3z4lv1n/tests/test_cutting_session.js
+  ---
+  duration_ms: 81.163762
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 4
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 129.406302

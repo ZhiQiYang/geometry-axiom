@@ -1,0 +1,29 @@
+test_spec_redeclare_requires_preview_then_moves_timber (tests.test_reference_contract.ReferenceContract.test_spec_redeclare_requires_preview_then_moves_timber) ... FAIL
+test_grid_move_and_disappearing_index (tests.test_reference_contract.ReferenceContract.test_grid_move_and_disappearing_index) ... FAIL
+
+======================================================================
+FAIL: test_spec_redeclare_requires_preview_then_moves_timber (tests.test_reference_contract.ReferenceContract.test_spec_redeclare_requires_preview_then_moves_timber)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/axiom-gaps-20261209/tests/test_reference_contract.py", line 452, in test_spec_redeclare_requires_preview_then_moves_timber
+    p = self.preview('spec 主支中線 900')
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/axiom-gaps-20261209/tests/test_reference_contract.py", line 323, in preview
+    self.assertIn('preview', r, r)
+AssertionError: 'preview' not found in {'ok': True, 'history_changed': True, 'revision': 1, 'before_revision': 0, 'deletedObjects': []} : {'ok': True, 'history_changed': True, 'revision': 1, 'before_revision': 0, 'deletedObjects': []}
+
+======================================================================
+FAIL: test_grid_move_and_disappearing_index (tests.test_reference_contract.ReferenceContract.test_grid_move_and_disappearing_index)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/axiom-gaps-20261209/tests/test_reference_contract.py", line 531, in test_grid_move_and_disappearing_index
+    self.ok('grid 1 on 1 u 1500 2500')
+  File "/tmp/axiom-gaps-20261209/tests/test_reference_contract.py", line 278, in ok
+    self.assertTrue(r['ok'], r)
+AssertionError: False is not true : {'ok': False, 'history_changed': False, 'revision': 0, 'before_revision': 0, 'error': 'line 1: 這個指令前面要先有 placement 或 surface', 'deletedObjects': []}
+
+----------------------------------------------------------------------
+Ran 2 tests in 10.166s
+
+FAILED (failures=2)
+GEOMETRY_BRIDGE_MUTATION_RESULT {"schema": "geometry-bridge-mutation-tests/1", "requested": ["tests.test_reference_contract.ReferenceContract.test_spec_redeclare_requires_preview_then_moves_timber", "tests.test_reference_contract.ReferenceContract.test_grid_move_and_disappearing_index"], "started": ["tests.test_reference_contract.ReferenceContract.test_spec_redeclare_requires_preview_then_moves_timber", "tests.test_reference_contract.ReferenceContract.test_grid_move_and_disappearing_index"], "total": 2, "failures": [{"test": "tests.test_reference_contract.ReferenceContract.test_spec_redeclare_requires_preview_then_moves_timber", "detail": "Traceback (most recent call last):\n  File \"/tmp/axiom-gaps-20261209/tests/test_reference_contract.py\", line 452, in test_spec_redeclare_requires_preview_then_moves_timber\n    p = self.preview('spec 主支中線 900')\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/axiom-gaps-20261209/tests/test_reference_contract.py\", line 323, in preview\n    self.assertIn('preview', r, r)\nAssertionError: 'preview' not found in {'ok': True, 'history_changed': True, 'revision': 1, 'before_revision': 0, 'deletedObjects': []} : {'ok': True, 'history_changed': True, 'revision': 1, 'before_revision': 0, 'deletedObjects': []}\n", "kind": "assertion"}, {"test": "tests.test_reference_contract.ReferenceContract.test_grid_move_and_disappearing_index", "detail": "Traceback (most recent call last):\n  File \"/tmp/axiom-gaps-20261209/tests/test_reference_contract.py\", line 531, in test_grid_move_and_disappearing_index\n    self.ok('grid 1 on 1 u 1500 2500')\n  File \"/tmp/axiom-gaps-20261209/tests/test_reference_contract.py\", line 278, in ok\n    self.assertTrue(r['ok'], r)\nAssertionError: False is not true : {'ok': False, 'history_changed': False, 'revision': 0, 'before_revision': 0, 'error': 'line 1: 這個指令前面要先有 placement 或 surface', 'deletedObjects': []}\n", "kind": "assertion"}], "errors": [], "skipped": [], "expected_failures": 0, "unexpected_successes": 0}

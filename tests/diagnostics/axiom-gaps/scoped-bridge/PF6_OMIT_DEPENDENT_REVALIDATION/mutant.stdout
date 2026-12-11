@@ -1,0 +1,15 @@
+test_PF6_post_edit_revalidates_existing_dependent_timber (tests.test_panel_fill_builder.PanelFillBuilder.test_PF6_post_edit_revalidates_existing_dependent_timber) ... FAIL
+
+======================================================================
+FAIL: test_PF6_post_edit_revalidates_existing_dependent_timber (tests.test_panel_fill_builder.PanelFillBuilder.test_PF6_post_edit_revalidates_existing_dependent_timber)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/axiom-gaps-20261209/tests/test_panel_fill_builder.py", line 400, in test_PF6_post_edit_revalidates_existing_dependent_timber
+    self.assertFalse(preview["valid"], "PF6_OMIT_DEPENDENT_REVALIDATION: existing timber B must still equal host h")
+AssertionError: True is not false : PF6_OMIT_DEPENDENT_REVALIDATION: existing timber B must still equal host h
+
+----------------------------------------------------------------------
+Ran 1 test in 6.818s
+
+FAILED (failures=1)
+GEOMETRY_BRIDGE_MUTATION_RESULT {"schema": "geometry-bridge-mutation-tests/1", "requested": ["tests.test_panel_fill_builder.PanelFillBuilder.test_PF6_post_edit_revalidates_existing_dependent_timber"], "started": ["tests.test_panel_fill_builder.PanelFillBuilder.test_PF6_post_edit_revalidates_existing_dependent_timber"], "total": 1, "failures": [{"test": "tests.test_panel_fill_builder.PanelFillBuilder.test_PF6_post_edit_revalidates_existing_dependent_timber", "detail": "Traceback (most recent call last):\n  File \"/tmp/axiom-gaps-20261209/tests/test_panel_fill_builder.py\", line 400, in test_PF6_post_edit_revalidates_existing_dependent_timber\n    self.assertFalse(preview[\"valid\"], \"PF6_OMIT_DEPENDENT_REVALIDATION: existing timber B must still equal host h\")\nAssertionError: True is not false : PF6_OMIT_DEPENDENT_REVALIDATION: existing timber B must still equal host h\n", "kind": "assertion"}], "errors": [], "skipped": [], "expected_failures": 0, "unexpected_successes": 0}

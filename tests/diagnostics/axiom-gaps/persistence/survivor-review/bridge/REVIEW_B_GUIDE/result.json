@@ -1,0 +1,212 @@
+{
+  "file": "geometry-core/kernel/geometry.c",
+  "old": "i + 1 < crossing_count && seg_count < out_cap; i += 2",
+  "new": "i + 1 < crossing_count && seg_count < out_cap; i += 4",
+  "clause": "D6/I7",
+  "id": "REVIEW_B_GUIDE",
+  "binary": "bridge",
+  "tests": [
+    "tests.test_grid_subdivision_oracle.NativeSubdivisionOracle.test_legal_comb_holes_preserve_all_41_visible_segments_across_queries_and_guides",
+    "tests.test_infinite_grid_contract.InfiniteGridContract.test_infinite_lines_are_clipped_by_concavity_and_holes_without_renumbering"
+  ],
+  "original_receipt": "scoped-core/B_GUIDE/result.json",
+  "reason": "The original rectangular outer/hole rings each had only one crossing pair; the five comb holes exercise multiple pairs within a ring.",
+  "source_sha256": "67025ac086dd48a5f9564d0122198de34589db4701109388d378586fd337dc00",
+  "line": 377,
+  "test_sha256": {
+    "tests/test_grid_subdivision_oracle.py": "ad13b590cf5ce18d19a2144c67484c7bfff595b9b79888c1440c2012be0dcc8f",
+    "tests/test_infinite_grid_contract.py": "5fc18cb92e16a22b6de8d68f786fd1d9dbce93570fcbda48158a3fb35f3b29ce"
+  },
+  "head": "ea3910fe162ea7305a68d7d2a7968860164c8115",
+  "optimization": "-O0",
+  "source_closure_sha256": "d38271edf0e70c1994b4f9109342ac5f010aa7ba8ff5506670bb331bdbef6f60",
+  "scope": "explicit existing tests only",
+  "source_patches": [
+    {
+      "file": "geometry-core/kernel/geometry.c",
+      "old": "i + 1 < crossing_count && seg_count < out_cap; i += 2",
+      "new": "i + 1 < crossing_count && seg_count < out_cap; i += 4",
+      "line": 377,
+      "source_sha256": "67025ac086dd48a5f9564d0122198de34589db4701109388d378586fd337dc00",
+      "mutant_sha256": "6bd2a01a7b64f192d0ab59effe25eb14f98dbe147ee7cf430d981304f47ae4e3"
+    }
+  ],
+  "baseline_build": {
+    "command": [
+      "cc",
+      "-std=c11",
+      "-O0",
+      "-pipe",
+      "/tmp/axiom-scoped-native-qtod_5r9/geometry-web/web_bridge.c",
+      "-lm",
+      "-o",
+      "/tmp/axiom-scoped-native-qtod_5r9/baseline-bridge"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 0,
+    "seconds": 4.716246353000315,
+    "error": null,
+    "stdout": "baseline-build.stdout",
+    "stderr": "baseline-build.stderr",
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "baseline_binary_sha256": "b30bb4c18c3eca4f2977b2a49045df1838a6b825e15bc68cd87a8e664cb9ad9e",
+  "baseline": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+      "-B",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+      "bridge",
+      "/tmp/axiom-scoped-native-qtod_5r9/baseline-bridge",
+      "b30bb4c18c3eca4f2977b2a49045df1838a6b825e15bc68cd87a8e664cb9ad9e",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/persistence/survivor-review/bridge/REVIEW_B_GUIDE/selection.json"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 0,
+    "seconds": 1.2490098759999455,
+    "error": null,
+    "stdout": "baseline.stdout",
+    "stderr": "baseline.stderr",
+    "stdout_sha256": "735b03e230b29e1f11881e39ae958c2f33da9b256f590eeae16277de6d6658dd",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "result": {
+      "schema": "geometry-bridge-mutation-tests/1",
+      "requested": [
+        "tests.test_grid_subdivision_oracle.NativeSubdivisionOracle.test_legal_comb_holes_preserve_all_41_visible_segments_across_queries_and_guides",
+        "tests.test_infinite_grid_contract.InfiniteGridContract.test_infinite_lines_are_clipped_by_concavity_and_holes_without_renumbering"
+      ],
+      "started": [
+        "tests.test_grid_subdivision_oracle.NativeSubdivisionOracle.test_legal_comb_holes_preserve_all_41_visible_segments_across_queries_and_guides",
+        "tests.test_infinite_grid_contract.InfiniteGridContract.test_infinite_lines_are_clipped_by_concavity_and_holes_without_renumbering"
+      ],
+      "total": 2,
+      "failures": [],
+      "errors": [],
+      "skipped": [],
+      "expected_failures": 0,
+      "unexpected_successes": 0
+    },
+    "verdict": "survived",
+    "failed": []
+  },
+  "mutant_build": {
+    "command": [
+      "cc",
+      "-std=c11",
+      "-O0",
+      "-pipe",
+      "/tmp/axiom-scoped-native-qtod_5r9/geometry-web/web_bridge.c",
+      "-lm",
+      "-o",
+      "/tmp/axiom-scoped-native-qtod_5r9/mutant-bridge"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 0,
+    "seconds": 6.2027197970001,
+    "error": null,
+    "stdout": "mutant-build.stdout",
+    "stderr": "mutant-build.stderr",
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "mutant_binary_sha256": "4aa2471b10c1885c0a0a1b0258ca18b3217f68e3e5eec144a1b3086a82f930f5",
+  "mutant": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+      "-B",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+      "bridge",
+      "/tmp/axiom-scoped-native-qtod_5r9/mutant-bridge",
+      "4aa2471b10c1885c0a0a1b0258ca18b3217f68e3e5eec144a1b3086a82f930f5",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/persistence/survivor-review/bridge/REVIEW_B_GUIDE/selection.json"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 1,
+    "seconds": 6.261214459000257,
+    "error": null,
+    "stdout": "mutant.stdout",
+    "stderr": "mutant.stderr",
+    "stdout_sha256": "5dbb729fbfbc6d567ef9b3876ec792ef68e899080f50392f395334c7da7d3d8b",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "result": {
+      "schema": "geometry-bridge-mutation-tests/1",
+      "requested": [
+        "tests.test_grid_subdivision_oracle.NativeSubdivisionOracle.test_legal_comb_holes_preserve_all_41_visible_segments_across_queries_and_guides",
+        "tests.test_infinite_grid_contract.InfiniteGridContract.test_infinite_lines_are_clipped_by_concavity_and_holes_without_renumbering"
+      ],
+      "started": [
+        "tests.test_grid_subdivision_oracle.NativeSubdivisionOracle.test_legal_comb_holes_preserve_all_41_visible_segments_across_queries_and_guides",
+        "tests.test_infinite_grid_contract.InfiniteGridContract.test_infinite_lines_are_clipped_by_concavity_and_holes_without_renumbering"
+      ],
+      "total": 2,
+      "failures": [
+        {
+          "test": "tests.test_grid_subdivision_oracle.NativeSubdivisionOracle.test_legal_comb_holes_preserve_all_41_visible_segments_across_queries_and_guides (target='binding')",
+          "detail": "Traceback (most recent call last):\n  File \"/tmp/axiom-gaps-20261209/tests/test_grid_subdivision_oracle.py\", line 602, in test_legal_comb_holes_preserve_all_41_visible_segments_across_queries_and_guides\n    self.assertEqual(expected, normalize(line[\"segments\"]))\nAssertionError: Lists differ: [((50[35 chars]00, 120)), ((500, 130), (500, 140)), ((500, 15[980 chars]00))] != [((50[35 chars]00, 140)), ((500, 150), (500, 180)), ((500, 19[456 chars]00))]\n\nFirst differing element 1:\n((500, 110), (500, 120))\n((500, 110), (500, 140))\n\nFirst list contains 20 additional elements.\nFirst extra element 21:\n((500, 590), (500, 600))\n\nDiff is 2701 characters long. Set self.maxDiff to None to see it.\n",
+          "kind": "assertion"
+        },
+        {
+          "test": "tests.test_grid_subdivision_oracle.NativeSubdivisionOracle.test_legal_comb_holes_preserve_all_41_visible_segments_across_queries_and_guides (target='grid')",
+          "detail": "Traceback (most recent call last):\n  File \"/tmp/axiom-gaps-20261209/tests/test_grid_subdivision_oracle.py\", line 602, in test_legal_comb_holes_preserve_all_41_visible_segments_across_queries_and_guides\n    self.assertEqual(expected, normalize(line[\"segments\"]))\nAssertionError: Lists differ: [((50[35 chars]00, 120)), ((500, 130), (500, 140)), ((500, 15[980 chars]00))] != [((50[35 chars]00, 140)), ((500, 150), (500, 180)), ((500, 19[456 chars]00))]\n\nFirst differing element 1:\n((500, 110), (500, 120))\n((500, 110), (500, 140))\n\nFirst list contains 20 additional elements.\nFirst extra element 21:\n((500, 590), (500, 600))\n\nDiff is 2701 characters long. Set self.maxDiff to None to see it.\n",
+          "kind": "assertion"
+        },
+        {
+          "test": "tests.test_grid_subdivision_oracle.NativeSubdivisionOracle.test_legal_comb_holes_preserve_all_41_visible_segments_across_queries_and_guides",
+          "detail": "Traceback (most recent call last):\n  File \"/tmp/axiom-gaps-20261209/tests/test_grid_subdivision_oracle.py\", line 618, in test_legal_comb_holes_preserve_all_41_visible_segments_across_queries_and_guides\n    self.assertEqual(expected, normalize(guide[\"segments\"]))\nAssertionError: Lists differ: [((50[35 chars]00, 120)), ((500, 130), (500, 140)), ((500, 15[980 chars]00))] != [((50[35 chars]00, 140)), ((500, 150), (500, 180)), ((500, 19[456 chars]00))]\n\nFirst differing element 1:\n((500, 110), (500, 120))\n((500, 110), (500, 140))\n\nFirst list contains 20 additional elements.\nFirst extra element 21:\n((500, 590), (500, 600))\n\nDiff is 2701 characters long. Set self.maxDiff to None to see it.\n",
+          "kind": "assertion"
+        }
+      ],
+      "errors": [],
+      "skipped": [],
+      "expected_failures": 0,
+      "unexpected_successes": 0
+    },
+    "verdict": "killed",
+    "failed": [
+      "tests.test_grid_subdivision_oracle.NativeSubdivisionOracle.test_legal_comb_holes_preserve_all_41_visible_segments_across_queries_and_guides (target='binding')",
+      "tests.test_grid_subdivision_oracle.NativeSubdivisionOracle.test_legal_comb_holes_preserve_all_41_visible_segments_across_queries_and_guides (target='grid')",
+      "tests.test_grid_subdivision_oracle.NativeSubdivisionOracle.test_legal_comb_holes_preserve_all_41_visible_segments_across_queries_and_guides"
+    ]
+  },
+  "restored": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+      "-B",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+      "bridge",
+      "/tmp/axiom-scoped-native-qtod_5r9/baseline-bridge",
+      "b30bb4c18c3eca4f2977b2a49045df1838a6b825e15bc68cd87a8e664cb9ad9e",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/persistence/survivor-review/bridge/REVIEW_B_GUIDE/selection.json"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 0,
+    "seconds": 1.291521305999595,
+    "error": null,
+    "stdout": "restored.stdout",
+    "stderr": "restored.stderr",
+    "stdout_sha256": "e8cf0e62404fa4e00fd411c4ff56808a187825e593d4682e224f4b53038d1335",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "result": {
+      "schema": "geometry-bridge-mutation-tests/1",
+      "requested": [
+        "tests.test_grid_subdivision_oracle.NativeSubdivisionOracle.test_legal_comb_holes_preserve_all_41_visible_segments_across_queries_and_guides",
+        "tests.test_infinite_grid_contract.InfiniteGridContract.test_infinite_lines_are_clipped_by_concavity_and_holes_without_renumbering"
+      ],
+      "started": [
+        "tests.test_grid_subdivision_oracle.NativeSubdivisionOracle.test_legal_comb_holes_preserve_all_41_visible_segments_across_queries_and_guides",
+        "tests.test_infinite_grid_contract.InfiniteGridContract.test_infinite_lines_are_clipped_by_concavity_and_holes_without_renumbering"
+      ],
+      "total": 2,
+      "failures": [],
+      "errors": [],
+      "skipped": [],
+      "expected_failures": 0,
+      "unexpected_successes": 0
+    },
+    "verdict": "survived",
+    "failed": []
+  },
+  "restored_source_closure_sha256": "d38271edf0e70c1994b4f9109342ac5f010aa7ba8ff5506670bb331bdbef6f60",
+  "verdict": "killed"
+}

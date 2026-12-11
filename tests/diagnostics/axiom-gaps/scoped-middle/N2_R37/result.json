@@ -1,0 +1,202 @@
+{
+  "id": "N2_R37",
+  "clause": "R37",
+  "also_clauses": [],
+  "binary": "bridge",
+  "file": "geometry-templates/woodworking/native/section_profile.c",
+  "old": "?w->evaluation->run_length(w->evaluation->user,w,i,&r->length):wood_sp_run_length_direct(w,i,&r->length);",
+  "new": "?w->evaluation->run_length(w->evaluation->user,w,i,&r->length)&&r->length<=wood_sp_panel_spec.sheet_length:wood_sp_run_length_direct(w,i,&r->length)&&r->length<=wood_sp_panel_spec.sheet_length;",
+  "patches": [
+    [
+      "geometry-templates/woodworking/native/section_profile.c",
+      "?w->evaluation->run_length(w->evaluation->user,w,i,&r->length):wood_sp_run_length_direct(w,i,&r->length);",
+      "?w->evaluation->run_length(w->evaluation->user,w,i,&r->length)&&r->length<=wood_sp_panel_spec.sheet_length:wood_sp_run_length_direct(w,i,&r->length)&&r->length<=wood_sp_panel_spec.sheet_length;"
+    ]
+  ],
+  "tests": [
+    "tests.test_section_profile_native.SectionProfileNative.test_panel_strict_width_fixed_spec_and_long_run"
+  ],
+  "reason": "the 1830 mm sheet length is misused as an upper bound for the run length",
+  "source_patches": [
+    {
+      "file": "geometry-templates/woodworking/native/section_profile.c",
+      "old": "?w->evaluation->run_length(w->evaluation->user,w,i,&r->length):wood_sp_run_length_direct(w,i,&r->length);",
+      "new": "?w->evaluation->run_length(w->evaluation->user,w,i,&r->length)&&r->length<=wood_sp_panel_spec.sheet_length:wood_sp_run_length_direct(w,i,&r->length)&&r->length<=wood_sp_panel_spec.sheet_length;",
+      "line": 271,
+      "source_sha256": "a0fa9004ea689b0f4964dbe90f1ff80d0c968dde7e166993d675659ecfeec55d",
+      "mutant_sha256": "b25f2287a5bb48ef688364e4acfa4b6d07d116dac4b3b892db543a778b90c9c4"
+    }
+  ],
+  "test_sha256": {
+    "tests/test_section_profile_native.py": "d96fec375cc750721558fac6e1ce6997b60850a62d817ff857c2da4873c1329c"
+  },
+  "axiom_lf_lines": {
+    "R37": 2535
+  },
+  "status": "prepared_not_executed",
+  "scope": "explicit existing tests only",
+  "existing_mutation_definition": "tests/section_profile_mutation_check.py:SPM33",
+  "head": "16f64b652bf9100c8db1d563dbba5b1c7f42a459",
+  "optimization": "-O0",
+  "source_closure_sha256": "d38271edf0e70c1994b4f9109342ac5f010aa7ba8ff5506670bb331bdbef6f60",
+  "baseline_build": {
+    "command": [
+      "cc",
+      "-std=c11",
+      "-O0",
+      "-pipe",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-pgbkychh/geometry-web/web_bridge.c",
+      "-lm",
+      "-o",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-pgbkychh/baseline-bridge"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 0,
+    "seconds": 4.4796727160000955,
+    "error": null,
+    "stdout": "baseline-build.stdout",
+    "stderr": "baseline-build.stderr",
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "baseline_binary_sha256": "357e501f81bd68fff91e5d3fdf793f4393e9540e1e7aaf5701d5329c3fea2b5f",
+  "baseline": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+      "bridge",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-pgbkychh/baseline-bridge",
+      "357e501f81bd68fff91e5d3fdf793f4393e9540e1e7aaf5701d5329c3fea2b5f",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped-middle/N2_R37/selection.json"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 0,
+    "seconds": 0.3914373859997795,
+    "error": null,
+    "stdout": "baseline.stdout",
+    "stderr": "baseline.stderr",
+    "stdout_sha256": "7397afeb626b55e149b6eef2dd35e7f2a885562a7b3807eb445558e9cbce36fd",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "result": {
+      "schema": "geometry-bridge-mutation-tests/1",
+      "requested": [
+        "tests.test_section_profile_native.SectionProfileNative.test_panel_strict_width_fixed_spec_and_long_run"
+      ],
+      "started": [
+        "tests.test_section_profile_native.SectionProfileNative.test_panel_strict_width_fixed_spec_and_long_run"
+      ],
+      "total": 1,
+      "failures": [],
+      "errors": [],
+      "skipped": [],
+      "expected_failures": 0,
+      "unexpected_successes": 0
+    },
+    "verdict": "survived",
+    "failed": []
+  },
+  "mutant_build": {
+    "command": [
+      "cc",
+      "-std=c11",
+      "-O0",
+      "-pipe",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-pgbkychh/geometry-web/web_bridge.c",
+      "-lm",
+      "-o",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-pgbkychh/mutant-bridge"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 0,
+    "seconds": 3.7951151970000865,
+    "error": null,
+    "stdout": "mutant-build.stdout",
+    "stderr": "mutant-build.stderr",
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "mutant_binary_sha256": "642e8d6e428682ed4c3b7b135a87baa423d699e3986fc580f58daa4f4a0ab6bb",
+  "mutant": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+      "bridge",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-pgbkychh/mutant-bridge",
+      "642e8d6e428682ed4c3b7b135a87baa423d699e3986fc580f58daa4f4a0ab6bb",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped-middle/N2_R37/selection.json"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 1,
+    "seconds": 5.220120198000586,
+    "error": null,
+    "stdout": "mutant.stdout",
+    "stderr": "mutant.stderr",
+    "stdout_sha256": "de91ee15c738cda4c308a5fbc95c7d06c5d30744ae10e08b637f1045641f332d",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "result": {
+      "schema": "geometry-bridge-mutation-tests/1",
+      "requested": [
+        "tests.test_section_profile_native.SectionProfileNative.test_panel_strict_width_fixed_spec_and_long_run"
+      ],
+      "started": [
+        "tests.test_section_profile_native.SectionProfileNative.test_panel_strict_width_fixed_spec_and_long_run"
+      ],
+      "total": 1,
+      "failures": [
+        {
+          "test": "tests.test_section_profile_native.SectionProfileNative.test_panel_strict_width_fixed_spec_and_long_run",
+          "detail": "['literal'], 'unsupported': ['engineering-dimension-source', 'parameter-dimension-source']}, 'capabilities': ['engineering-spec/1', 'parameters/1', 'assembly-rule-authoring/1', 'assembly-timber-generation/1', 'assembly-bay-repeat/1', 'grid-subdivision-rules/1', 'grid-subdivision-rules/2', 'section-profile/1', 'grid-card-reference/1', 'identity-ledger/1', 'definition-import/1'], 'required_capabilities': ['section-profile/1'], 'native_capabilities': ['section-profile-native/1', 'panel-fill-native/1', 'grid-subdivision-native/2', 'panel-fill-builder-native/1'], 'panel_fill_reader': {'schema': 'panel-fill-definition-reader/1', 'capability': 'panel-fill/1', 'supportedRecords': ['finish-surface', 'panel-fill', 'derived-placement'], 'complete': False}, 'specs': [], 'materials': [], 'methods': [], 'applications': [], 'sources': [], 'parameters': [], 'assembly': {'capabilities': ['assembly-rule-authoring/1', 'assembly-timber-generation/1', 'assembly-bay-repeat/1'], 'limits': {'instances': 16, 'ownedTimbers': 512, 'worldTimbers': 512, 'instanceRecordBytes': 65535, 'bayPrimaries': 12, 'baySecondaryLines': 24, 'bayOmit': 24}, 'rules': [], 'bindings': [], 'instances': []}, 'sectionProfiles': {'profiles': [{'value': {'id': 1, 'name': 'L 斷面', 'outline': [[0, 0], [1000, 0], [1000, 100], [0, 100]]}}], 'members': [{'value': {'id': 4, 'kind': 'panel', 'orientation': 'thickness-v', 'panelSpec': 'calcium-silicate-6', 'profileId': 1, 'u0': 0, 'v0': 0, 'width': 914}, 'rect': [0, 0, 914, 6], 'dimensions': [914, 6]}], 'runs': [{'value': {'id': 1, 'length': {'kind': 'literal', 'value': 2000}, 'placement': None, 'profileId': 1}, 'length': None, 'coordinateSpace': 'local', 'frame': None, 'members': [{'memberId': 4, 'bounds': None}]}]}, 'geometry': {'grids': [], 'gridSystems': [], 'datums': [], 'guides': [], 'timbers': []}}, 'redeclaredReferences': [], 'cardCaptures': [], 'sectionProfiles': {'before': {'profiles': [], 'members': [], 'runs': []}, 'after': {'profiles': [{'value': {'id': 1, 'name': 'L 斷面', 'outline': [[0, 0], [1000, 0], [1000, 100], [0, 100]]}}], 'members': [{'value': {'id': 4, 'kind': 'panel', 'orientation': 'thickness-v', 'panelSpec': 'calcium-silicate-6', 'profileId': 1, 'u0': 0, 'v0': 0, 'width': 914}, 'rect': [0, 0, 914, 6], 'dimensions': [914, 6]}], 'runs': [{'value': {'id': 1, 'length': {'kind': 'literal', 'value': 2000}, 'placement': None, 'profileId': 1}, 'length': None, 'coordinateSpace': 'local', 'frame': None, 'members': [{'memberId': 4, 'bounds': None}]}]}, 'warnings': [], 'diagnosticsComplete': True, 'violations': [{'code': 'RUN_LENGTH_INVALID', 'clause': 'I47', 'runId': 1, 'profileId': 1, 'message': 'I47: I47: ', 'expected': 'valid referenced profile, positive integer length and legal placement', 'actual': 'I47: I47: '}]}, 'violations': [{'code': 'RUN_LENGTH_INVALID', 'clause': 'I47', 'runId': 1, 'profileId': 1, 'message': 'I47: I47: ', 'expected': 'valid referenced profile, positive integer length and legal placement', 'actual': 'I47: I47: '}]}\n",
+          "kind": "assertion"
+        }
+      ],
+      "errors": [],
+      "skipped": [],
+      "expected_failures": 0,
+      "unexpected_successes": 0
+    },
+    "verdict": "killed",
+    "failed": [
+      "tests.test_section_profile_native.SectionProfileNative.test_panel_strict_width_fixed_spec_and_long_run"
+    ]
+  },
+  "restored": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+      "bridge",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-pgbkychh/baseline-bridge",
+      "357e501f81bd68fff91e5d3fdf793f4393e9540e1e7aaf5701d5329c3fea2b5f",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped-middle/N2_R37/selection.json"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 0,
+    "seconds": 0.3770905920000587,
+    "error": null,
+    "stdout": "restored.stdout",
+    "stderr": "restored.stderr",
+    "stdout_sha256": "5bf02f51163fb184082b1278082f511e97c0e35eb714e13888163e9eec7919b1",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "result": {
+      "schema": "geometry-bridge-mutation-tests/1",
+      "requested": [
+        "tests.test_section_profile_native.SectionProfileNative.test_panel_strict_width_fixed_spec_and_long_run"
+      ],
+      "started": [
+        "tests.test_section_profile_native.SectionProfileNative.test_panel_strict_width_fixed_spec_and_long_run"
+      ],
+      "total": 1,
+      "failures": [],
+      "errors": [],
+      "skipped": [],
+      "expected_failures": 0,
+      "unexpected_successes": 0
+    },
+    "verdict": "survived",
+    "failed": []
+  },
+  "restored_source_closure_sha256": "d38271edf0e70c1994b4f9109342ac5f010aa7ba8ff5506670bb331bdbef6f60",
+  "verdict": "killed"
+}

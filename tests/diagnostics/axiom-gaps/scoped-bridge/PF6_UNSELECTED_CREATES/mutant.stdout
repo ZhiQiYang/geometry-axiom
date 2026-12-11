@@ -1,0 +1,18 @@
+test_PF6_empty_explicit_selection_creates_nothing (tests.test_panel_fill_builder.PanelFillBuilder.test_PF6_empty_explicit_selection_creates_nothing) ... FAIL
+
+======================================================================
+FAIL: test_PF6_empty_explicit_selection_creates_nothing (tests.test_panel_fill_builder.PanelFillBuilder.test_PF6_empty_explicit_selection_creates_nothing)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/axiom-gaps-20261209/tests/test_panel_fill_builder.py", line 163, in test_PF6_empty_explicit_selection_creates_nothing
+    self.assertEqual("NO_OP", selected["phase"], "PF6_UNSELECTED_CREATES")
+AssertionError: 'NO_OP' != 'SELECTED'
+- NO_OP
++ SELECTED
+ : PF6_UNSELECTED_CREATES
+
+----------------------------------------------------------------------
+Ran 1 test in 6.098s
+
+FAILED (failures=1)
+GEOMETRY_BRIDGE_MUTATION_RESULT {"schema": "geometry-bridge-mutation-tests/1", "requested": ["tests.test_panel_fill_builder.PanelFillBuilder.test_PF6_empty_explicit_selection_creates_nothing"], "started": ["tests.test_panel_fill_builder.PanelFillBuilder.test_PF6_empty_explicit_selection_creates_nothing"], "total": 1, "failures": [{"test": "tests.test_panel_fill_builder.PanelFillBuilder.test_PF6_empty_explicit_selection_creates_nothing", "detail": "Traceback (most recent call last):\n  File \"/tmp/axiom-gaps-20261209/tests/test_panel_fill_builder.py\", line 163, in test_PF6_empty_explicit_selection_creates_nothing\n    self.assertEqual(\"NO_OP\", selected[\"phase\"], \"PF6_UNSELECTED_CREATES\")\nAssertionError: 'NO_OP' != 'SELECTED'\n- NO_OP\n+ SELECTED\n : PF6_UNSELECTED_CREATES\n", "kind": "assertion"}], "errors": [], "skipped": [], "expected_failures": 0, "unexpected_successes": 0}

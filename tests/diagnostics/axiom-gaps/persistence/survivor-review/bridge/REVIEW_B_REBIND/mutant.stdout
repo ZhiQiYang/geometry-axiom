@@ -1,0 +1,17 @@
+test_hidden_guide_split_rejects_and_datum_identity_follows_piece (tests.test_datum_contract.DatumContract.test_hidden_guide_split_rejects_and_datum_identity_follows_piece) ... FAIL
+
+======================================================================
+FAIL: test_hidden_guide_split_rejects_and_datum_identity_follows_piece (tests.test_datum_contract.DatumContract.test_hidden_guide_split_rejects_and_datum_identity_follows_piece)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/axiom-gaps-20261209/tests/test_datum_contract.py", line 208, in test_hidden_guide_split_rejects_and_datum_identity_follows_piece
+    self.ok('apply-proj 5 c1')
+  File "/tmp/axiom-gaps-20261209/tests/test_datum_contract.py", line 26, in ok
+    self.assertTrue(r['ok'], (command, r))
+AssertionError: False is not true : ('apply-proj 5 c1', {'ok': False, 'history_changed': False, 'revision': 27, 'before_revision': 27, 'error': 'line 18: 拆分後參考線/網格/角材失去承載面', 'deletedObjects': []})
+
+----------------------------------------------------------------------
+Ran 1 test in 5.735s
+
+FAILED (failures=1)
+GEOMETRY_BRIDGE_MUTATION_RESULT {"schema": "geometry-bridge-mutation-tests/1", "requested": ["tests.test_datum_contract.DatumContract.test_hidden_guide_split_rejects_and_datum_identity_follows_piece"], "started": ["tests.test_datum_contract.DatumContract.test_hidden_guide_split_rejects_and_datum_identity_follows_piece"], "total": 1, "failures": [{"test": "tests.test_datum_contract.DatumContract.test_hidden_guide_split_rejects_and_datum_identity_follows_piece", "detail": "Traceback (most recent call last):\n  File \"/tmp/axiom-gaps-20261209/tests/test_datum_contract.py\", line 208, in test_hidden_guide_split_rejects_and_datum_identity_follows_piece\n    self.ok('apply-proj 5 c1')\n  File \"/tmp/axiom-gaps-20261209/tests/test_datum_contract.py\", line 26, in ok\n    self.assertTrue(r['ok'], (command, r))\nAssertionError: False is not true : ('apply-proj 5 c1', {'ok': False, 'history_changed': False, 'revision': 27, 'before_revision': 27, 'error': 'line 18: 拆分後參考線/網格/角材失去承載面', 'deletedObjects': []})\n", "kind": "assertion"}], "errors": [], "skipped": [], "expected_failures": 0, "unexpected_successes": 0}

@@ -1,0 +1,44 @@
+{
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "-B",
+    "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+    "bridge",
+    "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-pgbkychh/mutant-bridge",
+    "2b43e01c57e6d3e4d64231d656c9c93caed2b74b5091aeadb1bafb7d549a38dc",
+    "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped-middle/N2_R43/selection.json"
+  ],
+  "cwd": "/tmp/axiom-gaps-20261209",
+  "exit_code": 1,
+  "seconds": 5.5963983359997655,
+  "error": null,
+  "stdout": "mutant.stdout",
+  "stderr": "mutant.stderr",
+  "stdout_sha256": "faf72bbd6aafa7abb5cdc3516930564fbe32ffe656df76e0db43fbdd757cbd87",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "result": {
+    "schema": "geometry-bridge-mutation-tests/1",
+    "requested": [
+      "tests.test_panel_fill_support.PanelFillSupport.test_R43_unplaced_timbers_on_zero_id_host_do_not_count"
+    ],
+    "started": [
+      "tests.test_panel_fill_support.PanelFillSupport.test_R43_unplaced_timbers_on_zero_id_host_do_not_count"
+    ],
+    "total": 1,
+    "failures": [
+      {
+        "test": "tests.test_panel_fill_support.PanelFillSupport.test_R43_unplaced_timbers_on_zero_id_host_do_not_count",
+        "detail": "Traceback (most recent call last):\n  File \"/tmp/axiom-gaps-20261209/tests/test_panel_fill_support.py\", line 185, in test_R43_unplaced_timbers_on_zero_id_host_do_not_count\n    self.assertTrue(self.command(\"line timber 99 200 30 role primary\")[\"ok\"],\"PF3_UNPLACED: an unplaced declaration must not require a footprint\")\nAssertionError: False is not true : PF3_UNPLACED: an unplaced declaration must not require a footprint\n",
+        "kind": "assertion"
+      }
+    ],
+    "errors": [],
+    "skipped": [],
+    "expected_failures": 0,
+    "unexpected_successes": 0
+  },
+  "verdict": "killed",
+  "failed": [
+    "tests.test_panel_fill_support.PanelFillSupport.test_R43_unplaced_timbers_on_zero_id_host_do_not_count"
+  ]
+}

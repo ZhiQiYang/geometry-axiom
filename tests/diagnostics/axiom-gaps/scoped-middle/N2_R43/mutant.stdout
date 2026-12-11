@@ -1,0 +1,15 @@
+test_R43_unplaced_timbers_on_zero_id_host_do_not_count (tests.test_panel_fill_support.PanelFillSupport.test_R43_unplaced_timbers_on_zero_id_host_do_not_count) ... FAIL
+
+======================================================================
+FAIL: test_R43_unplaced_timbers_on_zero_id_host_do_not_count (tests.test_panel_fill_support.PanelFillSupport.test_R43_unplaced_timbers_on_zero_id_host_do_not_count)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/axiom-gaps-20261209/tests/test_panel_fill_support.py", line 185, in test_R43_unplaced_timbers_on_zero_id_host_do_not_count
+    self.assertTrue(self.command("line timber 99 200 30 role primary")["ok"],"PF3_UNPLACED: an unplaced declaration must not require a footprint")
+AssertionError: False is not true : PF3_UNPLACED: an unplaced declaration must not require a footprint
+
+----------------------------------------------------------------------
+Ran 1 test in 5.491s
+
+FAILED (failures=1)
+GEOMETRY_BRIDGE_MUTATION_RESULT {"schema": "geometry-bridge-mutation-tests/1", "requested": ["tests.test_panel_fill_support.PanelFillSupport.test_R43_unplaced_timbers_on_zero_id_host_do_not_count"], "started": ["tests.test_panel_fill_support.PanelFillSupport.test_R43_unplaced_timbers_on_zero_id_host_do_not_count"], "total": 1, "failures": [{"test": "tests.test_panel_fill_support.PanelFillSupport.test_R43_unplaced_timbers_on_zero_id_host_do_not_count", "detail": "Traceback (most recent call last):\n  File \"/tmp/axiom-gaps-20261209/tests/test_panel_fill_support.py\", line 185, in test_R43_unplaced_timbers_on_zero_id_host_do_not_count\n    self.assertTrue(self.command(\"line timber 99 200 30 role primary\")[\"ok\"],\"PF3_UNPLACED: an unplaced declaration must not require a footprint\")\nAssertionError: False is not true : PF3_UNPLACED: an unplaced declaration must not require a footprint\n", "kind": "assertion"}], "errors": [], "skipped": [], "expected_failures": 0, "unexpected_successes": 0}

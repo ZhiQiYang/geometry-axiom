@@ -1,0 +1,17 @@
+test_I11_one_mm_positive_overlap_is_not_boundary_contact (tests.integration.axiom_gaps_core_geometry.AxiomGapsCoreGeometry.test_I11_one_mm_positive_overlap_is_not_boundary_contact) ... FAIL
+
+======================================================================
+FAIL: test_I11_one_mm_positive_overlap_is_not_boundary_contact (tests.integration.axiom_gaps_core_geometry.AxiomGapsCoreGeometry.test_I11_one_mm_positive_overlap_is_not_boundary_contact)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/axiom-gaps-20261209/tests/integration/axiom_gaps_core_geometry.py", line 59, in test_I11_one_mm_positive_overlap_is_not_boundary_contact
+    self.assert_invalid("REGION_COMPONENT_OVERLAP", lambda:
+  File "/tmp/axiom-gaps-20261209/tests/integration/axiom_gaps_core_geometry.py", line 26, in assert_invalid
+    with self.assertRaises(EvaluationError) as error:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: EvaluationError not raised
+
+----------------------------------------------------------------------
+Ran 1 test in 0.001s
+
+FAILED (failures=1)

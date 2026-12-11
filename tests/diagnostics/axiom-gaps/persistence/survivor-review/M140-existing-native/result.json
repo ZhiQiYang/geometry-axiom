@@ -1,0 +1,140 @@
+{
+  "id": "REVIEW_M140",
+  "clause": "I19",
+  "file": "geometry-templates/woodworking/native/contact_world.c",
+  "old": "    return WOOD_BOUNDARY_END_PARTIAL;",
+  "new": "    return WOOD_BOUNDARY_END_ORDINARY;",
+  "line": 421,
+  "test": "tests.test_geo318_reading_a_native.ReadingANative.test_eleven_actual_source_controls_fail_named_assertions_then_restore",
+  "selected_control": "partial-admission",
+  "all_controls_count": 11,
+  "all_native_executions_count": 33,
+  "unittest_success": true,
+  "unittest_tests_run": 1,
+  "failures": 0,
+  "errors": 0,
+  "skips": 0,
+  "source_git_sha": "ea3910fe162ea7305a68d7d2a7968860164c8115",
+  "source_sha256": "43f345966eb5b9421f0c7e209ed147ebe516177545cf0fca86f99cba8ffcb593",
+  "private_source_sha256": "43f345966eb5b9421f0c7e209ed147ebe516177545cf0fca86f99cba8ffcb593",
+  "mutant_source_sha256": "0b9217c24041d347e453ff94f5377df82c7952e4c7f2b09dc4cce671aa456e07",
+  "source_and_tests_sha256": {
+    "tests/test_geo318_reading_a_native.py": "67c8aaf8475416a230b06fdc7e4252a43844d7b94d90a6a6354c80a94b40316a",
+    "tests/geo318_boundary_ends_harness.c": "ea4e2cd6a4aea53d8005768dd6a96ba02d931730b6fd19e76a28f7f792c03aab",
+    "tests/test_geo261_native_kernel.py": "a836bf638bdc05d087950ea218e28d42c9dbde7b5e410281a8d14b9574fc82aa",
+    "tests/test_geo261_wood_contacts.py": "9114d797f422b5ecc421a8e3aed1e75f0080c948e3aa8435dcf2084e97e3bd2e",
+    "geometry-templates/woodworking/native/contact_world.c": "43f345966eb5b9421f0c7e209ed147ebe516177545cf0fca86f99cba8ffcb593"
+  },
+  "native_execution": [
+    {
+      "test": "tests.test_geo318_reading_a_native.ReadingANative.test_eleven_actual_source_controls_fail_named_assertions_then_restore",
+      "command": [
+        "/tmp/geometry-tests/geo261-n1a-u65m01t2/geo318-boundary-ends-client",
+        "eligibility"
+      ],
+      "cwd": "/tmp/axiom-gaps-20261209",
+      "case": "eligibility",
+      "phase": "baseline",
+      "control": "partial-admission",
+      "expected_assertion": null,
+      "source_sha": "ea3910fe162ea7305a68d7d2a7968860164c8115",
+      "executable_sha256": "6e55dc7d054518c4b30b6a4beccf9d3f7aa8803b4135124e0a306899f0226be5",
+      "environment": {
+        "PATH": "/home/agent/.codex/tmp/arg0-linux/codex-arg0QqOi4j:/opt/codex/codex-path:/opt/codex/runtimes/codex-primary-runtime/dependencies/bin/override:/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin:/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin:/opt/codex/runtimes/codex-primary-runtime/dependencies/bin:/opt/codex/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/home/agent/.local/bin:/opt/codex/runtimes/codex-primary-runtime/dependencies/bin/fallback",
+        "LANG": "C.UTF-8",
+        "LC_ALL": "C.UTF-8",
+        "TMPDIR": "/tmp",
+        "CC": null,
+        "CFLAGS": null,
+        "CPPFLAGS": null,
+        "LDFLAGS": null,
+        "GITHUB_SHA": "ea3910fe162ea7305a68d7d2a7968860164c8115",
+        "PYTHONOPTIMIZE": null,
+        "PYTHONDONTWRITEBYTECODE": "1"
+      },
+      "actual_exit": 0,
+      "stdout": "",
+      "stderr": "",
+      "capture_mode": "original subprocess text stdout/stderr; executable raw bytes are hashed"
+    },
+    {
+      "test": "tests.test_geo318_reading_a_native.ReadingANative.test_eleven_actual_source_controls_fail_named_assertions_then_restore",
+      "command": [
+        "/tmp/geometry-tests/geo261-n1a-u65m01t2/geo318-mutant-partial-admission",
+        "eligibility"
+      ],
+      "cwd": "/tmp/axiom-gaps-20261209",
+      "case": "eligibility",
+      "phase": "mutant",
+      "control": "partial-admission",
+      "expected_assertion": "positive-contact-without-new-minimum",
+      "source_sha": "ea3910fe162ea7305a68d7d2a7968860164c8115",
+      "executable_sha256": "85030d4a594c8b2dcb7735683dbbb7429a543f2223a3413f40be5995dd6e1f56",
+      "environment": {
+        "PATH": "/home/agent/.codex/tmp/arg0-linux/codex-arg0QqOi4j:/opt/codex/codex-path:/opt/codex/runtimes/codex-primary-runtime/dependencies/bin/override:/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin:/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin:/opt/codex/runtimes/codex-primary-runtime/dependencies/bin:/opt/codex/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/home/agent/.local/bin:/opt/codex/runtimes/codex-primary-runtime/dependencies/bin/fallback",
+        "LANG": "C.UTF-8",
+        "LC_ALL": "C.UTF-8",
+        "TMPDIR": "/tmp",
+        "CC": null,
+        "CFLAGS": null,
+        "CPPFLAGS": null,
+        "LDFLAGS": null,
+        "GITHUB_SHA": "ea3910fe162ea7305a68d7d2a7968860164c8115",
+        "PYTHONOPTIMIZE": null,
+        "PYTHONDONTWRITEBYTECODE": "1"
+      },
+      "actual_exit": 1,
+      "stdout": "",
+      "stderr": "ASSERT:positive-contact-without-new-minimum\n",
+      "capture_mode": "original subprocess text stdout/stderr; executable raw bytes are hashed"
+    },
+    {
+      "test": "tests.test_geo318_reading_a_native.ReadingANative.test_eleven_actual_source_controls_fail_named_assertions_then_restore",
+      "command": [
+        "/tmp/geometry-tests/geo261-n1a-u65m01t2/geo318-boundary-ends-client",
+        "eligibility"
+      ],
+      "cwd": "/tmp/axiom-gaps-20261209",
+      "case": "eligibility",
+      "phase": "restored",
+      "control": "partial-admission",
+      "expected_assertion": null,
+      "source_sha": "ea3910fe162ea7305a68d7d2a7968860164c8115",
+      "executable_sha256": "6e55dc7d054518c4b30b6a4beccf9d3f7aa8803b4135124e0a306899f0226be5",
+      "environment": {
+        "PATH": "/home/agent/.codex/tmp/arg0-linux/codex-arg0QqOi4j:/opt/codex/codex-path:/opt/codex/runtimes/codex-primary-runtime/dependencies/bin/override:/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin:/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin:/opt/codex/runtimes/codex-primary-runtime/dependencies/bin:/opt/codex/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/home/agent/.local/bin:/opt/codex/runtimes/codex-primary-runtime/dependencies/bin/fallback",
+        "LANG": "C.UTF-8",
+        "LC_ALL": "C.UTF-8",
+        "TMPDIR": "/tmp",
+        "CC": null,
+        "CFLAGS": null,
+        "CPPFLAGS": null,
+        "LDFLAGS": null,
+        "GITHUB_SHA": "ea3910fe162ea7305a68d7d2a7968860164c8115",
+        "PYTHONOPTIMIZE": null,
+        "PYTHONDONTWRITEBYTECODE": "1"
+      },
+      "actual_exit": 0,
+      "stdout": "",
+      "stderr": "",
+      "capture_mode": "original subprocess text stdout/stderr; executable raw bytes are hashed"
+    }
+  ],
+  "raw_sha256": {
+    "build-log.json": "53b1399289436299fed18df68ba516fad834330c297b51ac7fa96d9f3c24d65d",
+    "native-executions.jsonl": "e43f3077fd9e105f2731408dfa4c8875247676859980b6b9d6f8cab10fa3b345",
+    "unittest.stderr": "8342dc30b504bb17d850948743ac74221ad04c43dc40785a478a1a0821478018",
+    "unittest.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "control-results.json": "1f4dadf77e578052cf58388526cb085593e80d34ed1d2714cac6faac6e7dd861"
+  },
+  "verdict": "killed_existing",
+  "scope": "Existing unchanged native source-control method; actual W public API source and existing harness assertion. No claim of DSL/load/rebuild reachability.",
+  "prior_bridge_receipt": "scoped-bridge/M140/result.json",
+  "prior_scope_error": "The selected ReadingANative method compiles its own original product objects and does not execute the mutated bridge.",
+  "additional_verified_control": {
+    "clause": "R6",
+    "control": "revalidate-partial",
+    "scope": "R6(e) W revalidation accepts the I19 partial-contact exception without repeating the ordinary full-width condition.",
+    "evidence": "control-results.json"
+  }
+}

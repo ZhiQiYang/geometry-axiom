@@ -1,0 +1,34 @@
+[
+  {
+    "command": [
+      "git",
+      "rev-parse",
+      "HEAD"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 0,
+    "seconds": 0.002140349999990576,
+    "stdout": "child-001.stdout",
+    "stderr": "child-001.stderr",
+    "stdout_sha256": "1156b25d469af550c064daf091e83eb41ba30ced19b1bea04705e0656b154313",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "command": [
+      "cc",
+      "-std=c11",
+      "-O2",
+      "/tmp/axiom-gaps-20261209/current_geometry.c",
+      "-o",
+      "/tmp/axiom-gaps-native-cache/_baseline/baseline.5.exe",
+      "-lm"
+    ],
+    "cwd": "/tmp/axiom-gaps-native-cache/_baseline",
+    "exit_code": 1,
+    "seconds": 19.883096903000023,
+    "stdout": "child-002.stdout",
+    "stderr": "child-002.stderr",
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "ff8fac877f0a3bcd611f1b5c8f1e429c1751e7d6b7e5395df9e0b35062deaa64"
+  }
+]

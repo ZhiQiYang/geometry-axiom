@@ -1,0 +1,7 @@
+import sys
+from pathlib import Path
+sys.path.insert(0,'tests')
+import binaries
+binaries.OUT_DIR=Path('/tmp/axiom-gaps-binaries/core-formal')
+import run_all
+raise SystemExit(run_all.main(['--only','axiom_gaps','--report','tests/diagnostics/axiom-gaps/ci/new-suites-run.json']))

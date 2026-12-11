@@ -1,0 +1,44 @@
+{
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+    "-B",
+    "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+    "bridge",
+    "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-8s3cj1_1/mutant-bridge",
+    "6e9bad26e296c275a2d746df146f08ed2f3879619c3b6153de7446b441a0a725",
+    "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped-tail/N2_I55/selection.json"
+  ],
+  "cwd": "/tmp/axiom-gaps-20261209",
+  "exit_code": 1,
+  "seconds": 5.608025808999628,
+  "error": null,
+  "stdout": "mutant.stdout",
+  "stderr": "mutant.stderr",
+  "stdout_sha256": "5ad958c22c2c4ddccfed93fb77981790ca860b5329092205f192aa45ece389ed",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "result": {
+    "schema": "geometry-bridge-mutation-tests/1",
+    "requested": [
+      "tests.test_panel_fill_support.PanelFillSupport.test_PF05_insufficient_can_save_and_X9_recomputes"
+    ],
+    "started": [
+      "tests.test_panel_fill_support.PanelFillSupport.test_PF05_insufficient_can_save_and_X9_recomputes"
+    ],
+    "total": 1,
+    "failures": [
+      {
+        "test": "tests.test_panel_fill_support.PanelFillSupport.test_PF05_insufficient_can_save_and_X9_recomputes",
+        "detail": "Traceback (most recent call last):\n  File \"/tmp/axiom-gaps-20261209/tests/test_panel_fill_support.py\", line 117, in test_PF05_insufficient_can_save_and_X9_recomputes\n    self.assertEqual([[0,27,100,900,True],[27,273,left,right,False],[273,300,100,900,True]],\nAssertionError: Lists differ: [[0, 27, 100, 900, True], [27, 273, 8, 8, False], [273, 300, 100, 900, True]] != [[0, 27, 100, 900, True], [27, 273, 8, 8, True], [273, 300, 100, 900, True]]\n\nFirst differing element 1:\n[27, 273, 8, 8, False]\n[27, 273, 8, 8, True]\n\n- [[0, 27, 100, 900, True], [27, 273, 8, 8, False], [273, 300, 100, 900, True]]\n?                                           ^^^^\n\n+ [[0, 27, 100, 900, True], [27, 273, 8, 8, True], [273, 300, 100, 900, True]]\n?                                           ^^^\n : PF05_NATIVE_X9: 8/8 becomes insufficient without invalidating the legal fill\n",
+        "kind": "assertion"
+      }
+    ],
+    "errors": [],
+    "skipped": [],
+    "expected_failures": 0,
+    "unexpected_successes": 0
+  },
+  "verdict": "killed",
+  "failed": [
+    "tests.test_panel_fill_support.PanelFillSupport.test_PF05_insufficient_can_save_and_X9_recomputes"
+  ]
+}

@@ -1,0 +1,74 @@
+{
+  "id": "P-DIFFERENCE",
+  "clauses": [
+    "D23",
+    "R27"
+  ],
+  "source": "geometry-core/geometry_kernel/geometry.py",
+  "old": "inside = lambda p:operands[0].inside(p) and not any(g.inside(p) for g in operands[1:])",
+  "new": "inside = lambda p:operands[0].inside(p)",
+  "tests": [
+    "tests/test_geometry_kernel_geometry.py"
+  ],
+  "scope": "差集須真正扣除工具，不可恢復原件",
+  "runtime": "python",
+  "methods": [
+    "KernelGeometryTests.test_difference_keeps_every_component_and_explicit_empty"
+  ],
+  "source_sha256": "7a0fcb0dea449ff1d767b9a47a358ba75f83f572ec3c3200b21768625f422daa",
+  "source_line": 407,
+  "baseline": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/tmp/axiom-existing-bmz5r8n8/audit-helper/python_judge.py",
+      "tests/test_geometry_kernel_geometry.py",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/P-DIFFERENCE/baseline.receipt.json",
+      "KernelGeometryTests.test_difference_keeps_every_component_and_explicit_empty"
+    ],
+    "exit": 0,
+    "status": "green",
+    "failures": [],
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "3fb51f78a608b8e1359f38c1e1331d8a696c49ae6c7c16a964c6369be8196d62"
+  },
+  "mutant_sha256": "370abc1ef5e66bd0b843fa4080866ece4f0d59c5b2855319735998cb1a9a9ac8",
+  "mutant": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/tmp/axiom-existing-bmz5r8n8/audit-helper/python_judge.py",
+      "tests/test_geometry_kernel_geometry.py",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/P-DIFFERENCE/mutant.receipt.json",
+      "KernelGeometryTests.test_difference_keeps_every_component_and_explicit_empty"
+    ],
+    "exit": 1,
+    "status": "red",
+    "failures": [
+      {
+        "name": "test_geometry_kernel_geometry.KernelGeometryTests.test_difference_keeps_every_component_and_explicit_empty",
+        "type": "failure",
+        "exception": "AssertionError",
+        "message": "Lists differ: ['3200', '3200'] != ['8000']\n\nFirst differing element 0:\n'3200'\n'8000'\n\nFirst list contains 1 additional elements.\nFirst extra element 1:\n'3200'\n\n- ['3200', '3200']\n+ ['8000']"
+      }
+    ],
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "76c4707acaa3e97e69642c9f4b6118eec2563324faf90371f4fa7128770b2b74"
+  },
+  "restored": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/tmp/axiom-existing-bmz5r8n8/audit-helper/python_judge.py",
+      "tests/test_geometry_kernel_geometry.py",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/P-DIFFERENCE/restored.receipt.json",
+      "KernelGeometryTests.test_difference_keeps_every_component_and_explicit_empty"
+    ],
+    "exit": 0,
+    "status": "green",
+    "failures": [],
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "87d9eddec18e510f6b4cdbecca5eda64fc77da2b399a49105b4343cacad3a5aa"
+  },
+  "verdict": "killed"
+}

@@ -1,0 +1,365 @@
+[
+  {
+    "id": "B_FRAME",
+    "clause": "D2/I1",
+    "binary": "core",
+    "file": "geometry-core/kernel/geometry.c",
+    "old": "geo_vector_dot(frame->axis_u, frame->axis_v) == 0",
+    "new": "geo_vector_dot(frame->axis_u, frame->axis_v) != 0",
+    "tests": [
+      "_wit_d2_wall_frame.scene",
+      "_ax_i1_frame_degenerate.scene"
+    ],
+    "scope": "單位正交frame合法/不合法的實際主程式路徑"
+  },
+  {
+    "id": "B_SPACE",
+    "clause": "D5/I4",
+    "binary": "core",
+    "file": "geometry-core/kernel/enclosure.c",
+    "old": "next.closed=occupied[0][0]&&occupied[0][1]&&occupied[1][0]&&occupied[1][1]&&occupied[2][0]&&occupied[2][1];",
+    "new": "next.closed=true;",
+    "tests": [
+      "_ax_i4_empty_space.scene",
+      "room_box.scene"
+    ],
+    "scope": "六槽未齊的空間仍應是部分"
+  },
+  {
+    "id": "B_GUIDE",
+    "clause": "D6/I7",
+    "binary": "core",
+    "file": "geometry-core/kernel/geometry.c",
+    "old": "i + 1 < crossing_count && seg_count < out_cap; i += 2",
+    "new": "i + 1 < crossing_count && seg_count < out_cap; i += 4",
+    "tests": [
+      "_wit_d6_guide_segments.scene"
+    ],
+    "scope": "孔分割後的參考線所有有效區段"
+  },
+  {
+    "id": "B_LINEAR",
+    "clause": "D6a",
+    "binary": "bridge",
+    "file": "geometry-core/kernel/linear.c",
+    "old": "sum/den-(sum<0&&sum%den!=0)",
+    "new": "sum/den",
+    "tests": [
+      "tests.test_reference_contract.ReferenceContract.test_floor_is_after_exact_sum_including_negative"
+    ],
+    "scope": "負有理數完整加總後向下取整"
+  },
+  {
+    "id": "B_DATUM",
+    "clause": "D6c/I7a",
+    "binary": "core",
+    "file": "geometry-core/kernel/datums.c",
+    "old": "(u?u:v)*(datum->position-origin)",
+    "new": "(u?u:v)*(datum->position+origin)",
+    "tests": [
+      "_wit_d6c_datum_shared.scene"
+    ],
+    "scope": "datum與placement交線換算使用世界原點差"
+  },
+  {
+    "id": "B_FIXITY",
+    "clause": "D8/I3",
+    "binary": "core",
+    "file": "geometry-templates/woodworking/native/boundary_policy.c",
+    "old": "fixity[i]=WOOD_EDGE_FIXED;",
+    "new": "fixity[i]=WOOD_EDGE_FREE;",
+    "tests": [
+      "_test_fixed.scene",
+      "_test_hole_auto.scene"
+    ],
+    "scope": "省略fixity時每邊預設FIXED"
+  },
+  {
+    "id": "B_COLUMNS",
+    "clause": "D13",
+    "binary": "core",
+    "file": "current_geometry.c",
+    "old": ".x_lo = x, .x_hi = x + w,",
+    "new": ".x_lo = x, .x_hi = x + w + 1,",
+    "tests": [
+      "_ax_r08_snapshot.scene",
+      "_rc_col_corner.scene"
+    ],
+    "scope": "柱的實際X尺寸由x與w構成"
+  },
+  {
+    "id": "B_BEAMS",
+    "clause": "D14",
+    "binary": "core",
+    "file": "current_geometry.c",
+    "old": "bm.z_lo = top - d;",
+    "new": "bm.z_lo = top + d;",
+    "tests": [
+      "_rc_beam_cross.scene",
+      "_ax_r16_top_drop.scene"
+    ],
+    "scope": "樑實體下緣為top-depth"
+  },
+  {
+    "id": "B_ROLE",
+    "clause": "D15",
+    "binary": "core",
+    "file": "geometry-templates/woodworking/native/members.c",
+    "old": ": (GeoCoord)role + 1,",
+    "new": ": (GeoCoord)role + 2,",
+    "tests": [
+      "_role_priority_ext_primary.scene",
+      "_role_rc_boundary_ok.scene"
+    ],
+    "scope": "非custom角色優先級恰role+1"
+  },
+  {
+    "id": "B_COVER",
+    "clause": "D16/I20/R18",
+    "binary": "core",
+    "file": "geometry-templates/woodworking/native/supports.c",
+    "old": "covers = span_lo <= edge_lo && span_hi >= edge_hi;",
+    "new": "covers = span_lo < edge_lo && span_hi > edge_hi;",
+    "tests": [
+      "_role_rc_boundary_ok.scene",
+      "_wit_r19_edge_primary_2560.scene"
+    ],
+    "scope": "恰覆蓋整條邊算covers_edge；固定段端點可等於輪廓端點"
+  },
+  {
+    "id": "B_PRIMARY",
+    "clause": "D17/I21",
+    "binary": "core",
+    "file": "geometry-templates/woodworking/native/member_reference.c",
+    "old": "} else if (axis != primary_axis) {",
+    "new": "} else if (axis == primary_axis) {",
+    "tests": [
+      "_role_axis_second_primary.scene",
+      "_test_fixed.scene"
+    ],
+    "scope": "同一承載面所有primary軸一致"
+  },
+  {
+    "id": "B_ORPHAN",
+    "clause": "I9",
+    "binary": "core",
+    "file": "current_geometry.c",
+    "old": "if (!out_world->wood.timbers[i].placed) {",
+    "new": "if (false && !out_world->wood.timbers[i].placed) {",
+    "tests": [
+      "_ax_i9_orphan_timber.scene"
+    ],
+    "scope": "收尾沒有place的角材必須拒絕"
+  },
+  {
+    "id": "B_BOUNDS",
+    "clause": "I15/I16",
+    "binary": "core",
+    "file": "geometry-templates/woodworking/native/world_validation.c",
+    "old": "if(obstacle->min[axis]<bounds.min[axis]||obstacle->max[axis]>bounds.max[axis])return false;",
+    "new": "if(false)return false;",
+    "tests": [
+      "_mut_col_outside.scene",
+      "_ax_i16_beam_outside.scene"
+    ],
+    "scope": "柱與樑的XY footprint必須在所屬空間範圍"
+  },
+  {
+    "id": "B_ROLE_REQUIRED",
+    "clause": "I18",
+    "binary": "core",
+    "file": "geometry-templates/woodworking/native/member_declaration.c",
+    "old": "}else if(supplied)return declaration_refuse(error,\"priority 只能配 custom 角色\");",
+    "new": "}else if(false)return declaration_refuse(error,\"priority 只能配 custom 角色\");",
+    "tests": [
+      "_ax_i18_priority_misuse.scene"
+    ],
+    "scope": "只有custom可指定priority"
+  },
+  {
+    "id": "B_REPLAY",
+    "clause": "R2/I23",
+    "binary": "bridge",
+    "file": "geometry-core/references.inc",
+    "old": "ctx->wanted[i]=w->wood.timbers[i].placed; w->wood.timbers[i].placed=false;",
+    "new": "ctx->wanted[i]=w->wood.timbers[i].placed; /* keep stale placement */",
+    "tests": [
+      "tests.test_reference_contract.ReferenceContract.test_spec_redeclare_requires_preview_then_moves_timber",
+      "tests.test_reference_contract.ReferenceContract.test_grid_move_and_disappearing_index"
+    ],
+    "scope": "來源變動重新求值角材，而不是取舊placed結果"
+  },
+  {
+    "id": "B_SNAPSHOT",
+    "clause": "D9",
+    "binary": "bridge",
+    "file": "geometry-core/references.inc",
+    "old": "g->direction==GUIDE_ALONG_U?\"u\":\"v\",app_guide_expression(w,g->id));",
+    "new": "g->direction==GUIDE_ALONG_U?\"u\":\"v\",\"1mm\");",
+    "tests": [
+      "tests.test_reference_contract.ReferenceContract.test_guide_move_keeps_expression_and_preview"
+    ],
+    "scope": "保存guide原定義引用式，不把求值結果變成literal"
+  },
+  {
+    "id": "B_PLACED",
+    "clause": "R9",
+    "binary": "core",
+    "file": "current_geometry.c",
+    "old": "if (pl == NULL) {\n        scene_error(path, line_no,\n            \"未放置的面不能套用投影（R9）\");",
+    "new": "if (pl != NULL) {\n        scene_error(path, line_no,\n            \"未放置的面不能套用投影（R9）\");",
+    "tests": [
+      "_ax_r08_snapshot.scene"
+    ],
+    "scope": "已放置面的合法投影可接受；本案不測未放置面逃逸"
+  },
+  {
+    "id": "B_HOLES",
+    "clause": "R10",
+    "binary": "core",
+    "file": "current_geometry.c",
+    "old": "? keep_b : other_b;",
+    "new": "? other_b : keep_b;",
+    "tests": [
+      "_ax_r10_hole_follows_piece.scene"
+    ],
+    "scope": "拆分孔分到包含其錨點的片"
+  },
+  {
+    "id": "B_DETACH",
+    "clause": "R11",
+    "binary": "core",
+    "file": "current_geometry.c",
+    "old": "if(space.member_ids[member]!=id)continue;",
+    "new": "if(space.member_ids[member]!=id || space.member_ids[member]==id)continue;",
+    "tests": [
+      "_ax_r17_wall_column_face.scene",
+      "_ax_r16_top_drop.scene"
+    ],
+    "scope": "拆片/降低後將舊面自原空間成員移除"
+  },
+  {
+    "id": "B_REBIND",
+    "clause": "R13",
+    "binary": "core",
+    "file": "current_geometry.c",
+    "old": "if(!geo_guides_put(&world->geo.guide_lines,k?&keep:&other))goto done;",
+    "new": "if(!geo_guides_put(&world->geo.guide_lines,&keep))goto done;",
+    "tests": [
+      "_ax_r13_anchor_follows.scene",
+      "_ax_r13_anchor_lost.scene"
+    ],
+    "scope": "拆分後guides可隨含錨點的新片移動"
+  },
+  {
+    "id": "B_DROP",
+    "clause": "R16",
+    "binary": "core",
+    "file": "current_geometry.c",
+    "old": "if (v1 >= ob3)      { cut = v0; keep = -1; }",
+    "new": "if (v1 >= ob3)      { cut = v0; keep = +1; }",
+    "tests": [
+      "_ax_r16_top_drop.scene"
+    ],
+    "scope": "top_drop保留下降後一側的半平面"
+  },
+  {
+    "id": "B_FAR_FACE",
+    "clause": "R17",
+    "binary": "core",
+    "file": "current_geometry.c",
+    "old": "Coord edge = ns < 0",
+    "new": "Coord edge = ns > 0",
+    "tests": [
+      "_ax_r17_wall_column_face.scene"
+    ],
+    "scope": "貼牆柱新立面位於遠側緣"
+  },
+  {
+    "id": "M27",
+    "desc": "深度側反轉:角材往面下長",
+    "old": "    Vector3 axis_b =\n        depth_side == SURFACE_DEPTH_POSITIVE_NORMAL\n            ? surface->frame.normal\n            : vector_negate(surface->frame.normal);\n\n    Vector3 axis_a = vector_cross(axis_b, axis_length);",
+    "new": "    Vector3 axis_b =\n        depth_side == SURFACE_DEPTH_POSITIVE_NORMAL\n            ? vector_negate(surface->frame.normal)\n            : surface->frame.normal;\n\n    Vector3 axis_a = vector_cross(axis_b, axis_length);",
+    "clause": "D7",
+    "tests": [
+      "subgrid-local.scene",
+      "ceiling-a.scene"
+    ],
+    "scope": "重新實跑既有突變的列明殺手；不借用歷史紅燈"
+  },
+  {
+    "id": "M22",
+    "desc": "R6(d)：拿掉 FREE 擋面拒絕",
+    "file": "geometry-templates/woodworking/native/member_reference.c",
+    "old": "    if (stop->fixity == WOOD_STOP_FREE) {\n        snprintf(err, err_cap, \"跨距終點頂到自由邊\");",
+    "new": "    if (0) {\n        snprintf(err, err_cap, \"跨距終點頂到自由邊\");",
+    "clause": "I6",
+    "tests": [
+      "_test_free.scene",
+      "_edge_free.scene"
+    ],
+    "scope": "重新實跑既有突變的列明殺手；不借用歷史紅燈"
+  },
+  {
+    "id": "M33",
+    "desc": "I13：at-grid 軸向守門員反轉",
+    "file": "geometry-templates/woodworking/native/member_reference.c",
+    "old": "g.placement_id!=p.id||(a->ref_grid_axis==0)!=along)",
+    "new": "g.placement_id!=p.id||(a->ref_grid_axis==0)==along)",
+    "clause": "I12",
+    "tests": [
+      "subgrid-local.scene",
+      "_test_grid.scene"
+    ],
+    "scope": "重新實跑既有突變的列明殺手；不借用歷史紅燈"
+  },
+  {
+    "id": "M58",
+    "desc": "R21：between 不再要求跨距落在合法區間內(可穿過實體)",
+    "file": "geometry-templates/woodworking/native/member_reference.c",
+    "old": "                bool inside = false;",
+    "new": "                bool inside = true;",
+    "clause": "D18",
+    "tests": [
+      "demo-two-timbers.scene",
+      "_ax_i5_notch_cell_corners_on_ring.scene"
+    ],
+    "scope": "重新實跑既有突變的列明殺手；不借用歷史紅燈"
+  },
+  {
+    "id": "R14_NATIVE_PANEL_BODY_AS_PITCH",
+    "clause": "D19a/R23",
+    "binary": "bridge",
+    "file": "geometry-core/kernel/grid_store.c",
+    "old": "{ return axis->source == GEO_GRID_SOURCE_REPEAT ? axis->step : geo_period_pitch(axis->body, axis->gap); }",
+    "new": "{ return axis->source == GEO_GRID_SOURCE_REPEAT ? axis->step : axis->body; }",
+    "tests": [
+      "tests.test_r14_repeat_panel.R14RepeatPanelNative.test_01_literal_mixed_dual_panel_phase_anchor_and_inner_lines"
+    ],
+    "scope": "來源子規則在真native bridge與既有斷言實跑"
+  },
+  {
+    "id": "R14_NATIVE_SKIP_DIVISIBILITY",
+    "clause": "I25a",
+    "binary": "bridge",
+    "file": "geometry-core/kernel/grid_store.c",
+    "old": "for (int axis = 0; axis < 2; ++axis) if (geo_grid_axis_pitch(&system->axis[axis]) % rule->divisions[axis]) {",
+    "new": "for (int axis = 0; axis < 2; ++axis) if (system->axis[axis].source != GEO_GRID_SOURCE_REPEAT_BODY_GAP && geo_grid_axis_pitch(&system->axis[axis]) % rule->divisions[axis]) {",
+    "tests": [
+      "tests.test_r14_repeat_panel.R14RepeatPanelNative.test_04_nonintegral_full_pitch_never_rounds_or_allocates_remainder"
+    ],
+    "scope": "來源子規則在真native bridge與既有斷言實跑"
+  },
+  {
+    "id": "R14_NATIVE_STAGGER_SCOPE_OPENED",
+    "clause": "I25",
+    "binary": "bridge",
+    "file": "geometry-core/kernel/grid_store.c",
+    "old": "if (!geo_grid_axis_is_infinite(&system->axis[axis]) || system->axis[axis].stagger_set) {",
+    "new": "if (!geo_grid_axis_is_infinite(&system->axis[axis])) {",
+    "tests": [
+      "tests.test_r14_repeat_panel.R14RepeatPanelNative.test_05_missing_finite_and_d10b_sources_remain_rejected"
+    ],
+    "scope": "來源子規則在真native bridge與既有斷言實跑"
+  }
+]

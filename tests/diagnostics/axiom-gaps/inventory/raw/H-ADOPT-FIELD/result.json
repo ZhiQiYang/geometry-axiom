@@ -1,0 +1,87 @@
+{
+  "id": "H-ADOPT-FIELD",
+  "clauses": [
+    "R58"
+  ],
+  "source": "geometry-web/evidence-links.js",
+  "old": "if(field?.type!=='dimension'||field.formula||!field.rawValue||(field.unit!=='mm'&&field.unit!=='cm'))fail('ADOPTION_FIELD','只能採用尺寸字面值。');",
+  "new": "if(!field.rawValue||(field.unit!=='mm'&&field.unit!=='cm'))fail('ADOPTION_FIELD','只能採用尺寸字面值。');",
+  "tests": [
+    "tests/test_evidence_ledger_links.js"
+  ],
+  "scope": "只接受dimension字面值，不可對算式或count採用",
+  "runtime": "node",
+  "source_sha256": "09101ccae2c69340d4bc1d6492514caf81e2d9790ed43a3d0021b3485e4ca721",
+  "source_line": 172,
+  "baseline": {
+    "command": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "--test-reporter=/tmp/axiom-existing-bsny3tvb/audit-helper/node_reporter.mjs",
+      "--test-reporter-destination=stdout",
+      "--test-reporter-destination=/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/H-ADOPT-FIELD/baseline.receipt.jsonl",
+      "tests/test_evidence_ledger_links.js"
+    ],
+    "exit": 0,
+    "status": "green",
+    "failures": [],
+    "stdout_sha256": "421c0e28ed16a5687256792f97175b42a642c6165f4f070a1f502fca1bfa0ba6",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "mutant_sha256": "8fa86ae1f0b39ca9ba63fa8ab327bef79805d419f41ae3b7f863b8406c4c21bd",
+  "mutant": {
+    "command": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "--test-reporter=/tmp/axiom-existing-bsny3tvb/audit-helper/node_reporter.mjs",
+      "--test-reporter-destination=stdout",
+      "--test-reporter-destination=/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/H-ADOPT-FIELD/mutant.receipt.jsonl",
+      "tests/test_evidence_ledger_links.js"
+    ],
+    "exit": 1,
+    "status": "red",
+    "failures": [
+      {
+        "type": "test:fail",
+        "name": "adoption refuses the cases that must leave the world unchanged",
+        "file": "/tmp/axiom-existing-bsny3tvb/tests/test_evidence_ledger_links.js",
+        "line": 156,
+        "error": {
+          "name": "Error",
+          "code": "ERR_TEST_FAILURE",
+          "message": "Missing expected exception.",
+          "stack": "Error [ERR_TEST_FAILURE]: Missing expected exception.",
+          "cause": {
+            "name": "AssertionError",
+            "code": "ERR_ASSERTION",
+            "message": "Missing expected exception.",
+            "operator": "throws",
+            "stack": "AssertionError [ERR_ASSERTION]: Missing expected exception.\n    at TestContext.<anonymous> (/tmp/axiom-existing-bsny3tvb/tests/test_evidence_ledger_links.js:160:10)\n    at Test.runInAsyncScope (node:async_hooks:227:14)\n    at Test.run (node:internal/test_runner/test:1402:25)\n    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n    at Test.postRun (node:internal/test_runner/test:1542:19)\n    at Test.run (node:internal/test_runner/test:1467:12)\n    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)",
+            "cause": null
+          }
+        }
+      }
+    ],
+    "stdout_sha256": "3e772a94b85f090b8267658eaf6431ea255f161c1fef4ebb68980290c8d7773b",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "restored": {
+    "command": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "--test-reporter=/tmp/axiom-existing-bsny3tvb/audit-helper/node_reporter.mjs",
+      "--test-reporter-destination=stdout",
+      "--test-reporter-destination=/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/H-ADOPT-FIELD/restored.receipt.jsonl",
+      "tests/test_evidence_ledger_links.js"
+    ],
+    "exit": 0,
+    "status": "green",
+    "failures": [],
+    "stdout_sha256": "e3c448cd79cca1f2fb3c0218bd5adcca1d94dbc3df5d6fda586e74c61442ffd1",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "verdict": "killed"
+}

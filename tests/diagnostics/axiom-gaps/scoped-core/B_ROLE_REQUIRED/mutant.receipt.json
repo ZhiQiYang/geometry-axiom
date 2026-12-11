@@ -1,0 +1,43 @@
+{
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "-B",
+    "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+    "core",
+    "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-81yxapdj/mutant-core",
+    "0848c6ac0eed8a8be7e720949cb797b5092f8ffc3577aec8b1b573509072d047",
+    "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped-core/B_ROLE_REQUIRED/selection.json"
+  ],
+  "cwd": "/tmp/axiom-gaps-20261209",
+  "exit_code": 1,
+  "seconds": 0.08780066599956626,
+  "error": null,
+  "stdout": "mutant.stdout",
+  "stderr": "mutant.stderr",
+  "stdout_sha256": "5c15deb0a0236017e115f647080c543306802d745209971343c3974f3d529763",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "result": {
+    "schema": "geometry-native-tests/1",
+    "total": 1,
+    "counts": {
+      "pass": 0,
+      "fail": 1,
+      "infrastructure": 0
+    },
+    "oracle_counts": {
+      "rejection-diagnostic": 1
+    },
+    "cases": [
+      {
+        "scene": "_ax_i18_priority_misuse.scene",
+        "status": "fail",
+        "detail": "FAIL 錯誤不符: 期望含「priority 只能配 custom 角色」實得「/tmp/axiom-gaps-20261209/_ax_i18_priority_misuse.scene:4: timber 行有多餘欄位」",
+        "oracle": "rejection-diagnostic"
+      }
+    ]
+  },
+  "verdict": "killed",
+  "failed": [
+    "_ax_i18_priority_misuse.scene"
+  ]
+}

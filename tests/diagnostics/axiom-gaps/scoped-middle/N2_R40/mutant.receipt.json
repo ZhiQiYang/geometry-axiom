@@ -1,0 +1,44 @@
+{
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "-B",
+    "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+    "bridge",
+    "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-pgbkychh/mutant-bridge",
+    "465c42f5a2146b782fd468a242a9ae22de1ba9691bfd7b3240452889b82780ea",
+    "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped-middle/N2_R40/selection.json"
+  ],
+  "cwd": "/tmp/axiom-gaps-20261209",
+  "exit_code": 1,
+  "seconds": 5.360176430000138,
+  "error": null,
+  "stdout": "mutant.stdout",
+  "stderr": "mutant.stderr",
+  "stdout_sha256": "8ab2aa21d8fbe12ea50631609f618365628743d2b11fc7cfc0ca0b31f082dd4f",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "result": {
+    "schema": "geometry-bridge-mutation-tests/1",
+    "requested": [
+      "tests.test_section_profile_native.SectionProfileNative.test_named_sources_rebuild_and_explicit_dependency_transaction"
+    ],
+    "started": [
+      "tests.test_section_profile_native.SectionProfileNative.test_named_sources_rebuild_and_explicit_dependency_transaction"
+    ],
+    "total": 1,
+    "failures": [
+      {
+        "test": "tests.test_section_profile_native.SectionProfileNative.test_named_sources_rebuild_and_explicit_dependency_transaction",
+        "detail": "nedTimbers': 512, 'worldTimbers': 512, 'instanceRecordBytes': 65535, 'bayPrimaries': 12, 'baySecondaryLines': 24, 'bayOmit': 24}, 'rules': [], 'bindings': [], 'instances': []}, 'sectionProfiles': {'profiles': [{'value': {'id': 1, 'name': 'L 斷面', 'outline': [[0, 0], [400, 0], [400, 60], [60, 60], [60, 250], [0, 250]]}}], 'members': [{'value': {'A': {'kind': 'spec', 'name': 'A'}, 'B': {'kind': 'literal', 'value': 33}, 'id': 1, 'kind': 'timber', 'orientation': 'A-u', 'profileId': 1, 'u0': 0, 'v0': 0}, 'rect': [0, 0, 27, 33], 'dimensions': [27, 33]}, {'value': {'A': {'kind': 'literal', 'value': 27}, 'B': {'kind': 'literal', 'value': 33}, 'id': 2, 'kind': 'timber', 'orientation': 'A-u', 'profileId': 1, 'u0': 27, 'v0': 0}, 'rect': [0, 0, 27, 33], 'dimensions': [27, 33]}], 'runs': [{'value': {'id': 1, 'length': {'kind': 'literal', 'value': 2400}, 'placement': None, 'profileId': 1}, 'length': 2400, 'coordinateSpace': 'local', 'frame': None, 'members': [{'memberId': 1, 'bounds': [[0, 0, 0], [27, 33, 2400]]}, {'memberId': 2, 'bounds': [[0, 0, 0], [27, 33, 2400]]}]}]}, 'geometry': {'grids': [], 'gridSystems': [], 'datums': [], 'guides': [], 'timbers': []}}, 'redeclaredReferences': [], 'cardCaptures': [], 'sectionProfiles': {'before': {'profiles': [], 'members': [], 'runs': []}, 'after': {'profiles': [{'value': {'id': 1, 'name': 'L 斷面', 'outline': [[0, 0], [400, 0], [400, 60], [60, 60], [60, 250], [0, 250]]}}], 'members': [{'value': {'A': {'kind': 'spec', 'name': 'A'}, 'B': {'kind': 'literal', 'value': 33}, 'id': 1, 'kind': 'timber', 'orientation': 'A-u', 'profileId': 1, 'u0': 0, 'v0': 0}, 'rect': [0, 0, 27, 33], 'dimensions': [27, 33]}, {'value': {'A': {'kind': 'literal', 'value': 27}, 'B': {'kind': 'literal', 'value': 33}, 'id': 2, 'kind': 'timber', 'orientation': 'A-u', 'profileId': 1, 'u0': 27, 'v0': 0}, 'rect': [0, 0, 27, 33], 'dimensions': [27, 33]}], 'runs': [{'value': {'id': 1, 'length': {'kind': 'literal', 'value': 2400}, 'placement': None, 'profileId': 1}, 'length': 2400, 'coordinateSpace': 'local', 'frame': None, 'members': [{'memberId': 1, 'bounds': [[0, 0, 0], [27, 33, 2400]]}, {'memberId': 2, 'bounds': [[0, 0, 0], [27, 33, 2400]]}]}]}, 'warnings': [], 'diagnosticsComplete': True, 'violations': [{'code': 'V_PROFILE_OVERLAP', 'clause': 'I45', 'memberId': 1, 'profileId': 1, 'rectangle': [0, 0, 27, 33], 'originalRectangle': None, 'message': 'Member interiors must not intersect', 'otherMemberId': 2, 'otherRectangle': [0, 0, 27, 33], 'otherOriginalRectangle': None, 'intersection': [0, 0, 27, 33], 'expected': 'empty interior intersection', 'actual': 'positive area'}]}, 'violations': [{'code': 'V_PROFILE_OVERLAP', 'clause': 'I45', 'memberId': 1, 'profileId': 1, 'rectangle': [0, 0, 27, 33], 'originalRectangle': None, 'message': 'Member interiors must not intersect', 'otherMemberId': 2, 'otherRectangle': [0, 0, 27, 33], 'otherOriginalRectangle': None, 'intersection': [0, 0, 27, 33], 'expected': 'empty interior intersection', 'actual': 'positive area'}]}\n",
+        "kind": "assertion"
+      }
+    ],
+    "errors": [],
+    "skipped": [],
+    "expected_failures": 0,
+    "unexpected_successes": 0
+  },
+  "verdict": "killed",
+  "failed": [
+    "tests.test_section_profile_native.SectionProfileNative.test_named_sources_rebuild_and_explicit_dependency_transaction"
+  ]
+}

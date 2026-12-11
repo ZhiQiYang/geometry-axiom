@@ -1,0 +1,44 @@
+{
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+    "-B",
+    "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+    "bridge",
+    "/tmp/axiom-scoped-native-94pcbc3c/mutant-bridge",
+    "e896ca595ccd2da47f5b4ec0d8547eebe520595b2e7c2b6f272d5ab7cde098dd",
+    "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/persistence/final-audit/run/FINAL_R55/selection.json"
+  ],
+  "cwd": "/tmp/axiom-gaps-20261209",
+  "exit_code": 1,
+  "seconds": 5.574238296999283,
+  "error": null,
+  "stdout": "mutant.stdout",
+  "stderr": "mutant.stderr",
+  "stdout_sha256": "489f577addb52d46531ccb9e58bcbdf3c626dada435d57329b764549f88b80ed",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "result": {
+    "schema": "geometry-bridge-mutation-tests/1",
+    "requested": [
+      "tests.test_assembly_bay_repeat.BayRepeat.test_br04_new_ids_append_in_primary_then_sorted_tuple_order"
+    ],
+    "started": [
+      "tests.test_assembly_bay_repeat.BayRepeat.test_br04_new_ids_append_in_primary_then_sorted_tuple_order"
+    ],
+    "total": 1,
+    "failures": [
+      {
+        "test": "tests.test_assembly_bay_repeat.BayRepeat.test_br04_new_ids_append_in_primary_then_sorted_tuple_order",
+        "detail": "Traceback (most recent call last):\n  File \"/tmp/axiom-gaps-20261209/tests/test_assembly_bay_repeat.py\", line 672, in test_br04_new_ids_append_in_primary_then_sorted_tuple_order\n    self.assertEqual(expected, [identity(r) for r in rows], killer(\"br04:new-order\", rows))\nAssertionError: Lists differ: [('primary', 10), ('primary', 20), ('primary', 30), ('[104 chars] 30)] != [('primary', 30), ('primary', 20), ('primary', 10), ('[104 chars] 30)]\n\nFirst differing element 0:\n('primary', 10)\n('primary', 30)\n\n- [('primary', 10),\n?              ^\n\n+ [('primary', 30),\n?              ^\n\n   ('primary', 20),\n-  ('primary', 30),\n?              ^\n\n+  ('primary', 10),\n?              ^\n\n+  ('secondary', 202, 10, 20),\n+  ('secondary', 202, 20, 30),\n   ('secondary', 101, 10, 20),\n-  ('secondary', 101, 20, 30),\n?                            ^\n\n+  ('secondary', 101, 20, 30)]\n?                            ^\n\n-  ('secondary', 202, 10, 20),\n-  ('secondary', 202, 20, 30)] : KILLER[br04:new-order] [{'primary': 30, 'timberId': 1}, {'primary': 20, 'timberId': 2}, {'primary': 10, 'timberId': 3}, {'secondary': {'left': 10, 'line': 202, 'right': 20}, 'timberId': 4}, {'secondary': {'left': 20, 'line': 202, 'right': 30}, 'timberId': 5}, {'secondary': {'left': 10, 'line': 101, 'right': 20}, 'timberId': 6}, {'secondary': {'left': 20, 'line': 101, 'right': 30}, 'timberId': 7}]\n",
+        "kind": "assertion"
+      }
+    ],
+    "errors": [],
+    "skipped": [],
+    "expected_failures": 0,
+    "unexpected_successes": 0
+  },
+  "verdict": "killed",
+  "failed": [
+    "tests.test_assembly_bay_repeat.BayRepeat.test_br04_new_ids_append_in_primary_then_sorted_tuple_order"
+  ]
+}

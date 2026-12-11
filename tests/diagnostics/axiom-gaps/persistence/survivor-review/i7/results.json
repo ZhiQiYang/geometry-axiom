@@ -1,0 +1,193 @@
+[
+  {
+    "id": "REVIEW_I7_VISIBLE_NOT_EXISTENCE",
+    "clause": "I7",
+    "binary": "bridge",
+    "file": "geometry-core/references.inc",
+    "old": "Coord value;ok=reference_linear_result(result.linear,g->expression.mode,expression,&value);",
+    "new": "Coord value;ok=reference_linear_result(result.linear,g->expression.mode,expression,&value);if(ok)ok=guide_offset_in_range(p,world_placement_boundary(world,p),g->direction,value);",
+    "line": 448,
+    "tests": [
+      "tests.test_datum_contract.DatumContract.test_hidden_and_hole_split_are_one_reference_and_no_material_exemption"
+    ],
+    "reason": "Reintroduce the retired host bounding-range restriction into the actual local guide evaluator; an out-of-host guide that exists with zero visible segments must still be accepted.",
+    "source_sha256": "10f2f841c688c728643a6ad7ce9959592fc199ad860e93712c3f5e2b6ab46127",
+    "test_sha256": {
+      "tests/test_datum_contract.py": "2f9c35d7e6ed67a106a8cd8f5f598b4ec9f72e432acdc7d47f14c4add179a0e1"
+    },
+    "head": "ea3910fe162ea7305a68d7d2a7968860164c8115",
+    "optimization": "-O0",
+    "source_closure_sha256": "d38271edf0e70c1994b4f9109342ac5f010aa7ba8ff5506670bb331bdbef6f60",
+    "scope": "explicit existing tests only",
+    "source_patches": [
+      {
+        "file": "geometry-core/references.inc",
+        "old": "Coord value;ok=reference_linear_result(result.linear,g->expression.mode,expression,&value);",
+        "new": "Coord value;ok=reference_linear_result(result.linear,g->expression.mode,expression,&value);if(ok)ok=guide_offset_in_range(p,world_placement_boundary(world,p),g->direction,value);",
+        "line": 448,
+        "source_sha256": "10f2f841c688c728643a6ad7ce9959592fc199ad860e93712c3f5e2b6ab46127",
+        "mutant_sha256": "73d67b535ff505fc7a911240f77fac12798afefdeccc9acf6a3d639700c2c45a"
+      }
+    ],
+    "baseline_build": {
+      "command": [
+        "cc",
+        "-std=c11",
+        "-O0",
+        "-pipe",
+        "/tmp/axiom-scoped-native-pfbb0v3_/geometry-web/web_bridge.c",
+        "-lm",
+        "-o",
+        "/tmp/axiom-scoped-native-pfbb0v3_/baseline-bridge"
+      ],
+      "cwd": "/tmp/axiom-gaps-20261209",
+      "exit_code": 0,
+      "seconds": 4.085938535999958,
+      "error": null,
+      "stdout": "baseline-build.stdout",
+      "stderr": "baseline-build.stderr",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "baseline_binary_sha256": "5026064903466022509eb83e09d56992ce355fb9e588926199a3eeddf7ec5048",
+    "baseline": {
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "-B",
+        "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+        "bridge",
+        "/tmp/axiom-scoped-native-pfbb0v3_/baseline-bridge",
+        "5026064903466022509eb83e09d56992ce355fb9e588926199a3eeddf7ec5048",
+        "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/persistence/survivor-review/i7/REVIEW_I7_VISIBLE_NOT_EXISTENCE/selection.json"
+      ],
+      "cwd": "/tmp/axiom-gaps-20261209",
+      "exit_code": 0,
+      "seconds": 1.1167370139992272,
+      "error": null,
+      "stdout": "baseline.stdout",
+      "stderr": "baseline.stderr",
+      "stdout_sha256": "5e33d23ac1b210541be7f752fead038d34332354b307556808752d97bc857020",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "result": {
+        "schema": "geometry-bridge-mutation-tests/1",
+        "requested": [
+          "tests.test_datum_contract.DatumContract.test_hidden_and_hole_split_are_one_reference_and_no_material_exemption"
+        ],
+        "started": [
+          "tests.test_datum_contract.DatumContract.test_hidden_and_hole_split_are_one_reference_and_no_material_exemption"
+        ],
+        "total": 1,
+        "failures": [],
+        "errors": [],
+        "skipped": [],
+        "expected_failures": 0,
+        "unexpected_successes": 0
+      },
+      "verdict": "survived",
+      "failed": []
+    },
+    "mutant_build": {
+      "command": [
+        "cc",
+        "-std=c11",
+        "-O0",
+        "-pipe",
+        "/tmp/axiom-scoped-native-pfbb0v3_/geometry-web/web_bridge.c",
+        "-lm",
+        "-o",
+        "/tmp/axiom-scoped-native-pfbb0v3_/mutant-bridge"
+      ],
+      "cwd": "/tmp/axiom-gaps-20261209",
+      "exit_code": 0,
+      "seconds": 5.041147246000037,
+      "error": null,
+      "stdout": "mutant-build.stdout",
+      "stderr": "mutant-build.stderr",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "mutant_binary_sha256": "01c77f2efce02f53d50a3ba47b18d364fc8d27b5a97d7faa6b21786221e902cc",
+    "mutant": {
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "-B",
+        "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+        "bridge",
+        "/tmp/axiom-scoped-native-pfbb0v3_/mutant-bridge",
+        "01c77f2efce02f53d50a3ba47b18d364fc8d27b5a97d7faa6b21786221e902cc",
+        "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/persistence/survivor-review/i7/REVIEW_I7_VISIBLE_NOT_EXISTENCE/selection.json"
+      ],
+      "cwd": "/tmp/axiom-gaps-20261209",
+      "exit_code": 1,
+      "seconds": 5.457961770000111,
+      "error": null,
+      "stdout": "mutant.stdout",
+      "stderr": "mutant.stderr",
+      "stdout_sha256": "91384bf5015c41c895811c372e9256f2a8da8ec8056904ca4c34df1801dffaa6",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "result": {
+        "schema": "geometry-bridge-mutation-tests/1",
+        "requested": [
+          "tests.test_datum_contract.DatumContract.test_hidden_and_hole_split_are_one_reference_and_no_material_exemption"
+        ],
+        "started": [
+          "tests.test_datum_contract.DatumContract.test_hidden_and_hole_split_are_one_reference_and_no_material_exemption"
+        ],
+        "total": 1,
+        "failures": [
+          {
+            "test": "tests.test_datum_contract.DatumContract.test_hidden_and_hole_split_are_one_reference_and_no_material_exemption",
+            "detail": "Traceback (most recent call last):\n  File \"/tmp/axiom-gaps-20261209/tests/test_datum_contract.py\", line 117, in test_hidden_and_hole_split_are_one_reference_and_no_material_exemption\n    self.ok('guide 2 1 u spec:outside')\n  File \"/tmp/axiom-gaps-20261209/tests/test_datum_contract.py\", line 26, in ok\n    self.assertTrue(r['ok'], (command, r))\nAssertionError: False is not true : ('guide 2 1 u spec:outside', {'ok': False, 'history_changed': False, 'revision': 16, 'before_revision': 16, 'error': 'line 6: D6a/I7/I9 timber 0: guide 2: invalid/missing reference, axis/surface mismatch, cycle or rational overflow: spec:outside', 'deletedObjects': []})\n",
+            "kind": "assertion"
+          }
+        ],
+        "errors": [],
+        "skipped": [],
+        "expected_failures": 0,
+        "unexpected_successes": 0
+      },
+      "verdict": "killed",
+      "failed": [
+        "tests.test_datum_contract.DatumContract.test_hidden_and_hole_split_are_one_reference_and_no_material_exemption"
+      ]
+    },
+    "restored": {
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "-B",
+        "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+        "bridge",
+        "/tmp/axiom-scoped-native-pfbb0v3_/baseline-bridge",
+        "5026064903466022509eb83e09d56992ce355fb9e588926199a3eeddf7ec5048",
+        "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/persistence/survivor-review/i7/REVIEW_I7_VISIBLE_NOT_EXISTENCE/selection.json"
+      ],
+      "cwd": "/tmp/axiom-gaps-20261209",
+      "exit_code": 0,
+      "seconds": 1.4012569649994475,
+      "error": null,
+      "stdout": "restored.stdout",
+      "stderr": "restored.stderr",
+      "stdout_sha256": "f89ba467ab33a284de041352ba65565d81882973bdc70eb2a1ede8fc4ecf05ef",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "result": {
+        "schema": "geometry-bridge-mutation-tests/1",
+        "requested": [
+          "tests.test_datum_contract.DatumContract.test_hidden_and_hole_split_are_one_reference_and_no_material_exemption"
+        ],
+        "started": [
+          "tests.test_datum_contract.DatumContract.test_hidden_and_hole_split_are_one_reference_and_no_material_exemption"
+        ],
+        "total": 1,
+        "failures": [],
+        "errors": [],
+        "skipped": [],
+        "expected_failures": 0,
+        "unexpected_successes": 0
+      },
+      "verdict": "survived",
+      "failed": []
+    },
+    "restored_source_closure_sha256": "d38271edf0e70c1994b4f9109342ac5f010aa7ba8ff5506670bb331bdbef6f60",
+    "verdict": "killed"
+  }
+]

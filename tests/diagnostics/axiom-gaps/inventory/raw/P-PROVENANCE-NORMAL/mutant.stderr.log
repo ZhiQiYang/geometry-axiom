@@ -1,0 +1,14 @@
+test_boolean_cavity_records_all_shells_and_tool_normal_sign (test_geometry_kernel_geometry.KernelGeometryTests.test_boolean_cavity_records_all_shells_and_tool_normal_sign) ... FAIL
+
+======================================================================
+FAIL: test_boolean_cavity_records_all_shells_and_tool_normal_sign (test_geometry_kernel_geometry.KernelGeometryTests.test_boolean_cavity_records_all_shells_and_tool_normal_sign)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/axiom-existing-bmz5r8n8/tests/test_geometry_kernel_geometry.py", line 186, in test_boolean_cavity_records_all_shells_and_tool_normal_sign
+    self.assertTrue(all(s.normal_sign == -1 and s.operation_path == ("tools", "0") for s in cut))
+AssertionError: False is not true
+
+----------------------------------------------------------------------
+Ran 1 test in 0.008s
+
+FAILED (failures=1)

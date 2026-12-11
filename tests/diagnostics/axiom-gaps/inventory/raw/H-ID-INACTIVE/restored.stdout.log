@@ -1,0 +1,166 @@
+TAP version 13
+# Subtest: R362_CURRENT_MARK: replaced to replaced with a different current mark is stale
+ok 1 - R362_CURRENT_MARK: replaced to replaced with a different current mark is stale
+  ---
+  duration_ms: 1.128978
+  type: 'test'
+  ...
+# Subtest: R362_CONFLICT: a mark on another key takes precedence over replacement or absence
+ok 2 - R362_CONFLICT: a mark on another key takes precedence over replacement or absence
+  ---
+  duration_ms: 0.196696
+  type: 'test'
+  ...
+# Subtest: R362_INACTIVE: disabled World is unknown even when the saved key no longer exists
+ok 3 - R362_INACTIVE: disabled World is unknown even when the saved key no longer exists
+  ---
+  duration_ms: 0.267842
+  type: 'test'
+  ...
+# Subtest: R362_CURRENT_RECEIPT: observed mark is separate from the saved identity pin
+ok 4 - R362_CURRENT_RECEIPT: observed mark is separate from the saved identity pin
+  ---
+  duration_ms: 0.160862
+  type: 'test'
+  ...
+# Subtest: R362_TYPED_CONFIRM: receipt order cannot silently swap different typed roots
+ok 5 - R362_TYPED_CONFIRM: receipt order cannot silently swap different typed roots
+  ---
+  duration_ms: 0.208854
+  type: 'test'
+  ...
+# Subtest: R362_MARK_LIMIT: source identity rejects a serial beyond uint64
+ok 6 - R362_MARK_LIMIT: source identity rejects a serial beyond uint64
+  ---
+  duration_ms: 0.606672
+  type: 'test'
+  ...
+# Subtest: deidentified base matches the project strip and drops ledger marks
+ok 7 - deidentified base matches the project strip and drops ledger marks
+  ---
+  duration_ms: 1.202778
+  type: 'test'
+  ...
+# Subtest: 撤掉實作：基準保留記號
+ok 8 - 撤掉實作：基準保留記號
+  ---
+  duration_ms: 0.154472
+  type: 'test'
+  ...
+# Subtest: plan and faces roots follow the record, and faces plus timbers is unsupported
+ok 9 - plan and faces roots follow the record, and faces plus timbers is unsupported
+  ---
+  duration_ms: 0.979112
+  type: 'test'
+  ...
+# Subtest: a matching sourceIdentity is optional and survives a model package round trip
+ok 10 - a matching sourceIdentity is optional and survives a model package round trip
+  ---
+  duration_ms: 27.162952
+  type: 'test'
+  ...
+# Subtest: import rejects a mismatched identity, a marked base scene, and leaves the good record valid
+ok 11 - import rejects a mismatched identity, a marked base scene, and leaves the good record valid
+  ---
+  duration_ms: 1.964333
+  type: 'test'
+  ...
+# Subtest: an uncovered assembly timber is accepted from the record alone
+ok 12 - an uncovered assembly timber is accepted from the record alone
+  ---
+  duration_ms: 0.980755
+  type: 'test'
+  ...
+# Subtest: unknown, absent, replaced and conflict keep the saved id and are not prefilled
+ok 13 - unknown, absent, replaced and conflict keep the saved id and are not prefilled
+  ---
+  duration_ms: 0.340752
+  type: 'test'
+  ...
+# Subtest: only a continuous root is prefilled, and prefill is not confirmation
+ok 14 - only a continuous root is prefilled, and prefill is not confirmation
+  ---
+  duration_ms: 0.246941
+  type: 'test'
+  ...
+# Subtest: 撤掉實作：同編號就預填
+ok 15 - 撤掉實作：同編號就預填
+  ---
+  duration_ms: 0.212659
+  type: 'test'
+  ...
+# Subtest: edges stay empty unless the boundary stayed continuous with the same definition pin
+ok 16 - edges stay empty unless the boundary stayed continuous with the same definition pin
+  ---
+  duration_ms: 0.335505
+  type: 'test'
+  ...
+# Subtest: 撤掉實作：定義指紋變仍預填邊
+ok 17 - 撤掉實作：定義指紋變仍預填邊
+  ---
+  duration_ms: 0.151628
+  type: 'test'
+  ...
+# Subtest: absent, replaced and conflict cannot preview until the person removes or retargets them
+ok 18 - absent, replaced and conflict cannot preview until the person removes or retargets them
+  ---
+  duration_ms: 0.2264
+  type: 'test'
+  ...
+# Subtest: confirmIdentity refuses a changed mark and writes nothing itself
+ok 19 - confirmIdentity refuses a changed mark and writes nothing itself
+  ---
+  duration_ms: 0.194502
+  type: 'test'
+  ...
+# Subtest: 撤掉實作：確認不重比
+ok 20 - 撤掉實作：確認不重比
+  ---
+  duration_ms: 0.080221
+  type: 'test'
+  ...
+# Subtest: faces update reuses orientation and purpose and rejects a different face count
+ok 21 - faces update reuses orientation and purpose and rejects a different face count
+  ---
+  duration_ms: 0.178448
+  type: 'test'
+  ...
+# Subtest: continuity summary uses the three sentences and does not treat an unjudged record as proved
+ok 22 - continuity summary uses the three sentences and does not treat an unjudged record as proved
+  ---
+  duration_ms: 0.293802
+  type: 'test'
+  ...
+# Subtest: building a source identity stamps the live mark and refuses an assembly-owned timber
+ok 23 - building a source identity stamps the live mark and refuses an assembly-owned timber
+  ---
+  duration_ms: 0.424749
+  type: 'test'
+  ...
+# Subtest: an update without the identity hook keeps the old record shape
+ok 24 - an update without the identity hook keeps the old record shape
+  ---
+  duration_ms: 8.02957
+  type: 'test'
+  ...
+# Subtest: a stale identity verdict commits nothing
+ok 25 - a stale identity verdict commits nothing
+  ---
+  duration_ms: 4.020884
+  type: 'test'
+  ...
+# Subtest: a confirmed identity is written onto the same model after preview
+ok 26 - a confirmed identity is written onto the same model after preview
+  ---
+  duration_ms: 4.812134
+  type: 'test'
+  ...
+1..26
+# tests 26
+# suites 0
+# pass 26
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 186.394618

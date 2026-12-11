@@ -1,0 +1,18 @@
+test_world_position_follows_frame_and_structure_side (tests.test_panel_fill_finish_surface.FinishSurfaceNative.test_world_position_follows_frame_and_structure_side) ... FAIL
+
+======================================================================
+FAIL: test_world_position_follows_frame_and_structure_side (tests.test_panel_fill_finish_surface.FinishSurfaceNative.test_world_position_follows_frame_and_structure_side)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/axiom-gaps-20261209/tests/test_panel_fill_finish_surface.py", line 141, in test_world_position_follows_frame_and_structure_side
+    self.assertEqual("+Z", mirrored["derived"]["n"], "n = s*N = (-1)*(-Z)")
+AssertionError: '+Z' != '-Z'
+- +Z
++ -Z
+ : n = s*N = (-1)*(-Z)
+
+----------------------------------------------------------------------
+Ran 1 test in 5.248s
+
+FAILED (failures=1)
+GEOMETRY_BRIDGE_MUTATION_RESULT {"schema": "geometry-bridge-mutation-tests/1", "requested": ["tests.test_panel_fill_finish_surface.FinishSurfaceNative.test_world_position_follows_frame_and_structure_side"], "started": ["tests.test_panel_fill_finish_surface.FinishSurfaceNative.test_world_position_follows_frame_and_structure_side"], "total": 1, "failures": [{"test": "tests.test_panel_fill_finish_surface.FinishSurfaceNative.test_world_position_follows_frame_and_structure_side", "detail": "Traceback (most recent call last):\n  File \"/tmp/axiom-gaps-20261209/tests/test_panel_fill_finish_surface.py\", line 141, in test_world_position_follows_frame_and_structure_side\n    self.assertEqual(\"+Z\", mirrored[\"derived\"][\"n\"], \"n = s*N = (-1)*(-Z)\")\nAssertionError: '+Z' != '-Z'\n- +Z\n+ -Z\n : n = s*N = (-1)*(-Z)\n", "kind": "assertion"}], "errors": [], "skipped": [], "expected_failures": 0, "unexpected_successes": 0}

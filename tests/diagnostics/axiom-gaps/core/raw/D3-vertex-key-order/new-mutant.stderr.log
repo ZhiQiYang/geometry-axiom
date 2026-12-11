@@ -1,0 +1,61 @@
+test_D3_source_vertex_keys_keep_authored_ring_and_hole_order (tests.integration.axiom_gaps_core_geometry.AxiomGapsCoreGeometry.test_D3_source_vertex_keys_keep_authored_ring_and_hole_order) ... FAIL
+
+======================================================================
+FAIL: test_D3_source_vertex_keys_keep_authored_ring_and_hole_order (tests.integration.axiom_gaps_core_geometry.AxiomGapsCoreGeometry.test_D3_source_vertex_keys_keep_authored_ring_and_hole_order)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/axiom-gaps-20261209/tests/integration/axiom_gaps_core_geometry.py", line 49, in test_D3_source_vertex_keys_keep_authored_ring_and_hole_order
+    self.assertEqual(tuple(zip(keys, (*outer, *hole))),
+AssertionError: Tuples differ: ((41, (0, 0)), (7, (8, 0)), (90, (8, 8)), ([61 chars] 2))) != ((2, (0, 0)), (5, (8, 0)), (7, (8, 8)), (12[61 chars] 2)))
+
+First differing element 0:
+(41, (0, 0))
+(2, (0, 0))
+
+- ((41, (0, 0)),
+?   ^^
+
++ ((2, (0, 0)),
+?   ^
+
+-  (7, (8, 0)),
+?   ^
+
++  (5, (8, 0)),
+?   ^
+
+-  (90, (8, 8)),
+?   ^^
+
++  (7, (8, 8)),
+?   ^
+
+-  (2, (0, 8)),
++  (12, (0, 8)),
+?   +
+
+-  (81, (2, 2)),
+?   ^
+
++  (41, (2, 2)),
+?   ^
+
+-  (5, (2, 6)),
+-  (63, (6, 6)),
+?        ^
+
++  (63, (2, 6)),
+?        ^
+
++  (81, (6, 6)),
+-  (12, (6, 2)))
+?   ^^
+
++  (90, (6, 2)))
+?   ^^
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.001s
+
+FAILED (failures=1)

@@ -1,0 +1,50 @@
+{
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "-B",
+    "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+    "core",
+    "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-aqlsmdxk/mutant-core",
+    "5955bcbe5b78a54ec4a6eb284cdad0176846abcc426f04b67d20e208f38efee5",
+    "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped-retry/M22/selection.json"
+  ],
+  "cwd": "/tmp/axiom-gaps-20261209",
+  "exit_code": 1,
+  "seconds": 0.2276120759997866,
+  "error": null,
+  "stdout": "mutant.stdout",
+  "stderr": "mutant.stderr",
+  "stdout_sha256": "e91db5282a44c2a1ed5b49acf66b3c40d8f8ae0a0167b3ea535df7f487b4b6c7",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "result": {
+    "schema": "geometry-native-tests/1",
+    "total": 2,
+    "counts": {
+      "pass": 0,
+      "fail": 2,
+      "infrastructure": 0
+    },
+    "oracle_counts": {
+      "rejection-diagnostic": 2
+    },
+    "cases": [
+      {
+        "scene": "_test_free.scene",
+        "status": "fail",
+        "detail": "FAIL 錯誤不符: 期望含「自由邊」實得「/tmp/axiom-gaps-20261209/_test_free.scene:7: R6/I5/I6 timber 1: I5/I6 footprint outside effective region or FREE edge」",
+        "oracle": "rejection-diagnostic"
+      },
+      {
+        "scene": "_edge_free.scene",
+        "status": "fail",
+        "detail": "FAIL 錯誤不符: 期望含「自由邊」實得「/tmp/axiom-gaps-20261209/_edge_free.scene:8: V_CUT_PRIORITY：角材 1 端面頂到外輪廓邊（RC）——那條邊還沒鋪邊界材；只有 boundary 可頂 RC」",
+        "oracle": "rejection-diagnostic"
+      }
+    ]
+  },
+  "verdict": "killed",
+  "failed": [
+    "_test_free.scene",
+    "_edge_free.scene"
+  ]
+}

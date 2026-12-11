@@ -1,0 +1,14 @@
+{
+  "command": [
+    "python",
+    "-B",
+    "tests/registry_migrate.py",
+    "check",
+    "--trusted-base",
+    "16f64b652bf9100c8db1d563dbba5b1c7f42a459",
+    "--report",
+    "tests/diagnostics/axiom-gaps/ci/registry-cli-report.json"
+  ],
+  "exit_code": 1,
+  "seconds": 7.651183265999862
+}

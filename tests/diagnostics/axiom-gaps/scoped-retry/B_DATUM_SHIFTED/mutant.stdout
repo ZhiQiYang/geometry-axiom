@@ -1,0 +1,15 @@
+test_floor_precedes_negative_axis_transform (tests.test_datum_contract.DatumContract.test_floor_precedes_negative_axis_transform) ... FAIL
+
+======================================================================
+FAIL: test_floor_precedes_negative_axis_transform (tests.test_datum_contract.DatumContract.test_floor_precedes_negative_axis_transform)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/axiom-gaps-20261209/tests/test_datum_contract.py", line 93, in test_floor_precedes_negative_axis_transform
+    self.assertEqual(r['guides'][0]['off'], 7)
+AssertionError: -3 != 7
+
+----------------------------------------------------------------------
+Ran 1 test in 5.305s
+
+FAILED (failures=1)
+GEOMETRY_BRIDGE_MUTATION_RESULT {"schema": "geometry-bridge-mutation-tests/1", "requested": ["tests.test_datum_contract.DatumContract.test_floor_precedes_negative_axis_transform"], "started": ["tests.test_datum_contract.DatumContract.test_floor_precedes_negative_axis_transform"], "total": 1, "failures": [{"test": "tests.test_datum_contract.DatumContract.test_floor_precedes_negative_axis_transform", "detail": "Traceback (most recent call last):\n  File \"/tmp/axiom-gaps-20261209/tests/test_datum_contract.py\", line 93, in test_floor_precedes_negative_axis_transform\n    self.assertEqual(r['guides'][0]['off'], 7)\nAssertionError: -3 != 7\n", "kind": "assertion"}], "errors": [], "skipped": [], "expected_failures": 0, "unexpected_successes": 0}

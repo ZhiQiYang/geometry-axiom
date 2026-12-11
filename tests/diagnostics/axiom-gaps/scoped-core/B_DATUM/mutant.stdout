@@ -1,0 +1,5 @@
+_wit_d6c_datum_shared.scene        PASS
+
+1/1 通過；斷言失敗 0；環境／執行失敗 0
+Oracle coverage: {"geometry-output": 1}
+GEOMETRY_TEST_RESULT {"schema": "geometry-native-tests/1", "total": 1, "counts": {"pass": 1, "fail": 0, "infrastructure": 0}, "oracle_counts": {"geometry-output": 1}, "cases": [{"scene": "_wit_d6c_datum_shared.scene", "status": "pass", "detail": "ok", "oracle": "geometry-output"}]}

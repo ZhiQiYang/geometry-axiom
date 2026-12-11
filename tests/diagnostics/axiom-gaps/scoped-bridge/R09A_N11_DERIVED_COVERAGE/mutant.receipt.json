@@ -1,0 +1,44 @@
+{
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "-B",
+    "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+    "bridge",
+    "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-a352naeb/mutant-bridge",
+    "44f33db0b47cfd3e00b4c8b67775cca17eab1c636ab08610dba4da4809e53073",
+    "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped-bridge/R09A_N11_DERIVED_COVERAGE/selection.json"
+  ],
+  "cwd": "/tmp/axiom-gaps-20261209",
+  "exit_code": 1,
+  "seconds": 5.7180145229995105,
+  "error": null,
+  "stdout": "mutant.stdout",
+  "stderr": "mutant.stderr",
+  "stdout_sha256": "ce88a9458f754c868c5641f49c94c79a29b6d021318033f9dd6317787d7fce7a",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "result": {
+    "schema": "geometry-bridge-mutation-tests/1",
+    "requested": [
+      "tests.test_identity_ledger_review.IdentityLedgerReview.test_S2_derived_placement_covered_and_cold_reopened"
+    ],
+    "started": [
+      "tests.test_identity_ledger_review.IdentityLedgerReview.test_S2_derived_placement_covered_and_cold_reopened"
+    ],
+    "total": 1,
+    "failures": [
+      {
+        "test": "tests.test_identity_ledger_review.IdentityLedgerReview.test_S2_derived_placement_covered_and_cold_reopened",
+        "detail": "Traceback (most recent call last):\n  File \"/tmp/axiom-gaps-20261209/tests/test_identity_ledger_review.py\", line 444, in test_S2_derived_placement_covered_and_cold_reopened\n    self.assertIn((\"placement\", 10, 0), self.marks(), \"S2_DERIVED_COVERED\")\nAssertionError: ('placement', 10, 0) not found in {('boundary', 1, 0): 'e6099dd9dd088032f9ad96a36fc431f1:1', ('parameter', 90, 0): 'e6099dd9dd088032f9ad96a36fc431f1:2', ('parameter-field', 90, 1): 'e6099dd9dd088032f9ad96a36fc431f1:3'} : S2_DERIVED_COVERED\n",
+        "kind": "assertion"
+      }
+    ],
+    "errors": [],
+    "skipped": [],
+    "expected_failures": 0,
+    "unexpected_successes": 0
+  },
+  "verdict": "killed",
+  "failed": [
+    "tests.test_identity_ledger_review.IdentityLedgerReview.test_S2_derived_placement_covered_and_cold_reopened"
+  ]
+}

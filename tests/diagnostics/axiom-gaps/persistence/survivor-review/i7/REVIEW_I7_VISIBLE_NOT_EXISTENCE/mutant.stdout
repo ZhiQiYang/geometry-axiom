@@ -1,0 +1,17 @@
+test_hidden_and_hole_split_are_one_reference_and_no_material_exemption (tests.test_datum_contract.DatumContract.test_hidden_and_hole_split_are_one_reference_and_no_material_exemption) ... FAIL
+
+======================================================================
+FAIL: test_hidden_and_hole_split_are_one_reference_and_no_material_exemption (tests.test_datum_contract.DatumContract.test_hidden_and_hole_split_are_one_reference_and_no_material_exemption)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/axiom-gaps-20261209/tests/test_datum_contract.py", line 117, in test_hidden_and_hole_split_are_one_reference_and_no_material_exemption
+    self.ok('guide 2 1 u spec:outside')
+  File "/tmp/axiom-gaps-20261209/tests/test_datum_contract.py", line 26, in ok
+    self.assertTrue(r['ok'], (command, r))
+AssertionError: False is not true : ('guide 2 1 u spec:outside', {'ok': False, 'history_changed': False, 'revision': 16, 'before_revision': 16, 'error': 'line 6: D6a/I7/I9 timber 0: guide 2: invalid/missing reference, axis/surface mismatch, cycle or rational overflow: spec:outside', 'deletedObjects': []})
+
+----------------------------------------------------------------------
+Ran 1 test in 5.316s
+
+FAILED (failures=1)
+GEOMETRY_BRIDGE_MUTATION_RESULT {"schema": "geometry-bridge-mutation-tests/1", "requested": ["tests.test_datum_contract.DatumContract.test_hidden_and_hole_split_are_one_reference_and_no_material_exemption"], "started": ["tests.test_datum_contract.DatumContract.test_hidden_and_hole_split_are_one_reference_and_no_material_exemption"], "total": 1, "failures": [{"test": "tests.test_datum_contract.DatumContract.test_hidden_and_hole_split_are_one_reference_and_no_material_exemption", "detail": "Traceback (most recent call last):\n  File \"/tmp/axiom-gaps-20261209/tests/test_datum_contract.py\", line 117, in test_hidden_and_hole_split_are_one_reference_and_no_material_exemption\n    self.ok('guide 2 1 u spec:outside')\n  File \"/tmp/axiom-gaps-20261209/tests/test_datum_contract.py\", line 26, in ok\n    self.assertTrue(r['ok'], (command, r))\nAssertionError: False is not true : ('guide 2 1 u spec:outside', {'ok': False, 'history_changed': False, 'revision': 16, 'before_revision': 16, 'error': 'line 6: D6a/I7/I9 timber 0: guide 2: invalid/missing reference, axis/surface mismatch, cycle or rational overflow: spec:outside', 'deletedObjects': []})\n", "kind": "assertion"}], "errors": [], "skipped": [], "expected_failures": 0, "unexpected_successes": 0}

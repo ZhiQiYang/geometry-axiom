@@ -1,0 +1,93 @@
+{
+  "id": "H-GRID-LOST-RETRY",
+  "clauses": [
+    "D57",
+    "I68",
+    "R54"
+  ],
+  "source": "geometry-web/reference-workspace.js",
+  "old": "ref.lost=true;changed=true;",
+  "new": "void ref;changed=true;",
+  "tests": [
+    "tests/test_reference_workspace_races.js"
+  ],
+  "scope": "已提交交易觀察來源缺失須同歷史步驟保存永久lost旗標",
+  "runtime": "node",
+  "pattern": "K2a M06/M14 deletion receipt",
+  "source_sha256": "2dca190f1a6afdc2e380ab658e336124dd0eaef5f6aab616591ee28b588172bf",
+  "source_line": 560,
+  "baseline": {
+    "command": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "--test-reporter=/tmp/axiom-existing-il7hd88a/audit-helper/node_reporter.mjs",
+      "--test-reporter-destination=stdout",
+      "--test-reporter-destination=/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/H-GRID-LOST-RETRY/baseline.receipt.jsonl",
+      "--test-name-pattern=K2a M06/M14 deletion receipt",
+      "tests/test_reference_workspace_races.js"
+    ],
+    "exit": 0,
+    "status": "green",
+    "failures": [],
+    "stdout_sha256": "bece523e5ef6b26e2fb14ad36c42b67bfef123b1e4333968cd8face73e879578",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "mutant_sha256": "43a411edf2885d7571502781a0b1aa009d9a1b4330ac9c23b0796eda242b6ad8",
+  "mutant": {
+    "command": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "--test-reporter=/tmp/axiom-existing-il7hd88a/audit-helper/node_reporter.mjs",
+      "--test-reporter-destination=stdout",
+      "--test-reporter-destination=/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/H-GRID-LOST-RETRY/mutant.receipt.jsonl",
+      "--test-name-pattern=K2a M06/M14 deletion receipt",
+      "tests/test_reference_workspace_races.js"
+    ],
+    "exit": 1,
+    "status": "red",
+    "failures": [
+      {
+        "type": "test:fail",
+        "name": "K2a M06/M14 deletion receipt marks orphans and lost even when identical ids still exist",
+        "file": "/tmp/axiom-existing-il7hd88a/tests/test_reference_workspace_races.js",
+        "line": 4,
+        "error": {
+          "name": "Error",
+          "code": "ERR_TEST_FAILURE",
+          "message": "Expected values to be strictly equal:\n+ actual - expected\n\n+ undefined\n- true\n",
+          "stack": "Error [ERR_TEST_FAILURE]: Expected values to be strictly equal:\n+ actual - expected\n\n+ undefined\n- true\n",
+          "cause": {
+            "name": "AssertionError",
+            "code": "ERR_ASSERTION",
+            "message": "Expected values to be strictly equal:\n+ actual - expected\n\n+ undefined\n- true\n",
+            "operator": "strictEqual",
+            "stack": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n+ actual - expected\n\n+ undefined\n- true\n\n    at TestContext.<anonymous> (/tmp/axiom-existing-il7hd88a/tests/test_reference_workspace_races.js:210:73)\n    at async Test.run (node:internal/test_runner/test:1409:7)\n    at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)",
+            "cause": null
+          }
+        }
+      }
+    ],
+    "stdout_sha256": "0954190e494d51226d2d180163ec269a1b325124aae9190e93cdda4dcc4b08df",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "restored": {
+    "command": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "--test-reporter=/tmp/axiom-existing-il7hd88a/audit-helper/node_reporter.mjs",
+      "--test-reporter-destination=stdout",
+      "--test-reporter-destination=/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/H-GRID-LOST-RETRY/restored.receipt.jsonl",
+      "--test-name-pattern=K2a M06/M14 deletion receipt",
+      "tests/test_reference_workspace_races.js"
+    ],
+    "exit": 0,
+    "status": "green",
+    "failures": [],
+    "stdout_sha256": "257a228e7ea02b0ec019fbb2511533a8249cc75c52af0755dbc6855834f41158",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "verdict": "killed"
+}

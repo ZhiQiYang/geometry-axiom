@@ -1,0 +1,67 @@
+{
+  "id": "H-GRID-RAW",
+  "clauses": [
+    "D56",
+    "D57"
+  ],
+  "source": "geometry-web/feature-attachments.js",
+  "old": "// Empty, incorrect, inactive and whitespace-bearing fields are intentional.",
+  "new": "for (const field of Object.keys(value.rawForm)) value.rawForm[field] = value.rawForm[field].trim();\n    // Empty, incorrect, inactive and whitespace-bearing fields are intentional.",
+  "tests": [
+    "tests/test_grid_drafts_collection.js"
+  ],
+  "scope": "保存未提交表單須逐字保留空白與不完整原字串",
+  "runtime": "node",
+  "source_sha256": "6ffa64e69656abb37e52c731924164e44f1defc0203c4bada86c8479c600fc78",
+  "source_line": 277,
+  "baseline": {
+    "command": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "--test-reporter=/tmp/axiom-existing-bmz5r8n8/audit-helper/node_reporter.mjs",
+      "--test-reporter-destination=stdout",
+      "--test-reporter-destination=/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/H-GRID-RAW/baseline.receipt.jsonl",
+      "tests/test_grid_drafts_collection.js"
+    ],
+    "exit": 0,
+    "status": "green",
+    "failures": [],
+    "stdout_sha256": "d6c8e0d05f0f51083536997858a75ebba7c3b6d4539ba8a1d74c84d236dee463",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "mutant_sha256": "321ac417e7675caf7f6b7b529870a824be9595e390c21ffd1ea95eacbb7f35db",
+  "mutant": {
+    "command": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "--test-reporter=/tmp/axiom-existing-bmz5r8n8/audit-helper/node_reporter.mjs",
+      "--test-reporter-destination=stdout",
+      "--test-reporter-destination=/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/H-GRID-RAW/mutant.receipt.jsonl",
+      "tests/test_grid_drafts_collection.js"
+    ],
+    "exit": 0,
+    "status": "green",
+    "failures": [],
+    "stdout_sha256": "b6edbb8a548e6d6d83b4cd9eb924bc9a084e16eb496ae7e7c689665d1f243ed5",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "restored": {
+    "command": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "--test-reporter=/tmp/axiom-existing-bmz5r8n8/audit-helper/node_reporter.mjs",
+      "--test-reporter-destination=stdout",
+      "--test-reporter-destination=/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/H-GRID-RAW/restored.receipt.jsonl",
+      "tests/test_grid_drafts_collection.js"
+    ],
+    "exit": 0,
+    "status": "green",
+    "failures": [],
+    "stdout_sha256": "bde505d63e1275c048d308aade2707854f885a8ab2ee40276707d195f6b9aa8e",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "verdict": "survived"
+}

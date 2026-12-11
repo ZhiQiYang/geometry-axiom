@@ -1,0 +1,26 @@
+{
+  "execution": {
+    "cmd": [
+      "--test",
+      "--test-reporter=spec",
+      "tests/integration/axiom_gaps_drafts.cjs"
+    ],
+    "extra_env": {},
+    "kind": "node-test",
+    "label": "tests/integration/axiom_gaps_drafts.cjs",
+    "needs": [],
+    "needs_node": true,
+    "timeout": 300
+  },
+  "expected": {
+    "count": 2,
+    "mode": "count",
+    "unit": "node test"
+  },
+  "files": [
+    "tests/integration/axiom_gaps_drafts.cjs"
+  ],
+  "name": "node:axiom_gaps_drafts",
+  "order": "new/node__axiom_gaps_drafts",
+  "schema": "geometry-native-suite/1"
+}

@@ -1,0 +1,6 @@
+demo-two-timbers.scene             FAIL 應接受但拒絕: /tmp/axiom-gaps-20261209/demo-two-timbers.scene:17: R6/I5/I6 timber 3: between 有多組合法配對： [487,2487] [487,2514] [514,2487] [514,2514]
+_ax_i5_notch_cell_corners_on_ring.scene FAIL 錯誤不符: 期望含「between 指名的兩端之間沒有合法跨距」實得「/tmp/axiom-gaps-20261209/_ax_i5_notch_cell_corners_on_ring.scene:9: R6/I5/I6 timber 1: I5/I6 footprint outside effective region or FREE edge」
+
+0/2 通過；斷言失敗 2；環境／執行失敗 0
+Oracle coverage: {"geometry-output": 1, "rejection-diagnostic": 1}
+GEOMETRY_TEST_RESULT {"schema": "geometry-native-tests/1", "total": 2, "counts": {"pass": 0, "fail": 2, "infrastructure": 0}, "oracle_counts": {"geometry-output": 1, "rejection-diagnostic": 1}, "cases": [{"scene": "demo-two-timbers.scene", "status": "fail", "detail": "FAIL 應接受但拒絕: /tmp/axiom-gaps-20261209/demo-two-timbers.scene:17: R6/I5/I6 timber 3: between 有多組合法配對： [487,2487] [487,2514] [514,2487] [514,2514]", "oracle": "geometry-output"}, {"scene": "_ax_i5_notch_cell_corners_on_ring.scene", "status": "fail", "detail": "FAIL 錯誤不符: 期望含「between 指名的兩端之間沒有合法跨距」實得「/tmp/axiom-gaps-20261209/_ax_i5_notch_cell_corners_on_ring.scene:9: R6/I5/I6 timber 1: I5/I6 footprint outside effective region or FREE edge」", "oracle": "rejection-diagnostic"}]}

@@ -1,0 +1,43 @@
+{
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "-B",
+    "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+    "core",
+    "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-4aewe47n/mutant-core",
+    "6e23d85d562e8a4dbfdfe46e4c0ec17f98cd016f0763e77a714a24d69ebf79cc",
+    "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/core/final-audit/scoped-native/I17-detach-column-on-space-delete/selection.json"
+  ],
+  "cwd": "/tmp/axiom-gaps-20261209",
+  "exit_code": 1,
+  "seconds": 0.3417585829993186,
+  "error": null,
+  "stdout": "mutant.stdout",
+  "stderr": "mutant.stderr",
+  "stdout_sha256": "251dda9d631e12a3fd24aeaf6a7d70b35df4a850263c97ece36460162c630524",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "result": {
+    "schema": "geometry-native-tests/1",
+    "total": 1,
+    "counts": {
+      "pass": 0,
+      "fail": 1,
+      "infrastructure": 0
+    },
+    "oracle_counts": {
+      "acceptance-only": 1
+    },
+    "cases": [
+      {
+        "scene": "_ax_i17_delete_space.scene",
+        "status": "fail",
+        "detail": "FAIL 應接受但拒絕: /tmp/axiom-gaps-20261209/_ax_i17_delete_space.scene:15: 刪除後 World 失效，已回滾",
+        "oracle": "acceptance-only"
+      }
+    ]
+  },
+  "verdict": "killed",
+  "failed": [
+    "_ax_i17_delete_space.scene"
+  ]
+}

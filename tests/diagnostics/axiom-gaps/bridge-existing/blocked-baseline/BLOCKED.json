@@ -1,0 +1,8 @@
+{
+  "verdict": "blocked",
+  "phase": "unmodified official bridge baseline",
+  "requested_methods": 67,
+  "failure_method": "tests.test_builder_token_owners.BuilderTokenOwners.test_builder_capacity_reports_refusal_without_aliasing_live_load",
+  "reason": "existing test compiler cc1 was killed; neither a product defect nor a mutation kill",
+  "mutations_attempted": 0
+}

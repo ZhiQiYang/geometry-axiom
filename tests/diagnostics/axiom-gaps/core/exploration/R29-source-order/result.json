@@ -1,0 +1,15 @@
+{
+  "id": "R29-source-order",
+  "file": "geometry-core/geometry_kernel/geometry.py",
+  "old": "return source.sort_key",
+  "new": "return repr(source.sort_key)",
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "-B",
+    "-c",
+    "import sys, unittest; sys.path.insert(0,'/tmp/axiom-core-probe-6659752d'); import geometry_kernel; sys.path.insert(0,'/tmp/axiom-gaps-20261209'); print(\"MUTATED_KERNEL:\",geometry_kernel.__file__,flush=True); result=unittest.TextTestRunner(verbosity=2).run(unittest.defaultTestLoader.loadTestsFromNames(['tests.test_geometry_kernel_geometry', 'tests.test_geometry_kernel_graph', 'tests.test_geometry_kernel_session', 'tests.test_geometry_kernel_compatibility', 'tests.test_geometry_kernel_runtime', 'tests.test_geometry_source_runtime', 'tests.test_geometry_host_sources', 'tests.test_geometry_host_world', 'tests.test_modeling_runtime', 'tests.test_modeling_degenerate', 'tests.test_section_profile_modeling'])); sys.exit(not result.wasSuccessful())"
+  ],
+  "exit": 0,
+  "seconds": 22.992194330000075,
+  "reason": "Survives measured scope, but axiom text does not uniquely require numeric ordering of face-source ids; no normative gap claimed."
+}

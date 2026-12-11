@@ -1,0 +1,74 @@
+{
+  "id": "P-PARTIAL",
+  "clauses": [
+    "D24",
+    "I31"
+  ],
+  "source": "geometry-core/geometry_kernel/evaluate.py",
+  "old": "raise_errors([*errors, *incomplete] if errors else ([] if request.allow_partial else incomplete))",
+  "new": "raise_errors(errors)",
+  "tests": [
+    "tests/test_modeling_runtime.py"
+  ],
+  "scope": "預設allow_partial=false有開放殼根須整個請求拒絕",
+  "runtime": "python",
+  "methods": [
+    "ModelingAcceptance.test_partial_is_root_atomic"
+  ],
+  "source_sha256": "72424c367cd2b29ed64390c42b9d459af8b65e80010a86d374d7825fe069c7ac",
+  "source_line": 294,
+  "baseline": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/tmp/axiom-existing-bmz5r8n8/audit-helper/python_judge.py",
+      "tests/test_modeling_runtime.py",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/P-PARTIAL/baseline.receipt.json",
+      "ModelingAcceptance.test_partial_is_root_atomic"
+    ],
+    "exit": 0,
+    "status": "green",
+    "failures": [],
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "3fceadfd6cb5dde448a066230ccae44318721485827e5b717a7a4f38315eaa7b"
+  },
+  "mutant_sha256": "0b80a673646dc8339dba1dc7e4f2067b5d3121e8bfe3fc15522449ce3d454fc5",
+  "mutant": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/tmp/axiom-existing-bmz5r8n8/audit-helper/python_judge.py",
+      "tests/test_modeling_runtime.py",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/P-PARTIAL/mutant.receipt.json",
+      "ModelingAcceptance.test_partial_is_root_atomic"
+    ],
+    "exit": 1,
+    "status": "red",
+    "failures": [
+      {
+        "name": "test_modeling_runtime.ModelingAcceptance.test_partial_is_root_atomic",
+        "type": "failure",
+        "exception": "AssertionError",
+        "message": "ModelError not raised"
+      }
+    ],
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "6f9196b0e18997157c33e126890b5757b20d74a3e4aed429e1697ebd1b53b121"
+  },
+  "restored": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/tmp/axiom-existing-bmz5r8n8/audit-helper/python_judge.py",
+      "tests/test_modeling_runtime.py",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/P-PARTIAL/restored.receipt.json",
+      "ModelingAcceptance.test_partial_is_root_atomic"
+    ],
+    "exit": 0,
+    "status": "green",
+    "failures": [],
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "1935a1302ca4b4d29207edf31a27cf84f8d304e0116a664eb4108ccf022350a9"
+  },
+  "verdict": "killed"
+}

@@ -1,0 +1,44 @@
+{
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "-B",
+    "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+    "bridge",
+    "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-a352naeb/mutant-bridge",
+    "4269e8c5c3137f061b3b57ea32ac1affbf7dc9aedebb3c326dd17f7cd4c651e5",
+    "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped-bridge/R09A_N01_ZERO_ID_REOPEN/selection.json"
+  ],
+  "cwd": "/tmp/axiom-gaps-20261209",
+  "exit_code": 1,
+  "seconds": 5.960780671999601,
+  "error": null,
+  "stdout": "mutant.stdout",
+  "stderr": "mutant.stderr",
+  "stdout_sha256": "597a36624972c86b64e924c47368d2748f3929c8937b8b82ab17649d650d3f97",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "result": {
+    "schema": "geometry-bridge-mutation-tests/1",
+    "requested": [
+      "tests.test_identity_ledger_review.IdentityLedgerReview.test_B1_zero_ids_save_and_reopen_in_a_new_process"
+    ],
+    "started": [
+      "tests.test_identity_ledger_review.IdentityLedgerReview.test_B1_zero_ids_save_and_reopen_in_a_new_process"
+    ],
+    "total": 1,
+    "failures": [
+      {
+        "test": "tests.test_identity_ledger_review.IdentityLedgerReview.test_B1_zero_ids_save_and_reopen_in_a_new_process",
+        "detail": "Traceback (most recent call last):\n  File \"/tmp/axiom-gaps-20261209/tests/test_identity_ledger_review.py\", line 121, in test_B1_zero_ids_save_and_reopen_in_a_new_process\n    self.assertTrue(loaded.get(\"ok\"), \"B1_ZERO_ID_REOPEN: \" + str(loaded))\nAssertionError: False is not true : B1_ZERO_ID_REOPEN: {'ok': False, 'error': 'line 26: I70: 記號格式不符', 'status': 'INVALID', 'code': 'SCENE_INVALID'}\n",
+        "kind": "assertion"
+      }
+    ],
+    "errors": [],
+    "skipped": [],
+    "expected_failures": 0,
+    "unexpected_successes": 0
+  },
+  "verdict": "killed",
+  "failed": [
+    "tests.test_identity_ledger_review.IdentityLedgerReview.test_B1_zero_ids_save_and_reopen_in_a_new_process"
+  ]
+}

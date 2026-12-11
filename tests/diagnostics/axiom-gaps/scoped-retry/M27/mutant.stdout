@@ -1,0 +1,6 @@
+subgrid-local.scene                FAIL 應接受但拒絕: /tmp/axiom-gaps-20261209/subgrid-local.scene:13: R6/I5/I6 timber 1: 跨距歧義： [0,2960] [2980,3000]
+ceiling-a.scene                    FAIL 應接受但拒絕: /tmp/axiom-gaps-20261209/ceiling-a.scene:10: R6/I5/I6 timber 1: 跨距歧義： [0,2960] [2980,3000]
+
+0/2 通過；斷言失敗 2；環境／執行失敗 0
+Oracle coverage: {"geometry-output": 2}
+GEOMETRY_TEST_RESULT {"schema": "geometry-native-tests/1", "total": 2, "counts": {"pass": 0, "fail": 2, "infrastructure": 0}, "oracle_counts": {"geometry-output": 2}, "cases": [{"scene": "subgrid-local.scene", "status": "fail", "detail": "FAIL 應接受但拒絕: /tmp/axiom-gaps-20261209/subgrid-local.scene:13: R6/I5/I6 timber 1: 跨距歧義： [0,2960] [2980,3000]", "oracle": "geometry-output"}, {"scene": "ceiling-a.scene", "status": "fail", "detail": "FAIL 應接受但拒絕: /tmp/axiom-gaps-20261209/ceiling-a.scene:10: R6/I5/I6 timber 1: 跨距歧義： [0,2960] [2980,3000]", "oracle": "geometry-output"}]}

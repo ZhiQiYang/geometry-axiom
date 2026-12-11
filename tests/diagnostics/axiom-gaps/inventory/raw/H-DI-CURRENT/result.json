@@ -1,0 +1,107 @@
+{
+  "id": "H-DI-CURRENT",
+  "clauses": [
+    "I67"
+  ],
+  "source": "geometry-web/definition-import.js",
+  "old": "return previewed === generation; /* DI-PREVIEW-CURRENT */",
+  "new": "return true; /* DI-PREVIEW-CURRENT */",
+  "tests": [
+    "tests/test_definition_import.js"
+  ],
+  "scope": "來源表單變更後舊預覽不得確認",
+  "runtime": "node",
+  "source_sha256": "da3dec642cd176b3f3e5a58c763ba8a68737623206d11bd125b9fb352dc0e2e9",
+  "source_line": 69,
+  "baseline": {
+    "command": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "--test-reporter=/tmp/axiom-existing-qa9lsiie/audit-helper/node_reporter.mjs",
+      "--test-reporter-destination=stdout",
+      "--test-reporter-destination=/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/H-DI-CURRENT/baseline.receipt.jsonl",
+      "tests/test_definition_import.js"
+    ],
+    "exit": 0,
+    "status": "green",
+    "failures": [],
+    "stdout_sha256": "dcca236e446f2dfd1a9d5121deb07f1066135483c31e1a34018cb92d8f3f1d21",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "mutant_sha256": "d7152705e42e33cb6ff14fa12883a609d93400cb53f0c39ffc71ee77853997d9",
+  "mutant": {
+    "command": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "--test-reporter=/tmp/axiom-existing-qa9lsiie/audit-helper/node_reporter.mjs",
+      "--test-reporter-destination=stdout",
+      "--test-reporter-destination=/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/H-DI-CURRENT/mutant.receipt.jsonl",
+      "tests/test_definition_import.js"
+    ],
+    "exit": 1,
+    "status": "red",
+    "failures": [
+      {
+        "type": "test:fail",
+        "name": "撤掉實作：輸入變更後舊預覽仍可確認",
+        "file": "/tmp/axiom-existing-qa9lsiie/tests/test_definition_import.js",
+        "line": 24,
+        "error": {
+          "name": "Error",
+          "code": "ERR_TEST_FAILURE",
+          "message": "Expected values to be strictly equal:\n\ntrue !== false\n",
+          "stack": "Error [ERR_TEST_FAILURE]: Expected values to be strictly equal:\n\ntrue !== false\n",
+          "cause": {
+            "name": "AssertionError",
+            "code": "ERR_ASSERTION",
+            "message": "Expected values to be strictly equal:\n\ntrue !== false\n",
+            "operator": "strictEqual",
+            "stack": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\ntrue !== false\n\n    at TestContext.<anonymous> (/tmp/axiom-existing-qa9lsiie/tests/test_definition_import.js:26:10)\n    at Test.runInAsyncScope (node:async_hooks:227:14)\n    at Test.run (node:internal/test_runner/test:1402:25)\n    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n    at Test.postRun (node:internal/test_runner/test:1542:19)\n    at Test.run (node:internal/test_runner/test:1467:12)\n    at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)",
+            "cause": null
+          }
+        }
+      },
+      {
+        "type": "test:fail",
+        "name": "a preview built before an edit is never confirmable",
+        "file": "/tmp/axiom-existing-qa9lsiie/tests/test_definition_import.js",
+        "line": 33,
+        "error": {
+          "name": "Error",
+          "code": "ERR_TEST_FAILURE",
+          "message": "Expected values to be strictly equal:\n\ntrue !== false\n",
+          "stack": "Error [ERR_TEST_FAILURE]: Expected values to be strictly equal:\n\ntrue !== false\n",
+          "cause": {
+            "name": "AssertionError",
+            "code": "ERR_ASSERTION",
+            "message": "Expected values to be strictly equal:\n\ntrue !== false\n",
+            "operator": "strictEqual",
+            "stack": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\ntrue !== false\n\n    at TestContext.<anonymous> (/tmp/axiom-existing-qa9lsiie/tests/test_definition_import.js:38:10)\n    at Test.runInAsyncScope (node:async_hooks:227:14)\n    at Test.run (node:internal/test_runner/test:1402:25)\n    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n    at Test.postRun (node:internal/test_runner/test:1542:19)\n    at Test.run (node:internal/test_runner/test:1467:12)\n    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)",
+            "cause": null
+          }
+        }
+      }
+    ],
+    "stdout_sha256": "88167f48b0419c0ce5a9c0a5c278b06dec2f43884035356478b3b6afd31c928f",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "restored": {
+    "command": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "--test-reporter=/tmp/axiom-existing-qa9lsiie/audit-helper/node_reporter.mjs",
+      "--test-reporter-destination=stdout",
+      "--test-reporter-destination=/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/H-DI-CURRENT/restored.receipt.jsonl",
+      "tests/test_definition_import.js"
+    ],
+    "exit": 0,
+    "status": "green",
+    "failures": [],
+    "stdout_sha256": "0278eae7b9e07151bb681cea4baa573a9b62fa388ba503708a85a63c39d48b30",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "verdict": "killed"
+}

@@ -1,0 +1,62 @@
+{
+  "id": "GAP_I66_IMPORT_FINGERPRINT",
+  "clause": "I66",
+  "priority": "silent incorrect source substitution",
+  "status": "survived_existing_killed_new",
+  "existing_receipt": "tests/diagnostics/axiom-gaps/scoped-bridge/DI_I66/result.json",
+  "existing_scope": [
+    "tests.test_definition_import.DefinitionImport.test_cancel_and_line_confirm_do_not_publish",
+    "tests.test_definition_import.DefinitionImport.test_empty_roots_and_instances_are_refused",
+    "tests.test_definition_import.DefinitionImport.test_empty_target_assigns_from_one_rather_than_keeping_a_high_source_id",
+    "tests.test_definition_import.DefinitionImport.test_hash_mismatch_and_stale_revision_write_nothing",
+    "tests.test_definition_import.DefinitionImport.test_null_slot_stays_incomplete",
+    "tests.test_definition_import.DefinitionImport.test_open_preview_blocks_a_second_preview",
+    "tests.test_definition_import.DefinitionImport.test_reassign_rename_share_and_one_undo",
+    "tests.test_definition_import.DefinitionImport.test_rename_required_has_no_token",
+    "tests.test_definition_import.DefinitionImport.test_repeated_import_copies_world_local_ids_and_shares_material",
+    "tests.test_definition_import.DefinitionImport.test_save_reopen_keeps_imported_ids",
+    "tests.test_definition_import.DefinitionImport.test_two_versions_share_one_new_rule_id",
+    "tests.test_definition_import.DefinitionImport.test_uint32_wrap_allocates_the_next_free_id",
+    "tests.test_definition_import.DefinitionImport.test_unsupported_scene_capability_rejects_the_source",
+    "tests.test_identity_definition_import_merge.IdentityDefinitionImportMerge.test_failed_settlement_without_epoch_keeps_world_and_counter_unchanged",
+    "tests.test_identity_definition_import_merge.IdentityDefinitionImportMerge.test_inactive_import_assigns_no_marks_until_explicit_activation",
+    "tests.test_identity_definition_import_merge.IdentityDefinitionImportMerge.test_successful_import_commits_serials_before_the_next_covered_key",
+    "tests.test_identity_definition_import_merge.IdentityDefinitionImportMerge.test_undo_of_import_does_not_reuse_its_serials_on_a_new_branch",
+    "tests.test_identity_definition_import_merge.IdentityDefinitionImportMerge.test_wrong_token_cancel_and_stale_import_do_not_advance_serials"
+  ],
+  "existing_returncodes": {
+    "baseline": 0,
+    "mutant": 0,
+    "restored": 0
+  },
+  "new_receipt": "tests/diagnostics/axiom-gaps/persistence/import-new/GAP_I66_IMPORT_FINGERPRINT/result.json",
+  "new_tests": [
+    "tests.integration.axiom_gaps_import.AxiomGapsImport.test_I66_same_material_version_with_different_content_rejects_entire_import"
+  ],
+  "new_returncodes": {
+    "baseline": 0,
+    "mutant": 1,
+    "restored": 0
+  },
+  "named_assertion": {
+    "test": "tests.integration.axiom_gaps_import.AxiomGapsImport.test_I66_same_material_version_with_different_content_rejects_entire_import",
+    "detail": "Traceback (most recent call last):\n  File \"/tmp/axiom-gaps-20261209/tests/integration/axiom_gaps_import.py\", line 37, in test_I66_same_material_version_with_different_content_rejects_entire_import\n    self.assertFalse(preview[\"valid\"],\nAssertionError: True is not false : KILLER[GAP_I66_IMPORT_FINGERPRINT]: sharedwood@1 A=27 cannot share target A=28\n",
+    "kind": "assertion"
+  },
+  "source_patches": [
+    {
+      "file": "geometry-web/definition_import_bridge.inc",
+      "old": "if (strcmp(have_hash, d->fingerprint))",
+      "new": "if (false)",
+      "line": 305,
+      "source_sha256": "db63539dd6d7ee9f3aea08aed9a2bb607604af4ba385cc99dfdbb76e050159ef",
+      "mutant_sha256": "2b41f5e2bf9ad162e3a39de7e815e998bbe406eefe2bea16b3a48377273d2542"
+    }
+  ],
+  "source_closure_sha256": "d38271edf0e70c1994b4f9109342ac5f010aa7ba8ff5506670bb331bdbef6f60",
+  "new_test_sha256": "cf6f8ad0887f8ff35d8af1db4b3a08dbadbb79ebdf5fc80e2b606f2bafe035be",
+  "existing_fixture_sha256": "297883929863d3183cda5bc16637c7c4d38537ada52cc0103ab86fc8e592947d",
+  "axiom_lf_line": 1988,
+  "axiom_normalized_sha256": "480708e9b2547b31bd29164bc0310cb69007d9112d6b3bc4376d5c9a7b1bcecd",
+  "runner_scope_note": "Shared run_scoped_native.py labels all selections explicit existing tests only. This receipt deliberately names the new integration method; command/test lists are authoritative, and this summary distinguishes new from existing scope."
+}

@@ -1,0 +1,201 @@
+{
+  "id": "N2_I54",
+  "clause": "I54",
+  "also_clauses": [],
+  "binary": "bridge",
+  "file": "geometry-core/panel_fill_support.inc",
+  "old": "bool ok=pf_build(w,p,&d)&&pf_support_build(w,p,&d,&s);pf_support_free(&s);pf_free(&d);if(!ok)return false;",
+  "new": "bool ok=pf_build(w,p,&d)&&pf_support_build(w,p,&d,&s);for(size_t q=0;q<s.part_count;++q)if(!s.parts[q].supported)ok=false;pf_support_free(&s);pf_free(&d);if(!ok)return false;",
+  "patches": [
+    [
+      "geometry-core/panel_fill_support.inc",
+      "bool ok=pf_build(w,p,&d)&&pf_support_build(w,p,&d,&s);pf_support_free(&s);pf_free(&d);if(!ok)return false;",
+      "bool ok=pf_build(w,p,&d)&&pf_support_build(w,p,&d,&s);for(size_t q=0;q<s.part_count;++q)if(!s.parts[q].supported)ok=false;pf_support_free(&s);pf_free(&d);if(!ok)return false;"
+    ]
+  ],
+  "tests": [
+    "tests.test_panel_fill_support.PanelFillSupport.test_PF05_insufficient_can_save_and_X9_recomputes"
+  ],
+  "reason": "Incorrectly turn a geometrically valid insufficient-support comparison into a transaction rejection.",
+  "source_patches": [
+    {
+      "file": "geometry-core/panel_fill_support.inc",
+      "old": "bool ok=pf_build(w,p,&d)&&pf_support_build(w,p,&d,&s);pf_support_free(&s);pf_free(&d);if(!ok)return false;",
+      "new": "bool ok=pf_build(w,p,&d)&&pf_support_build(w,p,&d,&s);for(size_t q=0;q<s.part_count;++q)if(!s.parts[q].supported)ok=false;pf_support_free(&s);pf_free(&d);if(!ok)return false;",
+      "line": 71,
+      "source_sha256": "18a3a5474b764f704310be284dc661fa8e4a3f1a5172282b9e442c2f60ec3ec7",
+      "mutant_sha256": "82c396ca2dbe9816516611e9030295a6934c3da9ac657283c53c2e16af5f89dd"
+    }
+  ],
+  "test_sha256": {
+    "tests/test_panel_fill_support.py": "fc4183f20270cb19c3207cec17b41f42825525c0a629be0d094ea467b5d90136"
+  },
+  "axiom_lf_lines": {
+    "I54": 1812
+  },
+  "status": "prepared_not_executed",
+  "scope": "explicit existing tests only",
+  "head": "16f64b652bf9100c8db1d563dbba5b1c7f42a459",
+  "optimization": "-O0",
+  "source_closure_sha256": "d38271edf0e70c1994b4f9109342ac5f010aa7ba8ff5506670bb331bdbef6f60",
+  "baseline_build": {
+    "command": [
+      "cc",
+      "-std=c11",
+      "-O0",
+      "-pipe",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-pgbkychh/geometry-web/web_bridge.c",
+      "-lm",
+      "-o",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-pgbkychh/baseline-bridge"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 0,
+    "seconds": 4.4796727160000955,
+    "error": null,
+    "stdout": "baseline-build.stdout",
+    "stderr": "baseline-build.stderr",
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "baseline_binary_sha256": "357e501f81bd68fff91e5d3fdf793f4393e9540e1e7aaf5701d5329c3fea2b5f",
+  "baseline": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+      "bridge",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-pgbkychh/baseline-bridge",
+      "357e501f81bd68fff91e5d3fdf793f4393e9540e1e7aaf5701d5329c3fea2b5f",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped-middle/N2_I54/selection.json"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 0,
+    "seconds": 1.2009851230004642,
+    "error": null,
+    "stdout": "baseline.stdout",
+    "stderr": "baseline.stderr",
+    "stdout_sha256": "ed27decf53195017f44c93b41f58934d9d2c839c0136bfd8e2c275118080168b",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "result": {
+      "schema": "geometry-bridge-mutation-tests/1",
+      "requested": [
+        "tests.test_panel_fill_support.PanelFillSupport.test_PF05_insufficient_can_save_and_X9_recomputes"
+      ],
+      "started": [
+        "tests.test_panel_fill_support.PanelFillSupport.test_PF05_insufficient_can_save_and_X9_recomputes"
+      ],
+      "total": 1,
+      "failures": [],
+      "errors": [],
+      "skipped": [],
+      "expected_failures": 0,
+      "unexpected_successes": 0
+    },
+    "verdict": "survived",
+    "failed": []
+  },
+  "mutant_build": {
+    "command": [
+      "cc",
+      "-std=c11",
+      "-O0",
+      "-pipe",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-pgbkychh/geometry-web/web_bridge.c",
+      "-lm",
+      "-o",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-pgbkychh/mutant-bridge"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 0,
+    "seconds": 3.903611871999601,
+    "error": null,
+    "stdout": "mutant-build.stdout",
+    "stderr": "mutant-build.stderr",
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "mutant_binary_sha256": "4010b4f901e88fcfd71f13f5eb0a03574da327356fbe80d88445e533c423510a",
+  "mutant": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+      "bridge",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-pgbkychh/mutant-bridge",
+      "4010b4f901e88fcfd71f13f5eb0a03574da327356fbe80d88445e533c423510a",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped-middle/N2_I54/selection.json"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 1,
+    "seconds": 5.370329424999909,
+    "error": null,
+    "stdout": "mutant.stdout",
+    "stderr": "mutant.stderr",
+    "stdout_sha256": "ff4c6d7681f335319258c5c02de4cda32d94da24ec9ca7b144d10c077d4fe1b1",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "result": {
+      "schema": "geometry-bridge-mutation-tests/1",
+      "requested": [
+        "tests.test_panel_fill_support.PanelFillSupport.test_PF05_insufficient_can_save_and_X9_recomputes"
+      ],
+      "started": [
+        "tests.test_panel_fill_support.PanelFillSupport.test_PF05_insufficient_can_save_and_X9_recomputes"
+      ],
+      "total": 1,
+      "failures": [
+        {
+          "test": "tests.test_panel_fill_support.PanelFillSupport.test_PF05_insufficient_can_save_and_X9_recomputes",
+          "detail": "]}}], 'derivedPlacements': [], 'fillGrids': []}, 'redeclaredReferences': [], 'cardCaptures': [], 'changes': [{'record': 'panel-fill', 'id': 1, 'change': 'created'}], 'violations': [{'status': 'INVALID', 'code': 'PANEL_FILL_INVALID', 'clause': '場景重驗失敗', 'message': '場景重驗失敗'}, {'status': 'INVALID', 'code': 'PANEL_FILL_DEPENDENCY', 'timber': 0, 'clause': 'I8', 'message': 'candidate rejected'}], 'uiContract': {'schema': 'panel-fill-workspace/1', 'supportedActions': ['read', 'edit-definitions', 'read-layout', 'read-support', 'create-from-fill-grid'], 'scope': {'finishSurfaceIds': [1], 'fillIds': [1], 'fillGridIds': []}, 'revision': '15', 'before': {'finishSurfaces': [{'id': 1, 'name': '天花完成面', 'boundaryId': 8, 'frame': {'origin': ['0', '0', '0'], 'U': '+X', 'V': '+Y', 'N': '+Z'}, 'structureSide': 1, 'obstacles': [], 'derived': {'n': '+Z', 'region': {'outline': [['0', '0'], ['1000', '0'], ['1000', '300'], ['0', '300']], 'holes': []}, 'obstacles': []}}], 'panelFills': [], 'derivedPlacements': [], 'fillGrids': []}, 'after': {'finishSurfaces': [{'id': 1, 'name': '天花完成面', 'boundaryId': 8, 'frame': {'origin': ['0', '0', '0'], 'U': '+X', 'V': '+Y', 'N': '+Z'}, 'structureSide': 1, 'obstacles': [], 'derived': {'n': '+Z', 'region': {'outline': [['0', '0'], ['1000', '0'], ['1000', '300'], ['0', '300']], 'holes': []}, 'obstacles': []}}], 'panelFills': [{'definition': {'finishSurfaceId': 1, 'gap': 0, 'id': 1, 'lengthAlong': 'v', 'origin': [-815, -100], 'panel': {'id': 'pf-board', 'version': 1}, 'pattern': 'straight', 'threshold': {'fieldId': 1, 'parameterId': 90}}, 'derived': {'tileCount': 2, 'fragmentCount': 2, 'wholeCount': 0, 'cutCount': 2, 'thickness': '9', 'tiles': [{'key': [1, '0', '0'], 'i': '0', 'j': '0', 'body': ['-815', '-100', '100', '1730'], 'whole': False, 'fragments': [{'key': [1, '0', '0', 0], 'area': '30000', 'outer': [['0', '0'], ['100', '0'], ['100', '300'], ['0', '300']], 'holes': []}]}, {'key': [1, '1', '0'], 'i': '1', 'j': '0', 'body': ['100', '-100', '1015', '1730'], 'whole': False, 'fragments': [{'key': [1, '1', '0', 0], 'area': '270000', 'outer': [['100', '0'], ['1000', '0'], ['1000', '300'], ['100', '300']], 'holes': []}]}], 'obstacles': [], 'seamLines': [{'axis': 'u', 'k': '0', 'coordinate': '100'}], 'effectiveSeams': [{'fillId': 1, 'axis': 'u', 'k': '0', 'coordinate': '100', 'range': ['0', '300'], 'edges': ['100', '100']}], 'nonSeams': [], 'nonSeamReason': 'outer-edge-not-two-panels', 'support': [{'seam': 0, 'range': ['0', '300'], 'left': '0', 'right': '0', 'supported': False, 'status': 'insufficient', 'colour': 'red'}], 'derivedPlacement': None, 'threshold': {'num': '8', 'den': '1'}, 'pending': ['PF-5 remaining spatial flow']}}], 'derivedPlacements': [], 'fillGrids': []}, 'completeForScope': False, 'errors': [{'recordType': 'transaction', 'id': None, 'stage': 'after', 'code': 'PANEL_FILL_INVALID', 'clause': '場景重驗失敗', 'expected': 'complete native record view', 'actual': '場景重驗失敗', 'missing': ['PANEL_FILL_INVALID'], 'message': '場景重驗失敗'}]}}\n",
+          "kind": "assertion"
+        }
+      ],
+      "errors": [],
+      "skipped": [],
+      "expected_failures": 0,
+      "unexpected_successes": 0
+    },
+    "verdict": "killed",
+    "failed": [
+      "tests.test_panel_fill_support.PanelFillSupport.test_PF05_insufficient_can_save_and_X9_recomputes"
+    ]
+  },
+  "restored": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+      "bridge",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-pgbkychh/baseline-bridge",
+      "357e501f81bd68fff91e5d3fdf793f4393e9540e1e7aaf5701d5329c3fea2b5f",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped-middle/N2_I54/selection.json"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 0,
+    "seconds": 1.2954887199994118,
+    "error": null,
+    "stdout": "restored.stdout",
+    "stderr": "restored.stderr",
+    "stdout_sha256": "816b9881bc8d07f73955ee2f0dce53c5e55018c98c92952bcc9aa938fe8a768a",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "result": {
+      "schema": "geometry-bridge-mutation-tests/1",
+      "requested": [
+        "tests.test_panel_fill_support.PanelFillSupport.test_PF05_insufficient_can_save_and_X9_recomputes"
+      ],
+      "started": [
+        "tests.test_panel_fill_support.PanelFillSupport.test_PF05_insufficient_can_save_and_X9_recomputes"
+      ],
+      "total": 1,
+      "failures": [],
+      "errors": [],
+      "skipped": [],
+      "expected_failures": 0,
+      "unexpected_successes": 0
+    },
+    "verdict": "survived",
+    "failed": []
+  },
+  "restored_source_closure_sha256": "d38271edf0e70c1994b4f9109342ac5f010aa7ba8ff5506670bb331bdbef6f60",
+  "verdict": "killed"
+}

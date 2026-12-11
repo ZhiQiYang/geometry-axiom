@@ -1,0 +1,18 @@
+{"type":"test:pass","name":"v2 accepts a ledger field and still rejects a broken mark","file":"/tmp/axiom-existing-bsny3tvb/tests/test_evidence_ledger_links.js","line":25,"error":null}
+{"type":"test:pass","name":"linking evidence does not change geometry","file":"/tmp/axiom-existing-bsny3tvb/tests/test_evidence_ledger_links.js","line":32,"error":null}
+{"type":"test:pass","name":"checking a link does not change geometry","file":"/tmp/axiom-existing-bsny3tvb/tests/test_evidence_ledger_links.js","line":39,"error":null}
+{"type":"test:pass","name":"撤掉實作：身分改回租約","file":"/tmp/axiom-existing-bsny3tvb/tests/test_evidence_ledger_links.js","line":47,"error":null}
+{"type":"test:pass","name":"replaced target blocks confirmation until rebind","file":"/tmp/axiom-existing-bsny3tvb/tests/test_evidence_ledger_links.js","line":52,"error":null}
+{"type":"test:pass","name":"absent target keeps the record and reports target-missing","file":"/tmp/axiom-existing-bsny3tvb/tests/test_evidence_ledger_links.js","line":66,"error":null}
+{"type":"test:pass","name":"撤掉實作：忽略有效值內容指紋","file":"/tmp/axiom-existing-bsny3tvb/tests/test_evidence_ledger_links.js","line":71,"error":null}
+{"type":"test:pass","name":"content change can be reviewed without a geometry write","file":"/tmp/axiom-existing-bsny3tvb/tests/test_evidence_ledger_links.js","line":80,"error":null}
+{"type":"test:pass","name":"first ledger write upgrades legacy links and activates in a separate step","file":"/tmp/axiom-existing-bsny3tvb/tests/test_evidence_ledger_links.js","line":93,"error":null}
+{"type":"test:pass","name":"撤掉實作：有預覽就拒絕啟用","file":"/tmp/axiom-existing-bsny3tvb/tests/test_evidence_ledger_links.js","line":107,"error":null}
+{"type":"test:pass","name":"assembly-owned timber is refused and the attachment stays unchanged","file":"/tmp/axiom-existing-bsny3tvb/tests/test_evidence_ledger_links.js","line":113,"error":null}
+{"type":"test:pass","name":"reverse lists keep each boundary and timber with its own evidence","file":"/tmp/axiom-existing-bsny3tvb/tests/test_evidence_ledger_links.js","line":119,"error":null}
+{"type":"test:pass","name":"schema rejects unknown kind, null ledger mark and too many links","file":"/tmp/axiom-existing-bsny3tvb/tests/test_evidence_ledger_links.js","line":127,"error":null}
+{"type":"test:pass","name":"撤掉實作：cm 用浮點","file":"/tmp/axiom-existing-bsny3tvb/tests/test_evidence_ledger_links.js","line":136,"error":null}
+{"type":"test:pass","name":"撤掉實作：採用跳過預覽","file":"/tmp/axiom-existing-bsny3tvb/tests/test_evidence_ledger_links.js","line":143,"error":null}
+{"type":"test:pass","name":"adoption refuses the cases that must leave the world unchanged","file":"/tmp/axiom-existing-bsny3tvb/tests/test_evidence_ledger_links.js","line":156,"error":null}
+{"type":"test:summary","success":true,"counts":{"tests":16,"failed":0,"passed":16,"cancelled":0,"skipped":0,"todo":0,"topLevel":16,"suites":0},"duration_ms":33.402845,"file":"/tmp/axiom-existing-bsny3tvb/tests/test_evidence_ledger_links.js","entryFile":"/tmp/axiom-existing-bsny3tvb/tests/test_evidence_ledger_links.js"}
+{"type":"test:summary","success":true,"counts":{"tests":16,"failed":0,"passed":16,"cancelled":0,"skipped":0,"todo":0,"topLevel":16,"suites":0},"duration_ms":110.868912}

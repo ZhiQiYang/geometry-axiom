@@ -1,0 +1,56 @@
+{
+  "id": "H-GRID-LOST",
+  "clauses": [
+    "D57",
+    "I68",
+    "R54"
+  ],
+  "source": "geometry-web/reference-workspace.js",
+  "old": "ref.lost=true;changed=true;",
+  "new": "void ref;changed=true;",
+  "tests": [
+    "tests/test_reference_workspace_races.js"
+  ],
+  "scope": "已提交交易觀察來源缺失須同歷史步驟保存永久lost旗標",
+  "runtime": "node",
+  "pattern": "K2a M06/M14 deletion receipt",
+  "source_sha256": "2dca190f1a6afdc2e380ab658e336124dd0eaef5f6aab616591ee28b588172bf",
+  "source_line": 560,
+  "baseline": {
+    "command": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "--test-reporter=/tmp/axiom-existing-j9k2r99n/audit-helper/node_reporter.mjs",
+      "--test-reporter-destination=stdout",
+      "--test-reporter-destination=/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/H-GRID-LOST/baseline.receipt.jsonl",
+      "--test-name-pattern=K2a M06/M14 deletion receipt",
+      "tests/test_reference_workspace_races.js"
+    ],
+    "exit": 1,
+    "status": "blocked",
+    "failures": [
+      {
+        "type": "test:fail",
+        "name": "K2a M06/M14 deletion receipt marks orphans and lost even when identical ids still exist",
+        "file": "/tmp/axiom-existing-j9k2r99n/tests/test_reference_workspace_races.js",
+        "line": 4,
+        "error": {
+          "name": "Error",
+          "code": "ERR_TEST_FAILURE",
+          "message": "failed running before hook",
+          "stack": "Error [ERR_TEST_FAILURE]: failed running before hook",
+          "cause": {
+            "name": "Error",
+            "message": "Command failed: python -c import sys,json;sys.path[:0]=['geometry-web','geometry-core'];from rule_cases.catalog import cases;from rule_cases.request import run_case_request;from tests._bridge import find_bridge;print(json.dumps(run_case_request(json.dumps(cases()[0]).encode(),project_id='snapshot-original',generation=1,binary=find_bridge())))\nTraceback (most recent call last):\n  File \"<string>\", line 1, in <module>\n  File \"/tmp/axiom-existing-j9k2r99n/tests/_bridge.py\", line 91, in find_bridge\n    raise unittest.SkipTest(value)\nunittest.case.SkipTest: bridge stale（沒有 sidecar（這支 exe 不是 binaries.py 建的，來源是否相符無從證明）），而且無法自己建：另一個「build」正在執行（鎖檔 /tmp/geometry-tests/build.lock 被占用）；等它結束再跑，或確認沒有殘留行程。\n",
+            "stack": "Error: Command failed: python -c import sys,json;sys.path[:0]=['geometry-web','geometry-core'];from rule_cases.catalog import cases;from rule_cases.request import run_case_request;from tests._bridge import find_bridge;print(json.dumps(run_case_request(json.dumps(cases()[0]).encode(),project_id='snapshot-original',generation=1,binary=find_bridge())))\nTraceback (most recent call last):\n  File \"<string>\", line 1, in <module>\n  File \"/tmp/axiom-existing-j9k2r99n/tests/_bridge.py\", line 91, in find_bridge\n    raise unittest.SkipTest(value)\nunittest.case.SkipTest: bridge stale（沒有 sidecar（這支 exe 不是 binaries.py 建的，來源是否相符無從證明）），而且無法自己建：另一個「build」正在執行（鎖檔 /tmp/geometry-tests/build.lock 被占用）；等它結束再跑，或確認沒有殘留行程。\n\n    at genericNodeError (node:internal/errors:986:15)\n    at wrappedFn (node:internal/errors:540:14)\n    at checkExecSyncError (node:child_process:943:11)\n    at Object.execFileSync (node:child_process:979:15)\n    at before.timeout (/tmp/axiom-existing-j9k2r99n/tests/test_reference_workspace_races.js:1232:95)\n    at TestHook.runInAsyncScope (node:async_hooks:227:14)\n    at TestHook.run (node:internal/test_runner/test:1402:25)\n    at TestHook.run (node:internal/test_runner/test:1757:18)\n    at TestHook.run (node:internal/util:581:20)\n    at Test.createHook (node:internal/test_runner/test:1117:33)",
+            "cause": null
+          }
+        }
+      }
+    ],
+    "stdout_sha256": "e2eb19022bf6e7d674a86d16c75c667e9b3a585d343b82d1a2e930677bf9476c",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "verdict": "blocked"
+}

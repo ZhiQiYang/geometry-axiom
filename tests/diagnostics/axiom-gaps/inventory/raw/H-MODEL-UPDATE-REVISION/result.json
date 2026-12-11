@@ -1,0 +1,91 @@
+{
+  "id": "H-MODEL-UPDATE-REVISION",
+  "clauses": [
+    "I76"
+  ],
+  "source": "geometry-web/model-update.js",
+  "old": "return clone(source);",
+  "new": "return clone({...source, revision: op.source?.revision ?? source.revision});",
+  "tests": [
+    "tests/test_model_update.js"
+  ],
+  "pattern": "a source changed before confirmation never invokes",
+  "scope": "I76(e)提交時真來源revision變更必須過期；變更read回傳忽略新revision使確認寫入。僅既有更新共用子義，model-carrier-edit列鍵/增刪重排未實作",
+  "runtime": "node",
+  "source_sha256": "21cad50a5ee5a9e1c3ce61eb292deaf00484b91333cd816dbf83cf98c4f205d3",
+  "source_line": 110,
+  "baseline": {
+    "command": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "--test-reporter=/tmp/axiom-existing-jluva5ov/audit-helper/node_reporter.mjs",
+      "--test-reporter-destination=stdout",
+      "--test-reporter-destination=/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/H-MODEL-UPDATE-REVISION/baseline.receipt.jsonl",
+      "--test-name-pattern=a source changed before confirmation never invokes",
+      "tests/test_model_update.js"
+    ],
+    "exit": 0,
+    "status": "green",
+    "failures": [],
+    "stdout_sha256": "17c26dca00ea587d1fc7a12f831f6efb2cd55aed57c186be5c7f674e16f06cd8",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "mutant_sha256": "6359aef108a015340b22c1b3f2c277c98f093a7e2ee4e6cbbb2a9c08f8ea9af7",
+  "mutant": {
+    "command": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "--test-reporter=/tmp/axiom-existing-jluva5ov/audit-helper/node_reporter.mjs",
+      "--test-reporter-destination=stdout",
+      "--test-reporter-destination=/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/H-MODEL-UPDATE-REVISION/mutant.receipt.jsonl",
+      "--test-name-pattern=a source changed before confirmation never invokes",
+      "tests/test_model_update.js"
+    ],
+    "exit": 1,
+    "status": "red",
+    "failures": [
+      {
+        "type": "test:fail",
+        "name": "a source changed before confirmation never invokes the confirmation producer",
+        "file": "/tmp/axiom-existing-jluva5ov/tests/test_model_update.js",
+        "line": 218,
+        "error": {
+          "name": "Error",
+          "code": "ERR_TEST_FAILURE",
+          "message": "Missing expected rejection.",
+          "stack": "Error [ERR_TEST_FAILURE]: Missing expected rejection.",
+          "cause": {
+            "name": "AssertionError",
+            "code": "ERR_ASSERTION",
+            "message": "Missing expected rejection.",
+            "operator": "rejects",
+            "stack": "AssertionError [ERR_ASSERTION]: Missing expected rejection.\n    at async TestContext.<anonymous> (/tmp/axiom-existing-jluva5ov/tests/test_model_update.js:221:3)\n    at async Test.run (node:internal/test_runner/test:1409:7)\n    at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)",
+            "cause": null
+          }
+        }
+      }
+    ],
+    "stdout_sha256": "c73b3b33b5c51074dc1e0fa0a2a61d9df28d94a1902e7150ea358b294f85c864",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "restored": {
+    "command": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "--test-reporter=/tmp/axiom-existing-jluva5ov/audit-helper/node_reporter.mjs",
+      "--test-reporter-destination=stdout",
+      "--test-reporter-destination=/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/H-MODEL-UPDATE-REVISION/restored.receipt.jsonl",
+      "--test-name-pattern=a source changed before confirmation never invokes",
+      "tests/test_model_update.js"
+    ],
+    "exit": 0,
+    "status": "green",
+    "failures": [],
+    "stdout_sha256": "e77b9c2664f260dc211eba269f22b05bd3886396d75e15cc2666cf734e8f38db",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "verdict": "killed"
+}

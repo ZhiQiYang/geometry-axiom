@@ -1,0 +1,91 @@
+{
+  "id": "H-PROJECT-REVISION-RETRY",
+  "clauses": [
+    "D51"
+  ],
+  "source": "geometry-web/reference-workspace.js",
+  "old": "revisions.set(c, revision(c) + 1); c.dirty = true;",
+  "new": "revisions.set(c, revision(c)); c.dirty = true;",
+  "tests": [
+    "tests/test_reference_workspace_races.js"
+  ],
+  "scope": "專案層校準變更也推進revision；舊保存完成不能消掉新編輯的dirty",
+  "runtime": "node",
+  "pattern": "edits completed during file writing remain unsaved",
+  "source_sha256": "2dca190f1a6afdc2e380ab658e336124dd0eaef5f6aab616591ee28b588172bf",
+  "source_line": 210,
+  "baseline": {
+    "command": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "--test-reporter=/tmp/axiom-existing-il7hd88a/audit-helper/node_reporter.mjs",
+      "--test-reporter-destination=stdout",
+      "--test-reporter-destination=/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/H-PROJECT-REVISION-RETRY/baseline.receipt.jsonl",
+      "--test-name-pattern=edits completed during file writing remain unsaved",
+      "tests/test_reference_workspace_races.js"
+    ],
+    "exit": 0,
+    "status": "green",
+    "failures": [],
+    "stdout_sha256": "a1c979d00a5ab962bc2d3b9d47432c8ff33d63836dda1e7294a36e8c8e7a5780",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "mutant_sha256": "2c28ec8e7c32e522b2a4407e76144261b35a72d8f564c0b243286950450e257d",
+  "mutant": {
+    "command": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "--test-reporter=/tmp/axiom-existing-il7hd88a/audit-helper/node_reporter.mjs",
+      "--test-reporter-destination=stdout",
+      "--test-reporter-destination=/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/H-PROJECT-REVISION-RETRY/mutant.receipt.jsonl",
+      "--test-name-pattern=edits completed during file writing remain unsaved",
+      "tests/test_reference_workspace_races.js"
+    ],
+    "exit": 1,
+    "status": "red",
+    "failures": [
+      {
+        "type": "test:fail",
+        "name": "edits completed during file writing remain unsaved",
+        "file": "/tmp/axiom-existing-il7hd88a/tests/test_reference_workspace_races.js",
+        "line": 4,
+        "error": {
+          "name": "Error",
+          "code": "ERR_TEST_FAILURE",
+          "message": "Expected values to be strictly equal:\n\nfalse !== true\n",
+          "stack": "Error [ERR_TEST_FAILURE]: Expected values to be strictly equal:\n\nfalse !== true\n",
+          "cause": {
+            "name": "AssertionError",
+            "code": "ERR_ASSERTION",
+            "message": "Expected values to be strictly equal:\n\nfalse !== true\n",
+            "operator": "strictEqual",
+            "stack": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\nfalse !== true\n\n    at TestContext.<anonymous> (/tmp/axiom-existing-il7hd88a/tests/test_reference_workspace_races.js:351:10)\n    at async Test.run (node:internal/test_runner/test:1409:7)\n    at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)",
+            "cause": null
+          }
+        }
+      }
+    ],
+    "stdout_sha256": "f9a5ce632ee7637d0066d66d92a99983d7f596f63b18bb7b307ac0452f901223",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "restored": {
+    "command": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "--test-reporter=/tmp/axiom-existing-il7hd88a/audit-helper/node_reporter.mjs",
+      "--test-reporter-destination=stdout",
+      "--test-reporter-destination=/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/H-PROJECT-REVISION-RETRY/restored.receipt.jsonl",
+      "--test-name-pattern=edits completed during file writing remain unsaved",
+      "tests/test_reference_workspace_races.js"
+    ],
+    "exit": 0,
+    "status": "green",
+    "failures": [],
+    "stdout_sha256": "715ffcf080ad454b00c2626ff2a258549b405dc2811eed19a03acde4215dd536",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "verdict": "killed"
+}

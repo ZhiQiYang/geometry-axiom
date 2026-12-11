@@ -1,0 +1,44 @@
+{
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "-B",
+    "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+    "bridge",
+    "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-pgbkychh/mutant-bridge",
+    "642e8d6e428682ed4c3b7b135a87baa423d699e3986fc580f58daa4f4a0ab6bb",
+    "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped-middle/N2_R37/selection.json"
+  ],
+  "cwd": "/tmp/axiom-gaps-20261209",
+  "exit_code": 1,
+  "seconds": 5.220120198000586,
+  "error": null,
+  "stdout": "mutant.stdout",
+  "stderr": "mutant.stderr",
+  "stdout_sha256": "de91ee15c738cda4c308a5fbc95c7d06c5d30744ae10e08b637f1045641f332d",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "result": {
+    "schema": "geometry-bridge-mutation-tests/1",
+    "requested": [
+      "tests.test_section_profile_native.SectionProfileNative.test_panel_strict_width_fixed_spec_and_long_run"
+    ],
+    "started": [
+      "tests.test_section_profile_native.SectionProfileNative.test_panel_strict_width_fixed_spec_and_long_run"
+    ],
+    "total": 1,
+    "failures": [
+      {
+        "test": "tests.test_section_profile_native.SectionProfileNative.test_panel_strict_width_fixed_spec_and_long_run",
+        "detail": "['literal'], 'unsupported': ['engineering-dimension-source', 'parameter-dimension-source']}, 'capabilities': ['engineering-spec/1', 'parameters/1', 'assembly-rule-authoring/1', 'assembly-timber-generation/1', 'assembly-bay-repeat/1', 'grid-subdivision-rules/1', 'grid-subdivision-rules/2', 'section-profile/1', 'grid-card-reference/1', 'identity-ledger/1', 'definition-import/1'], 'required_capabilities': ['section-profile/1'], 'native_capabilities': ['section-profile-native/1', 'panel-fill-native/1', 'grid-subdivision-native/2', 'panel-fill-builder-native/1'], 'panel_fill_reader': {'schema': 'panel-fill-definition-reader/1', 'capability': 'panel-fill/1', 'supportedRecords': ['finish-surface', 'panel-fill', 'derived-placement'], 'complete': False}, 'specs': [], 'materials': [], 'methods': [], 'applications': [], 'sources': [], 'parameters': [], 'assembly': {'capabilities': ['assembly-rule-authoring/1', 'assembly-timber-generation/1', 'assembly-bay-repeat/1'], 'limits': {'instances': 16, 'ownedTimbers': 512, 'worldTimbers': 512, 'instanceRecordBytes': 65535, 'bayPrimaries': 12, 'baySecondaryLines': 24, 'bayOmit': 24}, 'rules': [], 'bindings': [], 'instances': []}, 'sectionProfiles': {'profiles': [{'value': {'id': 1, 'name': 'L 斷面', 'outline': [[0, 0], [1000, 0], [1000, 100], [0, 100]]}}], 'members': [{'value': {'id': 4, 'kind': 'panel', 'orientation': 'thickness-v', 'panelSpec': 'calcium-silicate-6', 'profileId': 1, 'u0': 0, 'v0': 0, 'width': 914}, 'rect': [0, 0, 914, 6], 'dimensions': [914, 6]}], 'runs': [{'value': {'id': 1, 'length': {'kind': 'literal', 'value': 2000}, 'placement': None, 'profileId': 1}, 'length': None, 'coordinateSpace': 'local', 'frame': None, 'members': [{'memberId': 4, 'bounds': None}]}]}, 'geometry': {'grids': [], 'gridSystems': [], 'datums': [], 'guides': [], 'timbers': []}}, 'redeclaredReferences': [], 'cardCaptures': [], 'sectionProfiles': {'before': {'profiles': [], 'members': [], 'runs': []}, 'after': {'profiles': [{'value': {'id': 1, 'name': 'L 斷面', 'outline': [[0, 0], [1000, 0], [1000, 100], [0, 100]]}}], 'members': [{'value': {'id': 4, 'kind': 'panel', 'orientation': 'thickness-v', 'panelSpec': 'calcium-silicate-6', 'profileId': 1, 'u0': 0, 'v0': 0, 'width': 914}, 'rect': [0, 0, 914, 6], 'dimensions': [914, 6]}], 'runs': [{'value': {'id': 1, 'length': {'kind': 'literal', 'value': 2000}, 'placement': None, 'profileId': 1}, 'length': None, 'coordinateSpace': 'local', 'frame': None, 'members': [{'memberId': 4, 'bounds': None}]}]}, 'warnings': [], 'diagnosticsComplete': True, 'violations': [{'code': 'RUN_LENGTH_INVALID', 'clause': 'I47', 'runId': 1, 'profileId': 1, 'message': 'I47: I47: ', 'expected': 'valid referenced profile, positive integer length and legal placement', 'actual': 'I47: I47: '}]}, 'violations': [{'code': 'RUN_LENGTH_INVALID', 'clause': 'I47', 'runId': 1, 'profileId': 1, 'message': 'I47: I47: ', 'expected': 'valid referenced profile, positive integer length and legal placement', 'actual': 'I47: I47: '}]}\n",
+        "kind": "assertion"
+      }
+    ],
+    "errors": [],
+    "skipped": [],
+    "expected_failures": 0,
+    "unexpected_successes": 0
+  },
+  "verdict": "killed",
+  "failed": [
+    "tests.test_section_profile_native.SectionProfileNative.test_panel_strict_width_fixed_spec_and_long_run"
+  ]
+}
