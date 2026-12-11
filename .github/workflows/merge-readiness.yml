@@ -1,0 +1,121 @@
+name: Merge readiness report
+
+# 只報告，不列為 required check；既有守門、時限與權限不變。
+# PR 程式碼只在無 token／無網路容器內供衍生檔重現使用。
+on:
+  pull_request_target:
+    branches: [main]
+    types: [opened, reopened, synchronize, edited, ready_for_review]
+
+permissions: {}
+
+concurrency:
+  group: merge-readiness-pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+
+jobs:
+  analyze:
+    name: Merge readiness data (advisory)
+    if: github.repository == 'ZhiQiYang/geometry-axiom'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - name: Check out trusted base tools only
+        timeout-minutes: 2
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: ${{ github.sha }}
+          path: trusted
+          persist-credentials: false
+          sparse-checkout: |
+            .github/scripts
+            .github/workflows/merge-readiness.yml
+          sparse-checkout-cone-mode: false
+
+      - name: Run infrastructure contracts from trusted base
+        timeout-minutes: 3
+        run: |
+          python3 -I trusted/.github/scripts/test_merge_readiness_ci.py
+          python3 -I trusted/.github/scripts/test_merge_readiness.py
+          python3 -I trusted/.github/scripts/test_merge_readiness_probe.py
+
+      - name: Collect current PR and merge objects
+        timeout-minutes: 4
+        env:
+          READINESS_GITHUB_TOKEN: ${{ github.token }}
+        run: >-
+          python3 -I trusted/.github/scripts/merge_readiness_ci.py prepare
+          --event "$GITHUB_EVENT_PATH"
+          --repo "$RUNNER_TEMP/readiness-git"
+          --out-dir "$RUNNER_TEMP/readiness-report"
+
+      - name: Reproduce derived files without credentials
+        timeout-minutes: 10
+        run: >-
+          python3 -I trusted/.github/scripts/merge_readiness_ci.py probe
+          --runner trusted/.github/scripts/merge_readiness_probe.py
+          --dockerfile trusted/.github/scripts/merge_readiness.Dockerfile
+          --repo "$RUNNER_TEMP/readiness-git"
+          --out-dir "$RUNNER_TEMP/readiness-report"
+
+      - name: Produce advisory JSON and summary
+        timeout-minutes: 3
+        run: >-
+          python3 -I trusted/.github/scripts/merge_readiness_ci.py analyze
+          --checker trusted/.github/scripts/merge_readiness.py
+          --repo "$RUNNER_TEMP/readiness-git"
+          --out-dir "$RUNNER_TEMP/readiness-report"
+
+      - name: Preserve report and raw commands
+        if: always()
+        timeout-minutes: 2
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: merge-readiness-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/readiness-report
+          if-no-files-found: error
+          retention-days: 14
+
+  summary:
+    name: Render advisory run summary
+    if: github.repository == 'ZhiQiYang/geometry-axiom'
+    needs: analyze
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: read
+    steps:
+      - name: Check out the same trusted summary renderer
+        timeout-minutes: 2
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: ${{ github.sha }}
+          path: trusted
+          persist-credentials: false
+          sparse-checkout: |
+            .github/scripts/merge_readiness_ci.py
+          sparse-checkout-cone-mode: false
+
+      - name: Download only this run and attempt
+        timeout-minutes: 1
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: merge-readiness-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/readiness-report
+
+      - name: Recheck the current identity for this run summary
+        timeout-minutes: 1
+        env:
+          READINESS_GITHUB_TOKEN: ${{ github.token }}
+        run: >-
+          python3 -I trusted/.github/scripts/merge_readiness_ci.py summary
+          --event "$GITHUB_EVENT_PATH"
+          --metadata "$RUNNER_TEMP/readiness-report/metadata.json"
+          --report "$RUNNER_TEMP/readiness-report/report.json"
+          --run-id "$GITHUB_RUN_ID"
+          --attempt "$GITHUB_RUN_ATTEMPT" >> "$GITHUB_STEP_SUMMARY"
