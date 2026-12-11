@@ -179,6 +179,26 @@ class RcColumnPureW(unittest.TestCase):
         both = self.case(); both['obstacles'][0]['rect'] = [1200, 600, 1650, 1050]
         self.assertTrue(probe(self.binary, both)['ok'], 'X5_W_B1_TWO_LAYER_COLUMN_UNCHANGED')
 
+    def test_timber_only_column_gap_along_u(self):
+        """B1 along u (w596rev2 M03): with the board length along u (A='y') the
+        run under a timber-layer-only column lies along u and meets the same
+        M−w limit: 340 accepted, 341 refused with the GAP item on the column."""
+        def timber_only(width):
+            case = self.case(); column = case['obstacles'][0]
+            column['rect'] = [1200, 1000, 1200 + width, 1450]; column['bottom_z'] = case['ceiling_z'] + case['params']['t']
+            case['layout'] = dict(A='y', a_start='min', b_start='min')
+            return probe(self.binary, case)
+        equal = timber_only(340)
+        self.assertTrue(equal['ok'], 'X5_W_B1_U_TIMBER_ONLY_GAP_EQUAL_LIMIT_ACCEPTED: ' + repr(equal['reason']))
+        self.assertEqual(4, sum(m['kind'] in (5, 6) for m in equal['members']), 'X5_W_B1_U_FOUR_EDGES')
+        result = timber_only(341)
+        self.assertFalse(result['ok'], 'X5_W_B1_U_TIMBER_ONLY_GAP_OVER_LIMIT_REFUSED: ' + repr(result['reason']))
+        self.assertEqual('POLICY_RULE_CONFLICT', result['code'], 'X5_W_B1_U_FIXED_JIG_CODE')
+        issue = result['issues'][0]
+        self.assertEqual((5, 0, 340, 341, [1200, 1000, 1541, 1450]),
+                         (issue['what'], issue['column'], issue['need'], issue['have'], issue['rect']),
+                         'X5_W_B1_U_GAP_ITEM_NAMES_COLUMN_SPAN_AND_LIMIT')
+
     def test_gap_limit_is_m_minus_w_not_m(self):
         """R06 / W-C5: the fixed jig's unsupported-run limit is M−w (340), not M
         (367): a 351 mm run beside the column (u axis, max-max) is refused."""

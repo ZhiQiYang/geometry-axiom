@@ -133,6 +133,86 @@ MUTANTS = (
          test='test_X5_N19_selected_zero_volume_column_is_not_layer_scope',
          assertion='X5_R12_ZERO_VOLUME_NOT_LAYER_SCOPE', item='R12',
          claim='W-C1: a selected column with no volume in either layer is not reclassified as COLUMN_LAYER_SCOPE.'),
+    # w596fu: review 2 survivors (M03, M05, M18), N5a/N5h, key shape, B1 message.
+    dict(name='X5_NATIVE_B1_U_AXIS_SPAN_EXCLUDED', file='geometry-templates/woodworking/native/flat_ceiling_rc_column.h',
+         needle='if(c&&columns[central].panel_cut){ /* the column cuts the panel',
+         replacement='if(c&&(columns[central].panel_cut||b==0)){ /* the column cuts the panel',
+         test='test_X5_N06e_timber_only_column_gap_along_u',
+         assertion='X5_B1_U_TIMBER_ONLY_GAP_REFUSED', item='B1 (w596rev2 M03)',
+         claim='W-C5: the run under a timber-layer-only column is checked with the board length along u as well as along v.'),
+    dict(name='X5_NATIVE_N5_COMMON_LAYER_DROPPED',
+         needle='if(!(timber||panel)||!((timber&&other_timber)||(panel&&other_panel))||!wood_flat_rc_column_touch(column,other))return false;',
+         replacement='if(!(timber||panel)||!wood_flat_rc_column_touch(column,other))return false;',
+         test='test_X5_N16b_composite_needs_a_common_layer',
+         assertion='X5_N5_COMMON_LAYER_REQUIRED', item='N5 (w596rev2 M05)',
+         claim='W-C1 para 3: a mixed hole forms only within one layer; no common layer is not COMPOSITE_RC_BOUNDARY.'),
+    dict(name='X5_NATIVE_N3_SEARCH_CORNER_UV_SWAPPED',
+         needle='c->parameters.start_max[0]?"max":"min",c->parameters.start_max[1]?"max":"min",c->parameters.length_axis?',
+         replacement='c->parameters.start_max[1]?"max":"min",c->parameters.start_max[0]?"max":"min",c->parameters.length_axis?',
+         test='test_X5_N17_preview_lists_executed_search_range',
+         assertion='X5_N3_SEARCH_RANGE_IS_THE_SELECTED_LAYOUT', item='N3 (w596rev2 M18)',
+         claim='W-C7: the listed corner is the selected one; its u and v parts are not swapped.'),
+    dict(name='X5_NATIVE_N5A_UNSELECTED_COLUMN_NOT_COMPOSITE',
+         needle='for(size_t k=0;k<c->column_count;++k)if(seen[k]&&',
+         replacement='for(size_t k=0;k<c->column_count;++k)if(kind&&seen[k]&&',
+         test='test_X5_N16c_unselected_column_touching_selected_column_is_composite',
+         assertion='X5_N5A_COLUMN_COLUMN_COMPOSITE', item='N5a',
+         claim='W-C1 para 2: an unselected column touching a selected column in a common layer is COMPOSITE_RC_BOUNDARY.'),
+    dict(name='X5_NATIVE_N5A_WORLD_ORDER_DECIDES',
+         needle='if(!kind&&(pass==0)!=(selected>=0))continue;', replacement='if(!kind&&pass==1)continue;',
+         test='test_X5_N16c_unselected_column_touching_selected_column_is_composite',
+         assertion='X5_N5A_COLUMN_COLUMN_COMPOSITE', item='N5a',
+         claim='The COMPOSITE naming does not depend on the World order of the two columns.'),
+    dict(name='X5_NATIVE_N5H_HOLE_UNSELECTED_COLUMN_SKIPPED',
+         needle='if(!face||!(timber||panel))continue; /* the same effective-RC test as the scope pass */',
+         replacement='continue; /* the same effective-RC test as the scope pass */',
+         test='test_X5_N16_column_touching_beam_or_hole_is_composite',
+         assertion='X5_N5_COMPOSITE_DETAIL', item='N5h',
+         claim='W-C1 para 2: an original hole meeting an unselected effective column is COMPOSITE_RC_BOUNDARY.'),
+    dict(name='X5_NATIVE_HOLE_NAMED_BY_SEQUENCE',
+         needle='snprintf(json+nj,sizeof json-nj,"%s\\"h%zue%zu\\"",named?",":"",hole,e);',
+         replacement='snprintf(json+nj,sizeof json-nj,"%s\\"h%zu\\"",named?",":"",hole);',
+         test='test_X5_N16_column_touching_beam_or_hole_is_composite',
+         assertion='X5_N5_TWO_TYPED_SOURCES', item='key shape',
+         claim='W-C1/W-C6: the hole is named by its R41 source names h<i>e<j>, not a bare hole sequence number.'),
+    dict(name='X5_NATIVE_HOLE_POINT_EDGES_LISTED',
+         needle='if(positive&&cut[2]-cut[0]+cut[3]-cut[1]<=0)continue;', replacement=';',
+         test='test_X5_N16_column_touching_beam_or_hole_is_composite',
+         assertion='X5_N5_TWO_TYPED_SOURCES', item='key shape',
+         claim='Hole edges with positive-length contact are named; edges meeting only at a point are named only for a point contact.'),
+    dict(name='X5_NATIVE_KEY_SHAPE_SIDE_SINGLE_TRIPLE',
+         needle='RCD("\\"side\\":\\"%s\\",\\"sourceKey\\":[[\\"c%u:%s\\",0,1]],",',
+         replacement='RCD("\\"side\\":\\"%s\\",\\"sideKey\\":[\\"c%u:%s\\",0,1],",',
+         test='test_X5_N06d_main_grazing_column_edge_member',
+         assertion='X5_W_C4_SIDE_KEY', item='key shape',
+         claim='The column side carries the complete R41 key form, the same as the wall side.'),
+    dict(name='X5_NATIVE_KEY_SHAPE_OTHER_SINGLE_TRIPLE',
+         needle='RCD(",\\"sourceKey\\":[[\\"c%u:%s\\",0,1]]",c->columns[is->other].id',
+         replacement='RCD(",\\"sideKey\\":[\\"c%u:%s\\",0,1]",c->columns[is->other].id',
+         test='test_X5_M02_aligned_columns_no_room',
+         assertion='X5_KEY_SHAPE_BOTH_SIDES_FULL_R41_KEY', item='key shape',
+         claim="The other column's edge side carries the complete R41 key form."),
+    dict(name='X5_NATIVE_KEY_SHAPE_PREVIEW_SINGLE_TRIPLE',
+         needle='\\"sourceKey\\":[[\\"c%u:%s\\",0,1]]}",first?"":",",i,',
+         replacement='\\"sourceKey\\":[\\"c%u:%s\\",0,1]}",first?"":",",i,',
+         test='test_X5_N06b_timber_layer_only_column_is_independent',
+         assertion='X5_KEY_SHAPE_PREVIEW_EDGE_FULL_R41_KEY', item='key shape',
+         claim="A preview edge's sourceKey is the complete R41 key its at-face reference uses."),
+    dict(name='X5_NATIVE_B1_DIRECTION_HINT_ALWAYS',
+         needle='else if(across<=(long long)is->need)', replacement='else if(true)',
+         test='test_X5_N06f_b1_message_once_and_direction_hint_only_when_it_helps',
+         assertion='X5_B1_NO_USELESS_DIRECTION_HINT', item='B1 message',
+         claim='Changing the board length direction is not suggested when the column exceeds the limit both ways.'),
+    dict(name='X5_NATIVE_B1_DIRECTION_HINT_NEVER',
+         needle='else if(across<=(long long)is->need)', replacement='else if(false)',
+         test='test_X5_N06f_b1_message_once_and_direction_hint_only_when_it_helps',
+         assertion='X5_B1_DIRECTION_HINT_WHEN_IT_HELPS', item='B1 message',
+         claim='When the other side is within the limit the direction change is offered.'),
+    dict(name='X5_NATIVE_B1_MESSAGE_REPEATS_REASON',
+         needle='"柱 c%u：%c=%lld 至 %lld 沒有角材', replacement='"柱 c%u 只在角材層：%c=%lld 至 %lld 沒有角材',
+         test='test_X5_N06f_b1_message_once_and_direction_hint_only_when_it_helps',
+         assertion='X5_B1_MESSAGE_NO_REPEATED_CLAUSE', item='B1 message',
+         claim='The B1 message states each clause once.'),
 )
 
 
@@ -204,11 +284,11 @@ def source_closure(directory):
     return contents, manifest
 
 
-def phase(directory, contents, bridge, test, reuse=None):
+def phase(directory, contents, bridge, test, reuse=None, path=BRIDGE):
     directory.mkdir(parents=True); tree=directory/'source'; tree.mkdir()
     for relative,data in contents.items():
         target=tree/relative; target.parent.mkdir(parents=True,exist_ok=True)
-        target.write_bytes(bridge if relative==BRIDGE else data)
+        target.write_bytes(bridge if relative==path else data)
     binary=directory/'bridge'
     if reuse is None:
         command=[os.environ.get('CC','cc'),'-std=c11','-O2','geometry-web/web_bridge.c','-o',str(binary),'-lm']
@@ -218,7 +298,7 @@ def phase(directory, contents, bridge, test, reuse=None):
     else:
         old_directory, old_phase, compiler_paths = reuse
         for relative in compiler_paths:
-            expected = bridge if relative==BRIDGE else contents[relative]
+            expected = bridge if relative==path else contents[relative]
             if (old_directory/'source'/relative).read_bytes()!=expected:
                 raise RuntimeError('X5_NATIVE_REUSE_SOURCE_MISMATCH: '+relative)
         old_binary=old_directory/'bridge'
@@ -239,7 +319,7 @@ def phase(directory, contents, bridge, test, reuse=None):
              'test_framing_template_rc_column.FramingRcColumnNative.'+test]
     run,stdout,stderr=recorded(command,tree/'tests',directory,'test',TEST_SECONDS,env)
     return dict(compile=compilation,test=run,binarySha256=digest(binary.read_bytes()),
-                bridgeSha256=digest(bridge), stdout=stdout,stderr=stderr)
+                file=path, bridgeSha256=digest(bridge), stdout=stdout,stderr=stderr)
 
 
 def main():
@@ -269,22 +349,23 @@ def main():
                           originSummarySha256=digest((args.reuse_compiled/'summary.json').read_bytes()),
                           originManifestSha256=digest((args.reuse_compiled/'source-manifest.json').read_bytes()),
                           compilerInputsUnchanged=True,runtimeChanges=runtime_changes)
-    source=original.decode('utf-8'); report=[]
+    report=[]
     for mutant in MUTANTS:
         if args.only and mutant['name'] not in args.only:
             continue
-        needle=mutant['needle']
-        if source.count(needle)!=1:
+        needle=mutant['needle']; path=mutant.get('file',BRIDGE)  # w596fu: a W header withdrawal runs the same native test
+        text=contents[path].decode('utf-8')
+        if text.count(needle)!=1:
             raise AssertionError('X5_NATIVE_WITHDRAWAL_TARGET_NOT_UNIQUE: '+mutant['name'])
-        changed=source.replace(needle,mutant['replacement']).encode('utf-8'); phases=[]
-        for name,bridge in (('baseline',original),('withdrawn',changed),('restored',original)):
+        changed=text.replace(needle,mutant['replacement']).encode('utf-8'); phases=[]
+        for name,bridge in (('baseline',contents[path]),('withdrawn',changed),('restored',contents[path])):
             print(mutant['name']+' '+name+' start',flush=True)
             reuse=None
             if previous:
                 old_row=next(row for row in previous['withdrawals'] if row['name']==mutant['name'])
                 old_phase=next(row for row in old_row['phases'] if row['phase']==name)
                 reuse=(args.reuse_compiled/mutant['name']/name,old_phase,compiler_paths)
-            result=phase(args.out/mutant['name']/name,contents,bridge,mutant['test'],reuse); result['phase']=name
+            result=phase(args.out/mutant['name']/name,contents,bridge,mutant['test'],reuse,path); result['phase']=name
             code=result['test']['exit']; stderr=result['stderr']
             if result['test']['timedOut'] or code<0 or 'ERROR:' in stderr or 'skipped=' in stderr:
                 raise RuntimeError('X5_NATIVE_TEST_INFRA_FAILURE: '+json.dumps(result,ensure_ascii=False))

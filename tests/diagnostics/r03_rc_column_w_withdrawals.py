@@ -85,6 +85,11 @@ MUTANTS = (
     ('X5_W_N1_OFFSET_NEGATIVE_AVAILABLE',
      'if(is->have<0)is->have=0; /* N1: offset columns', '; /* N1: offset columns',
      'test_no_room_available_width_is_never_negative', 'X5_W_N1_NO_NEGATIVE_AVAILABLE', 'N1'),
+    # w596fu: the second review's surviving "v only" B1 fix (M03).
+    ('X5_W_B1_U_AXIS_SPAN_EXCLUDED',
+     'if(c&&columns[central].panel_cut){ /* the column cuts the panel',
+     'if(c&&(columns[central].panel_cut||b==0)){ /* the column cuts the panel',
+     'test_timber_only_column_gap_along_u', 'X5_W_B1_U_TIMBER_ONLY_GAP_OVER_LIMIT_REFUSED', 'B1'),
 )
 
 
