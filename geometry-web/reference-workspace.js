@@ -139,8 +139,9 @@ const ReferenceWorkspace = (() => {
     check();
     const source={context:context(),frame:history.frame,project:getProjectState(),
       session:connection.session,nativeSession,nativeRevision,externalEpoch};
-    // R14 owns both the queued candidate and its native cancellation. Waiting
-    // here must not acquire a preview lease or cancel this caller's owner.
+    // R14: the grid editor holds an ordinary preview only while its own impact
+    // dialog is open; it refuses (never cancels) here. Waiting must not acquire
+    // a preview lease or cancel this caller's owner.
     const retired=await window.InfiniteGridWorkspace?.retireForExternalPreview?.();
     if(retired?.ok===false)throw new Error(retired.error||'網格候選尚未清理完成，未開始其它預覽。');
     const current=getProjectState();

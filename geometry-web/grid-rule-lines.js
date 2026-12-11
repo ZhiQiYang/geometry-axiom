@@ -49,7 +49,31 @@
     return {guides:(references?.guides||[]).filter(g=>expressionRefs(g.expression).some(r=>r.systemId===systemId&&r.ruleKey===ruleKey)),
       timbers:(references?.timbers||[]).filter(t=>{const r=parseAnchor(t.definition?.anchor);return r?.systemId===systemId&&r.ruleKey===ruleKey;})};
   }
-  const api={ref,key,anchor,expression,parseAnchor,parseExpression,expressionRefs,label,rows,usage,signed};
+  /* R14 candidate overlay (D19a / I8a / R32): read the caller's own explicit
+   * reference preview only. Source-level candidate lines never carry a formal
+   * line reference; a candidate envelope never becomes a World dependency. */
+  const CANDIDATE_KEYS=['candidate','metrics','ok','query','source'];
+  function candidateCommand({token,side,systemId,ruleKey,cell}){
+    if(!uint(token,true)||!['before','after'].includes(side)||!uint(systemId)||!uint(ruleKey,true)||
+       !Array.isArray(cell)||cell.length!==2||!cell.every(signed))throw Error('候選子線查詢目標不完整。');
+    return `grid-rule-candidate-query reference ${token} side ${side} system ${systemId} rule ${ruleKey} cell ${cell[0]} ${cell[1]}`;
+  }
+  function candidateRows(response,{token,side,systemId,ruleKey,cell}){
+    if(!response?.ok){
+      const error=Error(refusal?.text(response?.error,{systemId,ruleKey,cell})||response?.error||'候選子線查詢失敗。');
+      error.code=typeof response?.code==='string'?response.code:null;throw error;
+    }
+    const c=response.candidate,m=response.metrics;
+    if(JSON.stringify(Object.keys(response).sort())!==JSON.stringify(CANDIDATE_KEYS)||!c||c.kind!=='reference'||c.token!==token||
+       c.side!==side||typeof c.revision!=='string'||!/^(0|[1-9]\d*)$/.test(c.revision)||response.source?.id!==systemId)
+      throw Error('候選子線回覆不屬於本次預覽。');
+    for(const axis of ['u','v']){const a=m?.[axis];
+      if(!a||![a.pitch,a.divisions,a.innerStep].every(n=>Number.isSafeInteger(n)&&n>0)||a.pitch!==a.divisions*a.innerStep)
+        throw Error('候選子線的原生尺寸摘要不完整。');}
+    const lines=rows(response.query,{kind:'system',id:systemId,systemId,ruleKey,cell});
+    return {candidate:c,metrics:m,lines,bounds:response.query.bounds,cell:response.query.cell};
+  }
+  const api={ref,key,anchor,expression,parseAnchor,parseExpression,expressionRefs,label,rows,usage,signed,candidateCommand,candidateRows};
   if(typeof module!=='undefined')module.exports=api;
   if(typeof window==='undefined')return;
   window.GridRuleLines=api;

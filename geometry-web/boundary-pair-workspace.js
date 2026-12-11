@@ -164,6 +164,9 @@ window.BoundaryPairWorkspace = (() => {
     // is never cancelled merely because this separate entry was requested.
     value.lease=ReferenceWorkspace.beginTimberPreview('boundary-pair');value.busy=true;lock();
     try{
+      // H4-01: the central preflight consults the grid editor's held preview
+      // with this exact lease; it never acquires or cancels another owner.
+      const waiting=ReferenceWorkspace.prepareExternalPreview?.({kind:'boundary-pair',owner:value.lease});if(waiting)await waiting; // H4_PAIR_PREFLIGHT_WITH_LEASE
       const result=await read(value.stamp);
       ReferenceWorkspace.assertTimberPreview(value.lease);
       value.uncertain=true;
