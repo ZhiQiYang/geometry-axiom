@@ -6513,7 +6513,7 @@ function feDraftPreviewMove(pt, defer = false) {
   else { $("faceCoordinateReadout").textContent=readout; renderFeDraftLayer(); feLenShow(); }
 }
 
-async function feDown(pt, ev) {
+async function feDown(pt, ev, options = {}) {
   const e = oc.edit;
   if (!e) return;
   ++faceGestureSequence;
@@ -6654,7 +6654,7 @@ async function feDown(pt, ev) {
   /* select：data-face-hit 命中 v:<loop>:<i> / e:<loop>:<i> / g:<id>:<axis> / t:<id> */
   const t = ev.target.closest ? ev.target.closest("[data-face-hit]") : null;
   if (!t) {
-    startCanvasMarquee("fe", ev);
+    startCanvasMarquee("fe", ev, options.capturePointer !== false);
     return;
   }
   const [k, a, b] = t.dataset.faceHit.split(":");
@@ -7712,8 +7712,8 @@ function feCtxMenuHide() {
   const m = $("feCtxMenu");
   if (m && !m.hidden) { m.hidden = true; m.innerHTML = ""; }
 }
-function feCtxMenuShow(clientX, clientY) {
-  if (window.FaceContextMenu) { FaceContextMenu.show(clientX, clientY); return; }
+function feCtxMenuShow(clientX, clientY, target) {
+  if (window.FaceContextMenu) { FaceContextMenu.show(clientX, clientY, target); return; }
   const m = $("feCtxMenu"), vp = $("faceEditorViewport");
   if (!m || !vp || !fe.sel) return;
   const acts = feActionsFor(fe.sel);
@@ -11719,7 +11719,11 @@ $("faceGridSizeSelect").addEventListener("change", drawFaceEditor);
 $("faceSnapToggle").addEventListener("change", drawFaceEditor);
 
 const fevp = $("faceEditorViewport");
-fevp.addEventListener("pointerdown", async e => {
+/* R11 face touch replays these same handlers after classifying a gesture. Its
+   pointer is already released (tap) or captured by the touch controller, so a
+   replay passes capturePointer:false and the DOWN time; mouse input is unchanged. */
+async function fePointerDown(e, options = {}) {
+  const capturePointer = options.capturePointer !== false;
   facePaintScheduler.flush();
   // Native viewport controls own their pointer sequence. Capturing them as a
   // canvas drag retargets pointerup/click and makes a real zoom click vanish.
@@ -11739,7 +11743,7 @@ fevp.addEventListener("pointerdown", async e => {
      補發的 click,避免浮動列按鈕被誤觸發當成單擊。 */
   if (fe.tool === "select" && e.button === 0 && !e.shiftKey && !fe.spaceDown && oc.focus && oc.focus.t === "face") {
     const onOverlay = e.target.closest && e.target.closest("#feGuidePick, #feActionBar, #feOpPanel, #feCtxMenu");
-    const now = Date.now();
+    const now = options.time ?? Date.now();
     const isDbl = fe.lastPD && (now - fe.lastPD.t) <= 450 &&
       Math.abs(e.clientX - fe.lastPD.x) <= 6 && Math.abs(e.clientY - fe.lastPD.y) <= 6;
     if (isDbl) {
@@ -11776,7 +11780,7 @@ fevp.addEventListener("pointerdown", async e => {
     const bidu = oc.edit && oc.edit.bid, ulu = bidu != null && oc.underlays[bidu];
     if (ulu && !ulu.locked && fe.fiTab === "underlay") {
       if (!feUnderlayEditable(bidu, ulu)) return;
-      fevp.setPointerCapture(e.pointerId);
+      if (capturePointer) fevp.setPointerCapture(e.pointerId);
       fe.ulDrag = { x0: ulu.x, y0: ulu.y, cx: e.clientX, cy: e.clientY, bid: bidu, page: ulu };
       return;
     }
@@ -11790,14 +11794,15 @@ fevp.addEventListener("pointerdown", async e => {
     return;
   }
   if (e.button !== 0 || oc.busy) return;
-  fevp.setPointerCapture(e.pointerId);
+  if (capturePointer) fevp.setPointerCapture(e.pointerId);
   /* diff#12(POLYDRAFT-API.md §6):redraw 工具跳過 feSnap() 的固定格距，改傳原始
      scene 座標——格線吸附交給 PolyDraft.place 用 feGridStep() 算出的 B4 zoom 相依
      格距去做，不是 #faceGridSizeSelect 固定值(其他工具沿用 feSnap() 不變)。 */
-  await feDown(fe.tool === "redraw" ? fePoint(e) : feSnap(fePoint(e)), e);
+  await feDown(fe.tool === "redraw" ? fePoint(e) : feSnap(fePoint(e)), e, {capturePointer});
   feCursor();
-});
-fevp.addEventListener("pointermove", e => {
+}
+fevp.addEventListener("pointerdown", e => fePointerDown(e));
+function fePointerMove(e) {
   if (moveCanvasMarquee(e)) return;
   if (fe.ulDrag) {
     /* GEO-190:拖底圖只改 oc.underlays[bid].x/y + 直接改 #feUnderlay 的 transform,
@@ -11821,8 +11826,9 @@ fevp.addEventListener("pointermove", e => {
   /* B8:讀數 `u 1850 v 600 mm` */
   feSchedulePaint({readout:`u ${Math.round(pt.x)} v ${Math.round(pt.y)} mm`});
   feMove(pt, e);
-});
-fevp.addEventListener("pointerup", async e => {
+}
+fevp.addEventListener("pointermove", fePointerMove);
+async function fePointerUp(e) {
   facePaintScheduler.flush();
   if (finishCanvasMarquee(e)) return;
   if (fevp.hasPointerCapture(e.pointerId))
@@ -11835,7 +11841,8 @@ fevp.addEventListener("pointerup", async e => {
   }
   await feUp(fe.tool === "redraw" ? fePoint(e) : feSnap(fePoint(e)));
   feCursor();
-});
+}
+fevp.addEventListener("pointerup", fePointerUp);
 /* GEO-196:滑鼠離開畫布時清掉角材工具的 hover 命中線預示,回到表單值(不留殘影)。 */
 fevp.addEventListener("pointerleave", () => {
   if (fe.timberHoverAnchor != null) {
@@ -11882,26 +11889,31 @@ fevp.addEventListener("wheel", e => {
 fevp.addEventListener("contextmenu", e => {
   e.preventDefault();
   if (e.target.closest && e.target.closest("#feGuidePick, #feActionBar, #feOpPanel, #feCtxMenu")) return;
+  const t = e.target.closest ? e.target.closest("[data-face-hit]") : null;
+  feContextMenuAt(t ? t.dataset.faceHit : null, e.clientX, e.clientY, () => feSnap(fePoint(e)));
+});
+/* R11：長按沿同一段選取與同一個選單模型，只把呈現換成 sheet；hit 是 DOWN 當下的
+   data-face-hit，point() 取 DOWN 的 client 點換成的面內座標（滑鼠照原順序才求值）。 */
+function feContextMenuAt(hit, clientX, clientY, point, extra = {}) {
   feCtxMenuHide();
   if (!oc.edit || fe.tool !== "select" || oc.busy || fe.drag) return;
-  const t = e.target.closest ? e.target.closest("[data-face-hit]") : null;
-  if (!t) {
-    feClickSelectBlank(feSnap(fePoint(e)));
+  if (!hit) {
+    feClickSelectBlank(point());
   } else {
-    const [k, a, b] = t.dataset.faceHit.split(":");
+    const [k, a, b] = hit.split(":");
     if (k === "g" && window.FaceContextMenu) {
-      feClickSelectBlank(feSnap(fePoint(e)));
-      FaceContextMenu.show(e.clientX,e.clientY,{kind:"guide",id:+a}); return;
+      feClickSelectBlank(point());
+      FaceContextMenu.show(clientX,clientY,{kind:"guide",id:+a,...extra}); return;
     }
     if (k === "g") return;
     if (!(k === "t" && fe.timberSelection.size > 1 && fe.timberSelection.has(+a)))
       feClickSelectHit(k, +a, +b);
     if (k === "v" && !fe.sel && window.FaceContextMenu) {
-      FaceContextMenu.show(e.clientX,e.clientY,{kind:"concave",index:+b}); return;
+      FaceContextMenu.show(clientX,clientY,{kind:"concave",index:+b,...extra}); return;
     }
   }
-  if (fe.sel || window.FaceContextMenu) feCtxMenuShow(e.clientX, e.clientY);
-});
+  if (fe.sel || window.FaceContextMenu) feCtxMenuShow(clientX, clientY, extra);
+}
 /* GEO-192 D:雙擊 = 直接開該目標最常用的操作面板,依 fe.sel 的種類決定開哪個。 */
 function feDblOpenFor(sel) {
   if (!sel) return;
@@ -12201,6 +12213,120 @@ window.CanvasTouchGestures.attach({
   setCamera(camera) { oc.panX = camera.x; oc.panY = camera.y; oc.zoom = camera.zoom; ocApply(); },
   onError:error => toast(error.message || '觸控操作未完成')
 });
+
+/* R11 face slice: the face canvas joins the same touch controller. A single
+   finger replays the existing fePointerDown/Move/Up path once classified; a
+   long press opens the existing face menu model as a sheet. A second finger
+   retires only this gesture's own transient state (drag/work, draft, underlay
+   drag, calibration points, RoomOutline box) before the camera gesture. */
+const FACE_TOUCH_CONTROLS = 'button,input,textarea,select,a,[contenteditable],.selection-summary,.face-canvas-controls,' +
+  '.workspace-guidance,#feGuidePick,#feActionBar,#feOpPanel,#feCtxMenu,#calibrationCanvasPrompt';
+function faceTouchOwner() {
+  const project = ReferenceWorkspace.getProjectState(), rect = fevp.getBoundingClientRect();
+  return {context:ReferenceWorkspace.context(),frame:ReferenceWorkspace.history.frame,
+    session:connection.session,phase:connection.phase,navigation:oc.navigationSequence,
+    projectId:project.id,contextToken:project.contextToken,revision:project.revision,
+    nativeRevision:ReferenceWorkspace.getEvidenceState().nativeRevision,
+    edit:oc.edit,focus:oc.focus,tool:fe.tool,readonly:feReadonly(),
+    loops:JSON.stringify(oc.bmap[oc.edit?.bid]),guides:fe.guides,timbers:fe.timbers,
+    viewport:[rect.left,rect.top,rect.width,rect.height].join(',')};
+}
+const faceTouchAvailable = () => !!oc.edit && oc.focus?.t === 'face' && !fevp.closest('[hidden]') &&
+  !document.querySelector('dialog[open]') && ['box6Dialog','memberDialog','shapeDialog','rcDialog'].every(id => $(id).hidden);
+function faceTouchCurrent(pin) {
+  if (!faceTouchAvailable()) return false;
+  const now = faceTouchOwner();
+  // Dragging the underlay is this gesture's own reference edit: it marks the
+  // project dirty on every move. Any other owner change still retires it.
+  const ownUnderlay = pin.begun && fe.ulDrag && fe.ulDrag !== pin.before.ulDrag;
+  return Object.keys(pin.owner).every(key => (ownUnderlay && key === 'revision') || now[key] === pin.owner[key]);
+}
+const faceTouchSameWorld = pin => pin.owner.edit === oc.edit && pin.owner.focus === oc.focus &&
+  pin.owner.context === ReferenceWorkspace.context() && pin.owner.frame === ReferenceWorkspace.history.frame &&
+  pin.owner.session === connection.session;
+// A separate binding keeps the object canvas registration the one literal
+// `attach({` anchor that tests/canvas_touch_regression.py withdraws.
+const faceTouchAdapter = {
+  surface:fevp,
+  contains:event => faceTouchAvailable() && fevp.contains(event.target),
+  eligible(event) {
+    return connection.phase === 'ready' && this.contains(event) && event.button === 0 &&
+      (!fe.drag || fe.drag.kind === 'redraw') && !fe.ulDrag && !canvasMarquee &&
+      !event.target.closest?.(FACE_TOUCH_CONTROLS);
+  },
+  captureDown(event) {
+    const hit = event.target.closest?.('[data-face-hit]')?.dataset.faceHit ?? null;
+    // Transient owners as they were before this finger; a cancel restores only
+    // what the replay of this one gesture replaced.
+    const before = {drag:fe.drag,panHold:fe.panHold,work:fe.work,draft:fe.draft,draftPreview:fe.draftPreview,
+      ulDrag:fe.ulDrag,marquee:canvasMarquee,ulCalib:fe.ulCalib ? fe.ulCalib.pts.map(p => [...p]) : null};
+    return {owner:faceTouchOwner(),down:event,time:Date.now(),singleEligible:!oc.busy,before,
+      menu:fe.tool === 'select' && !oc.busy && !fe.drag && !!window.FaceContextMenu
+        ? {hit,x:event.clientX,y:event.clientY,point:feSnap(fePoint(event))} : null};
+  },
+  current:faceTouchCurrent,
+  beginSingle(pin,event,drag) {
+    if (!pin.singleEligible || oc.busy || connection.phase !== 'ready' || !faceTouchCurrent(pin)) return false;
+    fe.lastPD = drag ? null : fe.lastPD;
+    // The timber tool places on DOWN. A drag is only classified after 8px, so
+    // its placement waits for the finger to lift and a second finger can still
+    // retire it: nothing is placed before the gesture is a single gesture.
+    if (drag && fe.tool === 'timber') { pin.deferred = true; return true; }
+    pin.begun = true;
+    Promise.resolve(fePointerDown(event,{capturePointer:false,time:pin.time})).catch(this.onError);
+    return true;
+  },
+  moveSingle(pin,event) {
+    if (pin.deferred) return;
+    if (oc.busy || !faceTouchCurrent(pin)) { window.CanvasTouchGestures.cancel(); return; }
+    fePointerMove(event);
+  },
+  async endSingle(pin,event) {
+    if (!faceTouchCurrent(pin)) { this.cancelSingle(pin); return; }
+    if (pin.deferred) {
+      if (oc.busy) return;
+      pin.deferred = false; pin.begun = true;
+      await fePointerDown(pin.down,{capturePointer:false,time:pin.time});
+    }
+    return fePointerUp(event);
+  },
+  cancelSingle(pin) {
+    fe.lastPD = null; pin.deferred = false;
+    if (!pin.begun) return;
+    pin.begun = false;
+    const before = pin.before, same = faceTouchSameWorld(pin);
+    if (canvasMarquee && canvasMarquee !== before.marquee && canvasMarquee.scope === 'fe') cancelCanvasMarquee(false);
+    if (fe.ulDrag && fe.ulDrag !== before.ulDrag) {
+      const drag = fe.ulDrag; fe.ulDrag = null;
+      if (same && oc.underlays[drag.bid] === drag.page) feChangeUnderlay(drag.bid,drag.page,{x:drag.x0,y:drag.y0},true);
+    }
+    if (fe.drag !== before.drag) { fe.drag = same ? before.drag : null; fe.panHold = same ? before.panHold : null; }
+    if (fe.work !== before.work) fe.work = same ? before.work : null;
+    if (same && fe.draft !== before.draft) { fe.draft = before.draft; fe.draftPreview = before.draftPreview; feSyncDraftMirror(); }
+    if (same && fe.ulCalib && before.ulCalib && JSON.stringify(fe.ulCalib.pts) !== JSON.stringify(before.ulCalib))
+      fe.ulCalib.pts = before.ulCalib.map(p => [...p]);
+    window.RoomOutlineWorkspace?.cancelPointer();
+    if (oc.edit) { drawFaceEditor(); renderFaceInspector(); }
+    feCursor();
+  },
+  openMenu(pin) {
+    fe.lastPD = null;
+    if (!pin.menu || !faceTouchCurrent(pin)) return false;
+    feContextMenuAt(pin.menu.hit,pin.menu.x,pin.menu.y,() => pin.menu.point,{presentation:'sheet'});
+    return !!window.FaceContextMenu?.open;
+  },
+  closeMenu:() => feCtxMenuHide(),
+  sheet:() => $('feCtxMenu'),
+  clearPresentation:() => cxHide('fe'),
+  localPoint:(x,y) => { const r = $('faceEditorSvg').getBoundingClientRect(); return {x:x-r.left,y:y-r.top}; },
+  getCamera:() => ({x:fe.panX,y:fe.panY,zoom:fe.zoom}),
+  // An old face camera may already be below 0.02: shrinking must not be lifted
+  // to the new lower bound (which would zoom in), see R11-TOUCH section 5.
+  clampZoom:(zoom,from) => Math.max(Math.min(.02,from),Math.min(8,zoom)),
+  setCamera(camera) { fe.panX = camera.x; fe.panY = camera.y; fe.zoom = camera.zoom; feSchedulePaint({camera:true,scene:true}); },
+  onError:error => toast(error.message || '觸控操作未完成')
+};
+window.CanvasTouchGestures.attach(faceTouchAdapter);
 
 /* ---- 啟動 ---- */
 (async () => {
