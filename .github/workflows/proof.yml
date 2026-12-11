@@ -1,0 +1,36 @@
+name: H3 saved space edge diagnosis for 33 confirmed members
+on:
+  push:
+    branches: ['codex/line4-593-h3-edges-87842a96']
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: audit
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: product
+          ref: 87842a9619066504046dad5f89f035a035881f1a
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Run full native update and project validation
+        working-directory: product
+        run: |
+          set -euo pipefail
+          export TMPDIR="$RUNNER_TEMP"
+          ulimit -s 16384
+          python3 -Bu geometry-web/start_local.py --build-only --binary-dir "$RUNNER_TEMP/native" 2>&1 | tee "$RUNNER_TEMP/native.log"
+          sed -n 's/^LOCAL_RUNTIME //p' "$RUNNER_TEMP/native.log" > "$RUNNER_TEMP/native.json"
+          export GEOMETRY_TEST_BRIDGE=$(jq -er '.executables.bridge' "$RUNNER_TEMP/native.json")
+          export GEOMETRY_MODEL_BASE=$(jq -er '.executables["model-base"]' "$RUNNER_TEMP/native.json")
+          test -x "$GEOMETRY_TEST_BRIDGE" && test -x "$GEOMETRY_MODEL_BASE"
+          python3 -B ../audit/graph_probe.py
+
