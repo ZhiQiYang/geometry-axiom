@@ -224,6 +224,8 @@
   - B1 訊息：原因句說規則，後面只說事實與下一步，不再重複（`flat_ceiling_rc_column.h:81`、`framing_template_bridge.inc:517–526`）。柱沿另一軸不超過上限時，才建議改板長方向；兩個邊長都超過時，改說本版本無法為這支柱生成。
   - 政策描述字串沒改，政策指紋 `0d996e5e…fe53` 不換。這個身分還沒發布；進 main 或發布後若再改生成行為，要換版本或指紋。
   - **拿掉／合併（GEO-219）**：沒有新增可見入口、按鈕或常駐說明。
+- 2026-12-11 N6 與 geo314 修正，分支 `claude/h2-05-n6-1797030642`（從 PR #596 head `facfe0c46` 起；尚未併入 PR #596）。層級仍 L2（未進 main）。套上 #594 的清冊後，#596 的 `py:test_geo314_commit_paths` 仍 12 中 2 敗：N6（`f318a861f`）在 `framing_template_evaluate` 開頭另建宿主並多跑一次 `world_revalidate`，I24 驗證清冊 2 變 3。改成與一般鏈共用既有的「建宿主＋驗證」一步：驗證後讀外環鍵即跳到 `done`，在 `done` 統一回 `COLUMN_EDGE_NO_ROOM`（`framing_template_bridge.inc:1248–1252`、`:1268–1269`、`:1283–1285`）。宿主建不起或驗證失敗時鍵為 null、拒絕碼不變；容量檢查照舊不套用在 N6。geo314 測試沒改，新 head 12/12。具名撤回 [0,1,0]：拿掉讀鍵、把讀鍵移到驗證之前（`X5_N6_WALL_SIDE_R41_OUTER_KEY`、`X5_N1_WALL_OVERLAP_ZERO_TYPED` 轉紅）；拿掉 `done` 的收尾（`X5_WALL_NO_ROOM` 轉紅）；三者寫在 `tests/diagnostics/r03_rc_column_native_withdrawals.py`（`X5_NATIVE_N6_*`）。
+  - **拿掉／合併（GEO-219）**：沒有新增可見入口、按鈕或常駐說明。
 - 未驗：正式 native 計數與成本、P2056 正式 canvas 計數、同 head CI、獨立終審。
 
 ## 2026-12-10 H2 第 06 片：矩形多面整批（自 #567 重播）
