@@ -1,0 +1,32 @@
+name: Stage native suite receipts using the official importer
+on:
+  push:
+    branches: ['codex/line4-593-w1-native-87842a96']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    timeout-minutes: 21
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: audit
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: product
+          ref: 87842a9619066504046dad5f89f035a035881f1a
+          persist-credentials: false
+      - name: Check original API records and import into an empty staging directory
+        working-directory: product
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -B ../audit/native_import.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: native-official-staging
+          path: stage/
+          if-no-files-found: error
+          retention-days: 14
