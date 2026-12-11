@@ -17,7 +17,10 @@ module.exports=async helpers=>{
   let starts;
   const verifyStart=(name,ok,details)=>{
     if(!ok)check(name+' '+tag,false,details);
-    starts[name]++;
+    if(name==='W2_GESTURE_HIT')starts.W2_GESTURE_HIT++;
+    else if(name==='W2_GESTURE_START_HIT')starts.W2_GESTURE_START_HIT++;
+    else if(name==='W2_GESTURE_START_DOCK')starts.W2_GESTURE_START_DOCK++;
+    else throw Error('P5355 unexpected gesture guard '+name);
   };
   const gestureAt=async(origin,delta,initialDock=false)=>{
     starts.total++;
@@ -61,7 +64,7 @@ module.exports=async helpers=>{
       await reach('.ig-pf-main:has(select'+selector+')',selector);
       const face=await call(controlProbe,'.ig-pf-main:has(select'+selector+') .ig-pf-ref');
       const native=await call(controlProbe,selector);
-      const point=face.points?.[0];
+      const point=face.points?.at(0);
       check('W2_REFERENCE_BUTTON '+tag+' '+selector,face.visible&&face.fullyInsideClip&&
         native.exists&&!native.disabled&&native.fullyInsideClip&&native.points.length===5&&
         native.points.every(p=>p.hit)&&await call((sel,x,y)=>document.elementFromPoint(x,y)===document.querySelector(sel),

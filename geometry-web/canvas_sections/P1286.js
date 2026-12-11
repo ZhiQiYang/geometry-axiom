@@ -281,9 +281,9 @@ module.exports=async helpers=>{
       check('PF6_DOM_UNDO '+size.width,(await snapshot()).world===before.world&&same((await snapshot()).attachments,before.attachments));
       await ctl('#faceRedoButton');await wait('!oc.busy&&!ReferenceWorkspace.busy');
       const redone=await snapshot(),expected=after.world.split('\n'),actual=redone.world.split('\n');
-      const mismatch=expected.findIndex((line,i)=>line!==actual[i]),at=mismatch<0?expected.length:mismatch;
+      const mismatch=expected.findIndex((line,i)=>line!==actual.at(i)),at=mismatch<0?expected.length:mismatch;
       check('PF6_DOM_REDO '+size.width,redone.world===after.world&&same(redone.attachments,after.attachments),
-        {at,expected:expected[at],actual:actual[at],sameAttachments:same(redone.attachments,after.attachments)});
+        {at,expected:expected.at(at),actual:actual.at(at),sameAttachments:same(redone.attachments,after.attachments)});
       check('PF6_DOM_TRUSTED_ACTIONS '+size.width,await read('window.__p1286.clicks.length>0&&window.__p1286.clicks.every(e=>e.trusted===true)'));
       check('PF6_DOM_FRESH_SUGGESTION '+size.width,fresh.setKey!==suggestions.setKey&&
         typeof suggestions.generation==='string'&&typeof fresh.generation==='string'&&fresh.generation!==suggestions.generation);
