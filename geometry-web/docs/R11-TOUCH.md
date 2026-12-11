@@ -6,6 +6,11 @@
 本文不把本地補丁記為 L2，不宣稱 L3／L4／L5，也不改寫 #352、#356 已有的桌面驗收。
 空間平面圖／三視圖右鍵選單由進行中的 [PR #396](https://github.com/ZhiQiYang/geometry-axiom/pull/396) 承接；本片不重做。
 
+**2026-12-11 補記：面內觸控切片在分支 `claude/r11-face-touch-1797026376`（L2，未合併）。**
+物件畫布第一片已隨 #433／#450 進 main（層級見需求帳 R11 列）。面內切片沿同一 `touch-gestures.js`
+與物件畫布 adapter 的接法，只多註冊 `#faceEditorViewport`；細節與證據見第 8.1 節。
+偏移準星、空間平面圖與三視圖觸控不在這一片。
+
 ## 1. 依據與範圍
 
 行為沿 [issue #116 完整設計 6436046251](https://github.com/ZhiQiYang/geometry-axiom/issues/116#issuecomment-6436046251)
@@ -22,9 +27,9 @@ B 視覺、長按數值和同面普通角材 A 的範圍不重開選項。
 | 項目 | 已有基礎 | 本次第一片 | 後續仍須接線／驗收 |
 |---|---|---|---|
 | 游標 v2 | 面內已有 v2 glyph、量測與 snap 顯示 | 重用既有長按環圖形，不重做游標系統 | 物件、空間、三視圖的完整 v2 typed hover 與六類標籤 |
-| 觸控長按 | #352 的物件選單與共用 ContextMenuShell | 物件畫布長按進同一動作模型的 sheet | 面內工具、空間與三視圖的觸控 adapter |
+| 觸控長按 | #352 的物件選單與共用 ContextMenuShell | 物件畫布長按進同一動作模型的 sheet；面內長按進既有 `#feCtxMenu` 的 sheet（2026-12-11 分支） | 空間與三視圖的觸控 adapter |
 | 偏移準星 | `CursorV2.reticle` 圖形 | 不接精準幾何拖曳 | 56 CSS px 與 snap／候選／提交同點的真事件路徑 |
-| 雙指 | 原畫布 camera 與單指工具 | 物件畫布兩指 pan／zoom、自己的暫態取消 | 面內草稿／底圖／RoomOutline、空間、3D 的各自 owner 取消 |
+| 雙指 | 原畫布 camera 與單指工具 | 物件畫布兩指 pan／zoom、自己的暫態取消；面內兩指 pan／zoom，草稿／底圖／校準／RoomOutline 由各自 owner 取消（2026-12-11 分支） | 空間、3D 的各自 owner 取消 |
 
 第一片只在 `connection.phase === 'ready' && oc.on && !oc.focus && !view3` 的
 `#ocv`／畫布空白 `#canvasViewport` 接受手勢。連線未 ready（含離線）時不接手觸控，
@@ -132,9 +137,9 @@ tap、長按錨點、尚未跨過拖曳門檻的接觸，以及引用型角材�
 
 | 工作區 | 已定縮放範圍與驗收 | 本片狀態 |
 |---|---|---|
-| 物件畫布／面內 | 0.02..8；ratio 1.5±1%；中點誤差≤1px；平移 60±1px | 只接物件畫布，真 CDP 待驗 |
+| 物件畫布／面內 | 0.02..8；ratio 1.5±1%；中點誤差≤1px；平移 60±1px | 物件畫布已進 main；面內在 2026-12-11 分支，CDP 觸控 1400 px 通過 |
 | 3D | 0.05..20；先取消本手勢的原生 history 群組 | 後續 adapter |
-| 舊面內 zoom<0.02 | 縮小 k<1 不得被新下界抬高而反向放大 | 後續面內 adapter 的必要例外 |
+| 舊面內 zoom<0.02 | 縮小 k<1 不得被新下界抬高而反向放大 | 面內 adapter 的 `clampZoom` 以起始 zoom 為下界（2026-12-11 分支） |
 
 後續工作區接入必須保有下列原始工具語意，不能只安裝共用 listener 就記完成：
 
@@ -211,6 +216,28 @@ pan／雙指說明合入原畫布提示，不增加常駐教學區；不把 #352
 未繞過該限制。獨立 native 服務可啟動不代表瀏覽器驗收通過，Browser plugin 亦不提供本測試所需 CDP 入口。
 本輪沒有有效先紅／後綠、具名 killed、完整 canvas golden 或段計數生成收據，不以 VM／靜態檢查冒充。
 因此原 golden、衍生帳本與架構收據不手寫，整合驗收仍阻擋。
+
+### 8.1 面內觸控切片（2026-12-11，分支 L2）
+
+分支 `claude/r11-face-touch-1797026376`，起點 `87842a9619066504046dad5f89f035a035881f1a`。
+**CDP 觸控不等於實機**：以下都是真 Chromium headless 以 `Input.dispatchTouchEvent` 派發的結果，
+實體裝置仍列第 9 節。
+
+接法：
+
+- `CanvasTouchGestures.attach` 可註冊多張畫布；DOWN 時由第一個 `eligible` 的 adapter 取得整個手勢，
+  第二指一律留給同一 owner。同一 adapter 或同一 surface 重複註冊會丟錯。
+- 面內 adapter 的單指重播同一 `fePointerDown`／`fePointerMove`／`fePointerUp`（滑鼠也走這三個），
+  只關掉 pointer capture；不另存觸控正式狀態。角材工具在 DOWN 就放置，所以觸控的 DOWN 延到確定是單擊或拖曳後才重播。
+- 長按沿原右鍵的 `FaceContextMenu` 開 `#feCtxMenu` 的 sheet；守門與原右鍵相同（busy、拖曳中、非選取工具、未 ready 都不開）。
+  sheet 中「推拉」「凹口」這類要表單的項目，先關 sheet 再開原本的 `#feOpPanel`，表單位置不跟 sheet。
+- 第二指先由各 owner 還原自己的暫態：頂點／邊／參考線拖曳與 `fe.work`、繪圖草稿（含鏡像）、
+  底圖拖曳（`feChangeUnderlay` 回到 DOWN 前位置）、校準點（整份快照）、框選、`RoomOutlineWorkspace.cancelPointer()`。
+- 面內縮放範圍 0.02..8；起始 zoom 已低於 0.02 時，縮小不被抬回 0.02。
+
+CDP 段 P1164（12 案，118 項）全過：長按在 1400 與 390 px 各一案，其餘案在 1400 px；先紅是起點產品長按開成邊拖曳、沒有選單。
+具名撤回六項各自只紅在指定斷言：面內註冊、拖曳還原、草稿還原、底圖還原、校準還原、舊 zoom 下界。
+RoomOutline 的 `cancelPointer` 沒有 CDP 案例；P1164 仍是候選段，成本與 golden 待 CI 量測。
 
 ## 9. L5 待使用者實體裝置確認
 
