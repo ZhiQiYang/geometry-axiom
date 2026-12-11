@@ -1,0 +1,38 @@
+name: Stage native suite receipts using the official importer
+on:
+  push:
+    branches: ['codex/line4-593-w2-native-03976c06']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    timeout-minutes: 21
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: audit
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: product
+          ref: 03976c064ace12cbf891848e5885d7f9f104af45
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Observe cutting diagnostics with an unset and an explicit allowance
+        working-directory: product
+        run: node ../audit/i61.cjs
+      - name: Check original API records and import into an empty staging directory
+        working-directory: product
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -B ../audit/follow_import.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: native-official-staging
+          path: stage/
+          if-no-files-found: error
+          retention-days: 14
