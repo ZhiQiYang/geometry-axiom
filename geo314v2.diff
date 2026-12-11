@@ -1,0 +1,110 @@
+--- a/tests/test_geo314_commit_paths.py
++++ b/tests/test_geo314_commit_paths.py
+@@ -79,7 +79,10 @@
+     ("geometry-web/timber_edit_bridge.inc", "cmd_timber_edit_confirm", 1, "submission"),
+     # R03: one confirmed generation adds ordinary definitions to the existing
+     # World (I8/R56); cancellation never publishes and this is not D61 replay.
+-    ("geometry-web/framing_template_bridge.inc", "cmd_framing_template_token", 1, "submission"),
++    # W8 (H2-06): single-face and multi-face confirmations share one terminal;
++    # `kind` selects the retained candidate. Both confirm an I8a preview into the
++    # existing World (R56), never a D61 replacement or isolated replay.
++    ("geometry-web/framing_template_bridge.inc", "framing_template_token", 1, "submission"),
+     # PF-6: pre/R45/post are one submission against the original before World.
+     ("geometry-web/panel_fill_builder_bridge.inc", "cmd_pf6_confirm", 1, "submission"),
+     ("geometry-web/web_bridge.c", "app_replace_world", 1, "replacement"),
+@@ -113,6 +116,11 @@
+     # R03 validates the candidate's derived host before from-fill, then the
+     # complete generated membership. Both retain the same pre-submission W.
+-    ("geometry-web/framing_template_bridge.inc", "framing_template_evaluate", 2),
++    # N6 also validates a host solely to name wall keys before rejecting
++    # COLUMN_EDGE_NO_ROOM. That branch cannot reach either normal validation.
++    ("geometry-web/framing_template_bridge.inc", "framing_template_evaluate", 3),
++    # W8: hosts, then grids/marks, then members of the whole ordered batch are
++    # each validated inside the one H candidate against the same pre-submission W.
++    ("geometry-web/framing_template_batch_bridge.inc", "framing_batch_evaluate", 3),
+     ("geometry-app/native/panel_fill_builder.inc", "pf6_validate", 1),
+     ("geometry-web/panel_fill_builder_bridge.inc", "pf6_outer_validate", 1),
+     ("geometry-web/web_bridge.c", "app_replace_evaluate", 1),
+@@ -152,6 +160,9 @@
+     # done and restores the caller's baseline, never the replay NULL bypass.
+     ("geometry-web/framing_template_bridge.inc", "framing_template_evaluate", "c->before"),
+     ("geometry-web/framing_template_bridge.inc", "framing_template_evaluate", "previous"),
++    # W8: b->before is transaction->before; every stage exits through done.
++    ("geometry-web/framing_template_batch_bridge.inc", "framing_batch_evaluate", "b->before"),
++    ("geometry-web/framing_template_batch_bridge.inc", "framing_batch_evaluate", "previous"),
+     ("geometry-app/native/panel_fill_builder.inc", "pf6_prepare", "candidate"),
+     ("geometry-app/native/panel_fill_builder.inc", "pf6_prepare", "previous"),
+     ("geometry-app/native/panel_fill_builder.inc", "pf6_build", "candidate"),
+@@ -315,9 +326,9 @@
+ 
+         path = "geometry-web/framing_template_bridge.inc"
+         self.assertEqual(["submission"], [classification for source, function, _, classification in PUBLISH_SITES
+-                         if (source, function) == (path, "cmd_framing_template_token")],
++                         if (source, function) == (path, "framing_template_token")],
+                          "R03_G314_FRAMING_IS_SUBMISSION")
+-        confirm = compact(masked(self.body(path, "cmd_framing_template_token")))
++        confirm = compact(masked(self.body(path, "framing_template_token")))
+         revalidate = "if(before==UINT64_MAX||!app_world_candidate_revalidate(g_preview.transaction,&g_world)){"
+         publish = "if(!app_world_candidate_publish(g_preview.transaction,&g_world,true)){"
+         self.assertIn(revalidate, confirm, "R03_G314_CONFIRM_REVALIDATES_RETAINED_CANDIDATE")
+@@ -330,7 +341,17 @@
+                          self.inventory("world_revalidate"), "I24 world validation route changed")
+         self.assertEqual(self.reviewed_inventory(STAGED_SITES, "I24 staged inventory"),
+                          self.inventory("app_world_revalidate_staged"), "I24 staged validation route changed")
+-        body = compact(masked(self.body("geometry-web/framing_template_bridge.inc", "framing_template_evaluate")))
++        raw = self.body("geometry-web/framing_template_bridge.inc", "framing_template_evaluate")
++        body = compact(masked(raw))
++        # A refused RC candidate may obtain diagnostic keys, then must exit via
++        # the shared restore. It cannot fall through to the generation path.
++        reason = 'if(c->rc_deferred&&!strcmp(c->plan.code,"COLUMN_EDGE_NO_ROOM"))'
++        rejected = block_after(raw, reason)
++        self.assertIn('c->failure_code="COLUMN_EDGE_NO_ROOM";', rejected, "N6_G314_REJECTION_CODE")
++        self.assertEqual("if(framing_template_put_host(w,c)&&world_revalidate(w))framing_template_rc_wall_keys(w,c);"
++                         "c->failure_code=;c->detail=c->rc.detail;framing_template_rc_diagnostic(c,NULL);"
++                         "ok=eng_fail(c->plan.reason);gotodone;", compact(masked(rejected)),
++                         "N6_G314_HOST_ONLY_DIAGNOSTIC_MUST_REJECT_AND_RESTORE")
+         self.assertIn("if(!(ok=world_revalidate(w)))gotodone;", body,
+                       "R03_G314_DERIVED_HOST_REVALIDATION_REQUIRED")
+         self.assertIn("if(ok)ok=world_revalidate(w);", body,
+@@ -386,13 +407,41 @@
+         body = compact(masked(self.body(path, "framing_template_evaluate")))
+         enter, leave = "g_subgrid_before=c->before;", "g_subgrid_before=previous;"
+         validations = [match.start() for match in re.finditer(r"\bworld_revalidate\(w\)", body)]
++        self.assertEqual(3, len(validations), "N6_G314_BASELINE_HAS_REJECTION_AND_BOTH_VALIDATIONS")
++        # The diagnostic validation must be covered by the same baseline, but
++        # must not replace either validation on the original generation path.
++        self.assertIn("if(framing_template_put_host(w,c)&&world_revalidate(w))", body,
++                      "N6_G314_WALL_KEYS_REQUIRE_VALIDATED_HOST")
++        self.assertLess(body.index(enter), validations[0], "N6_G314_BASELINE_BEFORE_REJECTION")
++        self.assertLess(validations[0], body.index("if(!c->reuse){"), "N6_G314_DIAGNOSTIC_PRECEDES_GENERATION")
++        self.assertLess(body.index("if(!c->reuse){"), validations[1], "N6_G314_HOST_VALIDATION_STILL_PRESENT")
++        validations = validations[1:]
+         self.assertEqual(2, len(validations), "R03_G314_BASELINE_HAS_BOTH_VALIDATIONS")
+         self.assertTrue(all(body.index(enter) < at < body.index(leave) for at in validations),
+                         "R03_G314_BASELINE_COVERS_BOTH_VALIDATIONS")
+         self.assertNotIn("return", body[body.index(enter):body.index(leave)],
+                          "R03_G314_BASELINE_ALWAYS_RESTORED")
+         self.assertNotRegex(body, r"\bg_parsing_scene_file=", "R03_G314_CANNOT_BORROW_REPLAY_BYPASS")
+ 
++        path = "geometry-web/framing_template_batch_bridge.inc"
++        preview = compact(masked(self.body(path, "cmd_framing_template_batch_preview")))
++        capture = "b->before=&transaction->before;"
++        evaluate = "app_world_candidate_evaluate(transaction,framing_batch_evaluate,b)"
++        self.assertIn(capture, preview, "W8_G314_PREVIEW_RETAINS_PRE_SUBMISSION_WORLD")
++        self.assertIn(evaluate, preview, "W8_G314_PREVIEW_USES_REVIEWED_EVALUATOR")
++        self.assertLess(preview.index(capture), preview.index(evaluate), "W8_G314_BASELINE_CAPTURE_PRECEDES_EVALUATION")
++        body = compact(masked(self.body(path, "framing_batch_evaluate")))
++        enter, leave = "g_subgrid_before=b->before;", "g_subgrid_before=previous;"
++        validations = [match.start() for match in re.finditer(r"\bworld_revalidate\(w\)", body)]
++        self.assertEqual(3, len(validations), "W8_G314_BASELINE_HAS_ALL_VALIDATIONS")
++        self.assertTrue(all(body.index(enter) < at < body.index(leave) for at in validations),
++                        "W8_G314_BASELINE_COVERS_ALL_VALIDATIONS")
++        self.assertNotIn("return", body[body.index(enter):body.index(leave)], "W8_G314_BASELINE_ALWAYS_RESTORED")
++        self.assertNotRegex(body, r"\bg_parsing_scene_file=", "W8_G314_CANNOT_BORROW_REPLAY_BYPASS")
++        token = compact(self.body(path, "cmd_framing_template_batch_token"))
++        self.assertEqual('framing_template_token(arg,cancel,"framing-template-batch-transaction");', token,
++                         "W8_G314_CONFIRM_SHARES_REVIEWED_SUBMISSION_TERMINAL")
++
+     def test_single_submission_guard_runs_after_axis_validation_before_bindings(self):
+         body = masked(self.body("current_geometry.c", "world_revalidate_candidate"))
+         self.assertEqual(1, len(re.findall(r"\bgrid_stagger_submission_valid\s*\(", body)))
