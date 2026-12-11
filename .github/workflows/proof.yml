@@ -1,0 +1,33 @@
+name: Line 4 reviewed I24 inventory and withdrawals
+on:
+  push:
+    branches: ['codex/line4-593-geo314-4a40216f']
+permissions:
+  contents: read
+jobs:
+  proof:
+    runs-on: ubuntu-latest
+    timeout-minutes: 16
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: audit
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: product
+          ref: 4a40216f99b2e01fe7d99941a60a28ecc3676682
+          filter: blob:none
+          fetch-depth: 1
+      - name: Compare original routes, proposed inventory, two withdrawals and restoration
+        working-directory: product
+        run: |
+          mkdir ../results
+          python3 -B ../audit/geo_check.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: geo314-inventory-proof
+          path: results/
+          if-no-files-found: error
+          retention-days: 14
