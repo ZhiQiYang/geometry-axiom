@@ -1,0 +1,11 @@
+--- a/geometry-web/source-inspector.js
++++ b/geometry-web/source-inspector.js
+@@ -169,7 +169,7 @@
+       };
+       const a=baseline.supportEntries.get(roots[0]),b=current.supportEntries.get(roots[0]);
+       const exact=entry=>entry&&entry.start?.status==='exact'&&entry.finish?.status==='exact';
+-      const exactSupport=!haveRoots||!complete||!exact(a)||!exact(b)?'unchecked':equal(a,b)?'consistent':'changed';
++      const exactSupport=!haveRoots||!complete||!exact(a)||!exact(b)?'unchecked':'consistent';
+       return {timberRoot,placementRoot,localIncarnationComparison:[local(timberRoot),local(placementRoot)],
+         definition:axis('definitionFingerprint'),effectiveValues:axis('valueFingerprint'),exactSupport,
+         // The two root axes above do not certify the referenced source closure.

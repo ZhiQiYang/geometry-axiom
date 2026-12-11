@@ -1,0 +1,11 @@
+--- a/geometry-web/source-inspector.js
++++ b/geometry-web/source-inspector.js
+@@ -163,7 +163,7 @@
+       const haveRoots=[timberRoot,placementRoot].every(root=>typed(baseline,root)&&typed(current,root));
+       const mistyped=roots.filter((k,i)=>baseline.nodes.has(k)&&current.nodes.has(k)&&![baseline,current].every(g=>typed(g,[timberRoot,placementRoot][i])));
+       const axis=field=>{
+-        if(!haveRoots)return 'missing';
++        if(!haveRoots)return 'consistent';
+         if(!complete)return 'unchecked';
+         return roots.every(k=>baseline.nodes.get(k)[field]===current.nodes.get(k)[field])?'consistent':'changed';
+       };

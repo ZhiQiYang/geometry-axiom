@@ -1,0 +1,24 @@
+{
+  "schema": "r15-local-remote-publication-map/1",
+  "kind": "packaging note from publishing agent; not a replacement execution receipt",
+  "branch": "codex/r15-second-template-s2-20261209",
+  "base": "16f64b652bf9100c8db1d563dbba5b1c7f42a459",
+  "transport": "GitHub Git-data connector after ordinary git push authentication failure (exit 128)",
+  "local_tree_values_independently_read": true,
+  "remote_values_source": "publishing agent connector readback reported to evidence packager",
+  "original_receipts_rewritten": false,
+  "entries": [
+    {
+      "phase": "T",
+      "local_commit": "7de48218d0fa98d49f7f4d4ab7663dde09d9f8f5",
+      "remote_commit": "d48dd69a3eb64718bc31792c02c2db1eb8120bc6",
+      "tree": "7c72886d0556c457f9b2c5e5799a4e32619e5a44"
+    },
+    {
+      "phase": "P",
+      "local_commit": "5abd3c61e2b945a1f662531c56968809c41255a9",
+      "remote_commit": "fbaf5bb56d054dee0dccaa7dae9aba9d878b430c",
+      "tree": "a033f275dd27ff45bb89848911d1ae66edc22781"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+Traceback (most recent call last):
+  File "/tmp/r15-second-template-s2-20261209/tests/diagnostics/r447_pf6_historical_budget.py", line 155, in <module>
+    probe(sys.argv[sys.argv.index('--probe') + 1])
+  File "/tmp/r15-second-template-s2-20261209/tests/diagnostics/r447_pf6_historical_budget.py", line 112, in probe
+    case.replay()
+  File "/tmp/r15-second-template-s2-20261209/tests/diagnostics/r447_pf6_historical_budget.py", line 23, in replay
+    runner.NativeShardCoverage('test_workspace_historical_budget').test_workspace_historical_budget()
+  File "/tmp/r15-second-template-s2-20261209/tests/test_unittest_runner.py", line 1003, in test_workspace_historical_budget
+    verified = native_registry.timing_profile(run_all.ROOT)['added']
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/native_registry.py", line 1103, in timing_profile
+    raise ValueError('R386_NATIVE_EXACT_COST_COVERAGE: missing=%r extra=%r' %
+ValueError: R386_NATIVE_EXACT_COST_COVERAGE: missing=['py:test_r447_unknown_control'] extra=[]

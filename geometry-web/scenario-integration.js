@@ -13,7 +13,9 @@ window.ScenarioIntegration = (() => {
   async function verifyProject(project,assertCurrent=()=>{}) {
     P.validate(project.manifest);
     const data=structuredClone({manifest:project.manifest,scene:project.scene});
-    const readerOnly=P.readerCapabilities([],{cutting:true});
+    // Carrier metadata belongs to the Python project replay, never the native
+    // bridge's capability advertisement. Keep it in this verification request.
+    const readerOnly=P.readerCapabilities([],{cutting:true}).filter(capability=>!P.MODEL_CARRIER_CAPABILITIES.includes(capability));
     data.manifest.requiredCapabilities=(data.manifest.requiredCapabilities||[]).filter(c=>!readerOnly.includes(c));
     const response=await fetch('/scenarios/verify-native',{method:'POST',headers:{'Content-Type':'application/json'},
       body:JSON.stringify(data),signal:AbortSignal.timeout(60000)});

@@ -182,7 +182,12 @@ async function propose(box=false) {
   await panel();
 }
 async function confirm(){await ctl('#refRoomReviewed');await ctl('#refRoomConfirm');await wait(`!RoomOutlineWorkspace.hasWork&&fe.tool==='select'&&ReferenceWorkspace.reconstructionState(${bid})==='confirmed'`);}
-async function history(which){await ctl(which==='undo'?'#faceUndoButton':'#faceRedoButton');await settle();}
+async function history(which) {
+ await ctl(which==='undo'?'#faceUndoButton':'#faceRedoButton');await settle();
+ // Restoring a persisted collection draft reads the current D3 fingerprints.
+ // Wait for that read, not for an obsolete in-memory session to stay stale.
+ await wait('!RoomCollectionWorkspace.candidateSnapshot()?.nativePending');
+}
 async function save(name) {
   await check(current+': uses real download capability',
     await read(`typeof showSaveFilePicker==='undefined'&&isSecureContext`));
@@ -217,6 +222,36 @@ function multiPDF(){
 }
 const session=()=>read('RoomCollectionWorkspace.candidateSnapshot()');
 const attachment=()=>read(`ReferenceWorkspace.readFeatureAttachment('source-rooms',ReferenceWorkspace.getProjectState().contextToken)`);
+const candidateDraft=()=>read("ReferenceWorkspace.readFeatureAttachment('room-candidates',ReferenceWorkspace.getProjectState().contextToken)");
+async function historyValue(label) {
+ const value={scene:await native(),rooms:await attachment(),draft:await candidateDraft(),session:await session(),
+  contextToken:await read('ReferenceWorkspace.getProjectState().contextToken'),
+  operation:await read('ReferenceWorkspace.getModelOperationState()'),
+  undoLabel:await read("ReferenceWorkspace.historyActionLabel('undo')"),
+  redoLabel:await read("ReferenceWorkspace.historyActionLabel('redo')")};
+ (run.historyTrace??=[]).push({label,...value});
+ console.log('HISTORY '+label+' '+JSON.stringify({rooms:value.rooms?.rooms.length,
+  draftId:value.draft?.draftId??null,rowStatus:value.draft?.rows.map(row=>row.status)??null,
+  ownerToken:value.session?.ownerToken??null,stale:value.session?.stale??null,
+  nativePending:value.session?.nativePending??null,contextToken:value.contextToken,
+  operation:value.operation,undoLabel:value.undoLabel,redoLabel:value.redoLabel}));
+ return value;
+}
+// I65: parking is its own metadata history step; undo/redo restores saved values.
+// R51/R52: a retired runtime owner is not the restored draft's freshness verdict.
+function restoredHistory(actual,expected,previous) {
+ if(actual.scene!==expected.scene||!equal(actual.rooms,expected.rooms)||!equal(actual.draft,expected.draft)||
+    actual.contextToken===previous.contextToken)return false;
+ if(expected.draft===null)return actual.session===null;
+ const s=actual.session;
+ return !!s&&s.ownerToken===actual.contextToken&&s.parked&&s.active===null&&!s.stale&&!s.nativePending&&
+  s.draftId===expected.draft.draftId&&s.candidates.length===expected.draft.rows.length&&
+  s.candidates.every((row,index)=>{
+   const saved=expected.draft.rows[index];
+   return row.id===saved.rowKey&&row.reviewed===false&&equal(row.points,saved.pointsMm)&&
+    equal(row.rawInputs,saved.rawInputs)&&row.status===(saved.status==='existing'?'accepted':saved.status);
+  });
+}
 // Hold genuine native Worker events at the consumer seam. Release after
 // terminate is explicitly injected; it does not simulate the geometry engine.
 function workerGate(){
@@ -242,9 +277,38 @@ async function workerRaces(){
  await page.evaluate(()=>window.__multiWorkers.release(1));await wait(`RoomCollectionWorkspace.candidateSnapshot()?.total===3`);
  await check('new batch survives late predecessor and uses actual native Worker result',await read(`!RoomOutlineWorkspace.hasWork&&window.__multiWorkers.entries[1].terminated===1`) && await native()===scene);
  await ctl('#roomNew');await wait(`window.__multiWorkers.entries[2]?.event`);
+ const workerState=()=>read(`(()=>{const e=window.__multiWorkers.entries[2];return {
+  delivered:e.delivered,terminated:e.terminated,event:e.event.data,
+  working:RoomOutlineWorkspace.hasWork,status:$('refRoomStatus').textContent};})()`);
+ const held=await historyValue('worker-held-before-opacity'),heldWorker=await workerState();
  await disclose('#ulOpacity');await page.locator('#ulOpacity').focus();await page.locator('#ulOpacity').press('ArrowLeft');await settle();
+ await wait(`!RoomCollectionWorkspace.candidateSnapshot()?.nativePending`);
+ const changed=await historyValue('worker-held-after-opacity'),changedWorker=await workerState();
  await page.evaluate(()=>window.__multiWorkers.release(2));await wait(`!RoomOutlineWorkspace.hasWork`);
- await check('changed source display/history refuses old batch result and keeps native rooms', (await session()).stale && await native()===scene && await read(`$('refRoomStatus').textContent.includes('變更')`));
+ const rejected=await historyValue('worker-rejected-after-opacity'),rejectedWorker=await workerState();
+ const expectedRooms=structuredClone(held.rooms),display=expectedRooms.rooms.find(room=>room.boundaryRef.id===bid).display;
+ display.opacity=Number((display.opacity-0.01).toFixed(2));
+ // The in-flight result owns the complete pre-change operation stamp. R51 excludes
+ // opacity from the anchor: unchanged idle rows remain fresh, while that result is refused.
+ const idleValue=s=>{if(!s)return null;const {stamp,nativePending=false,reason='',...value}=s;return {...value,nativePending,reason};};
+ const verdict={
+  heldRealResult:heldWorker.working&&!heldWorker.delivered&&heldWorker.terminated===0&&
+   heldWorker.event.ok===true&&heldWorker.event.result.total===3&&heldWorker.event.result.candidates.length===3,
+  displayHistoryChanged:equal(changed.rooms,expectedRooms)&&changed.operation.revision===held.operation.revision+1&&
+   changed.operation.undo!==held.operation.undo&&changed.operation.context===held.operation.context&&
+   changed.operation.frame===held.operation.frame&&changed.operation.contextToken===held.operation.contextToken,
+  idleRowsPreserved:!!held.session&&!!changed.session&&!changed.session.stale&&!changed.session.nativePending&&
+   equal(idleValue(changed.session),idleValue(held.session))&&
+   changed.session.stamp.planePin===held.session.stamp.planePin&&changed.session.stamp.roomsPin===held.session.stamp.roomsPin&&
+   changed.session.stamp.owner.revision===changed.operation.revision&&equal(changed.draft,held.draft),
+  deliveredAndRefused:changedWorker.working&&!changedWorker.delivered&&changedWorker.terminated===0&&
+   equal(changedWorker.event,heldWorker.event)&&rejectedWorker.delivered&&rejectedWorker.terminated===1&&
+   !rejectedWorker.working&&equal(rejectedWorker.event,heldWorker.event)&&
+   !changedWorker.status.includes('未採用晚到候選')&&rejectedWorker.status.includes('未採用晚到候選'),
+  resultDidNotWrite:equal(rejected,changed)&&held.scene===scene&&changed.scene===scene&&rejected.scene===scene
+ };
+ await check('changed source display/history refuses old batch result and keeps native rooms',
+  Object.values(verdict).every(value=>value===true),{verdict,heldWorker,changedWorker,rejectedWorker});
  await ctl('#roomCandidatesDiscard');await page.evaluate(()=>window.__multiWorkers.restore());
 }
 async function previewRecovery(){
@@ -277,7 +341,7 @@ async function previewRecovery(){
 async function main(){
  run.browser='Browser plugin not available';run.runtimeBefore=await runtime();
  await check('fresh isolated exact checkout',run.runtimeBefore.fresh===true&&path.resolve(run.runtimeBefore.root)===ROOT);
- browser=await chromium.launch({executablePath:process.env.GEOMETRY_CHROME||'/usr/bin/chromium',headless:true,args:['--no-sandbox','--no-proxy-server']});
+ browser=await chromium.launch({executablePath:process.env.GEOMETRY_CHROME||'/usr/bin/chromium',headless:true,env:{...process.env,LANG:'C.UTF-8',LC_ALL:'C.UTF-8'},args:['--no-sandbox','--no-proxy-server']});
  context=await browser.newContext({viewport:{width:1440,height:1000},acceptDownloads:true});
  await context.addInitScript(()=>Object.defineProperty(window,'showSaveFilePicker',{value:undefined,configurable:true}));
  await attachPage();await check('page title',/構形 Canvas/.test(await page.title()));
@@ -317,9 +381,11 @@ async function main(){
  await ctl('#refRoomReviewed');await ctl('#refRoomConfirm');await wait(`$('roomConfirm')`);await page.keyboard.press('Escape');await wait(`!RoomCollectionWorkspace.hasWork`);
  await check('cancelled native preview leaves A and pending B intact',await native()===old&&(await session()).candidates[1].status==='pending');
  await ctl('[data-room-candidate="1"]');await previewRecovery();
+ const beforeB=await historyValue('before-B-accept');
  await ctl('#refRoomReviewed');await ctl('#refRoomConfirm');await wait(`$('roomConfirm')`);
  await ctl('#roomConfirm');await wait(`!RoomCollectionWorkspace.hasWork&&!RoomOutlineWorkspace.hasWork`);
  s=await session();await check('B accepted, A preserved, C still available',s.candidates[1].status==='accepted'&&!s.stale&&s.candidates[2].status==='pending'&&(await attachment()).rooms.length===2&&equal(await read(`api('boundary ${bid}')`),aNative),s);
+ const acceptedB=await historyValue('after-B-accept');
  await shot('desktop-accepted-B');
  current='mobile-C';await page.setViewportSize({width:390,height:844});await panel();await ctl('[data-room-candidate="2"]');
  await fill('#refRoomLength','3900');await page.locator('#refRoomLength').press('Enter');
@@ -328,9 +394,19 @@ async function main(){
  const archive=require(path.join(ROOT,'geometry-web/vendor/fflate/umd/index.js')).unzipSync(fs.readFileSync(saved));
  const manifest=JSON.parse(Buffer.from(archive['manifest.json']).toString());
  await check('ZIP contains exact accepted rooms only, one original source and no candidate session',equal(manifest.featureAttachments.records.find(r=>r.kind==='source-rooms').value,await attachment())&&manifest.sources.length===1&&!JSON.stringify(manifest).includes('candidateId')&&!JSON.stringify(manifest).includes('unapplied B raw'));
- await history('undo');await wait(`RoomCollectionWorkspace.candidateSnapshot()?.stale`);
- await check('undo invalidates parked session and atomically removes B',(await attachment()).rooms.length===1&&(await session()).stale);
- await history('redo');await check('redo restores B with stale candidate list',(await attachment()).rooms.length===2&&(await session()).stale);
+ const parkedC=await historyValue('after-C-park-and-save');
+ await history('undo');const undoPark=await historyValue('undo-C-park');
+ await history('undo');const undoB=await historyValue('undo-B-accept');
+ await check('undo restores parked draft then atomically removes B without reviving old work',
+  undoPark.rooms.rooms.length===2&&undoB.rooms.rooms.length===1&&
+  restoredHistory(undoPark,acceptedB,parkedC)&&restoredHistory(undoB,beforeB,undoPark),
+  {park:undoPark,acceptance:undoB});
+ await history('redo');const redoB=await historyValue('redo-B-accept');
+ await history('redo');const redoPark=await historyValue('redo-C-park');
+ await check('redo restores B and parked C as separate complete history steps',
+  redoB.rooms.rooms.length===2&&redoPark.rooms.rooms.length===2&&
+  restoredHistory(redoB,acceptedB,undoB)&&restoredHistory(redoPark,parkedC,redoB),
+  {acceptance:redoB,park:redoPark});
  await panel();await ctl('#roomCandidatesDiscard');await workerRaces();
  current='accept-C';await ctl('#roomNew');await wait(`RoomCollectionWorkspace.candidateSnapshot()?.total===3`);
  await ctl('[data-room-candidate="2"]');await ctl('#refRoomReviewed');await ctl('#refRoomConfirm');await wait(`$('roomConfirm')`);await ctl('#roomConfirm');

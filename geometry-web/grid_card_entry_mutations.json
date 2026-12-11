@@ -443,6 +443,288 @@
         "before": "after.includes(capability)!==preview.after.gridSystems.some(row=>row.cardReference)",
         "after": "false"
       }]
+    },
+    {
+      "id": "p420_unbind_restore_draft_guard",
+      "case": "unbind_cancel",
+      "assertions": ["UNBIND_DIRTY_SOURCE_PREVIEW_OPENS"],
+      "changes": [{
+        "file": "geometry-web/grid-system-workspace.js",
+        "before": "if(unsaved)throw Error(unsaved);\n    const read=",
+        "after": "if(unsaved)throw Error(unsaved);requireOnlyDraft(s,null);if(s.orphaned||s.rawError||ReferenceWorkspace.readGridDrafts().drafts.some(d=>d.draftId===s.draftId)||JSON.stringify(rawForm(s))!==s.initialRaw)throw Error('請先預覽並確認來源變更，或捨棄原始草稿，再解除整組引用。');\n    const read="
+      }]
+    },
+    {
+      "id": "p420_unbind_preview_discards_draft",
+      "case": "unbind_cancel",
+      "assertions": ["UNBIND_DIRTY_SOURCE_CANCEL_DRAFT_BYTES"],
+      "changes": [{
+        "file": "geometry-web/grid-system-workspace.js",
+        "before": "try{flush(s);}catch(error){unsaved=error.message;}operation(s,()=>unbindCard(",
+        "after": "try{flush(s);if(ReferenceWorkspace.readGridDrafts().drafts.some(d=>d.draftId===s.draftId))ReferenceWorkspace.setGridDraft(s.draftId,null,s.contextToken);}catch(error){unsaved=error.message;}operation(s,()=>unbindCard("
+      }]
+    },
+    {
+      "id": "p420_unbind_discards_draft",
+      "case": "unbind_cancel",
+      "assertions": ["UNBIND_DIRTY_SOURCE_CONFIRM_DRAFT_STALE", "UNBIND_DIRTY_SOURCE_UNDO_DRAFT_VALID"],
+      "changes": [{
+        "file": "geometry-web/grid-system-workspace.js",
+        "before": "operation(s,()=>unbindCard(s,mode,unsaved))",
+        "after": "operation(s,()=>unbindCard(s,mode,unsaved)).then(async()=>{const o=await apiRequest('objects');if(o.ok&&!o.gridSystems.find(g=>g.id===s.source.id)?.cardReference&&ReferenceWorkspace.readGridDrafts().drafts.some(d=>d.draftId===s.draftId))ReferenceWorkspace.setGridDraft(s.draftId,null,s.contextToken);})"
+      }]
+    },
+    {
+      "id": "p420_unbind_reopen_new_draft",
+      "case": "unbind_cancel",
+      "assertions": ["UNBIND_DIRTY_SOURCE_CONFIRM_DRAFT_STALE"],
+      "changes": [{
+        "file": "geometry-web/grid-system-workspace.js",
+        "before": "if(!draft){await reopen(s);return;}\n    await renderObjects();await open({draft,system:",
+        "after": "if(true){await reopen(s);return;}\n    await renderObjects();await open({draft,system:"
+      }, {
+        "file": "geometry-web/grid-system-workspace.js",
+        "before": "await open(draft?{...target,draft}:target, true);",
+        "after": "await open(target, true);"
+      }]
+    },
+    {
+      "id": "p420_unbind_no_click_flush",
+      "case": "unbind_cancel",
+      "assertions": ["UNBIND_UNSAVED_INPUT_REJECTED"],
+      "changes": [{
+        "file": "geometry-web/grid-system-workspace.js",
+        "before": "let unsaved=null;try{flush(s);}catch(error){unsaved=error.message;}operation(s,()=>unbindCard(",
+        "after": "let unsaved=null;operation(s,()=>unbindCard("
+      }]
+    },
+    {
+      "id": "p420_unbind_no_reopen",
+      "case": "unbind_cancel",
+      "assertions": ["UNBIND_DIRTY_SOURCE_CONFIRM_DRAFT_STALE"],
+      "changes": [{
+        "file": "geometry-web/grid-system-workspace.js",
+        "before": "await renderObjects();await open({draft,system:s.source.id},true);",
+        "after": "await renderObjects();await open({system:s.source.id},false);"
+      }]
+    },
+    {
+      "id": "p420_detach_restore_draft_guard",
+      "case": "unbind_cancel",
+      "assertions": ["DETACH_BINDING_DRAFT_PREVIEW_OPENS"],
+      "changes": [{
+        "file": "geometry-web/grid-system-workspace.js",
+        "before": "requireOnlyDraft(s,'binding');",
+        "after": "requireOnlyDraft(s,null);"
+      }]
+    },
+    {
+      "id": "p420_detach_reopen_new_draft",
+      "case": "unbind_cancel",
+      "assertions": ["DETACH_BINDING_DRAFT_CONFIRM_SAME_DRAFT"],
+      "changes": [{
+        "file": "geometry-web/grid-system-workspace.js",
+        "before": "if(!draft){await reopen(s);return;}\n    await renderObjects();await open({draft,binding:",
+        "after": "if(true){await reopen(s);return;}\n    await renderObjects();await open({draft,binding:"
+      }, {
+        "file": "geometry-web/grid-system-workspace.js",
+        "before": "await open(draft?{...target,draft}:target, true);",
+        "after": "await open(target, true);"
+      }]
+    },
+    {
+      "id": "p420_detach_no_click_flush",
+      "case": "unbind_cancel",
+      "assertions": ["DETACH_UNSAVED_INPUT_REJECTED"],
+      "changes": [{
+        "file": "geometry-web/grid-system-workspace.js",
+        "before": "const unsaved=flushOrReason(s);operation(s,()=>detachGrid(",
+        "after": "const unsaved=null;operation(s,()=>detachGrid("
+      }]
+    },
+    {
+      "id": "p420_detach_drop_decision11_guard",
+      "case": "unbind_cancel",
+      "assertions": ["DETACH_VERTEX_DRAFT_BLOCKED"],
+      "changes": [{
+        "file": "geometry-web/grid-system-workspace.js",
+        "before": "requireOnlyDraft(s,'binding');\n    if(unsaved)throw",
+        "after": "\n    if(unsaved)throw"
+      }]
+    },
+    {
+      "id": "p420_detach_guard_skips_vertex",
+      "case": "unbind_cancel",
+      "assertions": ["DETACH_VERTEX_DRAFT_BLOCKED"],
+      "changes": [{
+        "file": "geometry-web/grid-system-workspace.js",
+        "before": "requireOnlyDraft(s,'binding');\n    if(unsaved)throw",
+        "after": "if(draftState(s).application||growthDraftChanged(s))requireOnlyDraft(s,'binding');\n    if(unsaved)throw"
+      }]
+    },
+    {
+      "id": "p420_detach_guard_skips_growth",
+      "case": "unbind_cancel",
+      "assertions": ["DETACH_GROWTH_DRAFT_BLOCKED"],
+      "changes": [{
+        "file": "geometry-web/grid-system-workspace.js",
+        "before": "requireOnlyDraft(s,'binding');\n    if(unsaved)throw",
+        "after": "if(draftState(s).application||!growthDraftChanged(s))requireOnlyDraft(s,'binding');\n    if(unsaved)throw"
+      }]
+    },
+    {
+      "id": "p420_detach_guard_skips_surface",
+      "case": "unbind_cancel",
+      "assertions": ["DETACH_SURFACE_SELECTION_BLOCKED"],
+      "changes": [{
+        "file": "geometry-web/grid-system-workspace.js",
+        "before": "requireOnlyDraft(s,'binding');\n    if(unsaved)throw",
+        "after": "if(draftState(s).boundary)requireOnlyDraft(s,'binding');\n    if(unsaved)throw"
+      }]
+    },
+    {
+      "id": "p420_detach_draft_no_reopen",
+      "case": "unbind_cancel",
+      "assertions": ["DETACH_BINDING_DRAFT_CONFIRM_SAME_DRAFT"],
+      "changes": [{
+        "file": "geometry-web/grid-system-workspace.js",
+        "before": "await renderObjects();await open({draft,binding:s.binding.id},true);",
+        "after": "return;"
+      }]
+    },
+    {
+      "id": "p420_detach_draft_reopen_uncommitted",
+      "case": "unbind_cancel",
+      "assertions": ["DETACH_BINDING_DRAFT_CONFIRM_SAME_DRAFT"],
+      "changes": [{
+        "file": "geometry-web/grid-system-workspace.js",
+        "before": "await renderObjects();await open({draft,binding:s.binding.id},true);",
+        "after": "await renderObjects();await open({draft,binding:s.binding.id},false);"
+      }]
+    },
+    {
+      "id": "p420_detach_no_draft_no_reopen",
+      "case": "unbind_cancel",
+      "assertions": ["DETACH_NO_DRAFT_REOPENED"],
+      "changes": [{
+        "file": "geometry-web/grid-system-workspace.js",
+        "before": "if(!draft){await reopen(s);return;}\n    await renderObjects();await open({draft,binding:",
+        "after": "if(!draft){return;}\n    await renderObjects();await open({draft,binding:"
+      }]
+    },
+    {
+      "id": "p420_apply_binding_draft_blocks",
+      "case": "unbind_cancel",
+      "assertions": ["APPLY_BINDING_DRAFT_PREVIEW_OPENS"],
+      "changes": [{
+        "file": "geometry-web/grid-system-workspace.js",
+        "before": "requireOnlyDraft(s, ['application','binding']);",
+        "after": "requireOnlyDraft(s, 'application');"
+      }]
+    },
+    {
+      "id": "p420_boundary_binding_draft_blocks",
+      "case": "unbind_cancel",
+      "assertions": ["BOUNDARY_BINDING_DRAFT_PREVIEW_OPENS"],
+      "changes": [{
+        "file": "geometry-web/grid-system-workspace.js",
+        "before": "requireOnlyDraft(s, ['boundary','binding']);",
+        "after": "requireOnlyDraft(s, 'boundary');"
+      }]
+    },
+    {
+      "id": "p420_world_edit_reopen_fresh_editor",
+      "case": "unbind_cancel",
+      "assertions": ["APPLY_BINDING_DRAFT_CONFIRM_SAME_DRAFT"],
+      "changes": [{
+        "file": "geometry-web/grid-system-workspace.js",
+        "before": "await renderObjects(); await open({draft, binding:s.binding?.id}, true);",
+        "after": "await reopen(s);"
+      }, {
+        "file": "geometry-web/grid-system-workspace.js",
+        "before": "await open(draft?{...target,draft}:target, true);",
+        "after": "await open(target, true);"
+      }]
+    },
+    {
+      "id": "p420_boundary_guard_skips_surface",
+      "case": "unbind_cancel",
+      "assertions": ["BOUNDARY_SURFACE_SELECTION_BLOCKED"],
+      "changes": [{
+        "file": "geometry-web/grid-system-workspace.js",
+        "before": "requireOnlyDraft(s, ['boundary','binding']);",
+        "after": "requireOnlyDraft(s, ['boundary','binding','application']);"
+      }]
+    },
+    {
+      "id": "p420_apply_guard_skips_vertex",
+      "case": "unbind_cancel",
+      "assertions": ["APPLY_VERTEX_DRAFT_BLOCKED"],
+      "changes": [{
+        "file": "geometry-web/grid-system-workspace.js",
+        "before": "requireOnlyDraft(s, ['application','binding']);",
+        "after": "requireOnlyDraft(s, ['application','binding','boundary']);"
+      }]
+    },
+    {
+      "id": "p420_apply_ignores_unsaved_input",
+      "case": "unbind_cancel",
+      "assertions": ["APPLY_UNSAVED_INPUT_REJECTED"],
+      "changes": [{
+        "file": "geometry-web/grid-system-workspace.js",
+        "before": "requireOnlyDraft(s, ['application','binding']);\n    if (unsaved) throw Error(unsaved);",
+        "after": "requireOnlyDraft(s, ['application','binding']);"
+      }]
+    },
+    {
+      "id": "p420_boundary_ignores_unsaved_input",
+      "case": "unbind_cancel",
+      "assertions": ["BOUNDARY_UNSAVED_INPUT_REJECTED"],
+      "changes": [{
+        "file": "geometry-web/grid-system-workspace.js",
+        "before": "requireOnlyDraft(s, ['boundary','binding']);\n    if (unsaved) throw Error(unsaved);",
+        "after": "requireOnlyDraft(s, ['boundary','binding']);"
+      }]
+    },
+    {
+      "id": "p420_capacity_reason_ignores_binding",
+      "case": "unbind_cancel",
+      "assertions": ["APPLY_SPACE_ONLY_PREVIEWS"],
+      "changes": [{
+        "file": "geometry-web/grid-system-workspace.js",
+        "before": "catch (error) { return draftState(s).binding ? error.message : null; } }",
+        "after": "catch (error) { return error.message; } }"
+      }]
+    },
+    {
+      "id": "p420_boundary_capacity_blocks_space_only",
+      "case": "unbind_cancel",
+      "assertions": ["BOUNDARY_SPACE_ONLY_PREVIEWS"],
+      "changes": [{
+        "file": "geometry-web/grid-system-workspace.js",
+        "before": "{ const unsaved = flushOrReason(s); operation(s, () => saveBoundary(",
+        "after": "{ let unsaved = null; try { flush(s); } catch (error) { unsaved = error.message; } operation(s, () => saveBoundary("
+      }]
+    },
+    {
+      "id": "p420_detach_capacity_blocks_space_only",
+      "case": "unbind_cancel",
+      "assertions": ["DETACH_SPACE_ONLY_PREVIEWS"],
+      "changes": [{
+        "file": "geometry-web/grid-system-workspace.js",
+        "before": "{const unsaved=flushOrReason(s);operation(s,()=>detachGrid(",
+        "after": "{let unsaved=null;try{flush(s);}catch(error){unsaved=error.message;}operation(s,()=>detachGrid("
+      }]
+    },
+    {
+      "id": "p420_capacity_reason_always_dropped",
+      "case": "unbind_cancel",
+      "assertions": ["DETACH_UNSAVED_INPUT_REJECTED"],
+      "changes": [{
+        "file": "geometry-web/grid-system-workspace.js",
+        "before": "catch (error) { return draftState(s).binding ? error.message : null; } }",
+        "after": "catch (error) { return null; } }"
+      }]
     }
   ]
 }

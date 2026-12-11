@@ -88,3 +88,15 @@
 .sm-profile-choice{min-height:44px;border-top:1px solid var(--sm-line);padding:8px 0;overflow-wrap:anywhere}
 .sm-profile-choice strong{font-size:12px;font-weight:600}
 .sm-profile-choice span{min-width:0}
+
+/* R13 模型核對摘要寫出紀錄全名（I63a 公理層.md:1937 列出涉及欄位；名稱不截斷）。
+   名稱可為 96 位元組不斷行字串，只允許換行，不得撐出水平捲動。 */
+#smReconstructionSummary,.sm-model-card [data-sm-reconstruction-model]{overflow-wrap:anywhere}
+
+/* 模型庫卡片：模型名稱（#smModelName 至多 100 字元）可為不斷行字串，只換行、不截斷，不得撐出水平捲動。
+   核對摘要（I63a 公理層.md:1937）另起一行，不與日期／來源擠成一串；只改版面，不加分隔文字。 */
+.sm-model-card h3{overflow-wrap:anywhere}
+.sm-model-card [data-sm-reconstruction-model]{display:block}
+
+/* #550：保存模型的來源名稱及建立後狀態文字保留全文，只允許換行。 */
+#smSourceSummary strong,#smStatus{overflow-wrap:anywhere}
