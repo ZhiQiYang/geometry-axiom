@@ -1,5 +1,15 @@
 # BACKLOG — current_geometry.c 工單庫
 
+## 2026-12-11 A3：兩個靜默資料錯誤在整疊重驗（canvas-pos 復原遺失已修；骨架讀取孔數已不重現）
+
+- 依據：D12（`公理層.md:148`，畫布位置屬 World，類別含 assembly-rule／assembly-binding）、I14（:1503）、I33（:1690，容量不足明確回報，不默默丟資料）；D⟨FTG1⟩（:1111）。行號為整疊版 LF。
+- (b) canvas-pos 復原遺失（#509 V1 盤點第 15 行）：整疊 `87842a961` 仍重現。213 個合法可擺位目標、212 個位置時刪柱 1、給樑 21 新位置、復原：復原回成功、柱 1 回來，樑 21 的現行位置消失。原因：容量公式（212）漏了 D12 的 assembly 規則 32、綁定 64；`history_restore_world` 合併仍存在物件的現行位置時遇滿額無聲跳過。
+- 改動：`geometry-app/native/document.h` 的 `APP_CANVAS_POSITION_CAPACITY` 加 `ASM_RULE_MAX+ASM_BINDING_MAX`（212→308）；`current_geometry.c` 的 `WORLD_MAX_CANVAS_POS` 改為同一定義，加編譯期檢查（容量不得小於 D12 各類別滿載總數；typedef 陣列，MSVC 預設 C 模式可用）。canvas-pos 新增遇滿額的明確拒絕不變。World 7,699,872→7,702,176 bytes（+2,304）。
+- 測試：新套件 `py:test_canvas_position_capacity`（2 項，pending-ci-census）。原碼 0/2、新碼 2/2；撤回容量加項（保留檢查）編譯失敗於 `canvas_pos_covers_d12_kinds_check`；連檢查一起撤回 0/2→還原 2/2。
+- (a) `/framing-template/read` 回 `source.holes: 0`（F1 客廳診斷 `046b241a6`）：整疊不重現。根因是 main 版 `cmd_framing_template_read` 用 `world_find_boundary` 巨集取得的複合字面值在 `if` 結束後失效（ASan：stack-use-after-scope，main `framing_template_bridge.inc:118`）；整疊已由 `39b34e627`（R03B_READ_SURFACE_LIFETIME）改為呼叫端持有的暫存，並有 `R03B_REAL_READ_HOLE_COUNT` 回歸。不是讀到派生宿主，D4 的問題不成立。main 仍有此 UB，隨 #593 落地解除。
+- **拿掉／合併（GEO-219）**：非 UI 變更，沒有新增入口、按鈕或常駐說明。
+- 分支：`claude/silent-data-1797026301`（測試 `c22a33d2b`、產品 `dc67e88c6`）。層級：L2（未進 main）。
+
 ## 2026-12-10 NSN：native 分片六片改十二片（時間預算；疊在列車三上）
 
 - 依據：`決策佇列.md` 🔒 2026-11-02「native job 拆成並行、不放寬時限」：每個 job 仍 35 分鐘，片數屬實作細節。

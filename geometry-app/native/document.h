@@ -15,7 +15,9 @@ typedef enum {
 } AppCanvasPositionKind;
 typedef struct {int kind;uint32_t id;GeoCoord x,y;} AppCanvasPosition;
 
-#define APP_CANVAS_POSITION_CAPACITY (GEO_REGION_CAPACITY+GEO_PLACEMENT_CAPACITY+GEO_ENCLOSURE_CAPACITY+WOOD_OBSTACLE_CAPACITY*2+GEO_GRID_SYSTEM_CAPACITY+GEO_GRID_BINDING_CAPACITY+GEO_PARAMETER_CARD_MAX)
+/* D12: one slot for every object of every positionable kind at its own capacity, so the
+ * undo/redo merge of live positions (history_restore_world) can never run out of room. */
+#define APP_CANVAS_POSITION_CAPACITY (GEO_REGION_CAPACITY+GEO_PLACEMENT_CAPACITY+GEO_ENCLOSURE_CAPACITY+WOOD_OBSTACLE_CAPACITY*2+GEO_GRID_SYSTEM_CAPACITY+GEO_GRID_BINDING_CAPACITY+GEO_PARAMETER_CARD_MAX+ASM_RULE_MAX+ASM_BINDING_MAX)
 
 /* D59 kind order is also the I71 issue order. */
 #define APP_IDENTITY_BOUNDARY 1u
