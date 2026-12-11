@@ -1,0 +1,105 @@
+'use strict';
+/* R14 / #514 redesign (D19a, I8a, R32; H4-01 arbitration).
+ * Part 1 runs the shipped GridRuleLines transport validator: a candidate
+ * overlay accepts only this preview's closed envelope and never a formal line
+ * reference for source-level lines. Part 2 runs the shipped boundary-pair
+ * workspace in the existing finite-DOM fixture of tests/test_boundary_pair_ui.js
+ * (loaded unchanged, without its test cases): the pair preview must consult
+ * the central preflight with its own lease before any HTTP preview, and a
+ * refusal (e.g. a held grid-editor candidate) must neither POST nor keep a
+ * lease. HTTP replies there are scripted protocol fixtures, not native or
+ * browser evidence; the real-browser overlay walk is canvas section P5514. */
+const {test:nodeTest}=require('node:test'),assert=require('node:assert/strict');
+const test=(name,fn)=>nodeTest(name,{timeout:5000},fn);
+const fs=require('node:fs'),path=require('node:path'),{createRequire}=require('node:module');
+const root=process.env.GEOMETRY_R14_OVERLAY_ROOT||path.resolve(__dirname,'..');
+const lines=require(path.join(root,'geometry-web/grid-rule-lines.js'));
+
+const target={token:41,side:'after',systemId:31,ruleKey:1,cell:['0','0']};
+function reply(){
+  return {ok:true,candidate:{kind:'reference',token:41,side:'after',revision:'7'},
+    source:{id:31,rules:[{ruleKey:1}]},
+    metrics:{u:{pitch:917,divisions:7,innerStep:131},v:{pitch:400,divisions:2,innerStep:200}},
+    query:{ok:true,systemId:31,ruleKey:1,cell:['0','0'],bounds:[916,0,1833,400],lines:[
+      {axis:'u',innerIndex:0,coordinate:1047,segments:[[[1047,0],[1047,400]]],ref:null},
+      {axis:'v',innerIndex:0,coordinate:200,segments:[[[916,200],[1833,200]]],ref:null}]}};
+}
+
+test('R14CO_COMMAND: only the explicit reference token, a side and an exact signed cell are queried',()=>{
+  assert.equal(lines.candidateCommand(target),'grid-rule-candidate-query reference 41 side after system 31 rule 1 cell 0 0');
+  assert.equal(lines.candidateCommand({...target,side:'before',cell:['-9223372036854775808','12']}),
+    'grid-rule-candidate-query reference 41 side before system 31 rule 1 cell -9223372036854775808 12');
+  for(const bad of [{token:0},{token:'41'},{token:4294967296},{side:'live'},{ruleKey:0},{cell:['0']},{cell:['01','0']},{cell:[0,0]},{systemId:-1}])
+    assert.throws(()=>lines.candidateCommand({...target,...bad}),/目標不完整/,JSON.stringify(bad));
+});
+
+test('R14CO_ROWS: a closed native envelope yields display rows without formal references',()=>{
+  const out=lines.candidateRows(reply(),target);
+  assert.deepEqual(out.bounds,[916,0,1833,400]);assert.deepEqual(out.cell,['0','0']);
+  assert.deepEqual(out.metrics.u,{pitch:917,divisions:7,innerStep:131});
+  assert.deepEqual(out.lines.map(l=>[l.axis,l.innerIndex,l.coordinate,l.ref]),[['u',0,1047,null],['v',0,200,null]]);
+});
+
+test('R14CO_NO_FORGED_REF: a source-level candidate line carrying a formal tuple is refused (D19a)',()=>{
+  const forged=reply();
+  forged.query.lines[0].ref={kind:'grid-rule-line',appliedGridId:5,systemId:31,ruleKey:1,cellI:'0',cellJ:'0',axis:'u',innerIndex:0};
+  assert.throws(()=>lines.candidateRows(forged,target),/引用與查詢目標不符/);
+});
+
+test('R14CO_ENVELOPE: another token, side, kind, source or an open envelope is not this preview',()=>{
+  const cases={
+    token:r=>{r.candidate.token=42;},tokenText:r=>{r.candidate.token='41';},side:r=>{r.candidate.side='before';},
+    kind:r=>{r.candidate.kind='engineering';},revision:r=>{r.candidate.revision=7;},source:r=>{r.source.id=32;},
+    extra:r=>{r.preview={token:41};},missing:r=>{delete r.metrics;},
+    metrics:r=>{r.metrics.u.innerStep=130;},zero:r=>{r.metrics.v={pitch:0,divisions:1,innerStep:0};},
+    cell:r=>{r.query.cell=['1','0'];},rule:r=>{r.query.ruleKey=2;}};
+  assert.equal(typeof lines.candidateRows,'function','shipped validator must exist');
+  for(const [name,damage] of Object.entries(cases)){const r=reply();damage(r);
+    assert.throws(()=>lines.candidateRows(r,target),/不屬於本次預覽|尺寸摘要不完整|身分不符/,name);}
+});
+
+test('R14CO_STALE_CODE: native refusals keep their code and never yield geometry',()=>{
+  for(const code of ['CANDIDATE_STALE','CANDIDATE_KIND','QUERY_NOT_FOUND']){
+    let caught=null;
+    try{lines.candidateRows({ok:false,code,error:'native '+code},target);}catch(error){caught=error;}
+    assert(caught,code);assert.equal(caught.code,code);
+  }
+});
+
+/* Load the existing boundary-pair fixture text unchanged, up to its first case. */
+function pairFixture(){
+  const file=path.join(root,'tests/test_boundary_pair_ui.js'),source=fs.readFileSync(file,'utf8');
+  const cut=source.indexOf("\ntest('R335-UI-RAW");
+  assert(cut>0,'boundary-pair fixture boundary must remain identifiable');
+  const load=new Function('require','__dirname','process',source.slice(0,cut)+'\nreturn {fixture,tick};');
+  return load(createRequire(file),path.dirname(file),{env:{...process.env,GEOMETRY_BOUNDARY_PAIR_UI_ROOT:root}});
+}
+
+test('R14CO_PAIR_PREFLIGHT_REFUSAL: a refused central preflight sends no pair preview and keeps no lease',async()=>{
+  const {fixture}=pairFixture(),f=await fixture(),seen=[];
+  f.env.ReferenceWorkspace.prepareExternalPreview=async request=>{
+    seen.push({kind:request.kind,owner:request.owner,lease:f.env.timberPreview,posts:f.requests('preview').length});
+    throw Error('網格工作區有候選待確認；請回網格工作區確認或取消後再預覽。');
+  };
+  await f.open();f.pick();
+  assert.equal(await f.adapter.preview(),false);
+  assert.equal(seen.length,1,'pair preview must consult the central preflight');
+  assert.equal(seen[0].kind,'boundary-pair');
+  assert(seen[0].owner&&seen[0].owner===seen[0].lease&&seen[0].owner.kind==='boundary-pair','preflight names the exact pair lease');
+  assert.equal(seen[0].posts,0,'preflight runs before any HTTP preview');
+  assert.equal(f.requests('preview').length,0,'refusal sends no pair preview');
+  assert.equal(f.env.timberPreview,null,'refusal releases only this new lease');
+  assert.equal(f.commands().length,0,'refusal cancels nothing');
+  assert.match(f.node('tbPairStatus').textContent,/網格工作區有候選待確認/);
+});
+
+test('R14CO_PAIR_PREFLIGHT_PASS: an accepted preflight precedes the unchanged pair preview',async()=>{
+  const {fixture,tick}=pairFixture(),f=await fixture(),order=[];
+  f.env.ReferenceWorkspace.prepareExternalPreview=async request=>{order.push('preflight:'+request.kind);};
+  await f.open();f.pick();
+  const pending=f.adapter.preview();await f.awaitDialog();
+  order.push('posts:'+f.requests('preview').length);
+  assert.deepEqual(order,['preflight:boundary-pair','posts:1']);
+  await f.node('impact-cancel').onclick();await tick();
+  assert.equal(await pending,false);assert.equal(f.env.timberPreview,null);
+});
