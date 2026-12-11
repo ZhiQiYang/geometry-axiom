@@ -1,0 +1,11 @@
+--- a/geometry-web/model-update-app.js
++++ b/geometry-web/model-update-app.js
+@@ -154,7 +154,7 @@
+         const graph = await readIdentityGraph(current);
+         if (current.before?.sourceIdentity) {
+           current.judged = IdentityLedger.judgeRoots(current.before.sourceIdentity, graph);
+-          if (!IdentityLedger.previewAllowed(withDecisions(current.judged))) throw Error(current.judged.some(root => root.readFault) ? '來源讀取不完整或不一致，請重新開啟並檢查來源後再預覽。' : '有來源已不存在、已重建或衝突。請明確移除或改指後再預覽。');
++          if (!IdentityLedger.previewAllowed(withDecisions(current.judged))) throw Error('有來源已不存在、已重建或衝突。請明確移除或改指後再預覽。');
+         } else current.judged = null;
+         current.builtIdentity = IdentityLedger.buildSourceIdentity({...next.input, boundary_id:next.source?.boundary_id}, graph.nodes);
+         const roots = (current.judged || []).map(root => ({role:root.role, kind:root.kind, id:root.id, before:root.incarnation, current:root.currentIncarnation, status:root.status}));

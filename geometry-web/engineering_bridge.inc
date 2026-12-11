@@ -3,6 +3,10 @@ static void eng_bridge_error(const char *code,const char *message)
 {
     fputs("{\"ok\":false,\"code\":",stdout);js_string(code);fputs(",\"error\":",stdout);js_string(message);fputs("}\n",stdout);
 }
+static void eng_bridge_capacity_error(const char *message)
+{
+    fputs("{\"ok\":false,\"status\":\"UNSUPPORTED\",\"code\":\"CAPACITY\",\"error\":",stdout);js_string(message);fputs("}\n",stdout);
+}
 static bool eng_definition_hash(const World *w,char hash[65])
 {
     World *copy=malloc(sizeof *copy);FILE *file=tmpfile();

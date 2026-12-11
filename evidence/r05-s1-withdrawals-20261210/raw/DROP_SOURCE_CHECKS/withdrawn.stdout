@@ -1,0 +1,253 @@
+✖ R05_F4B_NATIVE_DIAGNOSTIC_ROWS: native two-root checks are readonly, not physical identity (14.599265ms)
+✖ R05_F4B_EQUAL_DISTINCT_ROOTS: two ordinary timbers stay two diagnostics and two rows (6.648396ms)
+✖ R05_F4B_OLD_MODEL_UNKNOWN: no retroactive pins and historical CSV remains usable (4.757134ms)
+✖ R05_F4B_LOCAL_IDENTITY: activation, placement and same-id recreation are separate checks (2.327541ms)
+✖ R05_F4B_SEPARATE_AXES: real same-value source change cannot pass definition checks (1.405996ms)
+✖ R05_F4B_TYPED_SOURCE_CLOSURE: referenced closure is checked beyond the two roots (1.409206ms)
+✖ R05_F4B_SUPPORT_AXIS: exact native endpoint changes do not hide behind opaque pins (2.161667ms)
+✖ R05_F4B_INCOMPLETE_READ: incomplete or missing facts never certify equal source (1.622879ms)
+✖ R05_F4B_TYPED_PLACEMENT_ROOT_REQUIRED: a present key whose node kind/id differs is not a typed root (2.949437ms)
+✖ R05_F4B_NO_MERGE_AUTHORITY: repeated saved representations remain independent (3.274993ms)
+✖ J5_R05_LOCAL_TYPED_ROOT: malformed baseline/current roots never certify the same mark (1.685889ms)
+✖ J5_R05_LEDGER_TYPED_GRAPH: true native nodes must match key/kind/string-id before continuous (3.483465ms)
+✔ J5_R05_FIXTURE_ORIGINAL_BYTES: the historical native fixture is unchanged (2.341912ms)
+✔ R05_S1_INVALID_READ_CANNOT_PREVIEW: unreadable roots cannot use the manual unknown path (1.223053ms)
+✔ R05_S1_INVALID_READ_CANNOT_CONFIRM: unchanged unknown marks cannot hide a late read fault (1.083424ms)
+✔ R05_S1_READ_FAULT_MESSAGE: invalid reads request another read, not retarget or remove (3.252311ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 4
+ℹ fail 12
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 131.78886
+
+✖ failing tests:
+
+test at tests/test_j5_r05_source_diagnostics.cjs:27:1
+✖ R05_F4B_NATIVE_DIAGNOSTIC_ROWS: native two-root checks are readonly, not physical identity (14.599265ms)
+  AssertionError [ERR_ASSERTION]: R05_F4B_SOURCE_CHECKS_PRESENT
+      at checks (/tmp/claude-0/-home-user-geometry-axiom/0956dffb-6196-51b6-92f4-1795c1c4dacb/scratchpad/w-train2-wt/tests/test_j5_r05_source_diagnostics.cjs:22:10)
+      at TestContext.<anonymous> (/tmp/claude-0/-home-user-geometry-axiom/0956dffb-6196-51b6-92f4-1795c1c4dacb/scratchpad/w-train2-wt/tests/test_j5_r05_source_diagnostics.cjs:28:72)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.start (node:internal/test_runner/test:944:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/test_j5_r05_source_diagnostics.cjs:44:1
+✖ R05_F4B_EQUAL_DISTINCT_ROOTS: two ordinary timbers stay two diagnostics and two rows (6.648396ms)
+  AssertionError [ERR_ASSERTION]: R05_F4B_SOURCE_CHECKS_PRESENT
+      at checks (/tmp/claude-0/-home-user-geometry-axiom/0956dffb-6196-51b6-92f4-1795c1c4dacb/scratchpad/w-train2-wt/tests/test_j5_r05_source_diagnostics.cjs:22:10)
+      at TestContext.<anonymous> (/tmp/claude-0/-home-user-geometry-axiom/0956dffb-6196-51b6-92f4-1795c1c4dacb/scratchpad/w-train2-wt/tests/test_j5_r05_source_diagnostics.cjs:45:66)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19)
+      at Test.run (node:internal/test_runner/test:1101:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/test_j5_r05_source_diagnostics.cjs:51:1
+✖ R05_F4B_OLD_MODEL_UNKNOWN: no retroactive pins and historical CSV remains usable (4.757134ms)
+  AssertionError [ERR_ASSERTION]: R05_F4B_SOURCE_CHECKS_PRESENT
+      at checks (/tmp/claude-0/-home-user-geometry-axiom/0956dffb-6196-51b6-92f4-1795c1c4dacb/scratchpad/w-train2-wt/tests/test_j5_r05_source_diagnostics.cjs:22:10)
+      at TestContext.<anonymous> (/tmp/claude-0/-home-user-geometry-axiom/0956dffb-6196-51b6-92f4-1795c1c4dacb/scratchpad/w-train2-wt/tests/test_j5_r05_source_diagnostics.cjs:52:34)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19)
+      at Test.run (node:internal/test_runner/test:1101:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/test_j5_r05_source_diagnostics.cjs:57:1
+✖ R05_F4B_LOCAL_IDENTITY: activation, placement and same-id recreation are separate checks (2.327541ms)
+  AssertionError [ERR_ASSERTION]: R05_F4B_SOURCE_CHECKS_PRESENT
+      at checks (/tmp/claude-0/-home-user-geometry-axiom/0956dffb-6196-51b6-92f4-1795c1c4dacb/scratchpad/w-train2-wt/tests/test_j5_r05_source_diagnostics.cjs:22:10)
+      at TestContext.<anonymous> (/tmp/claude-0/-home-user-geometry-axiom/0956dffb-6196-51b6-92f4-1795c1c4dacb/scratchpad/w-train2-wt/tests/test_j5_r05_source_diagnostics.cjs:59:34)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19)
+      at Test.run (node:internal/test_runner/test:1101:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/test_j5_r05_source_diagnostics.cjs:66:1
+✖ R05_F4B_SEPARATE_AXES: real same-value source change cannot pass definition checks (1.405996ms)
+  AssertionError [ERR_ASSERTION]: R05_F4B_SOURCE_CHECKS_PRESENT
+      at checks (/tmp/claude-0/-home-user-geometry-axiom/0956dffb-6196-51b6-92f4-1795c1c4dacb/scratchpad/w-train2-wt/tests/test_j5_r05_source_diagnostics.cjs:22:10)
+      at TestContext.<anonymous> (/tmp/claude-0/-home-user-geometry-axiom/0956dffb-6196-51b6-92f4-1795c1c4dacb/scratchpad/w-train2-wt/tests/test_j5_r05_source_diagnostics.cjs:67:28)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19)
+      at Test.run (node:internal/test_runner/test:1101:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/test_j5_r05_source_diagnostics.cjs:76:1
+✖ R05_F4B_TYPED_SOURCE_CLOSURE: referenced closure is checked beyond the two roots (1.409206ms)
+  AssertionError [ERR_ASSERTION]: R05_F4B_SOURCE_CHECKS_PRESENT
+      at checks (/tmp/claude-0/-home-user-geometry-axiom/0956dffb-6196-51b6-92f4-1795c1c4dacb/scratchpad/w-train2-wt/tests/test_j5_r05_source_diagnostics.cjs:22:10)
+      at TestContext.<anonymous> (/tmp/claude-0/-home-user-geometry-axiom/0956dffb-6196-51b6-92f4-1795c1c4dacb/scratchpad/w-train2-wt/tests/test_j5_r05_source_diagnostics.cjs:78:11)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19)
+      at Test.run (node:internal/test_runner/test:1101:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/test_j5_r05_source_diagnostics.cjs:83:1
+✖ R05_F4B_SUPPORT_AXIS: exact native endpoint changes do not hide behind opaque pins (2.161667ms)
+  AssertionError [ERR_ASSERTION]: R05_F4B_SOURCE_CHECKS_PRESENT
+      at checks (/tmp/claude-0/-home-user-geometry-axiom/0956dffb-6196-51b6-92f4-1795c1c4dacb/scratchpad/w-train2-wt/tests/test_j5_r05_source_diagnostics.cjs:22:10)
+      at TestContext.<anonymous> (/tmp/claude-0/-home-user-geometry-axiom/0956dffb-6196-51b6-92f4-1795c1c4dacb/scratchpad/w-train2-wt/tests/test_j5_r05_source_diagnostics.cjs:85:11)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19)
+      at Test.run (node:internal/test_runner/test:1101:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/test_j5_r05_source_diagnostics.cjs:92:1
+✖ R05_F4B_INCOMPLETE_READ: incomplete or missing facts never certify equal source (1.622879ms)
+  AssertionError [ERR_ASSERTION]: R05_F4B_SOURCE_CHECKS_PRESENT
+      at checks (/tmp/claude-0/-home-user-geometry-axiom/0956dffb-6196-51b6-92f4-1795c1c4dacb/scratchpad/w-train2-wt/tests/test_j5_r05_source_diagnostics.cjs:22:10)
+      at TestContext.<anonymous> (/tmp/claude-0/-home-user-geometry-axiom/0956dffb-6196-51b6-92f4-1795c1c4dacb/scratchpad/w-train2-wt/tests/test_j5_r05_source_diagnostics.cjs:94:11)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19)
+      at Test.run (node:internal/test_runner/test:1101:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/test_j5_r05_source_diagnostics.cjs:123:1
+✖ R05_F4B_TYPED_PLACEMENT_ROOT_REQUIRED: a present key whose node kind/id differs is not a typed root (2.949437ms)
+  AssertionError [ERR_ASSERTION]: R05_F4B_SOURCE_CHECKS_PRESENT
+      at checks (/tmp/claude-0/-home-user-geometry-axiom/0956dffb-6196-51b6-92f4-1795c1c4dacb/scratchpad/w-train2-wt/tests/test_j5_r05_source_diagnostics.cjs:22:10)
+      at variant (/tmp/claude-0/-home-user-geometry-axiom/0956dffb-6196-51b6-92f4-1795c1c4dacb/scratchpad/w-train2-wt/tests/test_j5_r05_source_diagnostics.cjs:146:12)
+      at TestContext.<anonymous> (/tmp/claude-0/-home-user-geometry-axiom/0956dffb-6196-51b6-92f4-1795c1c4dacb/scratchpad/w-train2-wt/tests/test_j5_r05_source_diagnostics.cjs:148:15)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19)
+      at Test.run (node:internal/test_runner/test:1101:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/test_j5_r05_source_diagnostics.cjs:168:1
+✖ R05_F4B_NO_MERGE_AUTHORITY: repeated saved representations remain independent (3.274993ms)
+  AssertionError [ERR_ASSERTION]: R05_F4B_SOURCE_CHECKS_PRESENT
+      at checks (/tmp/claude-0/-home-user-geometry-axiom/0956dffb-6196-51b6-92f4-1795c1c4dacb/scratchpad/w-train2-wt/tests/test_j5_r05_source_diagnostics.cjs:22:10)
+      at TestContext.<anonymous> (/tmp/claude-0/-home-user-geometry-axiom/0956dffb-6196-51b6-92f4-1795c1c4dacb/scratchpad/w-train2-wt/tests/test_j5_r05_source_diagnostics.cjs:170:47)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19)
+      at Test.run (node:internal/test_runner/test:1101:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/test_j5_r05_source_diagnostics.cjs:192:1
+✖ J5_R05_LOCAL_TYPED_ROOT: malformed baseline/current roots never certify the same mark (1.685889ms)
+  AssertionError [ERR_ASSERTION]: R05_F4B_SOURCE_CHECKS_PRESENT
+      at checks (/tmp/claude-0/-home-user-geometry-axiom/0956dffb-6196-51b6-92f4-1795c1c4dacb/scratchpad/w-train2-wt/tests/test_j5_r05_source_diagnostics.cjs:22:10)
+      at TestContext.<anonymous> (/tmp/claude-0/-home-user-geometry-axiom/0956dffb-6196-51b6-92f4-1795c1c4dacb/scratchpad/w-train2-wt/tests/test_j5_r05_source_diagnostics.cjs:194:16)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19)
+      at Test.run (node:internal/test_runner/test:1101:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/test_j5_r05_source_diagnostics.cjs:217:1
+✖ J5_R05_LEDGER_TYPED_GRAPH: true native nodes must match key/kind/string-id before continuous (3.483465ms)
+  AssertionError [ERR_ASSERTION]: R05_F4B_SOURCE_CHECKS_PRESENT
+      at checks (/tmp/claude-0/-home-user-geometry-axiom/0956dffb-6196-51b6-92f4-1795c1c4dacb/scratchpad/w-train2-wt/tests/test_j5_r05_source_diagnostics.cjs:22:10)
+      at TestContext.<anonymous> (/tmp/claude-0/-home-user-geometry-axiom/0956dffb-6196-51b6-92f4-1795c1c4dacb/scratchpad/w-train2-wt/tests/test_j5_r05_source_diagnostics.cjs:237:18)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19)
+      at Test.run (node:internal/test_runner/test:1101:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

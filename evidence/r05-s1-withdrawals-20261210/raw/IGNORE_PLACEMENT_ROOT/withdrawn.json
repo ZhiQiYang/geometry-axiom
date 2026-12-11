@@ -1,0 +1,52 @@
+{
+  "argv": [
+    "node",
+    "--test",
+    "--test-reporter=spec",
+    "tests/test_j5_r05_source_diagnostics.cjs"
+  ],
+  "cwd": "/tmp/claude-0/-home-user-geometry-axiom/0956dffb-6196-51b6-92f4-1795c1c4dacb/scratchpad/w-train2-wt",
+  "exit": 1,
+  "elapsed_seconds": 0.18809531800070545,
+  "tests": 16,
+  "pass": 12,
+  "fail": 4,
+  "skipped": 0,
+  "cancelled": 0,
+  "stdout_sha256": "f8e9a1559f620c47cec64b0f9ee75a6d0622fe4b26c1d6707e048ae5f06f35b5",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "failure_details": [
+    {
+      "location": "tests/test_j5_r05_source_diagnostics.cjs:27:1",
+      "name": "AssertionError",
+      "header_code": "ERR_ASSERTION",
+      "reported_codes": [
+        "ERR_ASSERTION"
+      ]
+    },
+    {
+      "location": "tests/test_j5_r05_source_diagnostics.cjs:51:1",
+      "name": "AssertionError",
+      "header_code": "ERR_ASSERTION",
+      "reported_codes": [
+        "ERR_ASSERTION"
+      ]
+    },
+    {
+      "location": "tests/test_j5_r05_source_diagnostics.cjs:57:1",
+      "name": "AssertionError",
+      "header_code": "ERR_ASSERTION",
+      "reported_codes": [
+        "ERR_ASSERTION"
+      ]
+    },
+    {
+      "location": "tests/test_j5_r05_source_diagnostics.cjs:192:1",
+      "name": "AssertionError",
+      "header_code": "ERR_ASSERTION",
+      "reported_codes": [
+        "ERR_ASSERTION"
+      ]
+    }
+  ]
+}

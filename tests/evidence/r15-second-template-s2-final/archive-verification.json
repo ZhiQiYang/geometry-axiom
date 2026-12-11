@@ -1,0 +1,79 @@
+{
+  "schema": "r15-s2-final-archive-verification/1",
+  "kind": "archive integrity observation, not a product test or replacement CI receipt",
+  "execution_head": "725ba1c7621fae67cf10c535ff1550dba11ad5fa",
+  "adoption_head": "499d0c6af98f4998a04889106cf4bcef1d8a18fd",
+  "copied_original_files": 52,
+  "copied_original_bytes": 767850,
+  "producer_recommended_originals_verified_against_frozen_manifest": 41,
+  "all_copied_sources_rechecked_byte_equal": true,
+  "required_original_command_exit_codes": {
+    "adopt": 0,
+    "check": 0,
+    "materialize": 0,
+    "mutate-check": 0
+  },
+  "official_summary_counts": {
+    "killed": 143,
+    "crashed": 1,
+    "survived": 0,
+    "equivalent": 5,
+    "invalid": 0,
+    "stale": 0,
+    "blocked": 0,
+    "retired": 3,
+    "unrun": 0
+  },
+  "official_binary_bytes_verified": true,
+  "local_adoption_binary_bytes_reverified": false,
+  "store_delta_files_verified_in_adoption_checkout": 158,
+  "store_delta_bytes_verified": 12309290,
+  "store_origin_summary_path": ".github/evidence/mutations/origins/cc2e19d262104ad06a3d5d9736001975d596b06bc024fbb43fcee1f24a481aba.json",
+  "store_origin_summary_matches_original_ci_summary": true,
+  "fixed_seed_sha256": "0066e4c0f027edfddb0edd4a9d851596a33ff92e4b5abacffd09086bf8b01ad0",
+  "fixed_seed_matches_raw_restoration_receipt": true,
+  "omitted_large_external_originals": [
+    {
+      "source_path": "/home/agent/r15-evidence-adoption-logs/aggregate/artifact.zip",
+      "bytes": 2643567,
+      "sha256": "d5943b3eb7b9d55f01cb9dbc7b8f6e7ce39421ad87a17d2be9c38738a29085e7",
+      "copied": false,
+      "description": "Downloaded official ZIP; intentionally not duplicated",
+      "same_bytes_in_store_delta": []
+    },
+    {
+      "source_path": "/home/agent/r15-evidence-adoption-logs/aggregate/unpacked/mutants_results.json",
+      "bytes": 14855719,
+      "sha256": "07cfecc50af0fc5b17d6b483b68ebc86179747469102666f5d6f8c0bccab7a5a",
+      "copied": false,
+      "description": "Original aggregate ledger; intentionally not duplicated",
+      "same_bytes_in_store_delta": [],
+      "compressed_store_reference": {
+        "path": ".github/evidence/mutations/ledgers/07cfecc50af0fc5b17d6b483b68ebc86179747469102666f5d6f8c0bccab7a5a.json.gz",
+        "compressed_bytes": 2661630,
+        "compressed_sha256": "c4f49d5d9a9c352424e44eb781156de1f51750c27e05e51efc416322be4686f1",
+        "decompressed_bytes": 14855719,
+        "decompressed_sha256": "07cfecc50af0fc5b17d6b483b68ebc86179747469102666f5d6f8c0bccab7a5a",
+        "decompressed_bytes_equal_original_aggregate_ledger": true
+      }
+    },
+    {
+      "source_path": "/home/agent/r15-evidence-adoption-logs/expected-tree.json",
+      "bytes": 3330779,
+      "sha256": "f9dadfbf5fa06621c45e686ad505788448869697aac188886779af224e24badb",
+      "copied": false,
+      "description": "Preparatory full Git tree listing; omitted as redundant",
+      "same_bytes_in_store_delta": []
+    }
+  ],
+  "previous_archive": {
+    "path": "tests/evidence/r15-second-template-s2",
+    "files": 576,
+    "bytes": 3361093,
+    "sha256sums_sha256": "e3702d5f4ff4623e3a60fa076242f3d62da890fa810d90cda1315f30279612ae",
+    "manifest_sha256": "6f3147be290b637c9583c0a42af1ce379ca2c2bd50e2b00e37229e988dded4e7",
+    "all_original_checksums_passed": true,
+    "all_files_unchanged_before_after_archiving": true
+  },
+  "later_G_integration_ci": "not verified by this frozen package"
+}

@@ -98,17 +98,21 @@ static int capacity(void)
 {
     GeoGuideStore *store = geo_guides_create();
     if (!store) return 2;
-    for (uint32_t i = 0; i < 16; ++i) { GeoGuide input = local(i, GEO_LINEAR_FLOOR_FINAL); CHECK(geo_guides_put(store, &input)); }
-    GeoGuide input = local(16, GEO_LINEAR_FLOOR_FINAL);
-    CHECK(!geo_guides_put(store, &input) && geo_guides_count(store) == 16);
+    /* #509 changes only this exact capacity contract; replacement, order,
+     * deletion, UINT32 identity and null-input assertions remain intact. */
+    enum { expected_capacity = 128 };
+    CHECK(GEO_GUIDE_CAPACITY == expected_capacity);
+    for (uint32_t i = 0; i < expected_capacity; ++i) { GeoGuide input = local(i, GEO_LINEAR_FLOOR_FINAL); CHECK(geo_guides_put(store, &input)); }
+    GeoGuide input = local(expected_capacity, GEO_LINEAR_FLOOR_FINAL);
+    CHECK(!geo_guides_put(store, &input) && geo_guides_count(store) == expected_capacity);
     input.id = 7; input.offset = 999;
     CHECK(geo_guides_put(store, &input) && geo_guides_at(store, 7)->offset == 999);
-    for (size_t i = 0; i < 16; ++i) CHECK(geo_guides_at(store, i)->id == i);
+    for (size_t i = 0; i < expected_capacity; ++i) CHECK(geo_guides_at(store, i)->id == i);
     CHECK(geo_guides_remove(store, 6) && !geo_guides_remove(store, 6));
     CHECK(geo_guides_at(store, 5)->id == 5 && geo_guides_at(store, 6)->id == 7);
     input.id = UINT32_MAX;
-    CHECK(geo_guides_put(store, &input) && geo_guides_at(store, 15)->id == UINT32_MAX);
-    CHECK(!geo_guides_at(store, 16) && !geo_guides_find(store, 16));
+    CHECK(geo_guides_put(store, &input) && geo_guides_at(store, expected_capacity - 1)->id == UINT32_MAX);
+    CHECK(!geo_guides_at(store, expected_capacity) && !geo_guides_find(store, expected_capacity));
     CHECK(!geo_guides_clone(NULL) && !geo_guides_count(NULL) && !geo_guides_values(NULL));
     CHECK(!geo_guides_at(NULL, 0) && !geo_guides_find(NULL, 0));
     CHECK(!geo_guides_put(NULL, &input) && !geo_guides_put(store, NULL) && !geo_guides_remove(NULL, 0));

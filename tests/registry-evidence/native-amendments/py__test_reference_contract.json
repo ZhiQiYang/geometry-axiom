@@ -1,0 +1,32 @@
+{
+  "after": {
+    "execution": {
+      "cmd": [
+        "{python}",
+        "{root}/tests/_unittest_runner.py",
+        "{root}/tests/test_reference_contract.py"
+      ],
+      "extra_env": {},
+      "kind": "unittest",
+      "label": "tests/test_reference_contract.py",
+      "needs": [
+        "bridge"
+      ],
+      "needs_node": false,
+      "timeout": 1200
+    },
+    "expected": {
+      "count": 56,
+      "mode": "count",
+      "unit": "test"
+    },
+    "files": [
+      "tests/test_reference_contract.py"
+    ],
+    "order": "legacy/000217"
+  },
+  "before_sha256": "3ded6512c21e6c98cc66ef326e6aa4b9f75275cf2c46f254b79a25579c5bbfce",
+  "name": "py:test_reference_contract",
+  "reason": "#118 審查查證與 PR #528 兩輪同 head 審查新增的具名測試，tests/test_reference_contract.py 預期數 51→56（實跑 tests/run_all.py --only py:test_reference_contract：56 通過、0 失敗）。未改 timeout、檔案集合或執行命令。",
+  "schema": "geometry-native-legacy-amendment/1"
+}

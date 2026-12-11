@@ -1,0 +1,1432 @@
+{
+  "schema": "r15-final-source-preservation/1",
+  "kind": "New read-only verification after formal measurement and exact registry ownership adoption",
+  "base": "16f64b652bf9100c8db1d563dbba5b1c7f42a459",
+  "observed_local_head": "fbaf5bb56d054dee0dccaa7dae9aba9d878b430c",
+  "working_tree_comparison": true,
+  "original_P_source_preservation_rewritten": false,
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+    "/tmp/r15-research/ci/check-final-source-preservation.py",
+    "/tmp/r15-second-template-s2-20261209",
+    "/tmp/r15-research/ci/final-source-preservation.json"
+  ],
+  "verifier_sha256": "d9bf04a82313db5c9ede78f0eff059ec444a4a4f6f5c7ce978a6124147337098",
+  "kernel_sources": [
+    {
+      "path": "geometry-core/geometry_kernel/__init__.py",
+      "base_bytes": 2080,
+      "base_sha256": "4eabe07ca16981a79182b45d36d45d340da057c886fe225e50139e169bdcc61a",
+      "current_bytes": 2080,
+      "current_sha256": "4eabe07ca16981a79182b45d36d45d340da057c886fe225e50139e169bdcc61a",
+      "same_bytes": true
+    },
+    {
+      "path": "geometry-core/geometry_kernel/canonical.py",
+      "base_bytes": 2022,
+      "base_sha256": "7cfa3256b1564bcbbb660a9fc91d26bb4be02ee04150fdbb795dfeacae334306",
+      "current_bytes": 2022,
+      "current_sha256": "7cfa3256b1564bcbbb660a9fc91d26bb4be02ee04150fdbb795dfeacae334306",
+      "same_bytes": true
+    },
+    {
+      "path": "geometry-core/geometry_kernel/errors.py",
+      "base_bytes": 1671,
+      "base_sha256": "08c45f54ebb127acd2420fd208e5b25e373a00441479c305340712fd38af091c",
+      "current_bytes": 1671,
+      "current_sha256": "08c45f54ebb127acd2420fd208e5b25e373a00441479c305340712fd38af091c",
+      "same_bytes": true
+    },
+    {
+      "path": "geometry-core/geometry_kernel/evaluate.py",
+      "base_bytes": 14970,
+      "base_sha256": "72424c367cd2b29ed64390c42b9d459af8b65e80010a86d374d7825fe069c7ac",
+      "current_bytes": 14970,
+      "current_sha256": "72424c367cd2b29ed64390c42b9d459af8b65e80010a86d374d7825fe069c7ac",
+      "same_bytes": true
+    },
+    {
+      "path": "geometry-core/geometry_kernel/geometry.py",
+      "base_bytes": 24534,
+      "base_sha256": "7a0fcb0dea449ff1d767b9a47a358ba75f83f572ec3c3200b21768625f422daa",
+      "current_bytes": 24534,
+      "current_sha256": "7a0fcb0dea449ff1d767b9a47a358ba75f83f572ec3c3200b21768625f422daa",
+      "same_bytes": true
+    },
+    {
+      "path": "geometry-core/geometry_kernel/graph.py",
+      "base_bytes": 24627,
+      "base_sha256": "36fcbf625fb63cce251636fddd56df52fcb3048785e5b5e3430541a285451df4",
+      "current_bytes": 24627,
+      "current_sha256": "36fcbf625fb63cce251636fddd56df52fcb3048785e5b5e3430541a285451df4",
+      "same_bytes": true
+    },
+    {
+      "path": "geometry-core/geometry_kernel/session.py",
+      "base_bytes": 2551,
+      "base_sha256": "c15666dbea8d9ad15d838aeccd2e62ba0e824ec1f281232a1ddf9d0c3b93d16f",
+      "current_bytes": 2551,
+      "current_sha256": "c15666dbea8d9ad15d838aeccd2e62ba0e824ec1f281232a1ddf9d0c3b93d16f",
+      "same_bytes": true
+    },
+    {
+      "path": "geometry-core/geometry_kernel/transactions.py",
+      "base_bytes": 7362,
+      "base_sha256": "08dc70beacbeddaa52ffcf5e893f99374e7c12d55273301e98ad95093fd39db9",
+      "current_bytes": 7362,
+      "current_sha256": "08dc70beacbeddaa52ffcf5e893f99374e7c12d55273301e98ad95093fd39db9",
+      "same_bytes": true
+    },
+    {
+      "path": "geometry-core/geometry_kernel/types.py",
+      "base_bytes": 13140,
+      "base_sha256": "5abc88d452ec656496e0ff5bed4cf98375b8262c7358e151048ac09ee53a804d",
+      "current_bytes": 13140,
+      "current_sha256": "5abc88d452ec656496e0ff5bed4cf98375b8262c7358e151048ac09ee53a804d",
+      "same_bytes": true
+    },
+    {
+      "path": "geometry-core/interval-allocation.js",
+      "base_bytes": 6483,
+      "base_sha256": "cdf3d6b67d5271aabb7829a97008fc2d3c628c7898d7d4d79f38e41b224ccf93",
+      "current_bytes": 6483,
+      "current_sha256": "cdf3d6b67d5271aabb7829a97008fc2d3c628c7898d7d4d79f38e41b224ccf93",
+      "same_bytes": true
+    },
+    {
+      "path": "geometry-core/kernel/candidate.c",
+      "base_bytes": 12611,
+      "base_sha256": "f8dd422f016d5cd12cda5bbfcddc0c09864676cc211134697b245b30b470cc77",
+      "current_bytes": 12611,
+      "current_sha256": "f8dd422f016d5cd12cda5bbfcddc0c09864676cc211134697b245b30b470cc77",
+      "same_bytes": true
+    },
+    {
+      "path": "geometry-core/kernel/candidate.h",
+      "base_bytes": 4366,
+      "base_sha256": "5d3c6a1db015e7371ae4b163024c3eae505374bd52da6729df85e897289daf7f",
+      "current_bytes": 4366,
+      "current_sha256": "5d3c6a1db015e7371ae4b163024c3eae505374bd52da6729df85e897289daf7f",
+      "same_bytes": true
+    },
+    {
+      "path": "geometry-core/kernel/clip.c",
+      "base_bytes": 7551,
+      "base_sha256": "c40ca01c4cbde0d88647c28a588aaa80ac922689fc8e152bac162a39db5c12ea",
+      "current_bytes": 7551,
+      "current_sha256": "c40ca01c4cbde0d88647c28a588aaa80ac922689fc8e152bac162a39db5c12ea",
+      "same_bytes": true
+    },
+    {
+      "path": "geometry-core/kernel/clip.h",
+      "base_bytes": 1597,
+      "base_sha256": "31e2e53370e437073c098296a6f669ef5dd7959f1811c57c77604a34dc71c99c",
+      "current_bytes": 1597,
+      "current_sha256": "31e2e53370e437073c098296a6f669ef5dd7959f1811c57c77604a34dc71c99c",
+      "same_bytes": true
+    },
+    {
+      "path": "geometry-core/kernel/codec.c",
+      "base_bytes": 24181,
+      "base_sha256": "1946f38b5125e5bcb443fe6f0f5b51aec1e98786b3a17c5ab8b8d0bc697856d4",
+      "current_bytes": 24181,
+      "current_sha256": "1946f38b5125e5bcb443fe6f0f5b51aec1e98786b3a17c5ab8b8d0bc697856d4",
+      "same_bytes": true
+    },
+    {
+      "path": "geometry-core/kernel/codec.h",
+      "base_bytes": 2393,
+      "base_sha256": "81de17c90f814c798a271cad6a0b2f6fbcdc5e6c4e46af14a002be818f9feb14",
+      "current_bytes": 2393,
+      "current_sha256": "81de17c90f814c798a271cad6a0b2f6fbcdc5e6c4e46af14a002be818f9feb14",
+      "same_bytes": true
+    },
+    {
+      "path": "geometry-core/kernel/datums.c",
+      "base_bytes": 4222,
+      "base_sha256": "f5d385df8d01b9d4399371ecd0dc02dfbe2ae0c62c988262ef5cd990676e065d",
+      "current_bytes": 4222,
+      "current_sha256": "f5d385df8d01b9d4399371ecd0dc02dfbe2ae0c62c988262ef5cd990676e065d",
+      "same_bytes": true
+    },
+    {
+      "path": "geometry-core/kernel/datums.h",
+      "base_bytes": 1829,
+      "base_sha256": "9b23a1c746c2a0f46d55e2bb19309167d76c7be34bed7ecc35a11df633d49607",
+      "current_bytes": 1829,
+      "current_sha256": "9b23a1c746c2a0f46d55e2bb19309167d76c7be34bed7ecc35a11df633d49607",
+      "same_bytes": true
+    },
+    {
+      "path": "geometry-core/kernel/document.c",
+      "base_bytes": 2636,
+      "base_sha256": "eadfa918e209ac8949909911cc7648250b5c1f27e4310008f06f46b62315c0c1",
+      "current_bytes": 2636,
+      "current_sha256": "eadfa918e209ac8949909911cc7648250b5c1f27e4310008f06f46b62315c0c1",
+      "same_bytes": true
+    },
+    {
+      "path": "geometry-core/kernel/document.h",
+      "base_bytes": 2016,
+      "base_sha256": "603e684ca9c5ab2b8d23205cc3382a9e305c1e57441c0854367a57c441461e56",
+      "current_bytes": 2016,
+      "current_sha256": "603e684ca9c5ab2b8d23205cc3382a9e305c1e57441c0854367a57c441461e56",
+      "same_bytes": true
+    },
+    {
+      "path": "geometry-core/kernel/enclosure.c",
+      "base_bytes": 7871,
+      "base_sha256": "78f0409c342f0af3dcd9703055b63deaf5ae9606ab88d949191fb67df655ff77",
+      "current_bytes": 7871,
+      "current_sha256": "78f0409c342f0af3dcd9703055b63deaf5ae9606ab88d949191fb67df655ff77",
+      "same_bytes": true
+    },
+    {
+      "path": "geometry-core/kernel/enclosure.h",
+      "base_bytes": 3604,
+      "base_sha256": "8e6162fee153af7ff6a1d8e13d8b3e01db90c51d9d41b846025876dfb3c5c7f5",
+      "current_bytes": 3604,
+      "current_sha256": "8e6162fee153af7ff6a1d8e13d8b3e01db90c51d9d41b846025876dfb3c5c7f5",
+      "same_bytes": true
+    },
+    {
+      "path": "geometry-core/kernel/enclosure_sources.c",
+      "base_bytes": 17213,
+      "base_sha256": "dbe7a9f01d77215895baec6e3d463953b4cab1d4c0a3cd591c2aa55f757abf68",
+      "current_bytes": 17213,
+      "current_sha256": "dbe7a9f01d77215895baec6e3d463953b4cab1d4c0a3cd591c2aa55f757abf68",
+      "same_bytes": true
+    },
+    {
+      "path": "geometry-core/kernel/enclosure_sources.h",
+      "base_bytes": 3799,
+      "base_sha256": "c512b34721bcf1e428ffb19f665970c788292b542c1b8c8bf9b1257ab3c5f4b4",
+      "current_bytes": 3799,
+      "current_sha256": "c512b34721bcf1e428ffb19f665970c788292b542c1b8c8bf9b1257ab3c5f4b4",
+      "same_bytes": true
+    },
+    {
+      "path": "geometry-core/kernel/exact.c",
+      "base_bytes": 3243,
+      "base_sha256": "4091d2100fc953f08bc2ea66de18503e6ed87e725a952ec14318779af9fd3cbf",
+      "current_bytes": 3243,
+      "current_sha256": "4091d2100fc953f08bc2ea66de18503e6ed87e725a952ec14318779af9fd3cbf",
+      "same_bytes": true
+    },
+    {
+      "path": "geometry-core/kernel/exact.h",
+      "base_bytes": 1104,
+      "base_sha256": "bca06ef8df48636d6a79b50dae0f9337b37d886ca4ff097fc03ce865e5cffb2d",
+      "current_bytes": 1104,
+      "current_sha256": "bca06ef8df48636d6a79b50dae0f9337b37d886ca4ff097fc03ce865e5cffb2d",
+      "same_bytes": true
+    },
+    {
+      "path": "geometry-core/kernel/geometry.c",
+      "base_bytes": 29994,
+      "base_sha256": "67025ac086dd48a5f9564d0122198de34589db4701109388d378586fd337dc00",
+      "current_bytes": 29994,
+      "current_sha256": "67025ac086dd48a5f9564d0122198de34589db4701109388d378586fd337dc00",
+      "same_bytes": true
+    },
+    {
+      "path": "geometry-core/kernel/geometry.h",
+      "base_bytes": 5583,
+      "base_sha256": "72a6268999b3ee636a668e4d5fa6f74203dbb35de52b6b86f24dda48799ad3b1",
+      "current_bytes": 5583,
+      "current_sha256": "72a6268999b3ee636a668e4d5fa6f74203dbb35de52b6b86f24dda48799ad3b1",
+      "same_bytes": true
+    },
+    {
+      "path": "geometry-core/kernel/grid.c",
+      "base_bytes": 8062,
+      "base_sha256": "88cc8d880f50856e43a2f362a179649de2f9c8583827227cdced45a2024d8b9f",
+      "current_bytes": 8062,
+      "current_sha256": "88cc8d880f50856e43a2f362a179649de2f9c8583827227cdced45a2024d8b9f",
+      "same_bytes": true
+    },
+    {
+      "path": "geometry-core/kernel/grid.h",
+      "base_bytes": 2696,
+      "base_sha256": "2180b532a060a54572f3e352178326c425ad216e67bb6ee567ae6f62666b4454",
+      "current_bytes": 2696,
+      "current_sha256": "2180b532a060a54572f3e352178326c425ad216e67bb6ee567ae6f62666b4454",
+      "same_bytes": true
+    },
+    {
+      "path": "geometry-core/kernel/grid_store.c",
+      "base_bytes": 24006,
+      "base_sha256": "89e26432540328ed1c127c4a0dffce92d7371b8ae73e17f9c1efb9e626738d1d",
+      "current_bytes": 24006,
+      "current_sha256": "89e26432540328ed1c127c4a0dffce92d7371b8ae73e17f9c1efb9e626738d1d",
+      "same_bytes": true
+    },
+    {
+      "path": "geometry-core/kernel/grid_store.h",
+      "base_bytes": 8400,
+      "base_sha256": "26fdab200c00eaad4bb3357d86f8c1a7334305976c147ec4190a10f39b11acf4",
+      "current_bytes": 8400,
+      "current_sha256": "26fdab200c00eaad4bb3357d86f8c1a7334305976c147ec4190a10f39b11acf4",
+      "same_bytes": true
+    },
+    {
+      "path": "geometry-core/kernel/guides.c",
+      "base_bytes": 6022,
+      "base_sha256": "1548a5f72bf3e9904a64c871d2658409aab300786af598e7ca69a4fb82e4897e",
+      "current_bytes": 6022,
+      "current_sha256": "1548a5f72bf3e9904a64c871d2658409aab300786af598e7ca69a4fb82e4897e",
+      "same_bytes": true
+    },
+    {
+      "path": "geometry-core/kernel/guides.h",
+      "base_bytes": 3115,
+      "base_sha256": "14e7f9444057120309666923378240a28ea7f1607a0c780ac5279c60a1099be1",
+      "current_bytes": 3115,
+      "current_sha256": "14e7f9444057120309666923378240a28ea7f1607a0c780ac5279c60a1099be1",
+      "same_bytes": true
+    },
+    {
+      "path": "geometry-core/kernel/internal/datums.h",
+      "base_bytes": 178,
+      "base_sha256": "244419b5c43ccadf48f8b9b2ac985496cc28453443acd3984dc2ee1e0683a55b",
+      "current_bytes": 178,
+      "current_sha256": "244419b5c43ccadf48f8b9b2ac985496cc28453443acd3984dc2ee1e0683a55b",
+      "same_bytes": true
+    },
+    {
+      "path": "geometry-core/kernel/internal/document.h",
+      "base_bytes": 897,
+      "base_sha256": "db38e7ee5a0dde09e69f8290c5ba3ac042eeb979c8d742916da449211a88b489",
+      "current_bytes": 897,
+      "current_sha256": "db38e7ee5a0dde09e69f8290c5ba3ac042eeb979c8d742916da449211a88b489",
+      "same_bytes": true
+    },
+    {
+      "path": "geometry-core/kernel/internal/enclosures.h",
+      "base_bytes": 273,
+      "base_sha256": "d568b1b7ab0df12e65618a2b5a2ce909cddfbae7f0b88eccbfd1bbd693a0c0aa",
+      "current_bytes": 273,
+      "current_sha256": "d568b1b7ab0df12e65618a2b5a2ce909cddfbae7f0b88eccbfd1bbd693a0c0aa",
+      "same_bytes": true
+    },
+    {
+      "path": "geometry-core/kernel/internal/grid_store.h",
+      "base_bytes": 301,
+      "base_sha256": "499f879f4f9cf6c58cab360dc9273c90095b058880336cf147888072b1602ccd",
+      "current_bytes": 301,
+      "current_sha256": "499f879f4f9cf6c58cab360dc9273c90095b058880336cf147888072b1602ccd",
+      "same_bytes": true
+    },
+    {
+      "path": "geometry-core/kernel/internal/guides.h",
+      "base_bytes": 181,
+      "base_sha256": "aab50ff4e4ce23a258dbc1207bd44e80e8ce2008e9d9c547454041b4cf0fb114",
+      "current_bytes": 181,
+      "current_sha256": "aab50ff4e4ce23a258dbc1207bd44e80e8ce2008e9d9c547454041b4cf0fb114",
+      "same_bytes": true
+    },
+    {
+      "path": "geometry-core/kernel/internal/named_values.h",
+      "base_bytes": 219,
+      "base_sha256": "e1c0d76fed48cb8c6015735aa143b0c4edc90ccfcd3dd85548c6f130b90bd783",
+      "current_bytes": 219,
+      "current_sha256": "e1c0d76fed48cb8c6015735aa143b0c4edc90ccfcd3dd85548c6f130b90bd783",
+      "same_bytes": true
+    },
+    {
+      "path": "geometry-core/kernel/internal/parameter_store.h",
+      "base_bytes": 453,
+      "base_sha256": "5d3e31ce6cdee43056ae2ede68e902cb7368fb40108928c9ce9aff63dd4cb88d",
+      "current_bytes": 453,
+      "current_sha256": "5d3e31ce6cdee43056ae2ede68e902cb7368fb40108928c9ce9aff63dd4cb88d",
+      "same_bytes": true
+    },
+    {
+      "path": "geometry-core/kernel/internal/placements.h",
+      "base_bytes": 301,
+      "base_sha256": "ff2b4ea612c80b4ab76da4024d768493842b879133ef6598dc4b4f63503201da",
+      "current_bytes": 301,
+      "current_sha256": "ff2b4ea612c80b4ab76da4024d768493842b879133ef6598dc4b4f63503201da",
+      "same_bytes": true
+    },
+    {
+      "path": "geometry-core/kernel/internal/regions.h",
+      "base_bytes": 410,
+      "base_sha256": "6dc80e855f3248208fa4cc945141339631673e9d9d2414b11f649f9d48c5df36",
+      "current_bytes": 410,
+      "current_sha256": "6dc80e855f3248208fa4cc945141339631673e9d9d2414b11f649f9d48c5df36",
+      "same_bytes": true
+    },
+    {
+      "path": "geometry-core/kernel/internal/versions.h",
+      "base_bytes": 704,
+      "base_sha256": "19d2a7d32dd3c8b4adb0e4dab228f7b0f9aaaeec46bcc15453ca51664bded0ac",
+      "current_bytes": 704,
+      "current_sha256": "19d2a7d32dd3c8b4adb0e4dab228f7b0f9aaaeec46bcc15453ca51664bded0ac",
+      "same_bytes": true
+    },
+    {
+      "path": "geometry-core/kernel/kernel_unity.inc",
+      "base_bytes": 1440,
+      "base_sha256": "7c86958b0166f4a69301cc78ab4999ba2ffc1e8694daaf2d70a05baa7cf8cdfc",
+      "current_bytes": 1440,
+      "current_sha256": "7c86958b0166f4a69301cc78ab4999ba2ffc1e8694daaf2d70a05baa7cf8cdfc",
+      "same_bytes": true
+    },
+    {
+      "path": "geometry-core/kernel/linear.c",
+      "base_bytes": 4333,
+      "base_sha256": "cecc726b5a69fe060abcee4e708cb804c696dbab69994c2967dd1fc02023e86c",
+      "current_bytes": 4333,
+      "current_sha256": "cecc726b5a69fe060abcee4e708cb804c696dbab69994c2967dd1fc02023e86c",
+      "same_bytes": true
+    },
+    {
+      "path": "geometry-core/kernel/linear.h",
+      "base_bytes": 1619,
+      "base_sha256": "7701f7e77f9ae34ee74004606a5c88bbc9158c0bb463ec55fa116d7d2ad245be",
+      "current_bytes": 1619,
+      "current_sha256": "7701f7e77f9ae34ee74004606a5c88bbc9158c0bb463ec55fa116d7d2ad245be",
+      "same_bytes": true
+    },
+    {
+      "path": "geometry-core/kernel/linear_definition_sources.c",
+      "base_bytes": 11033,
+      "base_sha256": "acc6312b9d438f0ef1e705e1b977e2ce8ad6ca2853248636eb241f40aab62266",
+      "current_bytes": 11033,
+      "current_sha256": "acc6312b9d438f0ef1e705e1b977e2ce8ad6ca2853248636eb241f40aab62266",
+      "same_bytes": true
+    },
+    {
+      "path": "geometry-core/kernel/linear_definition_sources.h",
+      "base_bytes": 2013,
+      "base_sha256": "c533ad62f5ddda634591ca42b5680c7e381fb0352c2f9c932eb900f3eb2f579f",
+      "current_bytes": 2013,
+      "current_sha256": "c533ad62f5ddda634591ca42b5680c7e381fb0352c2f9c932eb900f3eb2f579f",
+      "same_bytes": true
+    },
+    {
+      "path": "geometry-core/kernel/named_values.c",
+      "base_bytes": 2105,
+      "base_sha256": "651a932efedc94e2729e402ba3ee0cf50a731b1d741a546c5dec87815fd357d1",
+      "current_bytes": 2105,
+      "current_sha256": "651a932efedc94e2729e402ba3ee0cf50a731b1d741a546c5dec87815fd357d1",
+      "same_bytes": true
+    },
+    {
+      "path": "geometry-core/kernel/named_values.h",
+      "base_bytes": 891,
+      "base_sha256": "9965267c054be1b5ca758189c91ffb79e52c6ef98e678acef824ec27fd0ca690",
+      "current_bytes": 891,
+      "current_sha256": "9965267c054be1b5ca758189c91ffb79e52c6ef98e678acef824ec27fd0ca690",
+      "same_bytes": true
+    },
+    {
+      "path": "geometry-core/kernel/parameter_sources.c",
+      "base_bytes": 21934,
+      "base_sha256": "60908674f3b6a6a820ef60279964a9862ea99e64db4c75478cbb0b63def8edd9",
+      "current_bytes": 21934,
+      "current_sha256": "60908674f3b6a6a820ef60279964a9862ea99e64db4c75478cbb0b63def8edd9",
+      "same_bytes": true
+    },
+    {
+      "path": "geometry-core/kernel/parameter_sources.h",
+      "base_bytes": 3907,
+      "base_sha256": "7da1bd225d939fe1e628a971b68102eb5e45ecebae4b5f00bf184e5975d88fac",
+      "current_bytes": 3907,
+      "current_sha256": "7da1bd225d939fe1e628a971b68102eb5e45ecebae4b5f00bf184e5975d88fac",
+      "same_bytes": true
+    },
+    {
+      "path": "geometry-core/kernel/parameters.c",
+      "base_bytes": 18594,
+      "base_sha256": "d4e0f6402ef38e82e4192250cbe7617668ec7c0d210fc531d0410e2cb93eda94",
+      "current_bytes": 18594,
+      "current_sha256": "d4e0f6402ef38e82e4192250cbe7617668ec7c0d210fc531d0410e2cb93eda94",
+      "same_bytes": true
+    },
+    {
+      "path": "geometry-core/kernel/parameters.h",
+      "base_bytes": 6267,
+      "base_sha256": "1385716e7231c1f1adc461cc29fd8b9e7d2663317f196f5236e6c857cebf0d4e",
+      "current_bytes": 6267,
+      "current_sha256": "1385716e7231c1f1adc461cc29fd8b9e7d2663317f196f5236e6c857cebf0d4e",
+      "same_bytes": true
+    },
+    {
+      "path": "geometry-core/kernel/placement_sources.c",
+      "base_bytes": 16248,
+      "base_sha256": "45e754f4260e15679797b8f44c8c6a25132b199d47a7239da1e2045a8a814c31",
+      "current_bytes": 16248,
+      "current_sha256": "45e754f4260e15679797b8f44c8c6a25132b199d47a7239da1e2045a8a814c31",
+      "same_bytes": true
+    },
+    {
+      "path": "geometry-core/kernel/placement_sources.h",
+      "base_bytes": 3775,
+      "base_sha256": "9c11cb94b20231dabf746c6f23480b5c3d324fc9d268b0140a3e01fab4781aa8",
+      "current_bytes": 3775,
+      "current_sha256": "9c11cb94b20231dabf746c6f23480b5c3d324fc9d268b0140a3e01fab4781aa8",
+      "same_bytes": true
+    },
+    {
+      "path": "geometry-core/kernel/placements.c",
+      "base_bytes": 10229,
+      "base_sha256": "20524e1526e9d0bf82c75f07c74cd75d579e9625c868043b0028b1b1d83bc0b2",
+      "current_bytes": 10229,
+      "current_sha256": "20524e1526e9d0bf82c75f07c74cd75d579e9625c868043b0028b1b1d83bc0b2",
+      "same_bytes": true
+    },
+    {
+      "path": "geometry-core/kernel/placements.h",
+      "base_bytes": 3593,
+      "base_sha256": "07977950e771da87b908414c8c591b65af5a6166672b7001724b21ef397921f6",
+      "current_bytes": 3593,
+      "current_sha256": "07977950e771da87b908414c8c591b65af5a6166672b7001724b21ef397921f6",
+      "same_bytes": true
+    },
+    {
+      "path": "geometry-core/kernel/region_key_sources.c",
+      "base_bytes": 9853,
+      "base_sha256": "9a911b8d440e38298c1795c44677a3df0904f76dbc672aa112ced754fb47d77b",
+      "current_bytes": 9853,
+      "current_sha256": "9a911b8d440e38298c1795c44677a3df0904f76dbc672aa112ced754fb47d77b",
+      "same_bytes": true
+    },
+    {
+      "path": "geometry-core/kernel/region_key_sources.h",
+      "base_bytes": 2876,
+      "base_sha256": "e147a513df0aae2e7ddcedac9d4df17695c6147fcd73305f18a503322c2d9146",
+      "current_bytes": 2876,
+      "current_sha256": "e147a513df0aae2e7ddcedac9d4df17695c6147fcd73305f18a503322c2d9146",
+      "same_bytes": true
+    },
+    {
+      "path": "geometry-core/kernel/regions.c",
+      "base_bytes": 11576,
+      "base_sha256": "e2301dfd2f046da75c15764e045375b022713b3aadbbd37b8e8d0373ea6b8d59",
+      "current_bytes": 11576,
+      "current_sha256": "e2301dfd2f046da75c15764e045375b022713b3aadbbd37b8e8d0373ea6b8d59",
+      "same_bytes": true
+    },
+    {
+      "path": "geometry-core/kernel/regions.h",
+      "base_bytes": 3901,
+      "base_sha256": "795119199673378f7451411165000800b7a869283dbe87bbccfa0bf372819610",
+      "current_bytes": 3901,
+      "current_sha256": "795119199673378f7451411165000800b7a869283dbe87bbccfa0bf372819610",
+      "same_bytes": true
+    },
+    {
+      "path": "geometry-core/kernel/source.c",
+      "base_bytes": 24464,
+      "base_sha256": "a1d6b154a135d989cbd4c3cd427605ba49fff28553d27450774cc61f1b76e418",
+      "current_bytes": 24464,
+      "current_sha256": "a1d6b154a135d989cbd4c3cd427605ba49fff28553d27450774cc61f1b76e418",
+      "same_bytes": true
+    },
+    {
+      "path": "geometry-core/kernel/source.h",
+      "base_bytes": 5858,
+      "base_sha256": "001ed24b9b161e7a605d3f6d5a7e43ea7ed6c75a6e5e43edcf628ee2bc1dc010",
+      "current_bytes": 5858,
+      "current_sha256": "001ed24b9b161e7a605d3f6d5a7e43ea7ed6c75a6e5e43edcf628ee2bc1dc010",
+      "same_bytes": true
+    },
+    {
+      "path": "geometry-core/kernel/types.h",
+      "base_bytes": 394,
+      "base_sha256": "8e2db361ebbd20b9cb58a57a10ac80897a622b244f421e86a95039428544458f",
+      "current_bytes": 394,
+      "current_sha256": "8e2db361ebbd20b9cb58a57a10ac80897a622b244f421e86a95039428544458f",
+      "same_bytes": true
+    },
+    {
+      "path": "geometry-core/kernel/version_sources.c",
+      "base_bytes": 11550,
+      "base_sha256": "0fc25f0def85da7d29f7e2a8547e769de3917f01f7c16280048c1ec869c41236",
+      "current_bytes": 11550,
+      "current_sha256": "0fc25f0def85da7d29f7e2a8547e769de3917f01f7c16280048c1ec869c41236",
+      "same_bytes": true
+    },
+    {
+      "path": "geometry-core/kernel/version_sources.h",
+      "base_bytes": 2496,
+      "base_sha256": "7c2b12a089b4525ec9e1bfd1742fa31fd40baf686f1461ada82deb3ad2dca671",
+      "current_bytes": 2496,
+      "current_sha256": "7c2b12a089b4525ec9e1bfd1742fa31fd40baf686f1461ada82deb3ad2dca671",
+      "same_bytes": true
+    },
+    {
+      "path": "geometry-core/kernel/versions.c",
+      "base_bytes": 14772,
+      "base_sha256": "f499860f308efb046b575497cff613b3a59b18b74eba8acc040c90a0f46ab632",
+      "current_bytes": 14772,
+      "current_sha256": "f499860f308efb046b575497cff613b3a59b18b74eba8acc040c90a0f46ab632",
+      "same_bytes": true
+    },
+    {
+      "path": "geometry-core/kernel/versions.h",
+      "base_bytes": 5439,
+      "base_sha256": "09f692bd6d3edd5e9edfff20129dd1adffad8c7e6589ebd8c0af354efba8d3e2",
+      "current_bytes": 5439,
+      "current_sha256": "09f692bd6d3edd5e9edfff20129dd1adffad8c7e6589ebd8c0af354efba8d3e2",
+      "same_bytes": true
+    }
+  ],
+  "kernel_count": 70,
+  "kernel_all_same_bytes": true,
+  "axiom": {
+    "path": "公理層.md",
+    "base_bytes": 387655,
+    "base_sha256": "480708e9b2547b31bd29164bc0310cb69007d9112d6b3bc4376d5c9a7b1bcecd",
+    "current_bytes": 387655,
+    "current_sha256": "480708e9b2547b31bd29164bc0310cb69007d9112d6b3bc4376d5c9a7b1bcecd",
+    "same_bytes": true,
+    "base_lf_sha256": "480708e9b2547b31bd29164bc0310cb69007d9112d6b3bc4376d5c9a7b1bcecd",
+    "current_lf_sha256": "480708e9b2547b31bd29164bc0310cb69007d9112d6b3bc4376d5c9a7b1bcecd",
+    "same_lf_bytes": true
+  },
+  "woodworking_template_sources": [
+    {
+      "path": "geometry-templates/woodworking/FIELD-RULES.md",
+      "base_bytes": 11811,
+      "base_sha256": "3305d8000af9814b91c2646cfcbbc841e1ead813fe3390e482f8bfc2a71c0ab2",
+      "current_bytes": 11811,
+      "current_sha256": "3305d8000af9814b91c2646cfcbbc841e1ead813fe3390e482f8bfc2a71c0ab2",
+      "same_bytes": true
+    },
+    {
+      "path": "geometry-templates/woodworking/FLAT-CEILING-PRODUCT.md",
+      "base_bytes": 8433,
+      "base_sha256": "4df45d7dcfa8c2f369848920ad8b8979d58652f5fc49fcdf80e2db56b4b865ba",
+      "current_bytes": 8433,
+      "current_sha256": "4df45d7dcfa8c2f369848920ad8b8979d58652f5fc49fcdf80e2db56b4b865ba",
+      "same_bytes": true
+    },
+    {
+      "path": "geometry-templates/woodworking/cutting.js",
+      "base_bytes": 11259,
+      "base_sha256": "b2d032b7340c68ebf272c8f08dd476a0097aaa63427eb80757b337df963e187a",
+      "current_bytes": 11259,
+      "current_sha256": "b2d032b7340c68ebf272c8f08dd476a0097aaa63427eb80757b337df963e187a",
+      "same_bytes": true
+    },
+    {
+      "path": "geometry-templates/woodworking/frontend.js",
+      "base_bytes": 8580,
+      "base_sha256": "21501906ddf12d4ab441ef56e2055d3a174a74389633d6fd52fee38e85bbe7f7",
+      "current_bytes": 8580,
+      "current_sha256": "21501906ddf12d4ab441ef56e2055d3a174a74389633d6fd52fee38e85bbe7f7",
+      "same_bytes": true
+    },
+    {
+      "path": "geometry-templates/woodworking/geometry_woodworking/__init__.py",
+      "base_bytes": 74,
+      "base_sha256": "8043f03b5c238def60d5faf58838e1d2d1cb55acc8042907145f6141b38af986",
+      "current_bytes": 74,
+      "current_sha256": "8043f03b5c238def60d5faf58838e1d2d1cb55acc8042907145f6141b38af986",
+      "same_bytes": true
+    },
+    {
+      "path": "geometry-templates/woodworking/geometry_woodworking/model_policy.py",
+      "base_bytes": 2969,
+      "base_sha256": "d9aeabdeaad0d435038e513583d199358d9dc765ee77d1208ba652c8a24a6b64",
+      "current_bytes": 2969,
+      "current_sha256": "d9aeabdeaad0d435038e513583d199358d9dc765ee77d1208ba652c8a24a6b64",
+      "same_bytes": true
+    },
+    {
+      "path": "geometry-templates/woodworking/geometry_woodworking/model_sources.py",
+      "base_bytes": 7757,
+      "base_sha256": "20229be3f62525bb3db79766d6801cd9384fa3f0084d58751ae66d0ca122ef73",
+      "current_bytes": 7757,
+      "current_sha256": "20229be3f62525bb3db79766d6801cd9384fa3f0084d58751ae66d0ca122ef73",
+      "same_bytes": true
+    },
+    {
+      "path": "geometry-templates/woodworking/geometry_woodworking/section_profile.py",
+      "base_bytes": 3452,
+      "base_sha256": "ef8d34cc9388dcff274d2ef89f76fd9eff3bfa93943dd2995e7308a7ca50e7d9",
+      "current_bytes": 3452,
+      "current_sha256": "ef8d34cc9388dcff274d2ef89f76fd9eff3bfa93943dd2995e7308a7ca50e7d9",
+      "same_bytes": true
+    },
+    {
+      "path": "geometry-templates/woodworking/native/assembly.c",
+      "base_bytes": 80401,
+      "base_sha256": "40e2338f8a6b5877e992bbda11148259935556689ddf9f8aceb3a3f9763323c1",
+      "current_bytes": 80401,
+      "current_sha256": "40e2338f8a6b5877e992bbda11148259935556689ddf9f8aceb3a3f9763323c1",
+      "same_bytes": true
+    },
+    {
+      "path": "geometry-templates/woodworking/native/assembly.h",
+      "base_bytes": 11471,
+      "base_sha256": "310f0c26e7bcf788904e75a3cf0806ac6c9ac1ed656ebfe060dbd80393e6afee",
+      "current_bytes": 11471,
+      "current_sha256": "310f0c26e7bcf788904e75a3cf0806ac6c9ac1ed656ebfe060dbd80393e6afee",
+      "same_bytes": true
+    },
+    {
+      "path": "geometry-templates/woodworking/native/assembly_sources.c",
+      "base_bytes": 50855,
+      "base_sha256": "5021f647bc4416fdab5bff4ce0086f398291c8b9c39743c6eafc53a1cd9d5400",
+      "current_bytes": 50855,
+      "current_sha256": "5021f647bc4416fdab5bff4ce0086f398291c8b9c39743c6eafc53a1cd9d5400",
+      "same_bytes": true
+    },
+    {
+      "path": "geometry-templates/woodworking/native/assembly_sources.h",
+      "base_bytes": 3672,
+      "base_sha256": "89a838b1f2e78d8b7996e9ad17ba6d3fd37adcb9a067d1f211dd38693209e99a",
+      "current_bytes": 3672,
+      "current_sha256": "89a838b1f2e78d8b7996e9ad17ba6d3fd37adcb9a067d1f211dd38693209e99a",
+      "same_bytes": true
+    },
+    {
+      "path": "geometry-templates/woodworking/native/boundary_policy.c",
+      "base_bytes": 162,
+      "base_sha256": "444b78261b8e52b0476bb065d04aaade5664379a55140c88054b4570701e73b6",
+      "current_bytes": 162,
+      "current_sha256": "444b78261b8e52b0476bb065d04aaade5664379a55140c88054b4570701e73b6",
+      "same_bytes": true
+    },
+    {
+      "path": "geometry-templates/woodworking/native/boundary_policy.h",
+      "base_bytes": 926,
+      "base_sha256": "00d4b94f4c75c9e5a58742cf1f3e7b0d9e6f7f3c7f7c3c306f9957539ff55f9a",
+      "current_bytes": 926,
+      "current_sha256": "00d4b94f4c75c9e5a58742cf1f3e7b0d9e6f7f3c7f7c3c306f9957539ff55f9a",
+      "same_bytes": true
+    },
+    {
+      "path": "geometry-templates/woodworking/native/contact_sources.c",
+      "base_bytes": 15517,
+      "base_sha256": "76b43ffb52ac4663d1f303dbe34950de32ba8bbf8f4bd85652eb29fe0bf55058",
+      "current_bytes": 15517,
+      "current_sha256": "76b43ffb52ac4663d1f303dbe34950de32ba8bbf8f4bd85652eb29fe0bf55058",
+      "same_bytes": true
+    },
+    {
+      "path": "geometry-templates/woodworking/native/contact_sources.h",
+      "base_bytes": 2853,
+      "base_sha256": "972d33c4fdab2e34e02f949657b7aabe23d207fecd962c2e2d8d10bc7c6fe70f",
+      "current_bytes": 2853,
+      "current_sha256": "972d33c4fdab2e34e02f949657b7aabe23d207fecd962c2e2d8d10bc7c6fe70f",
+      "same_bytes": true
+    },
+    {
+      "path": "geometry-templates/woodworking/native/contact_world.c",
+      "base_bytes": 27312,
+      "base_sha256": "43f345966eb5b9421f0c7e209ed147ebe516177545cf0fca86f99cba8ffcb593",
+      "current_bytes": 27312,
+      "current_sha256": "43f345966eb5b9421f0c7e209ed147ebe516177545cf0fca86f99cba8ffcb593",
+      "same_bytes": true
+    },
+    {
+      "path": "geometry-templates/woodworking/native/contact_world.h",
+      "base_bytes": 4203,
+      "base_sha256": "d29036b9e128246daa8f5c3995353e0894bd27cdc0be802beca465e4e467a0a9",
+      "current_bytes": 4203,
+      "current_sha256": "d29036b9e128246daa8f5c3995353e0894bd27cdc0be802beca465e4e467a0a9",
+      "same_bytes": true
+    },
+    {
+      "path": "geometry-templates/woodworking/native/contacts.c",
+      "base_bytes": 3301,
+      "base_sha256": "a2167cee8144056c8868401d1ea422d11de2cd8fd210ba643f06d6a4b6394c80",
+      "current_bytes": 3301,
+      "current_sha256": "a2167cee8144056c8868401d1ea422d11de2cd8fd210ba643f06d6a4b6394c80",
+      "same_bytes": true
+    },
+    {
+      "path": "geometry-templates/woodworking/native/contacts.h",
+      "base_bytes": 1670,
+      "base_sha256": "6f42e3c692676f8b0ea8f72183f8657c885e6d899f4e6cc31fdb7f62abcbfeb2",
+      "current_bytes": 1670,
+      "current_sha256": "6f42e3c692676f8b0ea8f72183f8657c885e6d899f4e6cc31fdb7f62abcbfeb2",
+      "same_bytes": true
+    },
+    {
+      "path": "geometry-templates/woodworking/native/cut_list.c",
+      "base_bytes": 2308,
+      "base_sha256": "60696f1ac37bcc62dc6ff5657db284d08397701f824c5c69260d570a00126c9e",
+      "current_bytes": 2308,
+      "current_sha256": "60696f1ac37bcc62dc6ff5657db284d08397701f824c5c69260d570a00126c9e",
+      "same_bytes": true
+    },
+    {
+      "path": "geometry-templates/woodworking/native/cut_list.h",
+      "base_bytes": 787,
+      "base_sha256": "e266973f001c3465c4da1401b4c045b9b1088859f33a5e729585e85c12b8ebfd",
+      "current_bytes": 787,
+      "current_sha256": "e266973f001c3465c4da1401b4c045b9b1088859f33a5e729585e85c12b8ebfd",
+      "same_bytes": true
+    },
+    {
+      "path": "geometry-templates/woodworking/native/definition_sources.c",
+      "base_bytes": 17633,
+      "base_sha256": "83f9aa499708d3f75b027cf323c3c62ff9de38f0d73b60630f78366f4d9d3d16",
+      "current_bytes": 17633,
+      "current_sha256": "83f9aa499708d3f75b027cf323c3c62ff9de38f0d73b60630f78366f4d9d3d16",
+      "same_bytes": true
+    },
+    {
+      "path": "geometry-templates/woodworking/native/definition_sources.h",
+      "base_bytes": 2767,
+      "base_sha256": "1ec14f17dea4fe98f80099d4699e3e154157e152b5ded9ab6ea0da147648495b",
+      "current_bytes": 2767,
+      "current_sha256": "1ec14f17dea4fe98f80099d4699e3e154157e152b5ded9ab6ea0da147648495b",
+      "same_bytes": true
+    },
+    {
+      "path": "geometry-templates/woodworking/native/derived_placement.c",
+      "base_bytes": 18770,
+      "base_sha256": "f593f27b6fd4910175990f8742c37ebc331c27c5dc8ea21dd280ed538eb0055c",
+      "current_bytes": 18770,
+      "current_sha256": "f593f27b6fd4910175990f8742c37ebc331c27c5dc8ea21dd280ed538eb0055c",
+      "same_bytes": true
+    },
+    {
+      "path": "geometry-templates/woodworking/native/derived_placement.h",
+      "base_bytes": 3282,
+      "base_sha256": "8aa8e8ba4cb9998c7954d9148afbf308c66cbc893ed4c2cd90d0aec3e4714db7",
+      "current_bytes": 3282,
+      "current_sha256": "8aa8e8ba4cb9998c7954d9148afbf308c66cbc893ed4c2cd90d0aec3e4714db7",
+      "same_bytes": true
+    },
+    {
+      "path": "geometry-templates/woodworking/native/document.h",
+      "base_bytes": 1831,
+      "base_sha256": "bb51891a010fe501f91dfcdd26aa9d33c5c8718f5ffe8bdb0e3e79b0228f97f6",
+      "current_bytes": 1831,
+      "current_sha256": "bb51891a010fe501f91dfcdd26aa9d33c5c8718f5ffe8bdb0e3e79b0228f97f6",
+      "same_bytes": true
+    },
+    {
+      "path": "geometry-templates/woodworking/native/domain_values.h",
+      "base_bytes": 691,
+      "base_sha256": "027edcf8bfb0536d03ea4b08c069f5ba0cbfa651c3820fc70b2e02c650f3585b",
+      "current_bytes": 691,
+      "current_sha256": "027edcf8bfb0536d03ea4b08c069f5ba0cbfa651c3820fc70b2e02c650f3585b",
+      "same_bytes": true
+    },
+    {
+      "path": "geometry-templates/woodworking/native/engineering.c",
+      "base_bytes": 46325,
+      "base_sha256": "4ddb1c5ecaa206a1543040bf6efc6a31ca9466d4be779c0856b8cef77633ab1e",
+      "current_bytes": 46325,
+      "current_sha256": "4ddb1c5ecaa206a1543040bf6efc6a31ca9466d4be779c0856b8cef77633ab1e",
+      "same_bytes": true
+    },
+    {
+      "path": "geometry-templates/woodworking/native/engineering.h",
+      "base_bytes": 10766,
+      "base_sha256": "7774a30b50f2556bd8b08f7a8797ea8e6e214f0f360871c25cad14ea3bfcb258",
+      "current_bytes": 10766,
+      "current_sha256": "7774a30b50f2556bd8b08f7a8797ea8e6e214f0f360871c25cad14ea3bfcb258",
+      "same_bytes": true
+    },
+    {
+      "path": "geometry-templates/woodworking/native/engineering_operations.c",
+      "base_bytes": 7119,
+      "base_sha256": "4154e53ba181f2f60a3fb626851e937810ddd9b5ab4766e48ebffc2734fad7b9",
+      "current_bytes": 7119,
+      "current_sha256": "4154e53ba181f2f60a3fb626851e937810ddd9b5ab4766e48ebffc2734fad7b9",
+      "same_bytes": true
+    },
+    {
+      "path": "geometry-templates/woodworking/native/engineering_operations.h",
+      "base_bytes": 1359,
+      "base_sha256": "566d1aa3ab48702febf14a352826a2d276db84b20299b26b0ad063d37aeefe4b",
+      "current_bytes": 1359,
+      "current_sha256": "566d1aa3ab48702febf14a352826a2d276db84b20299b26b0ad063d37aeefe4b",
+      "same_bytes": true
+    },
+    {
+      "path": "geometry-templates/woodworking/native/engineering_sources.c",
+      "base_bytes": 34869,
+      "base_sha256": "81913e92e95037516674711d4dcbea4f278c7ebb8e00f9f16099975cf31038ea",
+      "current_bytes": 34869,
+      "current_sha256": "81913e92e95037516674711d4dcbea4f278c7ebb8e00f9f16099975cf31038ea",
+      "same_bytes": true
+    },
+    {
+      "path": "geometry-templates/woodworking/native/engineering_sources.h",
+      "base_bytes": 3759,
+      "base_sha256": "09fedbf7a81c17ecff75bb5c11a307e6fb9f1c9ea8fc178e4b6ca99f242e4d52",
+      "current_bytes": 3759,
+      "current_sha256": "09fedbf7a81c17ecff75bb5c11a307e6fb9f1c9ea8fc178e4b6ca99f242e4d52",
+      "same_bytes": true
+    },
+    {
+      "path": "geometry-templates/woodworking/native/finish.c",
+      "base_bytes": 28866,
+      "base_sha256": "a7b59b32550ae57f034bb97383bee5d5f0df55e6b7c7f4b57f152e169f06f76c",
+      "current_bytes": 28866,
+      "current_sha256": "a7b59b32550ae57f034bb97383bee5d5f0df55e6b7c7f4b57f152e169f06f76c",
+      "same_bytes": true
+    },
+    {
+      "path": "geometry-templates/woodworking/native/finish.h",
+      "base_bytes": 6537,
+      "base_sha256": "8352adbb98e93e291bc2bd694dabeab5835d679ee26c070156709bb3bb8f548e",
+      "current_bytes": 6537,
+      "current_sha256": "8352adbb98e93e291bc2bd694dabeab5835d679ee26c070156709bb3bb8f548e",
+      "same_bytes": true
+    },
+    {
+      "path": "geometry-templates/woodworking/native/finish_sources.c",
+      "base_bytes": 41102,
+      "base_sha256": "457a6470680a62b10153137dcd25a2ac5a1805dfc38e89ada9fdccfdc4ec7935",
+      "current_bytes": 41102,
+      "current_sha256": "457a6470680a62b10153137dcd25a2ac5a1805dfc38e89ada9fdccfdc4ec7935",
+      "same_bytes": true
+    },
+    {
+      "path": "geometry-templates/woodworking/native/finish_sources.h",
+      "base_bytes": 3568,
+      "base_sha256": "822ee077ca5c0d440830fbdbf8ab0fadf18f1b6844d5c5f49603f8a55e5451fa",
+      "current_bytes": 3568,
+      "current_sha256": "822ee077ca5c0d440830fbdbf8ab0fadf18f1b6844d5c5f49603f8a55e5451fa",
+      "same_bytes": true
+    },
+    {
+      "path": "geometry-templates/woodworking/native/flat_ceiling.h",
+      "base_bytes": 9108,
+      "base_sha256": "c1e8b2b6ae070f91c4152f16ca1755dff867f9a52e9a2265c0f892c48d4ede49",
+      "current_bytes": 9108,
+      "current_sha256": "c1e8b2b6ae070f91c4152f16ca1755dff867f9a52e9a2265c0f892c48d4ede49",
+      "same_bytes": true
+    },
+    {
+      "path": "geometry-templates/woodworking/native/flat_ceiling_beam.h",
+      "base_bytes": 4855,
+      "base_sha256": "bcd769fae0b1728f1dda371e0a3d8d275d50f1b1d6cf856c9cefcf41a48471cc",
+      "current_bytes": 4855,
+      "current_sha256": "bcd769fae0b1728f1dda371e0a3d8d275d50f1b1d6cf856c9cefcf41a48471cc",
+      "same_bytes": true
+    },
+    {
+      "path": "geometry-templates/woodworking/native/flat_ceiling_jig.h",
+      "base_bytes": 7014,
+      "base_sha256": "85a798442d308ca50f7aeaa5c18cb8c4680a7cb8e80ab4ec1b25b5426bbf642d",
+      "current_bytes": 7014,
+      "current_sha256": "85a798442d308ca50f7aeaa5c18cb8c4680a7cb8e80ab4ec1b25b5426bbf642d",
+      "same_bytes": true
+    },
+    {
+      "path": "geometry-templates/woodworking/native/grid_application.c",
+      "base_bytes": 38662,
+      "base_sha256": "36d43cb161a9eeb081991ce1631a412b246dbd15811010b8eb41d9d673e9d8e2",
+      "current_bytes": 38662,
+      "current_sha256": "36d43cb161a9eeb081991ce1631a412b246dbd15811010b8eb41d9d673e9d8e2",
+      "same_bytes": true
+    },
+    {
+      "path": "geometry-templates/woodworking/native/grid_application.h",
+      "base_bytes": 11800,
+      "base_sha256": "3a294ed2602203bb25fb54913a051e274a41ece9c29e89c3474698dc2f51f7f3",
+      "current_bytes": 11800,
+      "current_sha256": "3a294ed2602203bb25fb54913a051e274a41ece9c29e89c3474698dc2f51f7f3",
+      "same_bytes": true
+    },
+    {
+      "path": "geometry-templates/woodworking/native/grid_cells.c",
+      "base_bytes": 22965,
+      "base_sha256": "f2c134a489f5f866b42c183a5e15579badd65168f953db334961d995a2f72052",
+      "current_bytes": 22965,
+      "current_sha256": "f2c134a489f5f866b42c183a5e15579badd65168f953db334961d995a2f72052",
+      "same_bytes": true
+    },
+    {
+      "path": "geometry-templates/woodworking/native/grid_definition_codec.c",
+      "base_bytes": 19138,
+      "base_sha256": "3cc1d72ec4cf2d3a085a507423f95cf762a752ea6dbe96ff053e8cf76015e30e",
+      "current_bytes": 19138,
+      "current_sha256": "3cc1d72ec4cf2d3a085a507423f95cf762a752ea6dbe96ff053e8cf76015e30e",
+      "same_bytes": true
+    },
+    {
+      "path": "geometry-templates/woodworking/native/grid_definition_codec.h",
+      "base_bytes": 3186,
+      "base_sha256": "f7a14f1e73fbf0d359bc23f30767d426c178f7ed56dabd1a9649767359ec543f",
+      "current_bytes": 3186,
+      "current_sha256": "f7a14f1e73fbf0d359bc23f30767d426c178f7ed56dabd1a9649767359ec543f",
+      "same_bytes": true
+    },
+    {
+      "path": "geometry-templates/woodworking/native/grid_rules.c",
+      "base_bytes": 13801,
+      "base_sha256": "d3c00ea20d13eaeaf2100bd4c26911da111751a4490009ae4b2dd4b3bfd07737",
+      "current_bytes": 13801,
+      "current_sha256": "d3c00ea20d13eaeaf2100bd4c26911da111751a4490009ae4b2dd4b3bfd07737",
+      "same_bytes": true
+    },
+    {
+      "path": "geometry-templates/woodworking/native/grid_sources.c",
+      "base_bytes": 45700,
+      "base_sha256": "b9aa8f84d511d7d6e9ae7158ffc3407c98f79048e683d2e8fb5a5c533e54c11d",
+      "current_bytes": 45700,
+      "current_sha256": "b9aa8f84d511d7d6e9ae7158ffc3407c98f79048e683d2e8fb5a5c533e54c11d",
+      "same_bytes": true
+    },
+    {
+      "path": "geometry-templates/woodworking/native/grid_sources.h",
+      "base_bytes": 3473,
+      "base_sha256": "50943515399698ab2a4f01b65b1c2c7a952bd96f7519a45a40163b7b5f604f06",
+      "current_bytes": 3473,
+      "current_sha256": "50943515399698ab2a4f01b65b1c2c7a952bd96f7519a45a40163b7b5f604f06",
+      "same_bytes": true
+    },
+    {
+      "path": "geometry-templates/woodworking/native/member_declaration.c",
+      "base_bytes": 2335,
+      "base_sha256": "3c29df14421c350cdb1cf8c4ec08b3c15c60010aa2baab48b354d5854ba8175b",
+      "current_bytes": 2335,
+      "current_sha256": "3c29df14421c350cdb1cf8c4ec08b3c15c60010aa2baab48b354d5854ba8175b",
+      "same_bytes": true
+    },
+    {
+      "path": "geometry-templates/woodworking/native/member_declaration.h",
+      "base_bytes": 894,
+      "base_sha256": "bdf6763f9c76f641572e6d18304d934829d2e078daa17ca58fe3bea730726569",
+      "current_bytes": 894,
+      "current_sha256": "bdf6763f9c76f641572e6d18304d934829d2e078daa17ca58fe3bea730726569",
+      "same_bytes": true
+    },
+    {
+      "path": "geometry-templates/woodworking/native/member_placement.h",
+      "base_bytes": 1549,
+      "base_sha256": "0ca9e9aa62bb28b993db717f6e6a97d026c29737b8c4895f66346287dc9cee1b",
+      "current_bytes": 1549,
+      "current_sha256": "0ca9e9aa62bb28b993db717f6e6a97d026c29737b8c4895f66346287dc9cee1b",
+      "same_bytes": true
+    },
+    {
+      "path": "geometry-templates/woodworking/native/member_reference.c",
+      "base_bytes": 36260,
+      "base_sha256": "d83212292245588171b6c0107c77b3b2f4891edaf8cae6833a63367efa99ebb6",
+      "current_bytes": 36260,
+      "current_sha256": "d83212292245588171b6c0107c77b3b2f4891edaf8cae6833a63367efa99ebb6",
+      "same_bytes": true
+    },
+    {
+      "path": "geometry-templates/woodworking/native/member_reference.h",
+      "base_bytes": 7247,
+      "base_sha256": "b43c9f84affbf13dd9745b6a813bafbdef19901e126b57a008c0cc2428c15002",
+      "current_bytes": 7247,
+      "current_sha256": "b43c9f84affbf13dd9745b6a813bafbdef19901e126b57a008c0cc2428c15002",
+      "same_bytes": true
+    },
+    {
+      "path": "geometry-templates/woodworking/native/members.c",
+      "base_bytes": 3533,
+      "base_sha256": "a2542898865479475f74552ce2832e88b1f72f752728ee07b61cb762b2ceab3d",
+      "current_bytes": 3533,
+      "current_sha256": "a2542898865479475f74552ce2832e88b1f72f752728ee07b61cb762b2ceab3d",
+      "same_bytes": true
+    },
+    {
+      "path": "geometry-templates/woodworking/native/members.h",
+      "base_bytes": 2232,
+      "base_sha256": "e6bfa28bb86a10cfbec42f52aad1bad1620ce7bcc3aed27f5c9fb52df2237aeb",
+      "current_bytes": 2232,
+      "current_sha256": "e6bfa28bb86a10cfbec42f52aad1bad1620ce7bcc3aed27f5c9fb52df2237aeb",
+      "same_bytes": true
+    },
+    {
+      "path": "geometry-templates/woodworking/native/obstacles.h",
+      "base_bytes": 682,
+      "base_sha256": "bdd908653ba732a6d1a27d88abc94c3f5cc2470b32ffe3ab1fe12221f620809f",
+      "current_bytes": 682,
+      "current_sha256": "bdd908653ba732a6d1a27d88abc94c3f5cc2470b32ffe3ab1fe12221f620809f",
+      "same_bytes": true
+    },
+    {
+      "path": "geometry-templates/woodworking/native/panel_layout.c",
+      "base_bytes": 6045,
+      "base_sha256": "c673557af4f543c7550643b3aeb142f1aa9c0e2ef15670759da712522631a9da",
+      "current_bytes": 6045,
+      "current_sha256": "c673557af4f543c7550643b3aeb142f1aa9c0e2ef15670759da712522631a9da",
+      "same_bytes": true
+    },
+    {
+      "path": "geometry-templates/woodworking/native/panel_layout.h",
+      "base_bytes": 1566,
+      "base_sha256": "e52415b20401515ea0beb8e07857de9314411facc2562f0edaaf2fda68254833",
+      "current_bytes": 1566,
+      "current_sha256": "e52415b20401515ea0beb8e07857de9314411facc2562f0edaaf2fda68254833",
+      "same_bytes": true
+    },
+    {
+      "path": "geometry-templates/woodworking/native/panel_support.c",
+      "base_bytes": 7069,
+      "base_sha256": "4a8476be0dea36677388fdf1128eb03f26f1314718cefaa48139585bfa4f8cff",
+      "current_bytes": 7069,
+      "current_sha256": "4a8476be0dea36677388fdf1128eb03f26f1314718cefaa48139585bfa4f8cff",
+      "same_bytes": true
+    },
+    {
+      "path": "geometry-templates/woodworking/native/panel_support.h",
+      "base_bytes": 1440,
+      "base_sha256": "d9f86e886fe5ebe2831c3cff5bd64b997216288c769d5edffeba62bff4c98b32",
+      "current_bytes": 1440,
+      "current_sha256": "d9f86e886fe5ebe2831c3cff5bd64b997216288c769d5edffeba62bff4c98b32",
+      "same_bytes": true
+    },
+    {
+      "path": "geometry-templates/woodworking/native/r45_builder.h",
+      "base_bytes": 15942,
+      "base_sha256": "f78286d122d73ed59e772ff1fb25ddc8f4776a957737d0b6e355065ea6402bd4",
+      "current_bytes": 15942,
+      "current_sha256": "f78286d122d73ed59e772ff1fb25ddc8f4776a957737d0b6e355065ea6402bd4",
+      "same_bytes": true
+    },
+    {
+      "path": "geometry-templates/woodworking/native/section_profile.c",
+      "base_bytes": 24441,
+      "base_sha256": "a0fa9004ea689b0f4964dbe90f1ff80d0c968dde7e166993d675659ecfeec55d",
+      "current_bytes": 24441,
+      "current_sha256": "a0fa9004ea689b0f4964dbe90f1ff80d0c968dde7e166993d675659ecfeec55d",
+      "same_bytes": true
+    },
+    {
+      "path": "geometry-templates/woodworking/native/section_profile.h",
+      "base_bytes": 6289,
+      "base_sha256": "0cf13d05dfe3a09b0087b5cc73b680ebe4ee5e0de8eed58fd5fae28139c7d4c4",
+      "current_bytes": 6289,
+      "current_sha256": "0cf13d05dfe3a09b0087b5cc73b680ebe4ee5e0de8eed58fd5fae28139c7d4c4",
+      "same_bytes": true
+    },
+    {
+      "path": "geometry-templates/woodworking/native/section_profile_sources.c",
+      "base_bytes": 29343,
+      "base_sha256": "749132051ebab1fbc2ca4a47d327133aaa99371b79b66f1069f3fac81b112c20",
+      "current_bytes": 29343,
+      "current_sha256": "749132051ebab1fbc2ca4a47d327133aaa99371b79b66f1069f3fac81b112c20",
+      "same_bytes": true
+    },
+    {
+      "path": "geometry-templates/woodworking/native/section_profile_sources.h",
+      "base_bytes": 2772,
+      "base_sha256": "859b9e44721340f2d599a3462fdbb1d2e3ce708f2820f3475e31760e45329de4",
+      "current_bytes": 2772,
+      "current_sha256": "859b9e44721340f2d599a3462fdbb1d2e3ce708f2820f3475e31760e45329de4",
+      "same_bytes": true
+    },
+    {
+      "path": "geometry-templates/woodworking/native/supports.c",
+      "base_bytes": 4658,
+      "base_sha256": "1f3c8bfb51c86024b67b0af90f8c381fa38c8babb1cd1956b1cc4a7f022d0775",
+      "current_bytes": 4658,
+      "current_sha256": "1f3c8bfb51c86024b67b0af90f8c381fa38c8babb1cd1956b1cc4a7f022d0775",
+      "same_bytes": true
+    },
+    {
+      "path": "geometry-templates/woodworking/native/supports.h",
+      "base_bytes": 2727,
+      "base_sha256": "5bf1dab3e850ce023080b87dcd873ca145b3014c1e3bf6667e815d691bdbc1be",
+      "current_bytes": 2727,
+      "current_sha256": "5bf1dab3e850ce023080b87dcd873ca145b3014c1e3bf6667e815d691bdbc1be",
+      "same_bytes": true
+    },
+    {
+      "path": "geometry-templates/woodworking/native/world_validation.c",
+      "base_bytes": 8468,
+      "base_sha256": "7747d5b29b04b1ed9966d6dabb581cd5d58485425ce112eae20dd896376ff1cb",
+      "current_bytes": 8468,
+      "current_sha256": "7747d5b29b04b1ed9966d6dabb581cd5d58485425ce112eae20dd896376ff1cb",
+      "same_bytes": true
+    },
+    {
+      "path": "geometry-templates/woodworking/native/world_validation.h",
+      "base_bytes": 2380,
+      "base_sha256": "1454bf2b3c6ecf76aa1b2064b9ea4ad5fb154bd4b3af353cb3042ff9de57f39a",
+      "current_bytes": 2380,
+      "current_sha256": "1454bf2b3c6ecf76aa1b2064b9ea4ad5fb154bd4b3af353cb3042ff9de57f39a",
+      "same_bytes": true
+    }
+  ],
+  "woodworking_template_count": 70,
+  "woodworking_all_same_bytes": true,
+  "baseline_selected_test_entry_files": [
+    {
+      "path": "tests/test_domain_decoupling_compatibility.py",
+      "base_bytes": 12648,
+      "base_sha256": "c97ac89ae2f47e68413f8de34d8b66816a1a463af8c5d2d61eace7ffb32b8d1f",
+      "current_bytes": 12648,
+      "current_sha256": "c97ac89ae2f47e68413f8de34d8b66816a1a463af8c5d2d61eace7ffb32b8d1f",
+      "same_bytes": true
+    },
+    {
+      "path": "tests/test_geo261_assembly_sources.py",
+      "base_bytes": 8917,
+      "base_sha256": "ea43303ba11806387e9dbfe250c81a157ec1d97df55cabd42dce6022f5bde060",
+      "current_bytes": 8917,
+      "current_sha256": "ea43303ba11806387e9dbfe250c81a157ec1d97df55cabd42dce6022f5bde060",
+      "same_bytes": true
+    },
+    {
+      "path": "tests/test_geo261_contact_sources.py",
+      "base_bytes": 13547,
+      "base_sha256": "d007eb12603fefe409b0bcad9fd40f74f9e2d03c82afe46278e9c7fa8fa2a75a",
+      "current_bytes": 13547,
+      "current_sha256": "d007eb12603fefe409b0bcad9fd40f74f9e2d03c82afe46278e9c7fa8fa2a75a",
+      "same_bytes": true
+    },
+    {
+      "path": "tests/test_geo261_default_native.py",
+      "base_bytes": 36283,
+      "base_sha256": "b019a52efa453505aba0b5f9b99c551aeec673014b8c44872bcef5b8d410c220",
+      "current_bytes": 36283,
+      "current_sha256": "b019a52efa453505aba0b5f9b99c551aeec673014b8c44872bcef5b8d410c220",
+      "same_bytes": true
+    },
+    {
+      "path": "tests/test_geo261_domain_product.py",
+      "base_bytes": 9504,
+      "base_sha256": "7cce0f81c365640ccc72df652691bed835d18a08f282d1db3a8ac306061328fc",
+      "current_bytes": 9504,
+      "current_sha256": "7cce0f81c365640ccc72df652691bed835d18a08f282d1db3a8ac306061328fc",
+      "same_bytes": true
+    },
+    {
+      "path": "tests/test_geo261_finish_sources.py",
+      "base_bytes": 7296,
+      "base_sha256": "a45febfa2f05033315927b8e516c35ae3f5402b4629aa8cacb4f67fbf848d4b8",
+      "current_bytes": 7296,
+      "current_sha256": "a45febfa2f05033315927b8e516c35ae3f5402b4629aa8cacb4f67fbf848d4b8",
+      "same_bytes": true
+    },
+    {
+      "path": "tests/test_geo261_panel_native.py",
+      "base_bytes": 18759,
+      "base_sha256": "3ce788669e83971d98d278856df44f6c7473c49d52422b0ebc1f5ee2a8fdfb16",
+      "current_bytes": 18759,
+      "current_sha256": "3ce788669e83971d98d278856df44f6c7473c49d52422b0ebc1f5ee2a8fdfb16",
+      "same_bytes": true
+    },
+    {
+      "path": "tests/test_geo261_wood_assembly.py",
+      "base_bytes": 15341,
+      "base_sha256": "6bab4c9b72e0f571e6049d2533948e18efe96439f80350fe05fc6b2dee15dc40",
+      "current_bytes": 15341,
+      "current_sha256": "6bab4c9b72e0f571e6049d2533948e18efe96439f80350fe05fc6b2dee15dc40",
+      "same_bytes": true
+    },
+    {
+      "path": "tests/test_geo261_wood_contact_world.py",
+      "base_bytes": 43234,
+      "base_sha256": "4e7b333e10d32ff6b98da6109706703401751563e27874fe2b3de055336aa3ec",
+      "current_bytes": 43234,
+      "current_sha256": "4e7b333e10d32ff6b98da6109706703401751563e27874fe2b3de055336aa3ec",
+      "same_bytes": true
+    },
+    {
+      "path": "tests/test_geo261_wood_contacts.py",
+      "base_bytes": 15098,
+      "base_sha256": "9114d797f422b5ecc421a8e3aed1e75f0080c948e3aa8435dcf2084e97e3bd2e",
+      "current_bytes": 15098,
+      "current_sha256": "9114d797f422b5ecc421a8e3aed1e75f0080c948e3aa8435dcf2084e97e3bd2e",
+      "same_bytes": true
+    },
+    {
+      "path": "tests/test_geo261_wood_contacts_product.py",
+      "base_bytes": 2680,
+      "base_sha256": "58ee72b00a4947b6d58b12850e1511195c7ccb1685ec17056de1fb643ae90902",
+      "current_bytes": 2680,
+      "current_sha256": "58ee72b00a4947b6d58b12850e1511195c7ccb1685ec17056de1fb643ae90902",
+      "same_bytes": true
+    },
+    {
+      "path": "tests/test_geo261_wood_derived_placement.py",
+      "base_bytes": 16914,
+      "base_sha256": "2b42ff42d9bc75a816b5f05898b3ea420b1d37996f28f659a2c596fc0f0107be",
+      "current_bytes": 16914,
+      "current_sha256": "2b42ff42d9bc75a816b5f05898b3ea420b1d37996f28f659a2c596fc0f0107be",
+      "same_bytes": true
+    },
+    {
+      "path": "tests/test_geo261_wood_engineering.py",
+      "base_bytes": 9359,
+      "base_sha256": "d9477a0c2c0f564820ed8d22415289d4565a193447571c7ac3db023586e9426d",
+      "current_bytes": 9359,
+      "current_sha256": "d9477a0c2c0f564820ed8d22415289d4565a193447571c7ac3db023586e9426d",
+      "same_bytes": true
+    },
+    {
+      "path": "tests/test_geo261_wood_engineering_operations.py",
+      "base_bytes": 12395,
+      "base_sha256": "8df09bb7b0757439add2eebe1e5c8d37d62b7c4856aeff47550b4aa44733fe00",
+      "current_bytes": 12395,
+      "current_sha256": "8df09bb7b0757439add2eebe1e5c8d37d62b7c4856aeff47550b4aa44733fe00",
+      "same_bytes": true
+    },
+    {
+      "path": "tests/test_geo261_wood_finish.py",
+      "base_bytes": 14809,
+      "base_sha256": "9722d6e94bc08763a7c511aeb52b8cfaf4e7da012f46edd984f11b05b8624b4c",
+      "current_bytes": 14809,
+      "current_sha256": "9722d6e94bc08763a7c511aeb52b8cfaf4e7da012f46edd984f11b05b8624b4c",
+      "same_bytes": true
+    },
+    {
+      "path": "tests/test_geo261_wood_grid_application.py",
+      "base_bytes": 11689,
+      "base_sha256": "c387f9cbc6cdbc7bc8c09296c8057f84eb4ef92c26360ad043bb0613d21ec58f",
+      "current_bytes": 11689,
+      "current_sha256": "c387f9cbc6cdbc7bc8c09296c8057f84eb4ef92c26360ad043bb0613d21ec58f",
+      "same_bytes": true
+    },
+    {
+      "path": "tests/test_geo261_wood_grid_cells.py",
+      "base_bytes": 7473,
+      "base_sha256": "af60f1e4ce5bf89cb7f981eec09aba499fb03ff4ca648eee20ac701bbff89d0c",
+      "current_bytes": 7473,
+      "current_sha256": "af60f1e4ce5bf89cb7f981eec09aba499fb03ff4ca648eee20ac701bbff89d0c",
+      "same_bytes": true
+    },
+    {
+      "path": "tests/test_geo261_wood_grid_engineering.py",
+      "base_bytes": 9999,
+      "base_sha256": "4d02867a0cbc450bcfdc1efa533ba989a3143d3dc1ccd2fbf971a2669570d83b",
+      "current_bytes": 9999,
+      "current_sha256": "4d02867a0cbc450bcfdc1efa533ba989a3143d3dc1ccd2fbf971a2669570d83b",
+      "same_bytes": true
+    },
+    {
+      "path": "tests/test_geo261_wood_member_declaration.py",
+      "base_bytes": 10325,
+      "base_sha256": "c894b6a792ec816c889bde364e7afd48c5cabcda72ca3c53e04eb3ae4ce71896",
+      "current_bytes": 10325,
+      "current_sha256": "c894b6a792ec816c889bde364e7afd48c5cabcda72ca3c53e04eb3ae4ce71896",
+      "same_bytes": true
+    },
+    {
+      "path": "tests/test_geo261_wood_members.py",
+      "base_bytes": 8493,
+      "base_sha256": "0bdddc04f0f4fe6bbbcca96dbc0825f83efc7d587254783808f7b0161d388733",
+      "current_bytes": 8493,
+      "current_sha256": "0bdddc04f0f4fe6bbbcca96dbc0825f83efc7d587254783808f7b0161d388733",
+      "same_bytes": true
+    },
+    {
+      "path": "tests/test_geo261_wood_product.py",
+      "base_bytes": 3408,
+      "base_sha256": "ace8f7ef8d301097cf3d78a8a44f70e81cb16d9a9e4b1c215eb36e20ac7a5e09",
+      "current_bytes": 3408,
+      "current_sha256": "ace8f7ef8d301097cf3d78a8a44f70e81cb16d9a9e4b1c215eb36e20ac7a5e09",
+      "same_bytes": true
+    },
+    {
+      "path": "tests/test_geo261_wood_report_policy.py",
+      "base_bytes": 8336,
+      "base_sha256": "c4dd49967fc8377a46ab986cff6de273efab55a98ac2330baaf32bfd254ce9b5",
+      "current_bytes": 8336,
+      "current_sha256": "c4dd49967fc8377a46ab986cff6de273efab55a98ac2330baaf32bfd254ce9b5",
+      "same_bytes": true
+    },
+    {
+      "path": "tests/test_geo261_wood_section_profile.py",
+      "base_bytes": 12638,
+      "base_sha256": "4a1f387c580228663325513bc465eae2727cec8898fd935aed3e4248b584870c",
+      "current_bytes": 12638,
+      "current_sha256": "4a1f387c580228663325513bc465eae2727cec8898fd935aed3e4248b584870c",
+      "same_bytes": true
+    },
+    {
+      "path": "tests/test_geo261_wood_supports.py",
+      "base_bytes": 17422,
+      "base_sha256": "ea92066681465c9845cb3bc4b196a4fbc1ebdcb1ab0a9c07beb6f329fd39e0a0",
+      "current_bytes": 17422,
+      "current_sha256": "ea92066681465c9845cb3bc4b196a4fbc1ebdcb1ab0a9c07beb6f329fd39e0a0",
+      "same_bytes": true
+    },
+    {
+      "path": "tests/test_geo261_wood_supports_product.py",
+      "base_bytes": 4280,
+      "base_sha256": "ea59c1f8cdb65bdf01bca74c35cd7e78e682dbed53c2a3adc6498f3d35daae7c",
+      "current_bytes": 4280,
+      "current_sha256": "ea59c1f8cdb65bdf01bca74c35cd7e78e682dbed53c2a3adc6498f3d35daae7c",
+      "same_bytes": true
+    },
+    {
+      "path": "tests/test_geo261_wood_world_validation.py",
+      "base_bytes": 16010,
+      "base_sha256": "554985b46d1a9752e435dfdfd53904596e7a094da36bd9813fbc38828f5c0a69",
+      "current_bytes": 16010,
+      "current_sha256": "554985b46d1a9752e435dfdfd53904596e7a094da36bd9813fbc38828f5c0a69",
+      "same_bytes": true
+    },
+    {
+      "path": "tests/test_rectangular_bridge.py",
+      "base_bytes": 6092,
+      "base_sha256": "ca699386c9e5bb57212c3d19770b22b2af812b9d80b7fab1ece6df817902d239",
+      "current_bytes": 6092,
+      "current_sha256": "ca699386c9e5bb57212c3d19770b22b2af812b9d80b7fab1ece6df817902d239",
+      "same_bytes": true
+    },
+    {
+      "path": "tests/test_rectangular_python.py",
+      "base_bytes": 16011,
+      "base_sha256": "160dad76644b62d9520e587ee1a5b13d181c77707d1b259a7a95b35f4316c6e9",
+      "current_bytes": 16011,
+      "current_sha256": "160dad76644b62d9520e587ee1a5b13d181c77707d1b259a7a95b35f4316c6e9",
+      "same_bytes": true
+    },
+    {
+      "path": "tests/test_rectangular_template.py",
+      "base_bytes": 15847,
+      "base_sha256": "e948fb78e81a075875a45041009fb379e58d783c8d6b579cd9fa2f81cd40910e",
+      "current_bytes": 15847,
+      "current_sha256": "e948fb78e81a075875a45041009fb379e58d783c8d6b579cd9fa2f81cd40910e",
+      "same_bytes": true
+    },
+    {
+      "path": "tests/test_woodworking_frontend.js",
+      "base_bytes": 26594,
+      "base_sha256": "1261448b230dd2216924c5502ec021a382a120a47a2aa76bfa8cac41cce66db8",
+      "current_bytes": 26594,
+      "current_sha256": "1261448b230dd2216924c5502ec021a382a120a47a2aa76bfa8cac41cce66db8",
+      "same_bytes": true
+    }
+  ],
+  "baseline_selected_test_entry_count": 30,
+  "baseline_selected_test_entries_all_same_bytes": true,
+  "existing_tests_and_fixtures_excluding_historical_evidence": {
+    "path_count": 4982,
+    "same_bytes_count": 4981,
+    "changed_count": 1,
+    "changes": [
+      {
+        "path": "tests/test_unittest_runner.py",
+        "base_bytes": 103359,
+        "base_sha256": "9fc2f54676c8f9227b211d15bc5c8234fd03bc75f580a657606d18c6fb276282",
+        "current_bytes": 104834,
+        "current_sha256": "5039bb5de9c445a469cb23f747b7b245460353a7a91446b62c89fa61a36d2ea2",
+        "same_bytes": false
+      }
+    ],
+    "base_path_sha256_aggregate": "832c9cef849e34b26c8a4ce8261215cfae785493def7e2f4fc1a35018a2aadf4",
+    "current_path_sha256_aggregate": "81e48b03acdaaa49785f5ea03258b90645f5e918dfb2c65d3863a4d664f80bcf",
+    "unchanged_path_sha256_aggregate": "344de690bca324438a202cd893e0450ccf3ebcc039776cdee57402ac26b8d44d",
+    "aggregate_encoding": "sorted UTF-8 path + NUL + lowercase content SHA-256 + LF",
+    "scope": "Every blob path tracked under tests/ at the fixed base except tests/evidence/ historical artifacts; all compared paths were read from the working tree; new paths are outside this equality claim",
+    "excluded_historical_evidence_paths": 13993,
+    "exclusion_reason": "Historical evidence is not a test implementation and is sparsely omitted in this checkout; no missing evidence is presented as a source-byte mismatch"
+  },
+  "sole_existing_test_change": {
+    "path": "tests/test_unittest_runner.py",
+    "purpose": "Exact R15 suite name/order/count/cost ownership for two independently measured additions",
+    "scope_receipt": "registry/P-scope.json",
+    "changed_methods": [
+      "NativeShardCoverage.test_workspace_historical_budget"
+    ],
+    "historical_constants_unchanged": true,
+    "no_woodworking_or_product_oracle_changed": true
+  },
+  "all_assertions_passed": true,
+  "does_not_claim_test_execution": true
+}

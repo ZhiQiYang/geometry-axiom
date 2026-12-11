@@ -1,0 +1,28 @@
+{
+  "execution": {
+    "cmd": [
+      "{python}",
+      "{root}/tests/_unittest_runner.py",
+      "{root}/tests/test_h2_shape_combinations.py"
+    ],
+    "extra_env": {},
+    "kind": "unittest",
+    "label": "tests/test_h2_shape_combinations.py",
+    "needs": [
+      "bridge"
+    ],
+    "needs_node": false,
+    "timeout": 1200
+  },
+  "expected": {
+    "count": 3,
+    "mode": "count",
+    "unit": "test"
+  },
+  "files": [
+    "tests/test_h2_shape_combinations.py"
+  ],
+  "name": "py:test_h2_shape_combinations",
+  "order": "new/py__test_h2_shape_combinations",
+  "schema": "geometry-native-suite/1"
+}

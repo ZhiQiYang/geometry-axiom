@@ -1,0 +1,9 @@
+empty-axis-work phase=fixed
+empty-axis length=10000 phase-calls=2 status=7 clip-status=0
+empty-axis length=100000000 phase-calls=2 status=7 clip-status=0
+empty-axis-work phase=withdrawn
+empty-axis length=10000 phase-calls=5000 status=7 clip-status=0
+empty-axis length=100000000 phase-calls=50000000 status=7 clip-status=0
+empty-axis-work phase=restored
+empty-axis length=10000 phase-calls=2 status=7 clip-status=0
+empty-axis length=100000000 phase-calls=2 status=7 clip-status=0
