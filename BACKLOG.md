@@ -1,5 +1,21 @@
 # BACKLOG — current_geometry.c 工單庫
 
+## 2026-12-11 R07 後續八輪接到整疊＋DQ-550-04 B（明選「取得同頁候選」即展開唯一核對區）
+
+- 來源：`claude/r07-chatgpt-1796719720` head `8dfb0f79d2c2efa76683638e3cf26ed08f21938b`（含 `claude/r07-followup8-1796534027` `76dcb05af21687ad5739ae2b1d91cc4c366272f1`），merge-base `16f64b652`。16 個提交逐一 cherry-pick（`-x`，作者與訊息原樣）到整疊 `claude/stack-1796909507` `87842a9619066504046dad5f89f035a035881f1a` 上；R07 的 13 個（`5cd880791`…`76dcb05af`）、文件 2 個（`b7d0ce262`、`8dfb0f79d`）、重複 DOM id 清查 1 個（`6841bf185`）。整疊原本一個也沒有：四個 R07 檔在整疊不存在，`room-collection-workspace.js`、實作邊界文件自 merge-base 未動，`reference-workspace.js`、`room-outline-workspace.js` 整疊有改但 R07 的差異逐行相同地套上。
+- 衝突與解法：
+  - `BACKLOG.md`（第一個提交）：兩邊都在檔首加條目。取兩邊，整疊的新條目在前，R07 條目接在後面（日期序）。之後 15 個提交自動合併；接完後 R07 條目的增刪與來源分支 merge-base→head 的增刪逐行相同。
+  - `tests/diagnostics/dom_id_auxiliary_audit.cjs`（`6841bf185`）：整疊已有較新版（`e952f41e5`、`2ded37b4f`、`71d58931d`），取整疊版。`run_dom_id_audit.py`、`dom_id_space_place_audit.cjs` 整疊已有且逐 blob 相同；實際新增的是其餘 4 支測具。提交訊息另記這一條。
+- 整疊接合（測試，另一提交）：`tests/integration/r07_close_guard_vm.cjs` 從 `app.js` 切出 `apiRequest` 在 VM 跑；整疊 `app.js:518–520` 多了 `pendingApiSessions`、`pendingApiSnapshotRequests`，測具補兩個空容器，判準與斷言沒動（整疊上原本 33 項 1 紅，補後 33/33）。
+- R07 條目內的行號是 main 版（`公理層.md` 2982 行）。整疊（3136 行，LF）對照：D53 `:1052–1059`→`:1137–1144`；I65 `:1977–1980`→`:2107–2110`、`:1984`→`:2114`；R52 `:2720–2722`→`:2868–2870`。`app.js:7644`→整疊 `:8123`；`reference-workspace.js:1840`／`:1846`→整疊 `:2067`／`:2074`。程式與測試註解裡的條文行號同樣是 main 版，本次沒有改寫。
+- DQ-550-04 B：
+  - 依據：`決策佇列.md`「2026-12-10 待決題目委由雲端 Claude 判斷」表第 4 項（04 選 B，「只改既有文案或展開時機，不新增入口」）。條文沒有規定這一區的開合（DQ-550-04 原文「解讀與已定界線」）；`公理層.md` 未動。第 2 項 `draftRevision` 維持 C，碼不動。
+  - 改動（`geometry-web/room-collection-workspace.js` `#roomNewMethod` change）：同一面還不是房間、明選「取得同頁候選」時，在 `renderFaceInspector()` 之後把檢查器裡唯一的 `#refOutlineDetails` 設為展開。重畫會還原前次開合，所以不改初建 HTML；也不在每次重畫展開，之後的手動收合由既有 `inspectorState`／`restoreInspectorState` 保留。已是房間的面不動。
+  - **拿掉／合併（GEO-219）**：B 沒有新增按鈕、入口、常駐說明或保存欄位，只改既有區塊的展開時機（拿掉的是 R07 第八輪的第二份重複編輯區，見下方 R07 條目）。量測（真 Chrome headless、deviceScaleFactor 1，1400 與 390 同值）：冷開已核對來源兩邊相同（可見按鈕 6、文字塊 2）；選「取得同頁候選」後（整疊→本分支）可見按鈕 7→8、重複 id 9→0（多出的可見按鈕是唯一區展開後顯露的既有控制項；檢查器內按鈕集合展開前後相同，測試情境 1 斷言）；選列核對中按鈕 19→16、可見文字塊 9→7、重複 id 23→0；兩寬都沒有水平溢出。
+  - 測試：`tests/integration/dq550_04_candidate_expand_browser.cjs`（獨立 Playwright，不是 CI suite，58 項，1400×900 與 390×844 各一輪）：冷開已核對來源閒置收合；明選後展開、取得方式可見且真指標命中；不開始分析、不寫草稿；手動收合後一般重畫保留；明選其他方式不改開合；再次明選才再展開；未核對來源本來就展開；選列核對沿既有方式展開；確認來源後保留展開。改前 58 項 12 紅（全在情境 1、2），改後 58/58。具名撤回：拿掉展開（12 紅）、任何明選都展開（2 紅）、改成每次綁定時展開（12 紅）、改成只改初建 HTML（12 紅）。
+- 未做：DQ-550-04 原文列的「需複核（recheck）」狀態與 390 px 下展開後是否不必捲動就看得到取得方式，沒有量測。
+- 層級：L2（分支未合併，疊在整疊上；整疊 #593 落地前不能進 main）。
+
 ## 2026-12-10 NSN：native 分片六片改十二片（時間預算；疊在列車三上）
 
 - 依據：`決策佇列.md` 🔒 2026-11-02「native job 拆成並行、不放寬時限」：每個 job 仍 35 分鐘，片數屬實作細節。
