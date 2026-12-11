@@ -782,8 +782,14 @@ const RoomCollectionWorkspace = (() => {
     });
     pane.querySelector('#roomNewMethod')?.addEventListener('change',candidateAction(()=>{
       const value=pane.querySelector('#roomNewMethod').value;
-      if(!collectionFor(bid))zeroMode=value;else candidateMode=value;
+      const zeroRoom=!collectionFor(bid);
+      if(zeroRoom)zeroMode=value;else candidateMode=value;
       renderFaceInspector();
+      // DQ-550-04 B（決策佇列 2026-12-10 委託表第 4 項）：零房間時明選「取得同頁候選」，展開上方唯一的
+      // 「房間輪廓候選與人工修正」，取得方式與門檻可先調整再按「開始」。只在這次明選的事件裡、重畫之後展開：
+      // 改初建 HTML 或在每次重畫都展開，會被重畫還原的前次收合蓋回，或推翻使用者之後的手動收合
+      // （一般重畫照常保留）。只改呈現：不新增按鈕、保存欄位或候選內容。
+      if(zeroRoom&&value==='candidates')document.getElementById('faceInspectorContent')?.querySelector('#refOutlineDetails')?.setAttribute('open','');
     }));
     for(const button of pane.querySelectorAll('[data-room-candidate]'))button.addEventListener('click',candidateAction(()=>selectCandidate(Number(button.dataset.roomCandidate))));
     for(const button of pane.querySelectorAll('[data-room-exclude]'))button.addEventListener('click',candidateAction(async()=>{
