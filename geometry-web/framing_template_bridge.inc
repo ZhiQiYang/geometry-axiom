@@ -1245,11 +1245,11 @@ static bool framing_template_evaluate(void *after,GeoEvalContext *sources,void *
     for(size_t i=0;i<c->plan.seam_count[main_cross];++i)if(c->main_shifts[i])++shifted;
     /* R03R_GUIDE_CAPACITY: marks, R-butt shifted mains and large-opening guides. */
     size_t guides_added=c->plan.mark_count+shifted+(c->profile->generator==FRAMING_GENERATOR_OPENINGS&&c->opening_kind==WOOD_OPEN_LARGE?4:0);
-    if(c->rc_deferred&&!strcmp(c->plan.code,"COLUMN_EDGE_NO_ROOM")){ /* N6: host only to name the outer R41 keys; nothing else is built */
-        if(framing_template_put_host(w,c)&&world_revalidate(w))framing_template_rc_wall_keys(w,c);
-        c->failure_code="COLUMN_EDGE_NO_ROOM";c->detail=c->rc.detail;framing_template_rc_diagnostic(c,NULL);ok=eng_fail(c->plan.reason);goto done;
-    }
-    if(!c->profile->beam){
+    /* N6 / W-C6: the wall side's typed source is an R41 outer-ring key of the
+     * candidate host. It is read from the host the ordinary chain below already
+     * builds and validates; no separate validation and nothing else is built. */
+    bool no_room=c->rc_deferred&&!strcmp(c->plan.code,"COLUMN_EDGE_NO_ROOM");
+    if(!c->profile->beam&&!no_room){
         if(w->wood.timber_count+c->plan.count>WORLD_MAX_TIMBERS){
             c->failure_code="CAPACITY";
             snprintf(text,sizeof text,"位置：面 #%u 的下角材。原因：目前 %zu 支，本次新增 %zu 支，上限 %u 支。修改：請刪除未引用的角材，或拆分專案。",
@@ -1266,6 +1266,7 @@ static bool framing_template_evaluate(void *after,GeoEvalContext *sources,void *
     if(!c->reuse){ /* X1_REUSE_CHAIN: retain authored R02 definitions and IDs. */
         if(!(ok=framing_template_put_host(w,c)))goto done;
         if(!(ok=world_revalidate(w)))goto done;
+        if(no_room){framing_template_rc_wall_keys(w,c);ok=false;goto done;} /* finished at done: */
         if(c->profile->beam){
             if(!(ok=framing_template_beam_plan(w,c)))goto done;
             if(w->wood.timber_count+c->plan.count>WORLD_MAX_TIMBERS||geo_guides_count(&w->geo.guide_lines)+c->plan.mark_count>WORLD_MAX_GUIDES){c->failure_code="CAPACITY";ok=eng_fail("完整樑側骨架超過 World 容量，沒有截短清單");goto done;}
@@ -1279,6 +1280,9 @@ static bool framing_template_evaluate(void *after,GeoEvalContext *sources,void *
     if(ok)ok=world_revalidate(w); /* R03_COMPLETE_NATIVE_VALIDATION */
     if(ok)ok=framing_template_check_values(w,c);
 done:
+    if(no_room){ /* Diagnostic only: a host that cannot be built or validated leaves the keys null; the refusal stays W-C6. */
+        c->failure_code="COLUMN_EDGE_NO_ROOM";c->detail=c->rc.detail;framing_template_rc_diagnostic(c,NULL);ok=eng_fail(c->plan.reason);
+    }
     if(!ok&&!g_engineering_error[0])eng_fail(g_revalidate_error[0]?g_revalidate_error:scene_last_error()[0]?scene_last_error():"R03: complete native candidate rejected");
     g_subgrid_before=previous;g_reference_capturing=capturing;return ok;
 }
