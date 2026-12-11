@@ -10,7 +10,7 @@
   3. 互頂（boundary-pair）預覽原本不經中央預檢；改為取得自己的 lease 後、送 HTTP 前呼叫 `prepareExternalPreview({kind:'boundary-pair',owner})`。framing-template-session、panel-fill-snapshot-session、PF-6、timber-edit 在整疊已接。
 - 疊圖：`grid-system-workspace.js` `candidateOverlay` 在同一影響預覽對話框內，用 `grid-rule-candidate-query reference <本次令牌> side before|after system S rule K cell I J` 畫該 cell 的候選子線（新增：實線；編輯：原虛線＋候選實線；刪除：原虛線＋「確認後移除」）。尺寸摘要用原生 `metrics`。只接受本次令牌、同一 side、封閉 envelope、ref 為 null 的回覆（`grid-rule-lines.js` `candidateRows`）；過期、被取代、晚到的回覆不畫。候選無效時不畫（不以 JS 自算候選）。疊圖沒有點選或放材入口。
 - **拿掉／合併（UI 減重）**：沒有新增入口、按鈕或常駐說明；疊圖只出現在既有的影響預覽對話框（暫時性，確認或取消即消失）。設計 §6 的減項（以原生摘要取代 `#igRuleNote` 靜態說明、移除 `reference-ui.js` 以 JS 算的「每一主格為 N 個…小格」）本片未做。
-- 測試：`tests/test_r14_candidate_overlay.js`（7 項，`node:r14_candidate_overlay`，pending-ci-census）；canvas 新段 `P5514`（真 Chromium 1400／390，本機 69／0；candidate 片段，count／cost 待 CI 量測導入）。原碼：node 0／7、P5514 第一個斷言 `1400_OVERLAY_READY` 紅。具名撤回 6 組皆 0／1／0。
+- 測試：`tests/test_r14_candidate_overlay.js`（7 項，`node:r14_candidate_overlay`，pending-ci-census）；canvas 新段 `P5514`（真 Chromium 1400／390，本機 75／0，含 `LINES_DO_NOT_MOVE_ACTIONS`：子線到達時取消鈕不得位移；candidate 片段，count／cost 待 CI 量測導入）。原碼：node 0／7、P5514 第一個斷言 `1400_OVERLAY_READY` 紅。具名撤回 6 組皆 0／1／0；疊圖改固定高度前，既有 P87 會因按鈕下移 231 px 點到疊圖而逾時，修後 GEOMETRY_GRID_SYSTEM_ONLY 357／0。
 - 剩下：來源欄位變更（有規則的來源）與配置畫面的候選疊圖；`gridCardUnbind`（EngineeringAdapter）與面內 `grid-inspector.js` 的預覽未納入持有旗標；設計 §6 減項。
 - 層級：L2（未進 main）。
 
