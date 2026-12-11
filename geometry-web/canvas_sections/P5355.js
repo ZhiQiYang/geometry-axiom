@@ -41,13 +41,18 @@ module.exports=async helpers=>{
     await sleep(70);await frames();
   };
   const reach=async(selector,label=selector,initialDock=false)=>{
-    let p;
+    let p,returnToDock;
     for(let attempt=0;attempt<60;attempt++){
       p=await call(controlProbe,selector);const state=await call(scrollProbe,selector);
       console.log('P5355_SCROLL '+JSON.stringify({tag,label,gesture,attempt,state,control:p}));
-      if(controlWithinClip(p))break;
+      // The fit button can be fully visible before the dock has enough
+      // room for the return gesture. Keep scrolling back to the preview
+      // until both the button and a real dock origin are reachable.
+      returnToDock=selector==='#igFit'&&!state.origin.insideDock;
+      if(controlWithinClip(p)&&!returnToDock)break;
       if(!p.exists||!p.rect?.width||!p.rect?.height)break;
-      const delta=Math.max(-220,Math.min(220,p.rect.top-(state.top+12)));
+      const delta=returnToDock?-Math.min(220,Math.max(80,state.layoutY)):
+        Math.max(-220,Math.min(220,p.rect.top-(state.top+12)));
       let origin=state.origin;
       // When only a sliver of settings has entered the viewport, keep
       // using the reserved column between the dock and the settings.
@@ -61,7 +66,7 @@ module.exports=async helpers=>{
       }
       await gestureAt(origin,Math.abs(delta)<18?(p.rect.top<state.top?-40:40):delta,initialDock&&attempt===0);
     }
-    check('W2_MOBILE_VERTICAL_CHAIN '+tag+' '+label,controlWithinClip(p),p);return p;
+    check('W2_MOBILE_VERTICAL_CHAIN '+tag+' '+label,controlWithinClip(p)&&!returnToDock,p);return p;
   };
   const ctl=async(selector)=>{const p=await reach(selector);await click(p.points.at(0).x,p.points.at(0).y);await sleep(80);await frames();};
   const fill=async(selector,value)=>{await ctl(selector);await key('a','KeyA',65,2);await send('Input.insertText',{text:String(value)});await frames();check('W2_FIELD_EDIT '+tag+' '+selector,await read(`document.querySelector(${JSON.stringify(selector)}).value`)===String(value));};
