@@ -303,19 +303,194 @@ def overlay_tree(root, tree, evidence, stage):
     return git_text(root, "write-tree", index=index)
 
 
-def merge_source(root, previous, head):
-    process = git(root, "merge-tree", "--write-tree", "--name-only", "-z",
-                  "--no-messages", previous, head, check=False)
+def inspect_merge(root, previous, head):
+    """Inspect normal Git; write objects only, never refs/index/worktree.
+
+    Use an independent repository for a read-only caller. Bounded review
+    excerpts accompany the complete original stage blob identities.
+    """
+    root = no_symlinks(root)
+    require(all(isinstance(value, str) and SHA40.fullmatch(value)
+                for value in (previous, head)), "INPUT", "merge needs full commit SHAs")
+    for revision in (previous, head):
+        require(git_text(root, "cat-file", "-t", revision) == "commit",
+                "INPUT", "not a commit: " + revision)
+        preflight_tree(root, revision)
+    process = git(root, "-c", "merge.conflictStyle=diff3",
+                  "merge-tree", "--write-tree", "-z", "--no-messages",
+                  previous, head, check=False)
     require(process.returncode in (0, 1), "GIT_MERGE",
             process.stderr.decode("utf-8", errors="replace"))
     fields = process.stdout.split(b"\0")
     tree = fields[0].decode("ascii").strip()
     require(SHA40.fullmatch(tree), "GIT_MERGE", "missing merged tree")
-    conflicts = [safe_relative(value.decode("utf-8")) for value in fields[1:] if value]
-    require(process.returncode == 0 or bool(conflicts), "GIT_MERGE", "unclassified merge conflict")
+    by_path = {}
+    sides = {"1": "base", "2": "previous", "3": "incoming"}
+    for raw in fields[1:]:
+        if not raw:
+            continue
+        metadata, raw_path = raw.split(b"\t", 1)
+        mode, oid, stage = metadata.decode("ascii").split()
+        path = safe_relative(raw_path.decode("utf-8"))
+        require(stage in sides and SHA40.fullmatch(oid)
+                and mode in ("100644", "100755"), "GIT_MERGE", "invalid conflict stage")
+        row = by_path.setdefault(path, {"path": path, "base": None,
+                                       "previous": None, "incoming": None})
+        require(row[sides[stage]] is None, "GIT_MERGE", "duplicate conflict stage")
+        row[sides[stage]] = {"mode": mode, "oid": oid}
+    require((process.returncode == 0) == (not by_path),
+            "GIT_MERGE", "unclassified merge conflict")
+    for path, row in by_path.items():
+        item = tree_entries(root, tree, path).get(path)
+        row["merged_blob"] = item[1] if item else None
+        raw = blob(root, item[1]) if item else b""
+        row["text_bytes"] = len(raw)
+        row["text_truncated"] = len(raw) > 65536
+        if b"\0" in raw or item is None:
+            row["blocks"], row["preview"] = [], None
+            row["preview_kind"] = "binary-or-no-merged-path"
+        else:
+            # Inspect every line, including conflicts beyond the preview.
+            # Bound excerpt bytes, but retain every hunk's complete line range.
+            blocks, start, remaining = [], None, 65536
+            for number, line in enumerate(io.BytesIO(raw), 1):
+                if line.startswith(b"<<<<<<< ") and start is None:
+                    start, excerpt, block_bytes = number, bytearray(), 0
+                if start is not None:
+                    block_bytes += len(line)
+                    part = line[:remaining]
+                    excerpt.extend(part)
+                    remaining -= len(part)
+                    if line.startswith(b">>>>>>> "):
+                        blocks.append({"start_line": start, "end_line": number,
+                                       "text": excerpt.decode("utf-8", errors="replace"),
+                                       "truncated": len(excerpt) < block_bytes})
+                        start = None
+            if start is not None:
+                blocks.append({"start_line": start, "end_line": None,
+                               "text": excerpt.decode("utf-8", errors="replace"), "truncated": True})
+            row["blocks"], row["preview"] = blocks, raw[:65536].decode("utf-8", errors="replace")
+            row["preview_kind"] = "git-diff3"
+    return {"schema": "geometry-train-merge-inspection/1", "previous": previous,
+            "incoming": head, "tree": tree, "clean": process.returncode == 0,
+            "conflicts": [by_path[path] for path in sorted(by_path)],
+            "resolved_conflicts": [], "strategy": "ordinary-git"}
+
+
+def changed_source_paths(root, before, after):
+    raw = git(root, "diff", "--name-only", "--no-renames", "-z",
+              before, after, "--").stdout
+    return sorted({safe_relative(item.decode("utf-8")) for item in raw.split(b"\0")
+                   if item and not item.decode("utf-8").startswith(EVIDENCE)})
+
+
+def source_trace(root, main, members, prefix):
+    """Compare path sets; never certify text unions or semantic equivalence."""
+    rows, owners = [], {}
+    for number, head in members:
+        bases = git_text(root, "merge-base", "--all", main, head).splitlines()
+        require(bases and all(SHA40.fullmatch(base) for base in bases),
+                "TRACE_BASE", "missing merge base for #" + str(number))
+        paths = sorted({path for base in bases
+                        for path in changed_source_paths(root, base, head)})
+        for path in paths:
+            owners.setdefault(path, []).append(number)
+        rows.append({"pr": number, "head": head, "merge_bases": bases,
+                     "changed_source_paths": paths})
+    expected, actual = set(owners), set(changed_source_paths(root, main, prefix))
+    return {"schema": "geometry-train-source-trace/1", "comparison": "path-set-only",
+            "content_equivalence_proved": False, "members": rows,
+            "member_path_union": sorted(expected), "prefix_changed_paths": sorted(actual),
+            "extra_paths": sorted(actual - expected), "absent_paths": sorted(expected - actual),
+            "same_path_set": actual == expected,
+            "overlaps": [{"path": path, "prs": numbers}
+                         for path, numbers in sorted(owners.items()) if len(numbers) > 1],
+            "manually_resolved_conflicts": [], "resolution_scope": "this-assembly-only",
+            "member_history_manual_resolutions": "未驗",
+            "note": "路徑聯集追溯，不證明位元組或語意相同；未自動解任何來源衝突。"}
+
+
+def measurement_declarations(root, revision):
+    """Read declaration data; never import branch-owned registry code.
+
+    This conservative work list does not replace formal registry validation,
+    closure checks, measurement or receipt adoption.
+    """
+    entries = tree_entries(root, revision)
+    native, canvas, unknown = [], [], []
+    for path, (_, oid) in sorted(entries.items()):
+        if path.startswith("tests/suites.d/") and path.endswith(".json"):
+            try:
+                row = decoded(blob(root, oid))
+                require(isinstance(row, dict) and row.get("schema") == "geometry-native-suite/1"
+                        and isinstance(row.get("name"), str)
+                        and re.fullmatch(r"[a-z][a-z0-9-]*:[A-Za-z0-9_-]+", row["name"]),
+                        "DECLARATION", path)
+                require(path == "tests/suites.d/" + row["name"].replace(":", "__") + ".json",
+                        "DECLARATION", path)
+                reasons = []
+                if row.get("expected") == {"mode": "pending-ci-census"}:
+                    reasons.append("pending-ci-census")
+                cost = "tests/native-costs.d/" + path.rsplit("/", 1)[-1]
+                if cost not in entries:
+                    reasons.append("missing-cost-fragment")
+                if reasons:
+                    native.append({"name": row["name"], "declaration": path, "reasons": reasons})
+            except (ValueError, UnicodeError) as error:
+                unknown.append({"path": path, "reason": str(error)})
+        elif path.startswith("geometry-web/cdp_sections.d/") and path.endswith(".json"):
+            try:
+                row = decoded(blob(root, oid))
+                require(isinstance(row, dict) and row.get("schema") == "geometry-canvas-section/1"
+                        and isinstance(row.get("id"), str)
+                        and path == "geometry-web/cdp_sections.d/" + row["id"] + ".json"
+                        and isinstance(row.get("execution"), dict),
+                        "DECLARATION", path)
+                kind = row["execution"].get("kind")
+                require(kind in ("legacy", "module", "driver"), "DECLARATION", path)
+                if kind == "legacy":
+                    continue
+                cost = row.get("cost")
+                reasons = []
+                if not isinstance(cost, dict) or not isinstance(cost.get("receipt"), str):
+                    reasons.append("missing-cost-receipt")
+                else:
+                    receipt = safe_relative(cost["receipt"])
+                    if receipt not in entries:
+                        reasons.append("missing-cost-receipt")
+                if reasons:
+                    canvas.append({"id": row["id"], "declaration": path, "reasons": reasons})
+            except (ValueError, UnicodeError) as error:
+                unknown.append({"path": path, "reason": str(error)})
+    return {"native_suites": native, "canvas_sections": canvas,
+            "unknown_declarations": unknown, "formal_registry_validation": "未驗",
+            "cost_and_receipt_freshness": "未驗",
+            "note": "清單只讀宣告；已有收據仍須正式核對來源閉包、完整性與成本，不能由本清單免跑。"}
+
+
+def rerun_plan(root, revision, mutations, architecture):
+    declarations = measurement_declarations(root, revision)
+    return {**declarations, "mutation_ids": list(mutations["rerun_ids"]),
+            "architecture_required": architecture.get("rerun_required") is True,
+            "official_workflows": {
+                "native-suite-measure.yml": [row["name"] for row in declarations["native_suites"]],
+                "canvas-section-measure.yml": [row["id"] for row in declarations["canvas_sections"]],
+                "mutation-evidence.yml": bool(mutations["rerun_ids"]),
+                "architecture-evidence.yml": architecture.get("rerun_required") is True,
+            },
+            "partial_results_may_be_combined": False,
+            "integration_and_independent_review_required": True}
+
+
+def merge_source(root, previous, head):
+    inspection = inspect_merge(root, previous, head)
+    conflicts = [row["path"] for row in inspection["conflicts"]]
     source = [path for path in conflicts if not path.startswith(EVIDENCE)]
-    require(not source, "SOURCE_CONFLICT", ", ".join(source))
-    return tree, conflicts
+    if source:
+        error = TrainError("SOURCE_CONFLICT: " + ", ".join(source))
+        error.inspection = inspection
+        raise error
+    return inspection["tree"], conflicts
 
 
 def check_plan(root, head, tree):
@@ -375,6 +550,19 @@ def review_text(report):
         lines.append("| " + " | ".join((str(row["index"]),
                      "#" + str(row["pr"]) + " " + row["pr_head"], row["head"], row["tree"],
                      rerun, architecture)) + " |")
+    if "source_trace" in report:
+        trace = report["source_trace"]
+        reruns = report["rerun_plan"]
+        lines += ["", "## 來源差異與待量測", "",
+                  "以下只比對路徑聯集，不證明位元組或語意等價。來源衝突一律拒絕，沒有自動手解。",
+                  "成員差異路徑聯集：" + str(len(trace["member_path_union"])) + "；"
+                  "列車實際來源差異：" + str(len(trace["prefix_changed_paths"])) + "。",
+                  "聯集以外：" + (", ".join(trace["extra_paths"]) or "無") + "。",
+                  "聯集內未出現在末站差異：" + (", ".join(trace["absent_paths"]) or "無") + "。",
+                  "native 待量測：" + (", ".join(row["name"] for row in reruns["native_suites"]) or "未發現宣告") + "。",
+                  "canvas 待量測：" + (", ".join(row["id"] for row in reruns["canvas_sections"]) or "未發現宣告") + "。",
+                  "無法辨識的宣告：" + (", ".join(row["path"] for row in reruns["unknown_declarations"]) or "無") + "。",
+                  "已有收據的正式登錄驗證、成本與來源閉包仍未驗；本清單不能省略原 CI。"]
     lines += ["", "每站收據只來自固定 main 與該站以前的成員；末站結果不替前綴背書。",
               "原始 execution head、origin、ledger 與候選引用保留於各站 JSON，未重新封印。",
               "", "## 未驗", "",
@@ -408,7 +596,7 @@ def _publish(stage, destination):
     return {"published": True, "parent_directory_synced": True}
 
 
-def assemble(repo, main, prs, output=None):
+def assemble(repo, main, prs, output=None, *, original_heads=None):
     repo = no_symlinks(repo)
     require(repo.is_dir(), "REPOSITORY", "missing source repository")
     require(isinstance(main, str) and SHA40.fullmatch(main), "INPUT", "main needs a full commit SHA")
@@ -419,6 +607,19 @@ def assemble(repo, main, prs, output=None):
             "INPUT", "PR entries require positive numbers and full commit SHAs")
     require(len({row[0] for row in prs}) == len(prs)
             and len({row[1] for row in prs}) == len(prs), "INPUT", "duplicate PR or head")
+    strict_clean = original_heads is not None
+    if original_heads is None:
+        originals = dict(prs)
+    else:
+        require(isinstance(original_heads, dict)
+                and set(original_heads) == {number for number, _ in prs}
+                and all(type(number) is int and isinstance(head, str)
+                        and SHA40.fullmatch(head) for number, head in original_heads.items()),
+                "ORIGINAL_HEADS", "original heads must exactly match the PR list")
+        originals = dict(original_heads)
+        require(len(set(originals.values())) == len(prs), "ORIGINAL_HEADS",
+                "duplicate original head")
+    original_members = [(number, originals[number]) for number, _ in prs]
     validators = trusted_tool_hashes()
     destination, lock, stage, published_result = None, None, None, None
     lock_owned = False
@@ -451,6 +652,20 @@ def assemble(repo, main, prs, output=None):
             require(git_text(work, "cat-file", "-t", revision) == "commit",
                     "INPUT", "not a commit: " + revision)
             entries[revision] = preflight_tree(work, revision)
+        for number, prepared in prs:
+            original = originals[number]
+            require(git_text(work, "cat-file", "-t", original) == "commit",
+                    "ORIGINAL_HEAD", "missing original PR head")
+            preflight_tree(work, original)
+            if prepared != original:
+                parents = git_text(work, "show", "-s", "--format=%P", prepared).split()
+                require(parents == [original], "MIGRATION_PARENT",
+                        "prepared head must have exactly the original head as its sole parent")
+                paths = [safe_relative(raw.decode("utf-8")) for raw in
+                         git(work, "diff", "--name-only", "--no-renames", "-z",
+                             original, prepared, "--").stdout.split(b"\0") if raw]
+                require(all(path.startswith(MUTATIONS) for path in paths), "MIGRATION_SCOPE",
+                        "prepared commit changed paths outside the mutation store")
         git(work, "checkout", "-q", "--detach", main)
         snapshots = {}
         original_bytes = {}
@@ -473,17 +688,27 @@ def assemble(repo, main, prs, output=None):
         previous, prefixes = main, []
         for index, (pr, head) in enumerate(prs, 1):
             union_snapshot(current, snapshots[head], owners, head)
-            merged, evidence_conflicts = merge_source(work, previous, head)
+            if strict_clean:
+                inspection = inspect_merge(work, previous, head)
+                if not inspection["clean"]:
+                    error = TrainError("MIGRATED_MERGE_CONFLICT: " + ", ".join(
+                        row["path"] for row in inspection["conflicts"]))
+                    error.inspection = inspection
+                    raise error
+                merged, evidence_conflicts = inspection["tree"], []
+            else:
+                merged, evidence_conflicts = merge_source(work, previous, head)
             tree = overlay_tree(work, merged, current, stage)
             # Individually valid tips may create an unsafe combined tree,
             # e.g. distinct PRs add names which collide on a case-folding FS.
             preflight_tree(work, tree)
-            parents = list(dict.fromkeys((previous, head)))
+            parents = list(dict.fromkeys((previous, originals[pr], head)))
             arguments = ["commit-tree", tree]
             for parent in parents:
                 arguments += ["-p", parent]
             message = encoded({"kind": "unreviewed evidence train prefix", "main": main,
-                               "members": [{"pr": n, "head": h} for n, h in prs[:index]]})
+                               "members": [{"pr": n, "head": h}
+                                           for n, h in original_members[:index]]})
             commit = git_text(work, *arguments, input=message)
             git(work, "checkout", "-q", "--detach", commit)
             mutations = check_plan(work, commit, tree)
@@ -491,25 +716,34 @@ def assemble(repo, main, prs, output=None):
             assert_clean(work, commit)
             require(trusted_tool_hashes() == validators, "TRUSTED_TOOL_CHANGED",
                     "validator bytes changed during assembly")
-            prefix = {"index": index, "pr": pr, "pr_head": head, "main": main,
-                      "members": [{"pr": n, "head": h} for n, h in prs[:index]],
+            trace = source_trace(work, main, original_members[:index], commit)
+            reruns = rerun_plan(work, commit, mutations, architecture)
+            prefix = {"index": index, "pr": pr, "pr_head": originals[pr], "main": main,
+                      "prepared_head": head, "strict_clean_merge": strict_clean,
+                      "members": [{"pr": n, "head": h}
+                                  for n, h in original_members[:index]],
                       "head": commit, "tree": tree, "parents": parents,
                       "evidence_conflict_paths_replaced_by_union": evidence_conflicts,
                       "mutations": mutations, "architecture": architecture,
                       "validator_sha256": validators,
                       "review_required": True, "merge_ready": False,
+                      "source_trace": trace, "rerun_plan": reruns,
                       "evidence": [{"path": path, "bytes": len(raw), "sha256": digest(raw),
                                     "heads": owners[path][:]} for path, raw in sorted(current.items())]}
             prefixes.append(prefix)
             write_regular(stage / "prefixes" / ("%03d.json" % index), encoded(prefix))
             previous = commit
         report = {"schema": TRAIN_SCHEMA, "main": main,
-                  "members": [{"pr": n, "head": h} for n, h in prs],
+                  "members": [{"pr": n, "head": h} for n, h in original_members],
+                  "prepared_members": [{"pr": n, "head": h} for n, h in prs],
+                  "strict_clean_merge": strict_clean,
                   "git_version": git_text(work, "--version"), "prefixes": prefixes,
                   "validator_sha256": validators,
                   "final_head": previous, "final_tree": prefixes[-1]["tree"],
                   "merge_ready": False, "review_required": True,
-                  "binary_bytes_reverified": False}
+                  "binary_bytes_reverified": False,
+                  "source_trace": prefixes[-1]["source_trace"],
+                  "rerun_plan": prefixes[-1]["rerun_plan"]}
         write_regular(stage / "train.json", encoded(report))
         write_regular(stage / "review.md", review_text(report).encode("utf-8"))
         for path in stage.glob("incoming-*"):

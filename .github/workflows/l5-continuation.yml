@@ -1,0 +1,188 @@
+name: L5 continuation and train
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: report, resume PR branches, or build an ordered train
+        required: true
+        default: report
+        type: choice
+        options: [report, resume, train]
+      prs:
+        description: all for report/resume or ordered comma-separated PR numbers
+        required: true
+        default: all
+        type: string
+      publish:
+        description: Publish only after approval of the permission design
+        required: true
+        default: false
+        type: boolean
+permissions: {}
+concurrency:
+  group: l5-continuation
+  cancel-in-progress: false
+jobs:
+  prepare:
+    if: >-
+      github.repository == 'ZhiQiYang/geometry-axiom' &&
+      github.repository_owner_id == '59477728' &&
+      github.actor == 'ZhiQiYang' && github.triggering_actor == 'ZhiQiYang' &&
+      github.ref == 'refs/heads/main' &&
+      github.event_name == 'workflow_dispatch' &&
+      github.workflow_ref == 'ZhiQiYang/geometry-axiom/.github/workflows/l5-continuation.yml@refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      pull-requests: read
+    env:
+      REQUESTED_MODE: ${{ inputs.mode }}
+      REQUESTED_PRS: ${{ inputs.prs }}
+    steps:
+      - name: Fetch immutable main control code
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = ZhiQiYang/geometry-axiom
+          test "$GITHUB_REPOSITORY_OWNER_ID" = 59477728
+          test "$GITHUB_ACTOR" = ZhiQiYang
+          test "$GITHUB_TRIGGERING_ACTOR" = ZhiQiYang
+          test "$GITHUB_REF" = refs/heads/main
+          test "$GITHUB_EVENT_NAME" = workflow_dispatch
+          test "$GITHUB_WORKFLOW_REF" = ZhiQiYang/geometry-axiom/.github/workflows/l5-continuation.yml@refs/heads/main
+          [[ "$GITHUB_SHA" =~ ^[0-9a-f]{40}$ ]]
+          git init -q trusted
+          git -C trusted -c core.hooksPath=/dev/null fetch --no-tags --depth=1 \
+            https://github.com/ZhiQiYang/geometry-axiom.git "$GITHUB_SHA"
+          git -C trusted -c core.hooksPath=/dev/null checkout -q --detach FETCH_HEAD
+          test "$(git -C trusted rev-parse HEAD)" = "$GITHUB_SHA"
+      - name: Run tooling regressions
+        run: |
+          set -euo pipefail
+          python3 -B trusted/.github/scripts/test_evidence_train_l5.py
+          python3 -B trusted/.github/scripts/test_l5_continuation.py
+          python3 -B trusted/.github/scripts/test_l5_permissions_hardening.py
+          python3 -B trusted/.github/scripts/test_l5_object_replay.py
+          python3 -B trusted/.github/scripts/test_l5_union_suggestion.py
+          python3 -B trusted/.github/scripts/test_evidence_train.py
+      - name: Pin current input identities
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 -B trusted/.github/scripts/l5_continuation.py snapshot --snapshot snapshot.json
+          python3 -B trusted/.github/scripts/l5_continuation.py authorize --snapshot snapshot.json
+      - name: Fetch objects without candidate execution
+        run: |
+          set -euo pipefail
+          python3 -B trusted/.github/scripts/l5_continuation.py fetch --snapshot snapshot.json --repo inputs
+          mkdir -p output scratch
+          sudo chown -R 65534:65534 inputs output scratch
+          docker build -t geometry-l5-prep \
+            -f trusted/.github/scripts/l5-preparation.Dockerfile trusted/.github/scripts
+      - name: Report or prepare without credentials or network
+        run: |
+          set -euo pipefail
+          args=(--snapshot /snapshot.json --repo /inputs --prs "$REQUESTED_PRS")
+          if [[ "$REQUESTED_MODE" == report ]]; then
+            args=(report "${args[@]}" --output /out/report.json)
+          else
+            args=(prepare "${args[@]}" --mode "$REQUESTED_MODE" \
+              --run-id "$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" --output /out/candidates)
+          fi
+          docker run --rm --network none --cap-drop ALL \
+            --security-opt no-new-privileges --user 65534:65534 \
+            --read-only --pids-limit 256 --memory 4g --cpus 2 \
+            --tmpfs /tmp:rw,nosuid,nodev,size=64m --env TMPDIR=/work \
+            --mount type=bind,src="$PWD/trusted",dst=/trusted,readonly \
+            --mount type=bind,src="$PWD/inputs",dst=/inputs,readonly \
+            --mount type=bind,src="$PWD/snapshot.json",dst=/snapshot.json,readonly \
+            --mount type=bind,src="$PWD/output",dst=/out \
+            --mount type=bind,src="$PWD/scratch",dst=/work \
+            geometry-l5-prep "${args[@]}"
+      - name: Collect bounded regular files after the sandbox exits
+        run: |
+          set -euo pipefail
+          if [[ "$REQUESTED_MODE" == report ]]; then
+            mkdir deliverable
+            test -f output/report.json && test ! -L output/report.json
+            test -f output/report.md && test ! -L output/report.md
+            cp output/report.json output/report.md deliverable/
+          else
+            python3 -B trusted/.github/scripts/l5_continuation.py collect \
+              --snapshot snapshot.json --packages output/candidates --output deliverable \
+              --prs "$REQUESTED_PRS" --mode "$REQUESTED_MODE" \
+              --run-id "$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          fi
+          cp snapshot.json deliverable/snapshot.json
+      - name: Upload report and review candidates
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: l5-candidates
+          path: deliverable/
+          if-no-files-found: error
+          retention-days: 14
+  publish:
+    needs: prepare
+    if: >-
+      inputs.publish && inputs.mode != 'report' &&
+      github.repository == 'ZhiQiYang/geometry-axiom' &&
+      github.repository_owner_id == '59477728' &&
+      github.actor == 'ZhiQiYang' && github.triggering_actor == 'ZhiQiYang' &&
+      github.ref == 'refs/heads/main' &&
+      github.event_name == 'workflow_dispatch' &&
+      github.workflow_ref == 'ZhiQiYang/geometry-axiom/.github/workflows/l5-continuation.yml@refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    environment: l5-publication
+    permissions:
+      contents: write
+      pull-requests: read
+    env:
+      REQUESTED_MODE: ${{ inputs.mode }}
+      REQUESTED_PRS: ${{ inputs.prs }}
+    steps:
+      - name: Check dispatcher and fetch fixed main control code
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = ZhiQiYang/geometry-axiom
+          test "$GITHUB_REPOSITORY_OWNER_ID" = 59477728
+          test "$GITHUB_ACTOR" = ZhiQiYang
+          test "$GITHUB_TRIGGERING_ACTOR" = ZhiQiYang
+          test "$GITHUB_REF" = refs/heads/main
+          test "$GITHUB_EVENT_NAME" = workflow_dispatch
+          test "$GITHUB_WORKFLOW_REF" = ZhiQiYang/geometry-axiom/.github/workflows/l5-continuation.yml@refs/heads/main
+          [[ "$GITHUB_SHA" =~ ^[0-9a-f]{40}$ ]]
+          git init -q trusted
+          git -C trusted -c core.hooksPath=/dev/null fetch --no-tags --depth=1 \
+            https://github.com/ZhiQiYang/geometry-axiom.git "$GITHUB_SHA"
+          git -C trusted -c core.hooksPath=/dev/null checkout -q --detach FETCH_HEAD
+          test "$(git -C trusted rev-parse HEAD)" = "$GITHUB_SHA"
+      - name: Download data, never execute it
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: l5-candidates
+          path: package
+      - name: Fetch original objects without credential persistence
+        run: |
+          set -euo pipefail
+          python3 -B trusted/.github/scripts/l5_continuation.py authorize --snapshot package/snapshot.json
+          python3 -B trusted/.github/scripts/l5_continuation.py fetch \
+            --snapshot package/snapshot.json --repo originals
+      - name: Independently reconstruct objects and publish with the short-lived token
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 -B trusted/.github/scripts/l5_continuation.py publish \
+            --snapshot package/snapshot.json --repo originals --packages package \
+            --mode "$REQUESTED_MODE" --prs "$REQUESTED_PRS" \
+            --run-id "$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" | tee publication.json
+      - name: Preserve exact publication outcome
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: l5-publication
+          path: publication.json
+          if-no-files-found: warn
+          retention-days: 14
