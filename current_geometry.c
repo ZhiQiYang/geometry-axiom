@@ -2741,7 +2741,12 @@ static bool path_beside_source(char *buffer, size_t size, const char *name)
 #define WORLD_MAX_TIMBERS     WOOD_MEMBER_CAPACITY
 #define WORLD_MAX_SPACES      GEO_ENCLOSURE_CAPACITY
 #define WORLD_MAX_RC          32
-#define WORLD_MAX_CANVAS_POS  (WORLD_MAX_BOUNDARIES + WORLD_MAX_PLACEMENTS + WORLD_MAX_SPACES + WORLD_MAX_RC * 2 + WORLD_MAX_GRID_SYSTEMS + WORLD_MAX_GRID_BINDINGS + PARAM_CARD_MAX)
+#define WORLD_MAX_CANVAS_POS  APP_CANVAS_POSITION_CAPACITY
+/* D12 類別各自滿載時的合法物件總數；畫布座標容量不得小於它（復原合併位置不截斷）。
+ * typedef 陣列而非 _Static_assert：MSVC 預設 C 模式沒有後者。 */
+typedef char canvas_pos_covers_d12_kinds_check[WORLD_MAX_CANVAS_POS >= WORLD_MAX_BOUNDARIES + WORLD_MAX_PLACEMENTS +
+    WORLD_MAX_SPACES + WORLD_MAX_RC * 2 + WORLD_MAX_GRID_SYSTEMS + WORLD_MAX_GRID_BINDINGS + PARAM_CARD_MAX +
+    ASM_RULE_MAX + ASM_BINDING_MAX ? 1 : -1];
 
 /* 一個空間最多八片邊界成員；零成員 = 空容器（公理 D5）。 */
 #define SPACE_MAX_MEMBERS GEO_ENCLOSURE_MEMBER_CAPACITY
@@ -2995,7 +3000,9 @@ static bool world_canvas_target_exists(const World *w, int kind, uint32_t id)
 /* L1:canvas-pos 是展示中繼資料,不進歷史。
  * 還原快照後,還原前仍存在的物件保留使用者當下的擺位;
  * 只存在於快照的物件(刪除後復活)沿用快照位;
- * 還原後已不存在的物件,其殘留位丟棄。 */
+ * 還原後已不存在的物件,其殘留位丟棄。
+ * 合併結果只含還原後仍存在的物件,容量涵蓋 D12 全部類別(canvas_pos_covers_d12_kinds_check),
+ * 所以下面的追加恆有空位,不會靜默截斷(I33)。 */
 static void history_restore_world(World *w, const World *snap)
 {
     CanvasPos cur[WORLD_MAX_CANVAS_POS];
