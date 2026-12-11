@@ -1,0 +1,64 @@
+name: Check H3 source graph and withdraw the native fix
+on:
+  push:
+    branches: ['codex/line4-593-h3-regress-b7c64ef6']
+permissions:
+  contents: read
+jobs:
+  validation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 24
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: audit
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: product
+          ref: b7c64ef63629db949dbaf9e68b5950cb0030b4e0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Check full sources, exact typed references and the old native misclassification
+        working-directory: product
+        run: |
+          set -euo pipefail
+          ulimit -s 16384
+          export TMPDIR="$RUNNER_TEMP"
+          build_variant() {
+            python3 -Bu geometry-web/start_local.py --build-only --binary-dir "$RUNNER_TEMP/$1" 2>&1 | tee "$RUNNER_TEMP/$1.log"
+            sed -n 's/^LOCAL_RUNTIME //p' "$RUNNER_TEMP/$1.log" > "$RUNNER_TEMP/$1.json"
+            export GEOMETRY_TEST_BRIDGE=$(jq -er '.executables.bridge' "$RUNNER_TEMP/$1.json")
+            export GEOMETRY_MODEL_BASE=$(jq -er '.executables["model-base"]' "$RUNNER_TEMP/$1.json")
+            test -x "$GEOMETRY_TEST_BRIDGE" && test -x "$GEOMETRY_MODEL_BASE"
+          }
+          judge() {
+            python3 -B tests/test_framing_template.py -v FramingTemplateNative.test_N04_confirm_one_history_and_cold_replay_no_generator
+          }
+          build_variant fixed
+          judge
+          git apply -R ../audit/product.diff
+          test "$(git hash-object geometry-web/source-inspector-bridge.inc)" = 7029e71742fd843e90422dc9433617c3abdff207
+          build_variant withdrawn
+          if judge 2>&1 | tee "$RUNNER_TEMP/withdrawal.txt"; then exit 1; fi
+          grep -F H3_NO_DANGLING_SOURCE_EDGES "$RUNNER_TEMP/withdrawal.txt"
+          grep -F 'timber:0' "$RUNNER_TEMP/withdrawal.txt"
+          git apply ../audit/product.diff
+          git diff --exit-code
+          build_variant fixed
+          judge
+          python3 -B ../audit/graph_probe.py
+      - name: Run adjacent native regressions
+        working-directory: product
+        if: always()
+        run: |
+          set -euo pipefail
+          ulimit -s 16384
+          export GEOMETRY_TEST_BRIDGE=$(jq -er '.executables.bridge' "$RUNNER_TEMP/fixed.json")
+          export GEOMETRY_MODEL_BASE=$(jq -er '.executables["model-base"]' "$RUNNER_TEMP/fixed.json")
+          test -x "$GEOMETRY_TEST_BRIDGE" && test -x "$GEOMETRY_MODEL_BASE"
+          for test in test_h3_space_skeleton test_timber_support_projection test_source_inspector test_framing_template; do
+            python3 -B "tests/$test.py" -v
+          done
