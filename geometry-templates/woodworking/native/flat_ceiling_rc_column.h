@@ -78,7 +78,7 @@ static bool wood_flat_rc_column_gap(WoodFlatPlan *p,WoodRcInfo *info,int a,int b
             if(i){i->rect[a]=lo;i->rect[a+2]=hi;i->rect[b]=cursor;i->rect[b+2]=nearest;i->need=maximum;i->have=nearest-cursor;
                 if(column>=0&&cursor<columns[column].rect[b+2]&&nearest>columns[column].rect[b])i->column=column;}
             if(i&&i->column>=0)
-                return wood_flat_fail(p,"POLICY_RULE_CONFLICT","W-C5: 柱只在角材層、柱下面材連續；柱下無角材的空檔超過固定治具間距上限（M−w）；本版本不以柱底面承接面材，不補副支");
+                return wood_flat_fail(p,"POLICY_RULE_CONFLICT","W-C5: 柱只在角材層時柱下面材連續，柱底面不算承接；柱下無角材空檔不得超過間距上限 M−w，本版本不補副支");
             return wood_flat_fail(p,"POLICY_RULE_CONFLICT","W-C5: 柱邊料已放後，固定治具留下超過間距上限的無支承空檔；首版不自動平移、縮短、拆分或補副支");
         }
         cursor=nearest;
