@@ -4851,16 +4851,76 @@ async function main() {
      D51a 的人工補資料屬專案層，不隨目前底圖移除；只排除其 #rdPanel。
      底圖調整欄位即使誤放入補資料區，也不得殘留。 */
   const ul9 = await eval_(`(()=>{
+    const controlSelector='input,select,button,textarea';
+    const controls=root=>root ? [...root.querySelectorAll(controlSelector)] : [];
+    const persistent=['ulFile','refImport','refDrawOutline','refGoPlace','refChoosePage','refCalibrateStep'];
+    const expectedBefore=['ulCalibStart','ulCalibDist','ulCalibUnit','ulCalibApply','ulOpacity','ulLock','ulX','ulY','ulRot','ulRemove'].sort();
+    const identity=el=>el.tagName.toLowerCase()+':'+el.id;
+    const uniqueIds=root=>{const ids=controls(root).map(el=>el.id).filter(Boolean);return ids.length===new Set(ids).size;};
+    const r13Owner=root=>{
+      const groups=root?.querySelectorAll('#rdSourceGroup')||[],panels=root?.querySelectorAll('#rdPanel')||[];
+      if(groups.length!==1||panels.length!==1||!groups[0].contains(panels[0]))return {valid:false,controls:[]};
+      const group=groups[0],panel=panels[0],selectedId=panel.querySelector('#rdSelect')?.value||'';
+      const record=ReferenceWorkspace.readFeatureAttachment('reconstruction-data')?.records?.find(item=>item.id===selectedId);
+      if(selectedId&&!record)return {valid:false,controls:[]};
+      const kind=record?.kind||'room-height',fields={
+        'room-height':['Bottom','Top','Height','WallThickness'],
+        'rc-column':['X','Y','Width','Depth','Bottom','Top','Height'],
+        'rc-beam':['Start','End','Center','Width','Depth','Bottom','Top']
+      }[kind];
+      if(!fields)return {valid:false,controls:[]};
+      const expected=['select:rdKind','button:rdAdd','select:rdSelect','input:rdName',
+        'button:rdConfirmDerived','button:rdAdopt','button:rdDelete','button:rdReload'];
+      if(record&&kind!=='room-height')expected.push('input:rdSpaceId');
+      if(kind==='rc-beam')expected.push('select:rdAxis');
+      for(const stem of fields){
+        expected.push('textarea:rd'+stem+'Raw','select:rd'+stem+'Unit','button:rdConfirm'+stem);
+        if(['Bottom','Top','X','Y','Start','End','Center'].includes(stem))expected.push('select:rd'+stem+'Basis','input:rd'+stem+'Note');
+      }
+      const editorControls=controls(panel);
+      if(JSON.stringify(editorControls.map(identity).sort())!==JSON.stringify(expected.sort()))return {valid:false,controls:[]};
+      // The existing reference-record editor is moved here by bindPane. Only
+      // its six named controls and this page's actual remove-record buttons
+      // are additional legitimate owners; arbitrary descendants are not.
+      const legacy=root.querySelectorAll('#refRecordDetails'),legacyControls=[];
+      if(legacy.length>1||legacy.length===1&&!group.contains(legacy[0]))return {valid:false,controls:[]};
+      if(legacy.length){
+        const records=ReferenceWorkspace.active(1)?.records;
+        if(!Array.isArray(records))return {valid:false,controls:[]};
+        const expectedLegacy=['input:refRecordLabel','input:refRecordLocation','input:refRecordValue',
+          'select:refRecordUnit','input:refRecordDatum','button:refRecordAdd',
+          ...records.map(item=>'button@record:'+item.id)].sort();
+        legacyControls.push(...controls(legacy[0]));
+        const actualLegacy=legacyControls.map(el=>el.hasAttribute('data-ref-remove-record') ?
+          (el.tagName.toLowerCase()==='button'&&!el.id?'button@record:'+el.getAttribute('data-ref-remove-record'):identity(el)) : identity(el)).sort();
+        if(JSON.stringify(actualLegacy)!==JSON.stringify(expectedLegacy))return {valid:false,controls:[]};
+      }
+      const owned=[...editorControls,...legacyControls],all=controls(group);
+      const valid=owned.length===all.length&&all.every(el=>owned.includes(el));
+      return {valid,controls:valid?owned:[]};
+    };
+    const before=document.querySelector('[data-fi-pane="underlay"]');
+    const groupsBefore=before ? [...before.querySelectorAll('[data-underlay-controls]')] : [];
+    const actualBefore=groupsBefore.flatMap(group=>controls(group).map(el=>el.id)).sort();
+    const globalBefore=controls(before).filter(el=>expectedBefore.includes(el.id)).map(el=>el.id).sort();
+    const featuresBefore=JSON.stringify(ReferenceWorkspace.context().featureAttachments||[]);
+    const ownerBefore=r13Owner(before),idsBefore=uniqueIds(before);
     feUnderlayRemove(1);
-    const pane=document.querySelector('[data-fi-pane="underlay"]');
-    const others=pane ? [...pane.querySelectorAll('input,select,button')].filter(el=>!el.closest('#rdPanel')&&!['ulFile','refImport','refDrawOutline','refGoPlace','refChoosePage','refCalibrateStep'].includes(el.id)&&el.dataset.projectAction!=='save') : ['no-pane'];
-    const underlayControls=['ulCalibStart','ulCalibDist','ulCalibUnit','ulCalibApply','ulOpacity','ulLock','ulX','ulY','ulRot','ulRemove'];
-    const underlayLeft=underlayControls.filter(id=>pane?.querySelector('#'+id)).length;
+    const pane=document.querySelector('[data-fi-pane="underlay"]'),ownerAfter=r13Owner(pane);
+    // Keep the whole-pane scan. R13 exemptions are exact validated controls,
+    // never every descendant of a container selected by an ID.
+    const others=pane ? controls(pane).filter(el=>!persistent.includes(el.id)&&el.dataset.projectAction!=='save'&&!ownerAfter.controls.includes(el)) : ['no-pane'];
+    const orphaned=controls(pane).filter(el=>expectedBefore.includes(el.id)).map(el=>el.id);
     return {imgGone: !document.getElementById('feUnderlay'), othersLeft: others.length, importKept:!!pane?.querySelector('#refImport'),
-      underlayLeft, recordsKept:!!pane?.querySelector('#rdSourceGroup #rdPanel #rdAdd')&&!!pane?.querySelector('#rdPanel #rdSelect')};
+      underlayOwnerValidated:groupsBefore.length===1&&JSON.stringify(actualBefore)===JSON.stringify(expectedBefore)&&
+        JSON.stringify(globalBefore)===JSON.stringify(expectedBefore)&&pane?.querySelectorAll('[data-underlay-controls]').length===0,
+      independentOwner:ownerBefore.valid&&ownerAfter.valid,controlIdsUnique:idsBefore&&uniqueIds(pane),
+      orphaned,unowned:others.map(el=>el.id||String(el)),attachmentsExact:featuresBefore===JSON.stringify(ReferenceWorkspace.context().featureAttachments||[])};
   })()`);
   check('P42-9 feUnderlayRemove 後底圖與調整欄位移除，保留匯入入口',
-    ul9.imgGone && ul9.othersLeft === 0 && ul9.importKept && ul9.underlayLeft === 0 && ul9.recordsKept, ul9);
+    ul9.imgGone && ul9.othersLeft === 0 && ul9.importKept && ul9.underlayOwnerValidated && ul9.independentOwner &&
+      ul9.controlIdsUnique && ul9.orphaned.length === 0 && ul9.unowned.length === 0 && ul9.attachmentsExact, ul9);
+
 
   console.log('=== P43. 面內角材可選取(GEO-191) ===');
   await setupRemaining([
