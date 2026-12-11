@@ -79,6 +79,28 @@ static void js_string(const char *s)
     putchar('"');
 }
 
+/* Actionable arbitration diagnostics do not disclose another owner's token. */
+static void json_preview_pending_fields(void)
+{
+    const char *owner=reference_preview_exclusive_owner();
+    if(!owner)owner=g_pair_interactive.active?"boundary-pair":"preview";
+    const char *message=!strcmp(owner,"framing-template")?
+        "目前有平釘天花骨架候選待確認；請回平釘天花骨架原操作確認或取消後再預覽。":
+        !strcmp(owner,"timber-edit")?
+        "目前有角材編輯候選待確認；請回角材編輯原操作確認或取消後再預覽。":
+        !strcmp(owner,"boundary-pair")?
+        "目前有兩支互頂壁邊材候選或輸入待確認；請回兩支互頂壁邊材原操作確認或取消後再預覽。":
+        !strcmp(owner,"panel-fill-builder")?
+        "目前有建議角材候選待確認；請回建議角材原操作確認或取消後再預覽。":
+        !strcmp(owner,"panel-fill-snapshot")?
+        "目前有獨立快照候選待確認；請回獨立快照原操作確認或取消後再預覽。":
+        "目前有候選待確認；請回原操作確認或取消後再預覽。";
+    fputs(",\"code\":\"PENDING\",\"pendingOwner\":",stdout);js_string(owner);
+    fputs(",\"error\":",stdout);js_string(message);
+}
+static void preview_pending_error(void)
+{fputs("{\"ok\":false",stdout);json_preview_pending_fields();fputs("}\n",stdout);}
+
 /* ---------------- JSON 版 DrawTarget ---------------- */
 
 typedef struct {
@@ -170,6 +192,9 @@ static const DrawTarget JSON_TARGET = {
 /* 一行文字 → split_tokens → apply_scene_line。與 GDI 的 interactive_apply_line 同路。 */
 static bool feed_line(const char *path, int line_no, const char *text, World *world)
 {
+    /* L516-1: a previous line's arbitration diagnosis must not survive into this
+     * line's pre-parse failures; reference_stage sets it again if this line is blocked. */
+    g_reference_preview_blocked = false;
     char line[SCENE_MAX_LINE];
     if (strlen(text) > sizeof line - 2) {
         scene_error(path, line_no, "指令超過 DSL 單行上限");
@@ -381,6 +406,8 @@ static void json_deleted_objects(const World *before,bool all)
 
 static void cmd_line(const char *text)
 {
+    /* Each line owns its classification, including parser early returns. */
+    g_fs_diagnostic=FS_DIAGNOSTIC_INVALID;
     uint32_t token=g_preview.token;
     uint64_t before_revision=g_definition_revision;
     World *before=malloc(sizeof *before);
@@ -391,7 +418,13 @@ static void cmd_line(const char *text)
     printf(",\"history_changed\":%s,\"revision\":%llu,\"before_revision\":%llu",
         ok&&g_definition_revision!=before_revision?"true":"false",
         (unsigned long long)g_definition_revision,(unsigned long long)before_revision);
-    if(!ok){fputs(",\"error\":",stdout);js_string(scene_last_error());}
+    if(!ok){
+        if(g_reference_preview_blocked)json_preview_pending_fields();
+        else{
+            fputs(",\"error\":",stdout);js_string(scene_last_error());
+            if(g_fs_diagnostic==FS_DIAGNOSTIC_CAPACITY)fputs(",\"code\":\"CAPACITY\"",stdout);
+        }
+    }
     if(g_preview.ready && g_preview.token!=token){fputs(",\"preview\":",stdout);json_reference_preview();}
     /* These are observed removals, not inferred identity from a fingerprint.
        Grouped delete/recreate emits the removal on the delete operation. */
@@ -665,6 +698,94 @@ static void surface_json_loop(const PolygonLoop2 *loop)
         printf("%s[%lld,%lld]", i ? "," : "", (long long)loop->v[i].u, (long long)loop->v[i].v);
     putchar(']');
 }
+/* U3: view-only coordinates come from native evaluated members and the formal
+ * fill -> finish frame. A D3 boundary is local geometry, so an unrelated
+ * ordinary placement sharing that boundary must never choose this projection. */
+/* U3 (#527 P527-3): every derivation the read model publishes goes through one
+ * wrapper, and the whole host is verified before any array is printed. A member,
+ * edge or typed key that cannot be derived makes the host explicitly unverifiable
+ * instead of being skipped, truncated or published as key:null. */
+static bool u3_member_footprint(const PlacementSurface *p, const Timber *t, const TimberAnchor *a, SurfaceRegion2 *rect)
+{
+    return timber_a0_footprint_uv(p, t, a, rect);
+}
+static bool u3_edge_segment(const PolygonLoop2 *loop, size_t e, SurfaceSegment2 *segment)
+{
+    return loop_get_edge_segment(loop, e, segment);
+}
+static bool u3_edge_key(const PlacementSurface *p, size_t c, int h, size_t e, char *key, size_t n)
+{
+    return dp_edge_key(&g_world, p, c, h, e, key, n);
+}
+static const char *surface_derived_unverifiable(const PlacementSurface *p, const FinishSurface *finish)
+{
+    if (finish) for (size_t i = 0; i < g_world.wood.timber_count; ++i) {
+        const Timber *t = &g_world.wood.timbers[i];
+        const TimberAnchor *a = &g_world.wood.anchors[i];
+        SurfaceRegion2 rect;
+        if (!t->placed || a->placement_id != p->id) continue;
+        if (!u3_member_footprint(p, t, a, &rect)) return "member-footprint";
+    }
+    for (size_t c = 0; c < p->component_count; ++c) {
+        const SpaceBoundarySurface *component = &p->components[c];
+        for (size_t h = 0; h <= component->hole_count; ++h) {
+            const PolygonLoop2 *loop = h ? &component->holes[h - 1] : &component->outline;
+            for (size_t e = 0; e < loop->count; ++e) {
+                SurfaceSegment2 segment; char key[512];
+                if (!u3_edge_segment(loop, e, &segment)) return "edge-segment";
+                if (!u3_edge_key(p, c, h ? (int)h - 1 : -1, e, key, sizeof key)) return "edge-key";
+            }
+        }
+    }
+    return NULL;
+}
+static void surface_json_members(const PlacementSurface *p, const FinishSurface *finish)
+{
+    bool comma = false;
+    fputs(",\"timbers\":[", stdout);
+    if (finish) for (size_t i = 0; i < g_world.wood.timber_count; ++i) {
+        const Timber *t = &g_world.wood.timbers[i];
+        const TimberAnchor *a = &g_world.wood.anchors[i];
+        SurfaceRegion2 rect;
+        if (!t->placed || a->placement_id != p->id || !u3_member_footprint(p, t, a, &rect)) continue;
+        GeoPoint2 anchor = geo_frame_project_uv(&finish->frame, t->origin);
+        GeoRect2 source = geo_rectangle_footprint(&finish->frame, anchor,
+            t->axis_length, t->axis_a, t->length, t->size_a);
+        printf("%s{\"id\":%u,\"role\":\"%s\",\"length\":%lld,\"A\":%lld,\"B\":%lld,"
+               "\"rect\":[%lld,%lld,%lld,%lld],\"sourceRect\":[%lld,%lld,%lld,%lld]}",
+               comma ? "," : "", (unsigned)t->id, timber_role_name(t->role),
+               (long long)t->length, (long long)t->size_a, (long long)t->size_b,
+               (long long)rect.min_u, (long long)rect.min_v, (long long)rect.max_u, (long long)rect.max_v,
+               (long long)source.min_u, (long long)source.min_v, (long long)source.max_u, (long long)source.max_v);
+        comma = true;
+    }
+    putchar(']');
+}
+static void surface_json_measure_edges(const PlacementSurface *p)
+{
+    bool comma = false;
+    fputs(",\"measureEdges\":[", stdout);
+    for (size_t c = 0; c < p->component_count; ++c) {
+        const SpaceBoundarySurface *component = &p->components[c];
+        for (size_t h = 0; h <= component->hole_count; ++h) {
+            const PolygonLoop2 *loop = h ? &component->holes[h - 1] : &component->outline;
+            for (size_t e = 0; e < loop->count; ++e) {
+                SurfaceSegment2 segment; char key[512];
+                if (!u3_edge_segment(loop, e, &segment)) continue;
+                printf("%s{\"component\":%zu,\"hole\":%d,\"edge\":%zu,\"key\":",
+                       comma ? "," : "", c, h ? (int)h - 1 : -1, e);
+                if (u3_edge_key(p, c, h ? (int)h - 1 : -1, e, key, sizeof key)) fputs(key, stdout);
+                else fputs("null", stdout);
+                printf(",\"start\":[%lld,%lld],\"end\":[%lld,%lld],\"length\":%lld}",
+                       (long long)segment.start.u, (long long)segment.start.v,
+                       (long long)segment.end.u, (long long)segment.end.v,
+                       llabs(segment.end.u - segment.start.u) + llabs(segment.end.v - segment.start.v));
+                comma = true;
+            }
+        }
+    }
+    putchar(']');
+}
 static void surface_json_derived(const PlacementSurface *p)
 {
     const PanelFill *fill = pf_find(&g_world, p->derived_fill_id);
@@ -675,7 +796,13 @@ static void surface_json_derived(const PlacementSurface *p)
                (unsigned)finish->id, (unsigned)finish->boundary_id, finish->side < 0 ? -1 : 1);
     else
         fputs("\"finishId\":null,\"sourceBoundaryId\":null,\"sourceVSign\":null,", stdout);
-    fputs("\"components\":[", stdout);
+    const char *unverifiable = surface_derived_unverifiable(p, finish);
+    if (unverifiable) {
+        /* No components/timbers/measureEdges: a partial array would read as complete. */
+        printf("\"readModel\":\"unverifiable\",\"readError\":\"%s\"", unverifiable);
+        return;
+    }
+    fputs("\"readModel\":\"complete\",\"components\":[", stdout);
     for (size_t c = 0; c < p->component_count; ++c) {
         const SpaceBoundarySurface *component = &p->components[c];
         printf("%s{\"outline\":", c ? "," : "");
@@ -688,6 +815,8 @@ static void surface_json_derived(const PlacementSurface *p)
         fputs("]}", stdout);
     }
     putchar(']');
+    surface_json_members(p, finish);
+    surface_json_measure_edges(p);
 }
 
 /* surfaces：列出承載面（畫布的「工作面」選擇器）。 */
@@ -699,14 +828,17 @@ static void cmd_surfaces(void)
         if (i) putchar(',');
         printf("{\"id\":%u,\"boundary\":%u,"
                "\"origin\":[%lld,%lld,%lld],"
-               "\"u\":[%lld,%lld,%lld],\"v\":[%lld,%lld,%lld],\"outerEdges\":[",
+               "\"u\":[%lld,%lld,%lld],\"v\":[%lld,%lld,%lld],"
+               "\"normal\":[%lld,%lld,%lld],\"outerEdges\":[",
                (unsigned)p->id, (unsigned)p->boundary_id,
                (long long)p->frame.origin.x, (long long)p->frame.origin.y,
                (long long)p->frame.origin.z,
                (long long)p->frame.axis_u.x, (long long)p->frame.axis_u.y,
                (long long)p->frame.axis_u.z,
                (long long)p->frame.axis_v.x, (long long)p->frame.axis_v.y,
-               (long long)p->frame.axis_v.z);
+               (long long)p->frame.axis_v.z,
+               (long long)p->frame.normal.x, (long long)p->frame.normal.y,
+               (long long)p->frame.normal.z);
         if(!p->derived_fill_id){PolygonLoop2 outline;placement_outline(p,world_placement_boundary(&g_world,p),&outline);
             for(size_t edge=0;edge<outline.count;++edge){SurfaceSegment2 segment;if(!loop_get_edge_segment(&outline,edge,&segment))continue;
                 printf("%s{\"edge\":%zu,\"axis\":\"%s\"}",edge?",":"",edge,segment.start.u==segment.end.u?"v":"u");}}
@@ -1053,24 +1185,37 @@ static void emit_dump_text(bool deidentified)
     if (deidentified) g_identity_include_marks = false;
     world_dump_dsl(&g_world, tmp);
     g_identity_include_marks = saved_marks;
-    fflush(tmp);
-    rewind(tmp);
+    /* 先把整份文字讀回、確認寫出與讀回都沒有錯，才回 ok:true。
+     * 寫出失敗（磁碟滿、檔案大小上限…）若照舊回 ok:true,text:"",
+     * 存檔端會把空字串當成「空場景」存下去（Y7 seed 7002 case 11）。
+     * 讀回方式與 cmd_load_prepare 相同。 */
+    char *text = NULL;
+    long size = -1;
+    if (!ferror(tmp) && !fflush(tmp) && !fseek(tmp, 0, SEEK_END)) size = ftell(tmp);
+    if (size >= 0 && (uint64_t)size < SIZE_MAX && !fseek(tmp, 0, SEEK_SET)) {
+        text = malloc((size_t)size + 1);
+        if (text) {
+            size_t got = fread(text, 1, (size_t)size, tmp);
+            if (got != (size_t)size || ferror(tmp)) { free(text); text = NULL; }
+            else {
+                /* 去掉 CR(文字模式的痕跡),其餘交給 js_string_body:
+                 * 跟 error / command 欄同一道 UTF-8 檢查,防線不留單點(GEO-174)。 */
+                char *w = text;
+                for (size_t i = 0; i < got; ++i) if (text[i] != '\r') *w++ = text[i];
+                *w = '\0';
+            }
+        }
+    }
+    fclose(tmp);
+    if (text == NULL) {
+        fputs("{\"ok\":false,\"error\":\"場景文字寫出失敗\"}\n", stdout);
+        return;
+    }
 
     fputs("{\"ok\":true,\"text\":", stdout);
-    char buf[2048];
-    /* JSON 字串逐段輸出，先寫開頭引號。 */
-    putchar('"');
-    while (fgets(buf, sizeof buf, tmp) != NULL) {
-        /* 去掉 CR(文字模式的痕跡),其餘交給 js_string_body:
-         * 跟 error / command 欄同一道 UTF-8 檢查,防線不留單點(GEO-174)。 */
-        char *w = buf;
-        for (const char *r = buf; *r; ++r) {
-            if (*r != '\r') *w++ = *r;
-        }
-        *w = '\0';
-        js_string_body(buf);
-    }
-    fputs("\",",stdout);json_engineering_capabilities(&g_world);
+    js_string(text);
+    free(text);
+    fputs(",",stdout);json_engineering_capabilities(&g_world);
     printf(",\"revision\":%llu",(unsigned long long)g_definition_revision);
     char hash[65];if(eng_definition_hash(&g_world,hash))printf(",\"definition_sha256\":\"%s\"",hash);
     if (deidentified && !complete) {
@@ -1078,7 +1223,6 @@ static void emit_dump_text(bool deidentified)
         js_string("身分帳不完整，此輸出不能還原記號");
     }
     fputs("}\n", stdout);
-    fclose(tmp);
 }
 static void cmd_dump(void) { emit_dump_text(false); }
 static void cmd_dump_deidentified(void) { emit_dump_text(true); }
@@ -1163,6 +1307,34 @@ static void cmd_host_gate_check(const char *arg)
 #include "framing_template_bridge.inc"
 #include "panel_fill_builder_bridge.inc"
 
+static void preview_recover_discard_candidate(void)
+{
+    g_preview.ready=false;
+    if(g_preview.transaction)app_world_candidate_discard(g_preview.transaction);
+}
+static void cmd_preview_recover_exclusive(void)
+{
+    const char *owner=reference_preview_exclusive_owner();char recovered_owner[32]="";
+    bool recovered=owner!=NULL;
+    if(recovered){
+        snprintf(recovered_owner,sizeof recovered_owner,"%s",owner);identity_drop_serials();
+        if(!strcmp(owner,"framing-template")){
+            preview_recover_discard_candidate();g_framing_token=0;g_framing_owner[0]='\0';
+        }else if(!strcmp(owner,"timber-edit")){
+            preview_recover_discard_candidate();memset(&g_timber_pending,0,sizeof g_timber_pending);
+        }else if(!strcmp(owner,"boundary-pair")){
+            boundary_pair_discard_preview();memset(&g_boundary_pair_host_pending,0,sizeof g_boundary_pair_host_pending);
+            g_pair_interactive.active=false;
+        }else if(!strcmp(owner,"panel-fill-builder"))pf6_pending_clear();
+        else if(!strcmp(owner,"panel-fill-snapshot"))preview_recover_discard_candidate(); /* H4_PF4B_RECOVER_OWNED_SNAPSHOT */
+        g_reference_preview_blocked=false;
+    }
+    printf("{\"ok\":true,\"recovered\":%s,\"history_changed\":false,\"revision\":\"%llu\",\"pendingOwner\":",
+        recovered?"true":"false",(unsigned long long)g_definition_revision);
+    if(recovered)js_string(recovered_owner);else fputs("null",stdout);
+    fputs("}\n",stdout);
+}
+
 /* 視圖點已包含 frame 原點與構件尺寸；不能套用局部定義的單項上限。 */
 static bool view_coord_in_range(Coord value)
 {
@@ -1210,6 +1382,8 @@ int GEOMETRY_BRIDGE_ENTRYPOINT(void)
             cmd_replace_world(true);
         } else if (strcmp(line, "reset") == 0) {
             cmd_replace_world(false);
+        } else if (strcmp(line,"preview-recover-exclusive")==0 && !arg) {
+            cmd_preview_recover_exclusive();
         } else if (strcmp(line, "line") == 0 && arg != NULL) {
             cmd_line(arg);
         } else if (strcmp(line,"pf6-suggest")==0 && arg) {

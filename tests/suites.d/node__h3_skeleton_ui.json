@@ -1,0 +1,26 @@
+{
+  "execution": {
+    "cmd": [
+      "--test",
+      "--test-reporter=spec",
+      "tests/test_h3_skeleton_ui.js"
+    ],
+    "extra_env": {},
+    "kind": "node-test",
+    "label": "tests/test_h3_skeleton_ui.js",
+    "needs": [],
+    "needs_node": true,
+    "timeout": 300
+  },
+  "expected": {
+    "count": 6,
+    "mode": "count",
+    "unit": "node test"
+  },
+  "files": [
+    "tests/test_h3_skeleton_ui.js"
+  ],
+  "name": "node:h3_skeleton_ui",
+  "order": "new/node__h3_skeleton_ui",
+  "schema": "geometry-native-suite/1"
+}

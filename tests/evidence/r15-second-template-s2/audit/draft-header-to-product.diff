@@ -1,0 +1,11 @@
+--- audit/native.h
++++ geometry-templates/suspended_ceiling/native.h
+@@ -53,6 +53,8 @@
+  * across lines are secondary spans between consecutive along lines. Crosses
+  * connect mains/perimeter at each internal along line. No inferred defaults.
+  * The bounded scope is one closed orthogonal rectangle without holes.
++ * This fixed research recipe includes four perimeter coordination members in
++ * the span table. It prescribes no physical wall fixing, joint or strength.
+  * Support indices are coordination endpoints, not connection/strength proof.
+  * A result owns copies of the source identities, revisions and all values;
+  * this is not K3 persistence, a source graph or a formal World transaction.

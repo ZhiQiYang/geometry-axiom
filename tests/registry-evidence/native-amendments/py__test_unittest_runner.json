@@ -1,0 +1,30 @@
+{
+  "after": {
+    "execution": {
+      "cmd": [
+        "{python}",
+        "{root}/tests/_unittest_runner.py",
+        "{root}/tests/test_unittest_runner.py"
+      ],
+      "extra_env": {},
+      "kind": "unittest",
+      "label": "tests/test_unittest_runner.py",
+      "needs": [],
+      "needs_node": false,
+      "timeout": 1200
+    },
+    "expected": {
+      "count": 20,
+      "mode": "count",
+      "unit": "test"
+    },
+    "files": [
+      "tests/test_unittest_runner.py"
+    ],
+    "order": "legacy/000241"
+  },
+  "before_sha256": "911ec2fa1027f7b27c78525f1a72a008c761630c8152627a2a2536e75ea76d35",
+  "name": "py:test_unittest_runner",
+  "reason": "列車四段三：#562 新增 test_h4_new_suite_declarations（H4 新 suite 宣告契約），測試數 19→20",
+  "schema": "geometry-native-legacy-amendment/1"
+}

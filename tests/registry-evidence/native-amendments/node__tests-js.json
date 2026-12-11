@@ -64,7 +64,7 @@
       "timeout": 900
     },
     "expected": {
-      "count": 843,
+      "count": 846,
       "mode": "count",
       "unit": "node test"
     },
@@ -122,6 +122,6 @@
   },
   "before_sha256": "9923c9509746455ff44d52877d53f5f307b33e8b47ae01888e5ecca33b859a71",
   "name": "node:tests-js",
-  "reason": "#118 comment review of geometry-web/project-store.js: 4 named node tests added to tests/test_project_store.js (832 -> 836); PR #530 review S530-1/S530-3/S530-4: 3 more named tests in tests/test_project_store.js and 1 named test with 3 subtests in tests/test_scenario_review_native.js (836 -> 843)",
+  "reason": "#118 comment review of geometry-web/project-store.js: 4 named node tests added to tests/test_project_store.js (832 -> 836); PR #530 review S530-1/S530-3/S530-4: 3 more named tests in tests/test_project_store.js and 1 named test with 3 subtests in tests/test_scenario_review_native.js (836 -> 843); PR #570 C1: tests/test_cdp_floor.js adds DOCUMENTS_STARTUP_INDEPENDENT_OF_CANVAS_RECEIPTS, CANVAS_FULL_AND_SHARD_KEEP_MISSING_RECEIPT_GATE, DOCUMENTS_STARTUP_KEEP_ISOLATED_SERVICE_GATES (13 -> 16 in that file; aggregate 843 -> 846), with the same 48 files and exact execution. Full CI census remains required.",
   "schema": "geometry-native-legacy-amendment/1"
 }

@@ -6,6 +6,7 @@
   const same=(a,b)=>canonical(a)===canonical(b);
   const DEFINITION_CHAIN=['finish-surface','panel-fill','derived-placement','from-fill','guide','timber','place'];
   const hash=v=>typeof v==='string'&&/^[a-f0-9]{64}$/.test(v);
+  const previewCleanupComplete=r=>r?.ok===true&&Number.isInteger(r.preview?.token)&&r.preview.token>0&&r.preview.token<=4294967295&&hash(r.ownerKey);
   const existingIds=v=>v&&typeof v==='object'&&!Array.isArray(v)&&same(Object.keys(v).sort(),['fillId','gridId','hostId'])&&Object.values(v).every(id=>Number.isInteger(id)&&id>=0&&id<=4294967295);
   const validBeamSources=beams=>Array.isArray(beams)&&new Set(beams.map(b=>b?.id)).size===beams.length&&beams.every(b=>b&&Number.isInteger(b.id)&&b.id>=0&&b.id<=4294967295&&b.ref==='b'+b.id&&['x','y'].includes(b.axis)&&Array.isArray(b.world?.min)&&Array.isArray(b.world?.max)&&b.world.min.length===3&&b.world.max.length===3&&b.world.min.every(Number.isSafeInteger)&&b.world.max.every(Number.isSafeInteger)&&b.world.min.every((n,i)=>n<b.world.max[i]));
   /* L511-2 W7_EXPLICIT_TEMPLATE_DISPATCH: each shipped (id, version) pair is listed with
@@ -28,8 +29,12 @@
     return !!beam&&!!source&&beam.ref===source.ref&&same(beam.world,source.world)&&validRect(beam.projectedRect)&&Array.isArray(beam.normalInterval)&&beam.normalInterval.length===2&&beam.normalInterval.every(Number.isSafeInteger)&&beam.normalInterval[0]<beam.normalInterval[1]&&typeof beam.panelIntersects==='boolean'&&typeof beam.timberIntersects==='boolean'&&beam.panelIntersects===beam.timberIntersects&&(beam.mode==='split')===beam.timberIntersects&&['clear','split'].includes(beam.mode)&&Array.isArray(beam.components)&&beam.components.length===(beam.mode==='split'?2:1)&&beam.components.every(validRect);
   };
   const fail=(code,message)=>Object.assign(new Error(code+'：'+message),{code});
+  // With the exact token and owner from this service's preview, native TOKEN
+  // means that pair no longer names a live R03 candidate, not that it can retry.
+  const missingCandidate=result=>result.ok===false&&!result.stale&&!result.transport&&result.code==='TOKEN';
   class Session {
-    constructor({host,transport,boundaryId,template=F.TEMPLATE}){this.host=host;this.transport=transport;this.boundaryId=boundaryId;this.template=clone(template);this.phase='idle';this.reason='先保存配方，再明選本次來源並預覽。';this.collection=F.empty();this.currentRecipe=null;this.selectedSource=null;this.readResult=null;this.candidate=null;this.ownerKey=null;this.lease=null;this.pendingCommand=null;this.retired=false;this.owner=this.stamp();}
+    previewGeneration=0;
+    constructor({host,transport,boundaryId,template=F.TEMPLATE}){this.host=host;this.transport=transport;this.boundaryId=boundaryId;this.template=clone(template);this.phase='idle';this.reason='先保存配方，再明選本次來源並預覽。';this.collection=F.empty();this.currentRecipe=null;this.selectedSource=null;this.readResult=null;this.candidate=null;this.ownerKey=null;this.lease=null;this.pendingCommand=null;this.cancelRejection=null;this.retired=false;this.owner=this.stamp();}
     get recipes(){return clone(this.collection.recipes);}
     get pending(){return !!this.lease||['reading','previewing','confirmable','confirming','cancelling','unknown'].includes(this.phase);}
     stamp(){const p=this.host.getProjectState(),e=this.host.getEvidenceState();return {contextToken:p.contextToken,revision:p.revision,session:e.session};}
@@ -84,58 +89,105 @@
       return {schema:'framing-template-generate/1',expectedRevision:this.readResult.revision,contextKey:this.readResult.contextKey,boundaryId:this.boundaryId,on:this.selectedSource.on,definitionFingerprint:this.readResult.definitionFingerprint,template:clone(this.currentRecipe.template),parameters:clone(this.currentRecipe.defaults),layout:clone(this.currentRecipe.preference),material:clone(this.selectedSource.material),sources:clone(this.selectedSource.sources),...(this.selectedSource.existing===undefined?{}:{existing:clone(this.selectedSource.existing)})};
     }
     validCandidate(r){if(!validBeamCandidate(r?.preview,this))return false;const p=r?.preview;return r?.ok===true&&hash(r.ownerKey)&&p?.schema==='framing-template-preview/1'&&(!profile(this.template).versionedPreview||same(p.template,this.currentRecipe?.template)&&hash(p.definitionFingerprint))&&Number.isInteger(p.token)&&p.token>0&&p.token<=4294967295&&p.valid===true&&p.revision===this.readResult?.revision&&Array.isArray(p.members)&&p.members.length>0&&p.members.every(m=>m&&typeof m.kind==='string'&&typeof m.role==='string'&&Array.isArray(m.rect)&&m.rect.length===4&&m.rect.every(Number.isSafeInteger)&&m.rect[0]<m.rect[2]&&m.rect[1]<m.rect[3]&&Number.isSafeInteger(m.length)&&m.length>0&&Number.isSafeInteger(m.A)&&m.A>0&&Number.isSafeInteger(m.B)&&m.B>0)&&Array.isArray(p.seams?.u)&&Array.isArray(p.seams?.v)&&Array.isArray(p.marks)&&same(p.definitionChain,DEFINITION_CHAIN)&&same(p.sources,this.selectedSource?.sources)&&same(p.existing,this.selectedSource?.existing)&&p.supportComplete===true&&Array.isArray(p.support)&&p.support.every(s=>['u','v'].includes(s.axis)&&typeof s.k==='string'&&/^-?(0|[1-9]\d*)$/.test(s.k)&&Array.isArray(s.range)&&s.range.length===2&&s.range.every(Number.isSafeInteger)&&s.range[0]<s.range[1]&&Number.isSafeInteger(s.left)&&s.left>=0&&Number.isSafeInteger(s.right)&&s.right>=0&&s.supported===true);}
-    release(){this.host.finishTimberPreview(this.lease);this.lease=null;this.candidate=null;this.ownerKey=null;this.pendingCommand=null;}
-    async preview(){
-      this.assertIdle();const payload=this.payload();this.lease=this.host.beginTimberPreview();this.phase='previewing';this.reason='正在生成並核對整組候選；尚未寫入。';
+    release(){this.host.finishTimberPreview(this.lease);this.lease=null;this.candidate=null;this.ownerKey=null;this.pendingCommand=null;this.cancelRejection=null;}
+    async preview(isCurrent=()=>true){
+      this.assertIdle();const payload=this.payload(),generation=++this.previewGeneration;
+      const intent=clone({recipe:this.currentRecipe,source:this.selectedSource});
+      const assertIntent=()=>{
+        this.assertCurrent();
+        if(!isCurrent()||generation!==this.previewGeneration||!same(intent,{recipe:this.currentRecipe,source:this.selectedSource})||!same(payload,this.payload()))
+          throw fail('FT_STALE','等候期間輸入或取消狀態已變更，未送出原預覽。');
+      };
+      await this.host.prepareExternalPreview({kind:'framing-template'}); // H4_R03_WAIT_BEFORE_ACQUIRE
+      this.assertIdle();assertIntent();
+      this.lease=this.host.beginTimberPreview('framing-template');this.phase='previewing';this.reason='正在生成並核對整組候選；尚未寫入。';
       try{
-        const r=await this.transport.post('/framing-template/preview',payload);
-        if(!r?.ok){this.release();this.phase='rejected';throw fail(r?.code||'FT_PREVIEW_REJECTED',r?.error||'完整候選未通過，場景保持原狀。');}
+        const r=await this.transport.post('/framing-template/preview',payload,this.owner.session,this.lease,assertIntent);
+        if(r?.ok===false){this.release();this.phase='rejected';throw fail(r?.code||'FT_PREVIEW_REJECTED',r?.error||'完整候選未通過，場景保持原狀。');}
+        if(!previewCleanupComplete(r)){
+          this.phase='unknown'; // H4_R03_MALFORMED_PREVIEW_RETAINS_OWNER
+          throw fail('FT_PREVIEW_CLEANUP_UNKNOWN','預覽回應缺少有效的候選 token 或 owner；結果仍未明，請核對原回執。');
+        }
         if(!this.validCandidate(r)){
-          if(Number.isInteger(r.preview?.token)&&r.preview.token>0&&hash(r.ownerKey)){this.candidate={token:r.preview.token};this.ownerKey=r.ownerKey;this.phase='confirmable';await this.cancel();}
-          else this.release();
-          this.phase='rejected';throw fail('FT_PREVIEW_CONTRACT','候選資料不完整，沒有可確認的骨架。');
+          this.candidate={token:r.preview.token};this.ownerKey=r.ownerKey;this.phase='confirmable';await this.cancel();
+          if(this.phase!=='unknown')this.phase='rejected'; // H4_R03_UNKNOWN_CLEANUP_PRESERVED
+          throw fail('FT_PREVIEW_CONTRACT','候選資料不完整，沒有可確認的骨架。');
         }
         this.candidate=clone(r.preview);this.ownerKey=r.ownerKey;this.phase='confirmable';
-        if(!this.current()){await this.cancel();this.phase='stale';throw fail('FT_STALE','晚到的候選已取消；來源變更後須重新選取。');}
+        if(!this.current()){
+          await this.cancel();
+          if(this.phase==='unknown')throw fail('FT_STALE',this.reason); // H4_R03_LATE_UNKNOWN_CLEANUP_PRESERVED
+          this.phase='stale';throw fail('FT_STALE','晚到的候選已取消；來源變更後須重新選取。');
+        }
         this.host.bindTimberPreview(this.lease,this.candidate.token);this.phase='confirmable';this.reason='整組候選已通過原生驗證；確認才寫入一筆歷史。';return clone(r.preview);
       }catch(error){if(error.transport){this.phase='unknown';this.pendingCommand=error.command||null;}else if(this.phase==='previewing'){this.release();this.phase=error.code==='FT_STALE'?'stale':'rejected';}this.reason=error.message;throw error;}
     }
+    finishMissingCandidate(){
+      this.release();this.phase='rejected';this.reason='本次候選已不存在，不能再確認；請重新預覽。';
+    }
     async cancel(){
       if(['confirming','previewing','unknown'].includes(this.phase))throw fail('FT_PENDING','結果尚未確認；請先核對原回執，不能重送或取消未知候選。');
+      ++this.previewGeneration;
       if(!this.candidate){this.release();this.phase='ready';this.reason='已取消本次輸入，沒有新增物件或歷史。';return {ok:true,history_changed:false};}
-      if(this.owner.session!==this.stamp().session)throw fail('FT_STALE','服務工作階段已改變，不會把舊 token 傳給別的工作。');
+      const session=this.stamp().session;
+      if(this.owner.session&&session&&this.owner.session!==session){
+        this.release();this.phase='stale';this.reason='服務工作階段已替換；舊候選已退役，沒有把舊 token 傳給新服務。';
+        return {ok:true,history_changed:false,expired:true}; // Z3_R03_EPOCH_RETIRE_NO_SEND
+      }
+      if(this.owner.session!==session)throw fail('FT_STALE','尚未核對服務工作階段，不會傳送舊 token。');
       const command=`framing-template-cancel ${this.candidate.token} ${this.ownerKey}`;
-      this.phase='cancelling';this.pendingCommand=command;
+      this.phase='cancelling';this.pendingCommand=command;this.cancelRejection=null;
       const result=await this.transport.command(command); // FT_H10_CANCEL_NO_WRITE: cancel never confirms.
+      if(result.transport&&result.sent===false){this.phase='cleanup-required';this.pendingCommand=null;this.reason='取消尚未送出，沒有待查回執；連線恢復後請取消原候選。';throw fail('FT_CANCEL_NOT_SENT',this.reason);} // Z3_R03_UNSENT_CANCEL
       if(result.transport){this.phase='unknown';this.reason='取消結果未明；重新連線只查原回執，不重送。';return result;}
-      if(!result.ok){this.phase='confirmable';this.pendingCommand=null;throw fail(result.code||'FT_CANCEL_REJECTED',result.error||'取消遭拒，候選仍待核對。');}
-      this.release();this.phase='ready';this.reason='本次生成已取消，配方與場景保持取消前原狀。';return result;
+      const rejection=this.finishCancellation(result);if(rejection)throw rejection;return result;
+    }
+    finishCancellation(result,recovered=false){
+      if(missingCandidate(result)){this.finishMissingCandidate();return;}
+      if(result.ok){this.release();this.phase='ready';this.reason=recovered?'已核對原取消回執，沒有新增骨架。':'本次生成已取消，配方與場景保持取消前原狀。';return;}
+      this.phase='cleanup-required';this.pendingCommand=null;
+      this.reason=result.error||(recovered?'原取消未成功，候選仍待處理。':'取消遭拒，候選仍待核對。');
+      const rejection=fail(result.code||'FT_CANCEL_REJECTED',this.reason);
+      if(!result.transport)this.cancelRejection=rejection;
+      return rejection;
     }
     async confirm(){
       if(this.phase!=='confirmable'||!this.candidate)throw fail('FT_NOT_CONFIRMABLE','沒有可確認的本次候選。');
       this.assertCurrent();this.host.assertTimberPreview(this.lease,this.candidate.token);
       const command=`framing-template-confirm ${this.candidate.token} ${this.ownerKey}`;this.pendingCommand=command;this.phase='confirming';
       const result=await this.transport.command(command);
+      if(result.transport&&result.sent===false){this.phase='cleanup-required';this.pendingCommand=null;this.reason='確認尚未送出；請取消原候選後重新預覽，沒有待查回執。';return result;} // Z3_R03_UNSENT_CONFIRM
       if(result.transport){this.phase='unknown';this.reason='確認結果未明；重新連線只查原回執，禁止重送。';return result;}
       this.finishConfirmation(result);return result;
     }
-    finishConfirmation(result){this.release();this.phase=result.ok?'committed':'rejected';this.reason=result.ok?'骨架已整筆確認為一般正式物件；配方不擁有物件，冷開不重新搜尋。':result.error||'確認遭拒，沒有提交本次骨架。';if(result.ok){this.owner=this.stamp();this.selectedSource=null;this.readResult=null;}}
+    finishConfirmation(result){
+      if(missingCandidate(result)){this.finishMissingCandidate();return;}
+      // Host preflight and X-Geometry-Stale do not prove native consumption.
+      const consumed=result.ok||!result.stale&&!result.transport&&['STALE','NATIVE_INVALID'].includes(result.code);
+      if(!consumed){this.phase='cleanup-required';this.pendingCommand=null;this.reason=(result.error||'確認遭拒。')+' 請取消原候選後重新預覽；不會重送確認。';return;} // Z3_R03_REJECT_RETAINS_OWNER
+      this.release();this.phase=result.ok?'committed':'rejected';this.reason=result.ok?'骨架已整筆確認為一般正式物件；配方不擁有物件，冷開不重新搜尋。':result.error||'確認遭拒，沒有提交本次骨架。';
+      if(result.ok){this.owner=this.stamp();this.selectedSource=null;this.readResult=null;}
+    }
     settleRecovered(command,result){
-      if(this.phase!=='unknown'||command!==this.pendingCommand)return false;
+      if(this.phase!=='unknown'||command!==this.pendingCommand||this.owner.session!==this.stamp().session)return false; // Z3_R03_RECEIPT_SESSION
       if(command.startsWith('framing-template-confirm ')){this.finishConfirmation(result);return true;}
-      if(command.startsWith('framing-template-cancel ')){if(result.ok){this.release();this.phase='ready';this.reason='已核對原取消回執，沒有新增骨架。';}else{this.phase='confirmable';this.reason=result.error||'原取消未成功，候選仍待處理。';this.pendingCommand=null;}return true;}
+      if(command.startsWith('framing-template-cancel ')){this.finishCancellation(result,true);return true;}
       return false;
     }
     async settlePreviewReceipt(command,result){
-      if(this.phase!=='unknown'||this.pendingCommand!==command||!command.startsWith('framing-template-preview '))return false;
-      if(result?.ok&&Number.isInteger(result.preview?.token)&&result.preview.token>0&&hash(result.ownerKey)){
+      if(this.phase!=='unknown'||this.pendingCommand!==command||!command.startsWith('framing-template-preview ')||this.owner.session!==this.stamp().session)return false;
+      if(result?.ok!==false&&!previewCleanupComplete(result)){
+        this.reason='預覽回執缺少有效的候選 token 或 owner；保留原回執與候選所有權，請重新核對。';
+        throw fail('FT_PREVIEW_CLEANUP_UNKNOWN',this.reason); // H4_R03_MALFORMED_RECEIPT_RETAINS_OWNER
+      }
+      if(result?.ok){
         this.candidate={token:result.preview.token};this.ownerKey=result.ownerKey;this.phase='confirmable';await this.cancel();
         if(this.phase!=='unknown'){this.phase='stale';this.reason='已核對並取消先前未知的預覽；請重新選取來源。';}
       }else{this.release();this.phase='rejected';this.reason=result?.error||'已核對原預覽未成功，未寫入場景。';}
       return true;
     }
-    invalidate(reason='來源已變更，舊候選不得確認。'){this.reason=reason;if(['confirming','cancelling','unknown','previewing'].includes(this.phase))return;this.phase=this.candidate?'stale':'rejected';if(!this.candidate)this.readResult=null;this.selectedSource=null;}
+    invalidate(reason='來源已變更，舊候選不得確認。'){++this.previewGeneration;this.reason=reason;if(['confirming','cancelling','unknown','previewing'].includes(this.phase))return;this.phase=this.candidate?'stale':'rejected';if(!this.candidate)this.readResult=null;this.selectedSource=null;}
     retire(){this.retired=true;this.invalidate('專案或面已切換，舊候選不可確認。');}
   }
-  return Object.freeze({Session,DEFINITION_CHAIN:Object.freeze(DEFINITION_CHAIN),PROFILES,templateKey,profile});
+  return Object.freeze({Session,DEFINITION_CHAIN:Object.freeze(DEFINITION_CHAIN),PROFILES,templateKey,profile,previewCleanupComplete});
 });

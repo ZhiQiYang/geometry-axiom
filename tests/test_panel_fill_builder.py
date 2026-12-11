@@ -229,10 +229,15 @@ class PanelFillBuilder(unittest.TestCase):
             old = self.select(suggestion, keys)
             self.assertTrue(old["valid"])
             before = self.formal_snapshot()
+            # Y3: a selected owner is retired only by its exact cancellation;
+            # a second selection, even of the same generation, cannot revoke it.
+            cancelled = self.command("pf6-cancel " + str(old["token"]))
+            self.assertTrue(cancelled.get("ok") and cancelled.get("cancelled"),
+                            "PF6_EXPLICIT_CANCEL_RETIRES_OLDER_SELECTION: " + kind)
             bad = ["not-a-candidate"] if kind == "unknown" else [keys[0], keys[0]]
             self.assertFalse(self.request("pf6-select", self.select_request(suggestion, bad))["ok"])
             self.assertFalse(self.command("pf6-confirm " + str(old["token"]))["ok"],
-                             "PF6_RESELECT_REVOKES_OLDER_SELECTION: " + kind)
+                             "PF6_EXPLICIT_CANCEL_REVOKES_OLDER_SELECTION: " + kind)
             self.assertEqual(before, self.formal_snapshot(), "PF6_REJECTED_RESELECT_ZERO_WRITE")
 
     def test_PF6_rectangle_order_geometry_and_source_intent_are_exact(self):

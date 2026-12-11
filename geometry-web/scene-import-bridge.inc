@@ -17,8 +17,11 @@ static bool scene_load_prepare(const char *path)
     g_load_before=g_load_transaction?&g_load_transaction->before:NULL;
     g_load_after=g_load_transaction?&g_load_transaction->after:NULL;
     if(!g_load_transaction){eng_bridge_error("MEMORY","Cannot allocate scene import candidate");return false;}
+    g_fs_diagnostic=FS_DIAGNOSTIC_INVALID;
     if(app_world_candidate_evaluate(g_load_transaction,app_scene_load_evaluate,(void*)path)!=GEO_CANDIDATE_OK){
-        eng_bridge_error("VALIDATION",scene_last_error());return false;}
+        if(g_fs_diagnostic==FS_DIAGNOSTIC_CAPACITY)eng_bridge_capacity_error(scene_last_error());
+        else eng_bridge_error("VALIDATION",scene_last_error());
+        return false;}
     if(!app_world_candidate_seal(g_load_transaction)){eng_bridge_error("VALIDATION","Scene import candidate changed during validation");return false;}
     g_load_revision=g_definition_revision;g_load_token=++g_preview_serial;g_load_ready=true;return true;
 }

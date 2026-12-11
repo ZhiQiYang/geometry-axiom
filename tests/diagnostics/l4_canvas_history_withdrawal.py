@@ -33,7 +33,12 @@ CURRENT_EXPECTED = """  const before=JSON.stringify(current),expected=structured
     expected.sections[id]=count;expected.total+=count;
   }
 """
-OLD_EXPECTED = """  const before=JSON.stringify(current),expected=structuredClone(current.golden);
+# Both mutants read counts through projectHistoricalCounts, exactly as the
+# original call sites project their output since the R550 P420 amendment
+# (08ceeeb9f). Reading raw current.golden instead (P420 187 vs historical 124)
+# made every mutant throw R205D for that unrelated reason, so THIRD passed
+# under them and no longer proved it guards frozen counts on its own.
+OLD_EXPECTED = """  const before=JSON.stringify(current),expected=registry.projectHistoricalCounts(current,current.golden);
   // Recreate the pre-L4 subtraction bug using the checkout's declared IDs.
   // Newly injected in-memory IDs remain unaccounted, without a per-PR list.
   const declaredIds=fs.readdirSync(path.join(root,registry.DIRECTORY)).map(file=>path.basename(file,'.json'));
@@ -50,9 +55,10 @@ function withoutLaterNarrowGolden(golden){const result=structuredClone(golden);i
 function withoutLaterNarrow(plan){const result=structuredClone(plan);for(const shard of result.shards)shard.sections=shard.sections.filter(id=>id!=='P20551');return result;}
 """
 FROZEN_ANCHOR = "  const before=JSON.stringify(current),expected=structuredClone(current.baseline.golden);\n"
-COPY_ACTUAL = FROZEN_ANCHOR + """  for(const id of Object.keys(expected.sections)){
-    expected.total+=current.golden.sections[id]-expected.sections[id];
-    expected.sections[id]=current.golden.sections[id];
+COPY_ACTUAL = FROZEN_ANCHOR + """  const actualCounts=registry.projectHistoricalCounts(current,current.golden);
+  for(const id of Object.keys(expected.sections)){
+    expected.total+=actualCounts.sections[id]-expected.sections[id];
+    expected.sections[id]=actualCounts.sections[id];
   }
 """
 MUTATIONS = [

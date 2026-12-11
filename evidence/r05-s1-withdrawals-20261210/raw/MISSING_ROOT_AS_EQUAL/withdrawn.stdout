@@ -1,0 +1,95 @@
+✔ R05_F4B_NATIVE_DIAGNOSTIC_ROWS: native two-root checks are readonly, not physical identity (13.325448ms)
+✔ R05_F4B_EQUAL_DISTINCT_ROOTS: two ordinary timbers stay two diagnostics and two rows (4.572366ms)
+✔ R05_F4B_OLD_MODEL_UNKNOWN: no retroactive pins and historical CSV remains usable (3.615776ms)
+✔ R05_F4B_LOCAL_IDENTITY: activation, placement and same-id recreation are separate checks (3.639116ms)
+✔ R05_F4B_SEPARATE_AXES: real same-value source change cannot pass definition checks (2.431027ms)
+✔ R05_F4B_TYPED_SOURCE_CLOSURE: referenced closure is checked beyond the two roots (2.417382ms)
+✔ R05_F4B_SUPPORT_AXIS: exact native endpoint changes do not hide behind opaque pins (2.788629ms)
+✖ R05_F4B_INCOMPLETE_READ: incomplete or missing facts never certify equal source (2.553171ms)
+✖ R05_F4B_TYPED_PLACEMENT_ROOT_REQUIRED: a present key whose node kind/id differs is not a typed root (7.240438ms)
+✔ R05_F4B_NO_MERGE_AUTHORITY: repeated saved representations remain independent (4.294779ms)
+✖ J5_R05_LOCAL_TYPED_ROOT: malformed baseline/current roots never certify the same mark (4.658897ms)
+✔ J5_R05_LEDGER_TYPED_GRAPH: true native nodes must match key/kind/string-id before continuous (8.257211ms)
+✔ J5_R05_FIXTURE_ORIGINAL_BYTES: the historical native fixture is unchanged (2.230142ms)
+✔ R05_S1_INVALID_READ_CANNOT_PREVIEW: unreadable roots cannot use the manual unknown path (1.415366ms)
+✔ R05_S1_INVALID_READ_CANNOT_CONFIRM: unchanged unknown marks cannot hide a late read fault (0.619304ms)
+✔ R05_S1_READ_FAULT_MESSAGE: invalid reads request another read, not retarget or remove (3.051783ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 13
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 141.652737
+
+✖ failing tests:
+
+test at tests/test_j5_r05_source_diagnostics.cjs:92:1
+✖ R05_F4B_INCOMPLETE_READ: incomplete or missing facts never certify equal source (2.553171ms)
+  AssertionError [ERR_ASSERTION]: R05_F4B_MISSING_ROOT
+  + actual - expected
+  
+  + 'consistent'
+  - 'missing'
+  
+      at TestContext.<anonymous> (/tmp/claude-0/-home-user-geometry-axiom/0956dffb-6196-51b6-92f4-1795c1c4dacb/scratchpad/w-train2-wt/tests/test_j5_r05_source_diagnostics.cjs:97:44)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19)
+      at Test.run (node:internal/test_runner/test:1101:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'consistent',
+    expected: 'missing',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/test_j5_r05_source_diagnostics.cjs:123:1
+✖ R05_F4B_TYPED_PLACEMENT_ROOT_REQUIRED: a present key whose node kind/id differs is not a typed root (7.240438ms)
+  AssertionError [ERR_ASSERTION]: R05_F4B_TYPED_PLACEMENT_ROOT_REQUIRED:baseline:wrong-id:placement:0:definition
+  + actual - expected
+  
+  + 'consistent'
+  - 'missing'
+  
+      at TestContext.<anonymous> (/tmp/claude-0/-home-user-geometry-axiom/0956dffb-6196-51b6-92f4-1795c1c4dacb/scratchpad/w-train2-wt/tests/test_j5_r05_source_diagnostics.cjs:157:14)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19)
+      at Test.run (node:internal/test_runner/test:1101:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'consistent',
+    expected: 'missing',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/test_j5_r05_source_diagnostics.cjs:192:1
+✖ J5_R05_LOCAL_TYPED_ROOT: malformed baseline/current roots never certify the same mark (4.658897ms)
+  AssertionError [ERR_ASSERTION]: J5_R05_LOCAL_TYPED_ROOT:baseline:wrong-id:definition
+  + actual - expected
+  
+  + 'consistent'
+  - 'missing'
+  
+      at TestContext.<anonymous> (/tmp/claude-0/-home-user-geometry-axiom/0956dffb-6196-51b6-92f4-1795c1c4dacb/scratchpad/w-train2-wt/tests/test_j5_r05_source_diagnostics.cjs:209:12)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19)
+      at Test.run (node:internal/test_runner/test:1101:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'consistent',
+    expected: 'missing',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

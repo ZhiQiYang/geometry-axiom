@@ -9,7 +9,59 @@
   const {ownerValid,sameOwner}=provenance;
   const unknown=()=>({status:'unknown',relation:null});
   const pair=a=>Array.isArray(a)&&a.length===2&&a.every(Number.isSafeInteger)&&a[0]<a[1];
-  function supports(data,nodes){
+  function validDerivedEdgeKey(value){
+    if(!Array.isArray(value)||!value.length)return false;
+    const seen=new Set();
+    for(const part of value){
+      if(!Array.isArray(part)||part.length!==3)return false;
+      const [source,segment,total]=part;
+      const match=typeof source==='string'&&/^(?:e(\d+)|h(\d+)e(\d+)|[cb](\d+):[uv][+-])$/.exec(source);
+      if(!match||match[0]!==source||match.slice(1).some(n=>n!==undefined&&(!id(Number(n))||String(Number(n))!==n))||
+        !id(segment)||!id(total)||segment>=total||seen.has(source))return false;
+      seen.add(source);
+    }
+    return true;
+  }
+  function derivedBoundary(nodes,out,placementId){
+    const follow=(from,field,kind)=>{
+      const choices=(out.get(from)||[]).filter(e=>e.active&&e.relation==='position'&&e.field===field);
+      if(choices.length!==1)throw Error('衍生承載面的具型別來源缺失或不唯一。');
+      const n=nodes.get(choices[0].to),number=Number(n?.id);
+      if(!n||n.kind!==kind||!id(number)||n.id!==String(number)||n.key!==key(kind,number))throw Error('衍生承載面的來源型別無法核對。');
+      return n;
+    };
+    const fill=follow(key('placement',placementId),'fill','panel-fill');
+    const finish=follow(fill.key,'finish','finish-surface');
+    return Number(follow(finish.key,'boundary','boundary').id);
+  }
+  // H3: sourcePlacementIds is a native candidate range, never a replacement
+  // for the actual host. Older direct-host snapshots retain their exact scope.
+  function timbersForPlacement(references,placementId,{worldBounds=false}={}){
+    if(references?.ok!==true||!id(placementId)||!Array.isArray(references.timbers))throw Error('無法核對原生角材來源。');
+    const seen=new Set(),result=[];
+    for(const t of references.timbers){
+      if(!id(t?.id)||seen.has(t.id))throw Error('原生角材身分無效或重複。');seen.add(t.id);
+      const g=t.geometry;if(g==null)continue;
+      if(!id(g.surface))throw Error('原生角材的承載面來源無效。');
+      let sources;
+      if(!Object.hasOwn(g,'sourcePlacementIds')){
+        if(worldBounds)throw Error('原生角材來源範圍尚未提供，請更新服務後重新讀取。');
+        sources=[g.surface];
+      }else{
+        sources=g.sourcePlacementIds;
+        if(!Array.isArray(sources)||sources.some(n=>!id(n))||new Set(sources).size!==sources.length||
+          !(g.sourceBoundaryId===null||id(g.sourceBoundaryId)&&g.sourceBoundaryId>0))throw Error('原生角材來源範圍無法核對。');
+      }
+      if(!sources.includes(placementId))continue;
+      if(worldBounds){
+        const bounds=g.worldBounds,point=p=>Array.isArray(p)&&p.length===3&&p.every(Number.isSafeInteger);
+        if(!bounds||!point(bounds.min)||!point(bounds.max)||bounds.min.some((n,i)=>n>=bounds.max[i]))throw Error('角材原生世界幾何範圍不完整。');
+      }
+      result.push(t);
+    }
+    return result;
+  }
+  function supports(data,nodes,out){
     const projection=data.timberSupports,result=new Map();if(projection==null)return result;
     if(projection.schema!=='native-timber-supports/1'||!hash(data.sourceFingerprint)||projection.sourceFingerprint!==data.sourceFingerprint||!Array.isArray(projection.entries)||projection.entries.length>2048)throw Error('支撐來源版本不一致，請重新檢查。');
     const edgeKey=(from,to,relation,field)=>JSON.stringify([from,to,relation,field]),edges=new Set(data.edges.filter(e=>e.active).map(e=>edgeKey(e.from,e.to,e.relation,e.field)));
@@ -35,6 +87,10 @@
       if(r.kind==='timber-face'){
         if(s.kind!=='timber'||s.id===Number(node.id)||!fact(target)||!target.placed||target.surface!==node.surface||!['A0','A1','B0','B1','START','END'].includes(r.localFace)||!Array.isArray(r.normalWorld)||r.normalWorld.length!==3||!r.normalWorld.every(n=>[-1,0,1].includes(n))||r.normalWorld.reduce((sum,n)=>sum+n*n,0)!==1)throw Error('原生支撐局部面或承載面無法核對。');
         if(!owner(r.owner,target))return unknown();
+      }else if(r.kind==='derived-edge'){
+        if(s.kind!=='placement'||s.id!==node.surface||target.kind!=='placement'||!validDerivedEdgeKey(r.edgeKey)||
+          r.localFace!==null||r.normalWorld!==null||r.owner!==null)throw Error('原生支撐衍生邊身分無法核對。');
+        try{derivedBoundary(nodes,out,s.id);}catch(error){if(data.complete===false)return unknown();throw error;}
       }else if(['outline-edge','hole-edge'].includes(r.kind)){
         if(!['boundary','placement'].includes(s.kind)||target.kind!==s.kind||s.kind==='boundary'&&s.id===0||s.kind==='placement'&&s.id!==node.surface||!id(r.edgeIndex)||(r.kind==='hole-edge'?!id(r.holeIndex)||s.kind!=='boundary':r.holeIndex!==null)||r.localFace!==null||r.normalWorld!==null||r.owner!==null||!nodes.has(key('placement',node.surface))||s.kind==='boundary'&&!hasEdge(key('placement',node.surface),target.key,'position','boundary'))throw Error('原生支撐邊的具型別來源無法核對。');
       }else throw Error('原生支撐型別未知。');
@@ -54,7 +110,7 @@
     for(const n of data.nodes){if(typeof n.key!=='string'||nodes.has(n.key)||!HASH.test(n.definitionFingerprint)||!HASH.test(n.valueFingerprint))throw Error('來源資料不完整，無法可靠追溯。');nodes.set(n.key,n);}
     const add=e=>{if(!out.has(e.from))out.set(e.from,[]);out.get(e.from).push(e);if(!into.has(e.to))into.set(e.to,[]);into.get(e.to).push(e);};
     for(const e of data.edges){if(typeof e.from!=='string'||typeof e.to!=='string'||!labels[e.relation]||e.relation==='confirmed-support'||typeof e.active!=='boolean')throw Error('來源型別未知。');add(e);}
-    const supportEntries=supports(data,nodes);for(const [from,entry] of supportEntries)for(const end of ['start','finish']){const value=entry[end];if(value.status==='exact')add({from,to:key(value.relation.source.kind,value.relation.source.id),relation:'confirmed-support',field:end,active:true,provenance:clone(value)});}
+    const supportEntries=supports(data,nodes,out);for(const [from,entry] of supportEntries)for(const end of ['start','finish']){const value=entry[end];if(value.status==='exact')add({from,to:key(value.relation.source.kind,value.relation.source.id),relation:'confirmed-support',field:end,active:true,provenance:clone(value)});}
     return {data,nodes,out,into,supportEntries,hasSupportProjection:data.timberSupports!=null};
   }
   function nearby(graph,start,{direction='sources',limit=LIMIT,depth=DEPTH}={}){
@@ -83,6 +139,8 @@
       return typed(kind,identifier);
     };
     const n=typed(target.kind,target.id),placement=target.kind==='placement'?n:follow(n,'surface','placement');
+    if((graph.out.get(placement.key)||[]).some(e=>e.active&&e.relation==='position'&&e.field==='fill'))
+      return {placementId:Number(placement.id),boundaryId:derivedBoundary(graph.nodes,graph.out,Number(placement.id))};
     if(target.kind==='placement' && !(graph.out.get(placement.key)||[]).some(e=>e.active&&e.relation==='position'&&e.field==='boundary'))
       return {placementId:Number(placement.id),boundaryId:null}; // Native surfaces must confirm the embedded rectangular case.
     const boundary=follow(placement,'boundary','boundary');
@@ -133,6 +191,51 @@
     if(!ledger||typeof ledger.judgeRoots!=='function')return scoped({token:'unknown',text:'物件延續性未知',listed:[]});
     return scoped(ledger.continuitySummary({roots:ledger.judgeRoots(record.sourceIdentity,graph||null)}));
   }
+  function modelSourceChecks(record,baseline,current,rows){
+    // D62/D63 diagnostics only. This adapter cannot prove historical project
+    // ownership, a selected scenario, or a user's same-item declaration.
+    let ledger=typeof IdentityLedger!=='undefined'&&IdentityLedger?IdentityLedger:null;
+    if(!ledger&&typeof module==='object'&&module.exports)ledger=require('./identity-ledger.js');
+    const judged=ledger?ledger.judgeRoots(record.sourceIdentity,current):[];
+    const complete=baseline.data.complete===true&&current.data.complete===true&&current.data.live===true;
+    const canonical=value=>Array.isArray(value)?value.map(canonical):value&&typeof value==='object'?
+      Object.fromEntries(Object.keys(value).sort().map(k=>[k,canonical(value[k])])):value;
+    const equal=(a,b)=>JSON.stringify(canonical(a))===JSON.stringify(canonical(b));
+    const typed=(graph,root)=>{const n=graph.nodes.get(key(root.kind,root.id));return !!n&&n.key===key(root.kind,root.id)&&n.kind===root.kind&&n.id===String(root.id);};
+    const local=want=>{
+      const saved=record.sourceIdentity?.roots?.find(r=>r.role===want.kind&&r.kind===want.kind&&r.id===want.id);
+      const found=judged.find(r=>r.role===want.kind&&r.kind===want.kind&&r.id===want.id);
+      const node=current.nodes.get(key(want.kind,want.id));
+      let status='unknown';
+      if(saved&&found&&typed(baseline,want)&&current.data.live===true&&current.data.complete===true){
+        if(saved.uncovered)status='untracked';
+        else if(current.data.identityLedger?.active!==true)status='inactive';
+        else status=found.status==='continuous'?(typed(current,want)?'same-mark':'unknown'):found.status;
+      }
+      return {...want,saved:saved?.incarnation??null,current:node?.incarnation??null,status};
+    };
+    const result=rows.map(row=>{
+      const timberRoot={kind:'timber',id:row.id},placementRoot={kind:'placement',id:row.surface};
+      const roots=[key('timber',row.id),key('placement',row.surface)];
+      // P472-1: an index key is not a typed root; the node must name itself.
+      const haveRoots=[timberRoot,placementRoot].every(root=>typed(baseline,root)&&typed(current,root));
+      const mistyped=roots.filter((k,i)=>baseline.nodes.has(k)&&current.nodes.has(k)&&![baseline,current].every(g=>typed(g,[timberRoot,placementRoot][i])));
+      const axis=field=>{
+        if(!haveRoots)return 'missing';
+        if(!complete)return 'unchecked';
+        return roots.every(k=>baseline.nodes.get(k)[field]===current.nodes.get(k)[field])?'consistent':'changed';
+      };
+      const a=baseline.supportEntries.get(roots[0]),b=current.supportEntries.get(roots[0]);
+      const exact=entry=>entry&&entry.start?.status==='exact'&&entry.finish?.status==='exact';
+      const exactSupport=!haveRoots||!complete||!exact(a)||!exact(b)?'unchecked':equal(a,b)?'consistent':'changed';
+      return {timberRoot,placementRoot,localIncarnationComparison:[local(timberRoot),local(placementRoot)],
+        definition:axis('definitionFingerprint'),effectiveValues:axis('valueFingerprint'),exactSupport,
+        // The two root axes above do not certify the referenced source closure.
+        // Keep its typed edges, source pins and support checks independently.
+        sourceContent:mistyped.length?{status:'unknown',contentStatus:'unchecked',changes:mistyped.map(k=>({key:k,kind:'identity-unknown'})),message:'來源根身分無法核對。'}:freshness(baseline,current,roots)};
+    });
+    return {purpose:'source-diagnostics',scopeProof:'unverified',physicalSameness:'unverified',rows:result};
+  }
   function deriveModelSchedule(record,result,timberSchedule,project){
     if(typeof project?.validateSpaceModel!=='function'||typeof timberSchedule?.derive!=='function')throw Error('保存快照料單能力尚未核對。');
     project.validateSpaceModel(record);const ids=modelTimberIds(record),baseline=result?.baseline;
@@ -142,10 +245,16 @@
     if(refs?.ok!==true||refs.sourceFingerprint!==baseline.data.sourceFingerprint||!Array.isArray(refs.timbers))throw Error('快照料單與原生來源版本不一致。');
     if(JSON.stringify(refs.timberSupports)!==JSON.stringify(baseline.data.timberSupports))throw Error('快照支撐與同次原生來源無法核對。');
     const seen=new Set(),native=new Map();for(const t of refs.timbers){if(!t||!id(t.id)||seen.has(t.id))throw Error('快照原生角材身分無效或重複。');seen.add(t.id);native.set(t.id,t);}
+    const sourceIds=new Set(ids.length?timbersForPlacement(refs,record.input.placement_id).map(t=>t.id):[]);
     const groups=new Map();for(const timberId of ids){
       const t=native.get(timberId),n=baseline.nodes.get(key('timber',timberId)),g=t?.geometry;
       if(!n||n.kind!=='timber'||n.id!==String(timberId)||n.placed!==true||!id(g?.surface)||n.surface!==g.surface||n.lengthAxis!==(['+u','-u'].includes(g.dir)?'u':['+v','-v'].includes(g.dir)?'v':null))throw Error('明選角材不存在、未放置或與快照承載面無法核對。');
-      if(g.surface!==record.input.placement_id)throw Error('明選角材不在保存模型明定的承載面。');
+      if(!sourceIds.has(timberId))throw Error('明選角材不在保存模型明定的來源範圍。');
+      if(g.surface!==record.input.placement_id){
+        const source=resolveLocation(baseline,{kind:'placement',id:record.input.placement_id});
+        if(g.sourceBoundaryId!==source.boundaryId||derivedBoundary(baseline.nodes,baseline.out,g.surface)!==source.boundaryId)
+          throw Error('快照角材與明選來源面的派生鏈無法核對。');
+      }
       if(!Array.isArray(g.axes)||g.axes.length!==3||g.axes.some(axis=>!Array.isArray(axis)||axis.length!==3||!axis.every(v=>[-1,0,1].includes(v))||axis.reduce((sum,v)=>sum+v*v,0)!==1)||g.axes.some((axis,i)=>g.axes.some((other,j)=>i!==j&&axis.reduce((sum,v,k)=>sum+v*other[k],0)!==0)))throw Error('快照角材原生軸資料無效。');
       if(!groups.has(g.surface))groups.set(g.surface,[]);groups.get(g.surface).push(timberId);
     }
@@ -162,7 +271,8 @@
     return {schema:'native-timber-schedule/1',scope:'saved-model-snapshot',ids:[...ids],rows,sourceFingerprint:refs.sourceFingerprint,
       supportSourceFingerprint:refs.timberSupports.sourceFingerprint,modelId:record.id,modelName:record.name,contextId:result.context?.id||'',
       identityContinuity:continuity.token,identityContinuityText:continuity.text,identityContinuityListed:continuity.listed,
-      freshness:freshness(baseline,result.graph,modelRoots(record)),liveSourceFingerprint:result.graph.data.sourceFingerprint};
+      freshness:freshness(baseline,result.graph,modelRoots(record)),liveSourceFingerprint:result.graph.data.sourceFingerprint,
+      sourceChecks:modelSourceChecks(record,baseline,result.graph,rows)};
   }
   function modelScheduleCSV(snapshot,timberSchedule,order='id',unit='mm'){
     if(snapshot?.scope!=='saved-model-snapshot'||!['mm','cm'].includes(unit)||!['id','length'].includes(order))throw Error('快照料單範圍或顯示單位無效。');
@@ -185,7 +295,7 @@
       if(deleted.has(at))changes.push({key:at,kind:'identity-unknown'});
       else if(old.definitionFingerprint!==current.definitionFingerprint||old.valueFingerprint!==current.valueFingerprint)changes.push({key:at,kind:old.definitionFingerprint!==current.definitionFingerprint?(old.valueFingerprint===current.valueFingerprint?'source-definition':'source-and-value'):'value'});
       if(old.kind==='timber'&&(before.hasSupportProjection||now.hasSupportProjection)){
-        const a=before.supportEntries.get(at),b=now.supportEntries.get(at),ownerTuple=o=>o===null?null:ownerFields.map(k=>k==='memberId'?provenance.identityKey(provenance.ownerIdentity(o)):o[k]),endpointTuple=v=>{const r=v.relation;return [v.at,v.crossRange,r.kind,r.source.kind,r.source.id,r.localFace,r.normalWorld,ownerTuple(r.owner),r.surface,r.edgeIndex??null,r.holeIndex??null,r.stop.axis,r.stop.at,r.stop.range,r.stop.fixity];};
+        const a=before.supportEntries.get(at),b=now.supportEntries.get(at),ownerTuple=o=>o===null?null:ownerFields.map(k=>k==='memberId'?provenance.identityKey(provenance.ownerIdentity(o)):o[k]),endpointTuple=v=>{const r=v.relation;return [v.at,v.crossRange,r.kind,r.source.kind,r.source.id,r.localFace,r.normalWorld,ownerTuple(r.owner),r.surface,r.edgeIndex??null,r.holeIndex??null,r.edgeKey??null,r.stop.axis,r.stop.at,r.stop.range,r.stop.fixity];};
         let changed=!!a&&!!b&&JSON.stringify(ownerTuple(a.owner))!==JSON.stringify(ownerTuple(b.owner));
         for(const end of ['start','finish']){if(a?.[end]?.status!=='exact'||b?.[end]?.status!=='exact')complete=false;else if(JSON.stringify(endpointTuple(a[end]))!==JSON.stringify(endpointTuple(b[end])))changed=true;}
         if(changed&&!changes.some(c=>c.key===at))changes.push({key:at,kind:'source-definition'});
@@ -228,7 +338,7 @@
   function supportHTML(graph,node){
     if(node.kind!=='timber')return '<p>求值支撐身分：僅依角材原生端點資料確認。檢視不重建模型。</p>';
     const entry=graph.supportEntries.get(node.key),ownerText=o=>o?` · 組構實例 ${o.instanceId}／${provenance.identityLabel(provenance.ownerIdentity(o))}／binding ${o.bindingId}／規則 ${o.ruleId} 固定 v${o.ruleVersion} · rule ${o.ruleFingerprint} · instance ${o.instanceFingerprint} · binding ${o.bindingFingerprint}`:'';
-    return ['start','finish'].map((end,i)=>{const value=entry?.[end];if(value?.status!=='exact')return `<p data-source-support="${end}">${i?'末端':'起端'}支撐：未知／原生證據未提供或非唯一。</p>`;const r=value.relation,s=r.source,k=key(s.kind,s.id),label=r.kind==='timber-face'?`角材 ${s.id}／${r.localFace}`:`${s.kind==='boundary'?'邊界':'承載面'} ${s.id}／${r.kind==='hole-edge'?'h'+r.holeIndex:''}e${r.edgeIndex}`;return `<p data-source-support="${end}" data-source-support-status="exact">${i?'末端':'起端'}支撐：<button type="button" data-source-path="${esc(k)}">${esc(label)}</button>${esc(ownerText(r.owner))}</p>`;}).join('')+'<p>支撐為原生端點證據；物件延續性仍未知。檢視不重建模型。</p>';
+    return ['start','finish'].map((end,i)=>{const value=entry?.[end];if(value?.status!=='exact')return `<p data-source-support="${end}">${i?'末端':'起端'}支撐：未知／原生證據未提供或非唯一。</p>`;const r=value.relation,s=r.source,k=key(s.kind,s.id),label=r.kind==='timber-face'?`角材 ${s.id}／${r.localFace}`:r.kind==='derived-edge'?`承載面 ${s.id}／衍生邊 ${JSON.stringify(r.edgeKey)}`:`${s.kind==='boundary'?'邊界':'承載面'} ${s.id}／${r.kind==='hole-edge'?'h'+r.holeIndex:''}e${r.edgeIndex}`;return `<p data-source-support="${end}" data-source-support-status="exact">${i?'末端':'起端'}支撐：<button type="button" data-source-path="${esc(k)}">${esc(label)}</button>${esc(ownerText(r.owner))}</p>`;}).join('')+'<p>支撐為原生端點證據；物件延續性仍未知。檢視不重建模型。</p>';
   }
   function mount(host,{selection,context,stamp,read,readSnapshot,navigate,record=null,timberSchedule=null,project=null,getRecord=()=>record,isActive=()=>true,activate=()=>{},exportCSV=null,snapshotOnly=false,onSchedule=()=>{},onSelect=null}){
     const existing=host.querySelector(':scope > [data-source-inspector]');if(existing)existing.remove();
@@ -308,5 +418,5 @@
     }
     body.addEventListener('click',onClick);body.addEventListener('change',onChange);if(snapshotOnly)detail.open=true;else if(detail.open)load();return {detail,selectSnapshot,cancel(){onSchedule(null);if(navigationLease&&(record||!navigationLease.transferred))navigationLease.cancelled=true;active=false;++loadSequence;session.cancel();detail.removeEventListener('toggle',onToggle);body.removeEventListener('click',onClick);body.removeEventListener('change',onChange);}};
   }
-  return {key,index,nearby,resolveLocation,modelRoots,untrackedModelRoots,continuityOf,modelTimberIds,deriveModelSchedule,modelScheduleCSV,freshness,createSession,mount,LIMIT,DEPTH};
+  return {key,index,nearby,resolveLocation,timbersForPlacement,modelRoots,untrackedModelRoots,continuityOf,modelTimberIds,deriveModelSchedule,modelScheduleCSV,freshness,createSession,mount,LIMIT,DEPTH};
 });

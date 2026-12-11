@@ -1,0 +1,26 @@
+{
+  "execution": {
+    "cmd": [
+      "{python}",
+      "{root}/tests/_unittest_runner.py",
+      "{root}/tests/test_reference_dump_ready.py"
+    ],
+    "extra_env": {},
+    "kind": "unittest",
+    "label": "tests/test_reference_dump_ready.py",
+    "needs": [],
+    "needs_node": false,
+    "timeout": 1200
+  },
+  "expected": {
+    "count": 6,
+    "mode": "count",
+    "unit": "test"
+  },
+  "files": [
+    "tests/test_reference_dump_ready.py"
+  ],
+  "name": "py:test_reference_dump_ready",
+  "order": "new/py__test_reference_dump_ready",
+  "schema": "geometry-native-suite/1"
+}

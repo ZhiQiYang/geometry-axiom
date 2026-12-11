@@ -12,6 +12,7 @@ function candidate(){return {ok:true,ownerKey:'e'.repeat(64),preview:{schema:'fr
 async function ready(options={}){
   const state={revision:0,attachment:null,lease:null,token:null,commands:[],calls:[]};
   const host={getProjectState:()=>({contextToken:'project',revision:state.revision}),getEvidenceState:()=>({session:'browser-session'}),assertEditable(){},readFeatureAttachment:()=>state.attachment,setFeatureAttachment:(key,value)=>{state.attachment=clone(value);state.revision++;},beginTimberPreview:()=>{assert.equal(state.lease,null);return state.lease={owner:'host'};},bindTimberPreview:(lease,token)=>{assert.equal(lease,state.lease);state.token=token;},assertTimberPreview:(lease,token)=>{assert.equal(lease,state.lease);assert.equal(token,state.token);},finishTimberPreview:lease=>{assert.equal(lease,state.lease);state.lease=null;state.token=null;}};
+  host.prepareExternalPreview=async({kind,owner=null})=>{assert.equal(kind,'framing-template');assert.equal(owner,null);assert.equal(state.lease,null);};
   const transport={post:async(path,body)=>{state.calls.push([path,clone(body)]);return path.endsWith('/read')?clone(options.read||sourceRead()):clone(options.candidate||candidate());},command:async command=>{state.commands.push(command);return {ok:true,history_changed:command.startsWith('framing-template-confirm ')};}};
   const s=new Session({host,transport,boundaryId:1,template:TEMPLATE});
   await s.open();

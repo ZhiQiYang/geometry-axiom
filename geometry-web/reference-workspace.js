@@ -10,6 +10,7 @@ const ReferenceWorkspace = (() => {
   const revisions = new WeakMap(), selections = new WeakMap(), contextTokens = new WeakMap();
   const modelOperationIdentities = new WeakMap();
   let pdfLib, modal = null, busy = false, busyLabel = "", busyShort = "處理中", sequence = 0, pendingLoad = null;
+  let modelRead = null;
   let importRenderingContext = null;
   let assemblyConfirmation = null, preparingSceneLoad = false, sceneTransaction = null;
   let timberPreview = null;
@@ -25,27 +26,56 @@ const ReferenceWorkspace = (() => {
   let releaseRecoveryLock = null, recoveryAttempted = false;
   let contextConflict = false, externalEpoch = 0;
   let editorLease = "unchecked", editorLeaseSession = null;
+  let exclusivePreviewRecoverySession = null, exclusivePreviewRecovery = null;
   let nativeRevision = null, nativeSession = null, nativePending = 0;
+  let nativeDefinitionRevision = null;
   const scenarioContext = () => window.GeometryNativeContext?.scenario || null;
   let scenarioBootstrap = "blocked", scenarioInitializationAttempted = false, scenarioInitializationPermit = null;
   let scenarioFreeze = null, lastScenarioRelease = null;
   const E = P.Features.Evidence, preparedReferences = new WeakMap(), preparedFeatures = new WeakMap(), caseCommitKey = Object.freeze({});
   function observeNativeRevision(result) {
     const session = connection.session || "";
-    if (session !== nativeSession) {nativeSession = session; nativeRevision = null;}
-    if (Number.isSafeInteger(result?.revision)) nativeRevision = Math.max(nativeRevision ?? 0, result.revision);
+    if (session !== nativeSession) {nativeSession = session; nativeRevision = null; nativeDefinitionRevision = null;}
+    const value = result?.revision;
+    const text = Number.isSafeInteger(value) && value >= 0 ? String(value) :
+      typeof value === 'string' && /^(0|[1-9]\d{0,19})$/.test(value) && BigInt(value) <= 18446744073709551615n ? value : null;
+    if (text !== null && (nativeDefinitionRevision === null || BigInt(text) > BigInt(nativeDefinitionRevision)))
+      nativeDefinitionRevision = text;
+    // Preserve the existing numeric consumer contract. PF6 uses the exact text
+    // field; older numeric consumers fail closed outside their safe range.
+    if (nativeDefinitionRevision !== null)
+      nativeRevision = BigInt(nativeDefinitionRevision) <= BigInt(Number.MAX_SAFE_INTEGER) ? Number(nativeDefinitionRevision) : null;
   }
   function beginNativeOperation(command) {
-    if (!/^(boundary-pair|framing-template)-confirm /.test(command))
+    if (command !== "preview-recover-exclusive" && !/^(boundary-pair|framing-template|pf6)-confirm /.test(command))
       if (!/^(line |drag |reset$|default$|undo$|redo$|loadfile |engineering-confirm |assembly-confirm |section-profile-confirm |panel-fill-confirm |definition-import-confirm |timber-edit-confirm )/.test(command)) return null;
     nativePending++;
     let ended = false;
     return () => {if (!ended) {ended = true; nativePending--;}};
   }
+  async function recoverExclusivePreview() {
+    const session=typeof connection==="undefined"?"":connection.session||"";
+    if(editorLease!=="owned"||editorLeaseSession!==session||!session)
+      return {ok:true,recovered:false,skipped:true};
+    if(exclusivePreviewRecoverySession===session)
+      return {ok:true,recovered:false,skipped:true};
+    if(exclusivePreviewRecovery?.session===session)return exclusivePreviewRecovery.promise;
+    const promise=(async()=>{
+      const result=await api("preview-recover-exclusive");
+      if(editorLease!=="owned"||editorLeaseSession!==session||connection.session!==session)
+        throw new Error("編輯權限或服務工作階段已變更，未接受候選回收結果。");
+      if(!result?.ok)throw new Error(result?.error||"無法回收先前分頁遺留的候選。");
+      exclusivePreviewRecoverySession=session;return result;
+    })();
+    exclusivePreviewRecovery={session,promise};
+    try{return await promise;}
+    finally{if(exclusivePreviewRecovery?.promise===promise)exclusivePreviewRecovery=null;}
+  }
   function getEvidenceState() {
     const p = getProjectState(), operation = getModelOperationState();
     return {projectScope:p.id,contextToken:p.contextToken,revision:p.revision,
       nativeRevision:nativeSession === (connection.session || "") ? nativeRevision : null,
+      nativeDefinitionRevision:nativeSession === (connection.session || "") ? nativeDefinitionRevision : null,
       session:connection.session || "",undo:operation.undo,redo:operation.redo,
       blocked:operation.blocked || nativePending > 0 || connection.phase !== "ready"};
   }
@@ -74,6 +104,12 @@ const ReferenceWorkspace = (() => {
   }
   function assertWritableLease(){assertAssemblyIdle();assertEditorLease();}
   function assertEditable(transactionOwner=null){assertWritableLease();if((sceneTransaction&&sceneTransaction!==transactionOwner)||preparingSceneLoad||pendingLoad)throw new Error("場景載入結果尚未確認，請先等候結果或重新連線，再編輯或復原。");if(contextConflict)throw new Error("另一個分頁已變更目前場景。請先開啟正確的 .gcanvas 專案或建立新專案，再編輯或保存。");}
+  // A derived view retains its source boundary id for provenance. It must not
+  // grant reference metadata writes through that id; save/history stay global.
+  function assertReferenceEditable() {
+    assertEditable();
+    if (oc.edit?.readonly) throw new Error("這一版還沒開放在派生承載面上編輯參考資料；此頁僅供查看。");
+  }
   function beginSceneTransaction(){assertWritableLease();if(sceneTransaction||preparingSceneLoad||pendingLoad)throw new Error("請先確認上一筆場景載入結果再開啟。");return sceneTransaction={};}
   function finishSceneTransaction(owner){if(sceneTransaction===owner){sceneTransaction=null;schedulePresentation();}}
   const context = () => history.frame.context;
@@ -85,28 +121,103 @@ const ReferenceWorkspace = (() => {
     assemblyConfirmation={context:context(),frame:history.frame};schedulePresentation();return assemblyConfirmation;
   }
   function assemblyConfirmationCurrent(stamp){return context()===stamp.context && history.frame===stamp.frame;}
-  function beginTimberPreview(){
+  const externalPreviewKinds=new Set(['timber-edit','boundary-pair','framing-template','pf6','pf4b']);
+  function assertExternalPreviewKind(kind){
+    if(!externalPreviewKinds.has(kind))throw new Error('預覽來源無法核對，未取得編輯權限。');
+  }
+  async function prepareExternalPreview({kind,owner=null}={}){
+    assertExternalPreviewKind(kind);
+    const check=()=>{
+      if(owner){
+        if(owner.kind!==kind)throw new Error('候選來源與編輯權限不符，請重新預覽。');
+        assertTimberPreview(owner);
+      }else assertEditable();
+      if(contextConflict||connection.phase!=='ready'||!connection.session||
+         busy||oc.busy||history.group||nativePending)
+        throw new Error('請先完成目前操作並確認服務連線，再重新預覽。');
+    };
+    check();
+    const source={context:context(),frame:history.frame,project:getProjectState(),
+      session:connection.session,nativeSession,nativeRevision,externalEpoch};
+    // R14 owns both the queued candidate and its native cancellation. Waiting
+    // here must not acquire a preview lease or cancel this caller's owner.
+    const retired=await window.InfiniteGridWorkspace?.retireForExternalPreview?.();
+    if(retired?.ok===false)throw new Error(retired.error||'網格候選尚未清理完成，未開始其它預覽。');
+    const current=getProjectState();
+    if(context()!==source.context||history.frame!==source.frame||current.id!==source.project.id||
+       current.contextToken!==source.project.contextToken||current.revision!==source.project.revision||
+       connection.session!==source.session||nativeSession!==source.nativeSession||
+       nativeRevision!==source.nativeRevision||externalEpoch!==source.externalEpoch)
+      throw Object.assign(new Error('等候預覽清理期間，專案或服務內容已變更，請重新預覽。'),{code:'PREVIEW_STALE'});
+    check();
+  }
+  function beginTimberPreview(kind='timber-edit'){
+    assertExternalPreviewKind(kind);
     assertEditable();
     if(busy||oc.busy||history.group)throw new Error('請先完成目前操作，再預覽角材變更。');
-    timberPreview={context:context(),frame:history.frame,session:connection.session,revision:revision(context()),token:null};
+    timberPreview={kind,context:context(),frame:history.frame,session:connection.session,revision:revision(context()),token:null,
+      nativeDefinitionRevision:getEvidenceState().nativeDefinitionRevision,presentationRevision:null};
     return timberPreview;
   }
   function assertTimberPreview(owner,token=null){
     assertConfirmationIdle();assertEditorLease();
     if(!owner||timberPreview!==owner||!assemblyConfirmationCurrent(owner)||owner.session!==connection.session||
        owner.revision!==revision(context())||roomTransaction||sceneTransaction||preparingSceneLoad||pendingLoad||busy||oc.busy||history.group||
-       token!==null&&owner.token!==featureTokenKey(token))throw new Error('角材候選或工作世代已失效，請重新預覽。');
+       ['pf6','pf4b'].includes(owner.kind)&&owner.nativeDefinitionRevision!==null&&owner.nativeDefinitionRevision!==getEvidenceState().nativeDefinitionRevision||
+       token!==null&&(timberTokenKey(token)===null||owner.token!==timberTokenKey(token)))throw new Error('角材候選或工作世代已失效，請重新預覽。');
   }
+  function timberTokenKey(token){return featureTokenKey(token);}
   function bindTimberPreview(owner,token){
-    assertTimberPreview(owner);const key=featureTokenKey(token);if(key===null)throw new Error('角材候選識別不完整。');owner.token=key;
+    assertTimberPreview(owner);const key=timberTokenKey(token);if(key===null)throw new Error('角材候選識別不完整。');owner.token=key;
+    if(owner.kind==='pf4b')owner.cleanupToken=key;
+    if(['pf6','pf4b'].includes(owner.kind)&&owner.nativeDefinitionRevision===null)owner.nativeDefinitionRevision=getEvidenceState().nativeDefinitionRevision;
   }
-  function assertTimberPreviewToken(token){assertTimberPreview(timberPreview,token);}
+  function retainTimberPreviewCleanup(owner,token){
+    const key=featureTokenKey(token);
+    if(!owner||timberPreview!==owner||owner.kind!=='pf4b'||key===null)throw new Error('快照清理候選識別不完整。');
+    owner.cleanupToken=key;
+  }
+  function ownsTimberPreviewToken(token,kind='timber-edit',cleanup=false){
+    const key=featureTokenKey(token);
+    return key!==null&&timberPreview?.kind===kind&&(cleanup?timberPreview.cleanupToken:timberPreview.token)===key;
+  }
+  function clearTimberPreviewToken(owner){
+    // A retired view cannot clear a transferred confirmation or another owner.
+    if(!owner||timberPreview!==owner)return false;
+    owner.token=null;return true;
+  }
+  function assertTimberPreviewKind(kind){
+    assertExternalPreviewKind(kind);
+    if(timberPreview?.kind!==kind)throw new Error('候選來源與編輯權限不符，請重新預覽。');
+    assertTimberPreview(timberPreview);
+  }
+  function assertTimberPreviewToken(token,kind=null){
+    if(kind!==null)assertTimberPreviewKind(kind);
+    assertTimberPreview(timberPreview,token);
+  }
   function beginTimberConfirmation(token,command='timber-edit-confirm '+featureTokenKey(token)){
-    assertTimberPreviewToken(token);
+    const kind=command.startsWith('engineering-confirm ')?'pf4b':command.split('-confirm ')[0];
+    assertTimberPreviewToken(token,kind);
     assemblyConfirmation={...timberPreview,timberCommand:command};
-    timberPreview=null;schedulePresentation();return assemblyConfirmation;
+    if(kind==='pf6')assemblyConfirmation.pf6Preview=timberPreview;
+    if(kind==='pf4b')assemblyConfirmation.pf4bPreview=timberPreview;
+    // R03 keeps the same preview lease until its exact terminal result or cancellation.
+    // A rejected HTTP/preflight confirmation has not consumed the native candidate.
+    if(!command.startsWith('framing-template-confirm '))timberPreview=null; // Z3_R03_LEASE_UNTIL_TERMINAL
+    schedulePresentation();return assemblyConfirmation;
   }
   function finishTimberPreview(owner){if(owner&&timberPreview===owner){timberPreview=null;schedulePresentation();}}
+  function isTimberPresentationCommand(command){return timberPreview?.kind==='pf6'&&/^line canvas-pos\s/.test(command);}
+  function assertTimberPresentation(command){
+    if(!isTimberPresentationCommand(command))throw new Error('只有目前候選的純畫布位置可在預覽中調整。');
+    assertTimberPreviewKind('pf6');
+  }
+  function refreshTimberPreviewPresentation(owner){
+    if(!owner||owner.kind!=='pf6'||timberPreview!==owner||!assemblyConfirmationCurrent(owner)||owner.session!==connection.session||
+       owner.nativeDefinitionRevision===null||owner.nativeDefinitionRevision!==getEvidenceState().nativeDefinitionRevision||
+       owner.presentationRevision!==revision(context()))return false;
+    owner.revision=owner.presentationRevision;owner.presentationRevision=null;return true;
+  }
   function featureTokenKey(token){
     // Native preview emits a uint32 number; the confirm command carries its
     // decimal text. Both representations must name the same prepared lease.
@@ -166,10 +277,16 @@ const ReferenceWorkspace = (() => {
     assemblyConfirmation={...prepared,evidenceCommand:"engineering-confirm "+key};schedulePresentation();return assemblyConfirmation;
   }
   function cancelEvidenceConfirmation(token){evidenceConfirmations.delete(featureTokenKey(token));}
-  function finishAssemblyConfirmation(stamp){if(assemblyConfirmation===stamp){assemblyConfirmation=null;schedulePresentation();scheduleRecovery();}}
+  function finishAssemblyConfirmation(stamp,result){
+    if(assemblyConfirmation!==stamp)return;
+    // 未提交不代表原生預覽已釋放。把原租約交還 Session，但不交還確認權。
+    if(stamp?.pf6Preview&&result?.ok===false){timberPreview=stamp.pf6Preview;timberPreview.token=null;}
+    if(stamp?.pf4bPreview&&result?.ok===false){timberPreview=stamp.pf4bPreview;timberPreview.token=null;}
+    assemblyConfirmation=null;schedulePresentation();scheduleRecovery();
+  }
   const safe = fn => async (...args) => { try { return await fn(...args); } catch (e) { toast(e.message || "參考資料操作失敗"); } };
   function group(bid, create = false) {
-    if(create)assertEditable();
+    if(create)assertReferenceEditable();
     if (!history.frame.ids.has(bid) && create) history.frame.ids.set(bid, uuid());
     const key = history.frame.ids.get(bid);
     if (!key) return null;
@@ -248,7 +365,7 @@ const ReferenceWorkspace = (() => {
     if(scenarioContext())return;
     if(recoveryWriting){recoveryAgain=true;return;}
     if(busy || oc.busy || history.group || pendingLoad || preparingSceneLoad || assemblyConfirmation || sceneTransaction){scheduleRecovery();return;}
-    if(fe.draft?.pts?.length || fe.ulCalib?.pts?.length || (window.PanelFillWorkspace?.pending || window.FramingWorkspace?.pending) || window.WorkspaceShell?.saveState().blocked){
+    if(fe.draft?.pts?.length || fe.ulCalib?.pts?.length || (window.PanelFillWorkspace?.pending || window.PanelFillBuilderWorkspace?.pending || window.PanelFillSnapshotWorkspace?.pending || window.FramingWorkspace?.pending) || window.WorkspaceShell?.saveState().blocked){
       recoveryMessage("draft","本次外環、校準或工作區草稿尚未套用；恢復資料只保留上次完成的工作內容。");return;
     }
     recoveryWriting=true;
@@ -278,7 +395,9 @@ const ReferenceWorkspace = (() => {
     }
     let initial={context:context(),frame:history.frame,revision:revision(context())},epoch=externalEpoch;
     const assertInitial=()=>{if(externalEpoch!==epoch || !unchanged(initial))throw new Error("檢查恢復資料期間目前專案已變更，未套用舊資料。");};
-    busy=true;busyLabel="正在檢查本分頁的恢復資料…";present();
+    const reading={context:initial.context,frame:initial.frame,message:"正在檢查本分頁的恢復資料…"};
+    modelRead=reading;
+    busy=true;busyLabel=reading.message;present();
     let preparedContext=null;
     try {
       const serviceSession=typeof connection!=="undefined"?connection.session:null;
@@ -297,7 +416,8 @@ const ReferenceWorkspace = (() => {
           // A reader's displayed world may have changed many times. Establish
           // an unknown predecessor before checking this tab's recovery package.
           history.undo=[];history.redo=[];history.group=null;history.blockCoreRedo=false;
-          history.frame={context:fresh(),ids:new Map()};contextConflict=false;sync();
+          history.frame={context:fresh(),ids:new Map()};contextConflict=false;
+          reading.context=context();reading.frame=history.frame;sync();
           initial={context:context(),frame:history.frame,revision:revision(context())};epoch=externalEpoch;
         }
       }
@@ -351,7 +471,7 @@ const ReferenceWorkspace = (() => {
       if(record.version!==1 || !session || record.session!==session){
         recoveryMessage("mismatch","先前專案與目前服務工作階段或場景不一致，未恢復附件、草稿及專案身份，也未覆寫目前場景。請開啟正確的 .gcanvas 檔案。");return {...recovery};
       }
-      const stage=label=>{busyLabel=label;present();};
+      const stage=label=>{reading.message=label;busyLabel=label;present();};
       stage("正在檢查專案完整性…");
       const loaded=await P.unpack(record.bytes,fflate);assertInitial();
       const archiveHash=await sceneFingerprint(loaded.scene);assertInitial();
@@ -391,7 +511,7 @@ const ReferenceWorkspace = (() => {
     } catch(error) {
       if(editorLease!=="owned")editorLease="unavailable";
       if(!contextConflict)recoveryMessage("unavailable","未恢復本機專案："+(error.message || "儲存空間不可用")+"目前場景未被覆寫，請開啟 .gcanvas 檔案。");return {...recovery};
-    } finally {await releaseDetachedPDFContext(preparedContext);busy=false;busyLabel="";present();if(recoveryReady)scheduleRecovery();}
+    } finally {await releaseDetachedPDFContext(preparedContext);if(modelRead===reading)modelRead=null;busy=false;busyLabel="";present();if(recoveryReady)scheduleRecovery();}
   }
   async function retryRecovery() {
     if(busy)throw new Error("請先等目前操作完成。");
@@ -423,10 +543,17 @@ const ReferenceWorkspace = (() => {
   function present() {
     const c = context();
     const state = statusText(c);
+    // The connection notice remains visible while narrow-screen drawers and
+    // editing controls are inert. Reuse it instead of adding another overlay.
+    if(typeof connection!=="undefined" && connection.phase==="loading") {
+      const read=getModelReadState(),title=document.getElementById("connectionTitle"),message=document.getElementById("connectionMessage");
+      if(title)title.textContent=read.phase==="loading"?"正在載入 3D 模型…":"正在讀取場景";
+      if(message)message.textContent=read.phase==="loading"?read.message:"連線完成後即可編輯。";
+    }
     const short = busy ? busyShort : contextConflict || editorLease==="readonly" || editorLease==="unavailable" ? "唯讀" : fe.draft?.pts?.length || fe.ulCalib?.pts?.length ? "有草稿" : c.downloaded ? "已下載" : c.dirty || !c.saved ? "未保存" : "已保存";
     document.querySelectorAll("[data-project-name]").forEach(el => { const name = c.name + ".gcanvas"; if (el.textContent !== name) { el.textContent = name; el.title = name; } });
     document.querySelectorAll("[data-project-status]").forEach(el => { if (el.textContent !== state) el.textContent = state; el.dataset.statusShort = short; el.title = state; el.setAttribute("aria-label", state); });
-    document.querySelectorAll('[data-project-action="save"]').forEach(el => { el.disabled = busy || getProjectInfo().editingBlocked || !!(window.PanelFillWorkspace?.pending || window.FramingWorkspace?.pending) || !!window.WorkspaceShell?.saveState().blocked; });
+    document.querySelectorAll('[data-project-action="save"]').forEach(el => { el.disabled = busy || getProjectInfo().editingBlocked || !!(window.PanelFillWorkspace?.pending || window.PanelFillBuilderWorkspace?.pending || window.PanelFillSnapshotWorkspace?.pending || window.FramingWorkspace?.pending) || !!window.WorkspaceShell?.saveState().blocked; });
     const p = oc.edit && active(oc.edit.bid), source = p && c.sources.get(p.sourceId);
     const summary = document.getElementById("faceReferenceSummary");
     if (summary) {
@@ -525,13 +652,31 @@ const ReferenceWorkspace = (() => {
     // their scene notification; existing import and other native observers
     // retain their refresh contract.
     if(result.ok && !result.preview && /^(line |drag |reset$|default$|loadfile |engineering-confirm |assembly-confirm |section-profile-confirm |panel-fill-confirm |definition-import-confirm |timber-edit-confirm )/.test(cmd) && !/^line (history-|preview|cancel-preview)/.test(cmd) && (!/^timber-edit-confirm /.test(cmd) || result.history_changed !== false) && !(cmd.startsWith("panel-fill-confirm ") && result.history_changed === false))notifySceneChange();
-    if(result.ok && !result.preview && /^(boundary-pair|framing-template)-confirm /.test(cmd) && result.history_changed !== false)notifySceneChange();
+    if(result.ok && !result.preview && /^(boundary-pair|framing-template|pf6)-confirm /.test(cmd) && result.history_changed !== false)notifySceneChange();
     if (result.ok && /^(engineering-confirm|assembly-confirm|section-profile-confirm|panel-fill-confirm|definition-import-confirm|timber-edit-confirm) /.test(cmd) && result.history_changed !== false) dirty();
-    if (result.ok && /^(boundary-pair|framing-template)-confirm /.test(cmd) && result.history_changed !== false) dirty();
+    if (result.ok && /^(boundary-pair|framing-template|pf6)-confirm /.test(cmd) && result.history_changed !== false) dirty();
     if (previousProjections !== context().faceProjections && context().faceProjectionsDirty) dirty();
+    if(result.ok&&!result.preview&&isTimberPresentationCommand(cmd)&&timberPreview.nativeDefinitionRevision!==null&&
+       timberPreview.nativeDefinitionRevision===getEvidenceState().nativeDefinitionRevision)
+      timberPreview.presentationRevision=revision(context());
     sync();
   }
   function getSpaceModels() { return JSON.parse(JSON.stringify(context().models)); }
+  function getModelReadState() {
+    // Presentation only: the committed model array stays the sole authority.
+    // A late read/finally cannot describe or clear a different context/frame.
+    const c=context();
+    if(modelRead && modelRead.context===c && modelRead.frame===history.frame)
+      return {phase:"loading",message:modelRead.message};
+    // A failed checkpoint write must keep its project warning without making
+    // already confirmed models look unreadable again.
+    if(c.provenance?.kind==="server" && !recoveryReady) {
+      if(recovery.state==="pending")return {phase:"loading",message:"正在讀取本分頁的 3D 模型…"};
+      if(["unavailable","mismatch","readonly","external","scenario-blocked"].includes(recovery.state))
+        return {phase:"unavailable",message:recovery.message};
+    }
+    return {phase:"ready",message:""};
+  }
   function getAssemblyDrafts() { return structuredClone(context().assemblyDrafts || []); }
   function readFeatureAttachment(kind, expectedContextToken) {
     P.Features.assertKind(kind);
@@ -540,7 +685,16 @@ const ReferenceWorkspace = (() => {
     const record = (context().featureAttachments || []).find(record => record.kind === kind);
     return record ? JSON.parse(JSON.stringify(record.value)) : null;
   }
-  const gridDraftWrite = Symbol("per-draft-write");
+  const gridDraftWrite = Symbol("per-draft-write"), reconstructionWrite = Symbol("reconstruction-edit");
+  const preparedReconstructionModels = new WeakMap();
+  function reconstructionEdit(action, expectedContextToken) {
+    assertEditable();
+    if (expectedContextToken !== getProjectState().contextToken) throw new Error("補資料編輯上下文已過期，未寫入。");
+    if (getModelOperationState().blocked || nativePending) throw new Error("請先完成目前操作，再編輯補資料。");
+    const R = P.Features.Reconstruction, previous = readFeatureAttachment(R.KIND);
+    const next = R.edit(previous || R.empty(),action);
+    return setFeatureAttachment(R.KIND,next,expectedContextToken,{reconstructionWrite});
+  }
   function readGridDrafts(expectedContextToken) {
     return P.Features.gridDrafts(readFeatureAttachment(P.Features.GRID_KIND,expectedContextToken));
   }
@@ -672,6 +826,7 @@ const ReferenceWorkspace = (() => {
   }
   function setFeatureAttachment(kind, value, expectedContextToken, options = {}) {
     P.Features.assertKind(kind);
+    if(kind===P.Features.Reconstruction.KIND && options.reconstructionWrite!==reconstructionWrite)throw new Error("補資料必須透過原始值編輯與明確確認流程寫入。");
     if(kind===P.Features.CASE_KIND && options.caseAdmission!==caseCommitKey)throw new Error("規則案例必須先完成隔離資料驗證，再原子保留。");
     const groupedRoom = (kind === P.Features.ROOM_KIND || kind === P.Features.ROOM_CANDIDATE_KIND) && options.recordHistory === false;
     if (groupedRoom) {
@@ -693,7 +848,7 @@ const ReferenceWorkspace = (() => {
     if(kind===P.Features.Cutting.KIND)P.Features.Cutting.transition(previous,value);
     if (sameModelData(previous, value)) return previous;
     const next = structuredClone(proposal);
-    if (!groupedRoom) history.push(history.snapshot(), "local", kind === P.Features.Framing.KIND ? (value === null ? "刪除模板配方" : "保存模板配方") : kind === P.Features.Cutting.KIND ? "裁切設定" : kind === P.Features.CASE_KIND ? "保留規則案例" : kind === E.KIND ? "編輯參數證據" : kind === P.Features.ROOM_KIND ? "編輯房間來源" : kind === P.Features.ROOM_CANDIDATE_KIND ? (value === null ? "捨棄房間候選草稿" : "編輯房間候選草稿") : value === null ? "捨棄網格編輯草稿" : "編輯網格草稿");
+    if (!groupedRoom) history.push(history.snapshot(), "local", kind === P.Features.Reconstruction.KIND ? "編輯房間高度補資料" : kind === P.Features.Framing.KIND ? (value === null ? "刪除模板配方" : "保存模板配方") : kind === P.Features.Cutting.KIND ? "裁切設定" : kind === P.Features.CASE_KIND ? "保留規則案例" : kind === E.KIND ? "編輯參數證據" : kind === P.Features.ROOM_KIND ? "編輯房間來源" : kind === P.Features.ROOM_CANDIDATE_KIND ? (value === null ? "捨棄房間候選草稿" : "編輯房間候選草稿") : value === null ? "捨棄網格編輯草稿" : "編輯網格草稿");
     context().featureAttachments = next; dirty(); sync();
     if (kind === E.KIND) window.dispatchEvent(new CustomEvent("evidence-links-changed"));
     return readFeatureAttachment(kind);
@@ -817,6 +972,7 @@ const ReferenceWorkspace = (() => {
     return getFaceProjections(bid).find(record => record.placement_id === placementId)?.projection || null;
   }
   function setFaceProjection(bid, placementId, projection) {
+    assertReferenceEditable();
     assertModelReady();
     if (oc.busy) throw new Error("請先完成目前的操作再變更平面投影定義。");
     const key = history.frame.ids.get(bid);
@@ -841,27 +997,96 @@ const ReferenceWorkspace = (() => {
     if (pendingLoad || history.group) throw new Error("請先完成目前的操作再變更空間模型。");
     if (typeof connection !== "undefined" && connection.phase !== "ready") throw new Error("場景連線尚未確認，請先重新連線。");
   }
-  function addSpaceModel(record) {
-    assertModelReady(); P.validateSpaceModel(record);
+  function modelReviewOptions(options) {
+    if (!options || typeof options !== "object" || Array.isArray(options) ||
+        Object.keys(options).some(key=>key!=="releaseReconstructionReview") ||
+        Object.hasOwn(options,"releaseReconstructionReview") && typeof options.releaseReconstructionReview!=="boolean")
+      throw new Error("模型核對解除選擇不合法。");
+    return options.releaseReconstructionReview===true;
+  }
+  function modelFeatureProposal(models, releaseModelIds = []) {
+    const R = P.Features.Reconstruction, previous = readFeatureAttachment(R.KIND);
+    if (!previous) return context().featureAttachments || [];
+    const value = R.reconcileModels(previous,context().models,models,{releaseModelIds});
+    return (context().featureAttachments || []).map(record=>record.kind===R.KIND?P.Features.record(R.KIND,value):record);
+  }
+  function commitModelSet(models, featureAttachments) {
+    assertModelReady();
+    if (busy || oc.busy || nativePending) throw new Error("請先完成目前操作，再變更空間模型。");
+    assertMetadataCapacity({models,featureAttachments});
+    history.changeModels(models,featureAttachments);context().modelsDirty=true;dirty();sync();
+  }
+  function addSpaceModel(record, options = {}) {
+    assertModelReady();modelReviewOptions(options);P.validateSpaceModel(record);
     if (context().models.length >= P.MAX_MODELS) throw new Error("單一專案最多可保存 64 個空間模型。");
-    if (context().models.some(m => m.id === record.id)) throw new Error("空間模型 ID 重複。");
-    const next = [...context().models,record];assertMetadataCapacity({models:next});
-    history.changeModels(next); context().modelsDirty = true; dirty(); sync();
+    if (context().models.some(m=>m.id===record.id)) throw new Error("空間模型 ID 重複。");
+    const next=[...context().models,record];commitModelSet(next,modelFeatureProposal(next));
     return getSpaceModels().at(-1);
   }
-  function updateSpaceModel(id, record) {
-    assertModelReady(); P.validateSpaceModel(record);
-    const index = context().models.findIndex(m => m.id === id);
-    if (index < 0 || record.id !== id) throw new Error("找不到要更新的空間模型。");
-    const next = context().models.map((m,n) => n === index ? record : m);assertMetadataCapacity({models:next});
-    history.changeModels(next); context().modelsDirty = true; dirty(); sync();
-    return getSpaceModels()[index];
+  function updateSpaceModel(id, record, options = {}) {
+    assertModelReady();const release=modelReviewOptions(options);P.validateSpaceModel(record);
+    const index=context().models.findIndex(m=>m.id===id);
+    if (index<0 || record.id!==id) throw new Error("找不到要更新的空間模型。");
+    const next=context().models.map((m,n)=>n===index?record:m);
+    commitModelSet(next,modelFeatureProposal(next,release?[id]:[]));return getSpaceModels()[index];
   }
   function removeSpaceModel(id) {
     assertModelReady();
-    const removed = getSpaceModels().find(m => m.id === id);
+    const removed=getSpaceModels().find(m=>m.id===id);
     if (!removed) throw new Error("找不到要移除的空間模型。");
-    history.changeModels(context().models.filter(m => m.id !== id)); context().modelsDirty = true; dirty(); sync(); return removed;
+    const next=context().models.filter(m=>m.id!==id);commitModelSet(next,modelFeatureProposal(next));return removed;
+  }
+  function reconstructionScopeMode(plan, options) {
+    const reject=()=>{throw new Error("R13_SCOPE_SELECTION: 請明選本次已定子集或明選範圍已核對；選擇須與當前資料逐項相符。");};
+    if (!options || typeof options!=="object" || Array.isArray(options) ||
+        Object.getOwnPropertyNames(options).length!==1 || Object.getOwnPropertySymbols(options).length) reject();
+    const selected=Object.getOwnPropertyDescriptor(options,"scopeMode");
+    if (!selected?.enumerable || !Object.hasOwn(selected,"value") ||
+        !["defined-subset","selected-scope-reviewed"].includes(selected.value) || selected.value!==plan.completeness) reject();
+    return selected.value;
+  }
+  async function prepareReconstructionModel(record, recordId, expectedOperationState, options) {
+    assertModelReady();
+    const state=getModelOperationState(),evidence=getEvidenceState();
+    if (state.blocked || evidence.blocked || !sameModelData(state,expectedOperationState)) throw new Error("補資料模型候選的操作上下文已過期。");
+    P.validateSpaceModel(record);
+    if (context().models.length>=P.MAX_MODELS || context().models.some(m=>m.id===record.id)) throw new Error("空間模型已達容量或 ID 重複。");
+    const R=P.Features.Reconstruction,original=readFeatureAttachment(R.KIND),beforeModels=getSpaceModels();
+    if (!original) throw new Error("找不到明選的房間高度補資料。");
+    R.validate(original);
+    const scopeMode=reconstructionScopeMode(R.plan(original,recordId),options);
+    const beforeFeatures=structuredClone(context().featureAttachments || []);
+    const model=structuredClone(record),value=structuredClone(original),models=[...beforeModels,model];
+    const guard=()=>{
+      assertModelReady();
+      if (!sameModelData(getModelOperationState(),state) || !sameModelData(getEvidenceState(),evidence) ||
+          !sameModelData(getSpaceModels(),beforeModels) || !sameModelData(readFeatureAttachment(R.KIND),original) ||
+          !sameModelData(context().featureAttachments || [],beforeFeatures))
+        throw new Error("補資料模型候選已過期，未寫入模型或核對紀錄。");
+    };
+    await P.validateSpaceModelHashes(model);guard();
+    await verifyStoredModel(model);guard();
+    value.reviews.push(await R.makeReview(value,recordId,model));guard();
+    const checked=await R.verifyReviews(value,models);guard();
+    const featureAttachments=structuredClone(featureProposal(R.KIND,checked));
+    assertMetadataCapacity({models,featureAttachments});guard();
+    const handle=Object.freeze({});preparedReconstructionModels.set(handle,{guard,models,beforeFeatures,featureAttachments,id:model.id,recordId,scopeMode});return handle;
+  }
+  function commitReconstructionModel(handle) {
+    const prepared=preparedReconstructionModels.get(handle);
+    if (!prepared) throw new Error("補資料模型候選不存在、已取消或已提交。");
+    preparedReconstructionModels.delete(handle);
+    prepared.guard();
+    const R=P.Features.Reconstruction,current=readFeatureAttachment(R.KIND);
+    reconstructionScopeMode(R.plan(current,prepared.recordId),{scopeMode:prepared.scopeMode});
+    const review=prepared.featureAttachments.find(record=>record.kind===R.KIND)?.value.reviews.find(item=>item.modelId===prepared.id);
+    if (!sameModelData(context().featureAttachments || [],prepared.beforeFeatures) || !review ||
+        review.completeness!==prepared.scopeMode || review.scope.length!==1 || review.scope[0].recordId!==prepared.recordId)
+      throw new Error("R13_SCOPE_SELECTION: 模型核對候選與明選範圍或附件前像不符，未提交。");
+    P.Features.validate({schema:P.Features.SCHEMA,records:prepared.featureAttachments},true);
+    assertMetadataCapacity({models:prepared.models,featureAttachments:prepared.featureAttachments});prepared.guard();
+    commitModelSet(prepared.models,prepared.featureAttachments);
+    return getSpaceModels().find(model=>model.id===prepared.id);
   }
   function tryLocalHistory(cmd) {
     if (pendingLoad) return null;
@@ -1070,7 +1295,7 @@ const ReferenceWorkspace = (() => {
         r.source.bytes.some((b,i)=>b!==lease.source.bytes[i])) throw new Error("證據原 PDF bytes 已變更，未定位。");
     const [rx,ry,rw,rh]=region,crop=p.crop;
     const visible=rx>=crop[0]&&ry>=crop[1]&&rx+rw<=crop[0]+crop[2]&&ry+rh<=crop[1]+crop[3];
-    if (r.bid !== null && oc.edit?.bid === r.bid && oc.focus?.t === "face" && visible) {
+    if (!oc.edit?.readonly && r.bid !== null && oc.edit?.bid === r.bid && oc.focus?.t === "face" && visible) {
       if (r.group) {
         const groups = new Map(context().groups);groups.set(history.frame.ids.get(r.bid),{...r.group,activePageId:p.id});
         assertMetadataCapacity({groups});
@@ -1107,13 +1332,13 @@ const ReferenceWorkspace = (() => {
     return {ok:true};
   }
   function addPage(bid, p) {
-    assertEditable(); assertLegacyTarget(bid); assertRoomDraftIdle();
+    assertReferenceEditable(); assertLegacyTarget(bid); assertRoomDraftIdle();
     assertPageCapacity(bid,p,{append:true});
     const g = group(bid, true); cancelSelection(context(), g); g.pages.push(p); g.activePageId = p.id;
     dirty(); sync(); return p;
   }
   function adoptLegacy(bid, ul) {
-    assertEditable(); assertLegacyTarget(bid); assertRoomDraftIdle();
+    assertReferenceEditable(); assertLegacyTarget(bid); assertRoomDraftIdle();
     const c = context(), frame = history.frame,
       page = {...ul,id:uuid(),sourceId:"pending",page:1,crop:[0,0,ul.imgW,ul.imgH],calibration:null,reviewRequired:false,records:[]};
     // Budget the future hash/asset entry before the synchronous legacy display
@@ -1126,7 +1351,7 @@ const ReferenceWorkspace = (() => {
     const pending = (async () => {
       const blob = await fetch(p.src).then(r => r.blob());
       const s = await sourceFromFile(new File([blob], "參考圖片", { type: blob.type }));
-      assertEditable();assertContext(c);
+      assertReferenceEditable();assertContext(c);
       if (history.frame !== frame || group(bid) !== g || active(bid) !== p) throw new Error("底圖來源結果晚到，未改動目前圖頁。");
       const sources = new Map(c.sources);sources.set(s.meta.id,s);
       assertPageCapacity(bid,{...p,sourceId:s.meta.id},{sources});
@@ -1135,7 +1360,7 @@ const ReferenceWorkspace = (() => {
     c.pending.add(pending); pending.then(() => c.pending.delete(pending), () => {});
   }
   function calibrated(bid, points, distMm, inputValue = distMm, inputUnit = "mm") {
-    assertEditable();
+    assertReferenceEditable();
     const p = active(bid); if (!p) return;
     if (sharedRoom(bid)) return RoomCollectionWorkspace.changeBasis(bid, {mmPerPx:p.mmPerPx},
       {points:points.map(v => [...v]),distanceMm:distMm,inputValue,inputUnit});
@@ -1145,13 +1370,13 @@ const ReferenceWorkspace = (() => {
     p.reviewRequired = true; dirty();
   }
   function changed(bid, recheck = false) {
-    assertEditable(); const p = active(bid);
+    assertReferenceEditable(); const p = active(bid);
     if (sharedRoom(bid)) return RoomCollectionWorkspace.changeView(bid, {crop:p.crop,opacity:p.opacity,locked:p.locked,x:p.x,y:p.y,rot:p.rot,mmPerPx:p.mmPerPx});
     if (p) assertPageCapacity(bid,{...p,reviewRequired:recheck ? true : p.reviewRequired});
     if (p && recheck) p.reviewRequired = true; dirty();
   }
   function remove(bid) {
-    assertEditable(); assertLegacyTarget(bid); assertRoomDraftIdle();
+    assertReferenceEditable(); assertLegacyTarget(bid); assertRoomDraftIdle();
     const g = group(bid); if (!g) return;
     cancelSelection(context(), g);
     g.pages = g.pages.filter(p => p.id !== g.activePageId); g.activePageId = g.pages[0]?.id || "";
@@ -1188,7 +1413,7 @@ const ReferenceWorkspace = (() => {
     assertCurrent();
   }
   async function selectPage(bid, pageId) {
-    assertEditable(); assertLegacyTarget(bid); assertRoomDraftIdle();
+    assertReferenceEditable(); assertLegacyTarget(bid); assertRoomDraftIdle();
     const g = group(bid), p = g?.pages.find(p => p.id === pageId); if (!p) return;
     const c = context(), proposedGroups = new Map(c.groups);
     proposedGroups.set(history.frame.ids.get(bid),{...g,activePageId:p.id});
@@ -1202,7 +1427,7 @@ const ReferenceWorkspace = (() => {
     try {
       if (!p.src) await preparePage(p, c.sources.get(p.sourceId));
       if (context() !== c || group(bid) !== g || g.selection !== request) return;
-      assertEditable(); assertLegacyTarget(bid); assertRoomDraftIdle();
+      assertReferenceEditable(); assertLegacyTarget(bid); assertRoomDraftIdle();
       const groups = new Map(c.groups);groups.set(history.frame.ids.get(bid),{...g,activePageId:p.id});
       assertMetadataCapacity({groups});
       g.activePageId = p.id; fe.ulCalib = null; fe.ulDrag = null; dirty(); redraw(); fitReference();
@@ -1235,7 +1460,7 @@ const ReferenceWorkspace = (() => {
     return r.basis===P.reviewBasis(p) && r.geometry===P.outlineFingerprint(oc.bmap[bid]) ? "confirmed" : "recheck";
   }
   function markReconstructionReviewed(bid, {method="manual", warnings=[], local=true, expectedBasis=null}={}) {
-    assertEditable(); assertLegacyTarget(bid); const p=active(bid);
+    assertReferenceEditable(); assertLegacyTarget(bid); const p=active(bid);
     if (!p?.calibration || !oc.bmap[bid]?.[0]?.verts?.length) throw new Error("請先校準來源並完成合法輪廓，再核對。");
     if (expectedBasis && expectedBasis!==P.reviewBasis(p)) throw new Error("來源對位已變更，請重新核對；正式面尺寸保持原值。");
     const receipt = {basis:P.reviewBasis(p),geometry:P.outlineFingerprint(oc.bmap[bid]),method,warnings:[...warnings],confirmedAt:new Date().toISOString()},
@@ -1261,7 +1486,7 @@ const ReferenceWorkspace = (() => {
     pane.querySelector("#refConfirmChecked")?.addEventListener("click", safe(() => { markReconstructionReviewed(bid); redraw(); }));
     pane.querySelector("#refFit")?.addEventListener("click", fitReference);
     pane.querySelector("#refRecordAdd")?.addEventListener("click", safe(() => {
-      assertEditable();
+      assertReferenceEditable();
       const raw = pane.querySelector("#refRecordValue").value, value = raw.trim()==="" ? null : Number(raw);
       const label = pane.querySelector("#refRecordLabel").value.trim();
       if (!label || (value !== null && (!Number.isFinite(value) || Math.abs(value)>1e8))) { toast("請填項目名稱及有效數值；未知值可留空。"); return; }
@@ -1271,16 +1496,16 @@ const ReferenceWorkspace = (() => {
       dirty(); redraw(); document.getElementById("refRecordDetails").open = true;
     }));
     for (const b of pane.querySelectorAll("[data-ref-remove-record]")) b.addEventListener("click", safe(() => {
-      assertEditable();
+      assertReferenceEditable();
       const p = active(bid); p.records = p.records.filter(r => r.id !== b.dataset.refRemoveRecord); dirty(); redraw(); document.getElementById("refRecordDetails").open = true;
     }));
   }
   function chooseFile(bid = null) {
-    assertEditable(); assertRoomDraftIdle(); if (bid !== null && sharedRoom(bid)) bid = null;
+    assertReferenceEditable(); assertRoomDraftIdle(); if (bid !== null && sharedRoom(bid)) bid = null;
     const input = document.getElementById("referenceFile"); input.dataset.bid = bid ?? ""; input.value = ""; input.click();
   }
   async function openSource(source, bid = null) {
-    assertEditable(); assertRoomDraftIdle(); if (bid !== null && sharedRoom(bid)) bid = null;
+    assertReferenceEditable(); assertRoomDraftIdle(); if (bid !== null && sharedRoom(bid)) bid = null;
     if (busy || oc.busy) throw new Error("操作進行中，請稍候。");
     if (modal) closeSource();
     const dialog = document.getElementById("referenceDialog"), token = ++sequence;
@@ -1357,7 +1582,7 @@ const ReferenceWorkspace = (() => {
     return [Math.max(0,Math.min(modal.width,(e.clientX-b.left)/b.width*modal.width)),Math.max(0,Math.min(modal.height,(e.clientY-b.top)/b.height*modal.height))];
   }
   async function applySource() {
-    assertEditable(); assertRoomDraftIdle();
+    assertReferenceEditable(); assertRoomDraftIdle();
     if (!modal?.ready || modal.evidence || busy) return;
     // Keep exactly the page and crop confirmed before asynchronous face creation.
     const m={...modal,crop:[...modal.crop]}, dialog=document.getElementById("referenceDialog");
@@ -1370,7 +1595,7 @@ const ReferenceWorkspace = (() => {
         rot:0,opacity:0.5,locked:false,calibration:null,reviewRequired:false,records:[],src:m.render.src});
       let bid=document.getElementById("refTarget").value;
       if (bid==="new") { bid=await objNewPolyFace({beforeCreate:allocated => {
-        assertContext(m.context);assertEditable();assertRoomDraftIdle();
+        assertContext(m.context);assertReferenceEditable();assertRoomDraftIdle();
         assertPageCapacity(allocated,pageFor([0,0,4000,3000]),{append:true,sources});
       }}); if (!bid) throw new Error("建立描繪用面失敗。"); }
       else {
@@ -1381,7 +1606,7 @@ const ReferenceWorkspace = (() => {
         if (history.frame.ids.get(bid)!==m.targets.get(bid)) throw new Error("目標面已變更，請重新選擇來源。");
       }
       assertContext(m.context);
-      assertEditable();
+      assertReferenceEditable();
       if (!oc.edit || oc.edit.bid!==bid) throw new Error("目標面已不存在，請重新選擇。");
       assertLegacyTarget(bid); assertRoomDraftIdle();
       const page = pageFor(loopsBBox(oc.bmap[bid]));
@@ -1450,6 +1675,8 @@ const ReferenceWorkspace = (() => {
     if(window.RoomOutlineWorkspace?.hasWork)throw new Error("房間輪廓候選尚未確認。請確認或取消候選，再保存專案。");
     if(window.ParameterUI?.pending)throw new Error("參數草稿尚未套用。請先確認或捨棄草稿，再保存專案。");
     if(window.PanelFillWorkspace?.pending)throw new Error("完成面與鋪排草稿尚未確認。請先確認或取消，再保存專案。");
+    if(window.PanelFillBuilderWorkspace?.pending)throw new Error("角材建議尚未結束。請先確認或取消，再保存專案。");
+    if(window.PanelFillSnapshotWorkspace?.pending)throw new Error("獨立網格快照尚未結束。請先確認或取消，再保存專案。");
     if(window.FramingWorkspace?.pending)throw new Error("平釘天花骨架草稿尚未確認。請先保存配方、確認或取消生成，再保存專案。");
     if(window.SectionProfileWorkspace?.hasWork)throw new Error("斷面修改尚未套用。請先確認或取消，再保存專案。");
     assertEditable(transactionOwner);
@@ -1466,7 +1693,7 @@ const ReferenceWorkspace = (() => {
   }
   async function exportSnapshot(c = context(),includeCatalog = true,assertCurrent=()=>{},afterFlush=()=>{},transactionOwner=null,proposal=null) {
     assertCurrent();
-    if(!transactionOwner){window.AssemblyWorkspace?.flush();window.InfiniteGridWorkspace?.flush();}
+    if(!transactionOwner){window.AssemblyWorkspace?.flush();window.InfiniteGridWorkspace?.flush();window.ReconstructionWorkspace?.flush();}
     afterFlush();assertCurrent();
     assertSaveReady(transactionOwner); await referencesReady(c); assertCurrent();assertContext(c); assertSaveReady(transactionOwner);
     const stamp = { context:c, frame:history.frame, revision:revision(c) };
@@ -1592,7 +1819,7 @@ const ReferenceWorkspace = (() => {
     });
   }
   async function createScenarioEditorTicket({request,scenarioId,label},assertCurrent=()=>{}) {
-    assertScenarioJournalReady();assertCurrent();assertSaveReady();
+    assertScenarioJournalReady();assertCurrent();window.ReconstructionWorkspace?.flush();assertCurrent.afterFlush?.();assertSaveReady();
     if(!recoveryReady)throw new Error("原方案完整恢復資料尚未核對，未建立試改。");
     const owner=beginSceneTransaction(),session=connection.session,key=recoveryKey;busy=true;busyLabel="正在保全原方案，再開啟試改…";present();
     try{
@@ -1748,7 +1975,7 @@ const ReferenceWorkspace = (() => {
   async function freezeScenarioProject() {
     if(!scenarioContext()||scenarioFreeze)throw new Error("試改尚未就緒或已在保全中。");
     flushRoomCandidates();
-    window.AssemblyWorkspace?.flush();window.InfiniteGridWorkspace?.flush();assertSaveReady();
+    window.AssemblyWorkspace?.flush();window.InfiniteGridWorkspace?.flush();window.ReconstructionWorkspace?.flush();assertSaveReady();
     const owner=beginSceneTransaction(),session=connection.session,token=uuid();busy=true;busyLabel="正在凍結完整試改資料…";present();
     try{
       const snapshot=await exportSnapshot(context(),true,()=>{if(connection.session!==session||sceneTransaction!==owner)throw new Error("試改工作階段已變更。");},()=>{},owner);
@@ -1773,7 +2000,7 @@ const ReferenceWorkspace = (() => {
   async function finishScenarioEditor(catalog,sources,expected,assertCurrent=()=>{}) {
     assertScenarioJournalReady();assertCurrent();
     flushRoomCandidates();
-    window.AssemblyWorkspace?.flush();window.InfiniteGridWorkspace?.flush();assertCurrent.afterFlush?.();assertCurrent();assertSaveReady();
+    window.AssemblyWorkspace?.flush();window.InfiniteGridWorkspace?.flush();window.ReconstructionWorkspace?.flush();assertCurrent.afterFlush?.();assertCurrent();assertSaveReady();
     const ticket=validateScenarioTicket(expected);
     if(ticket?.phase!=="active")throw new Error("試改尚未完整開啟，不能完成。");
     P.ScenarioCatalog.validate(catalog);
@@ -1841,6 +2068,7 @@ const ReferenceWorkspace = (() => {
     const reportSave=message=>setStatus(roomCandidateWarning?message+" "+roomCandidateWarning:message);
     window.AssemblyWorkspace?.flush();
     window.InfiniteGridWorkspace?.flush();
+    window.ReconstructionWorkspace?.flush();
     const shellState=window.WorkspaceShell?.saveState();
     if(shellState?.blocked)throw new Error(shellState.reason || "請先套用或放棄目前視窗的草稿。");
     assertSaveReady();
@@ -1873,6 +2101,7 @@ const ReferenceWorkspace = (() => {
     return JSON.stringify(ordered(a)) === JSON.stringify(ordered(b));
   }
   async function verifyStoredModel(model) {
+    model=P.spaceModelGeometryRecord(model);
     // Optional materials are independent: /3 may contain both kinds. A schema
     // label must never suppress verification of an explicitly saved package.
     const materialKeys = ["timbers", "profile_runs"].filter(key => Object.hasOwn(model.input, key));
@@ -1915,6 +2144,8 @@ const ReferenceWorkspace = (() => {
   async function openProject(readBytes,name="匯入專案",onOpened=null,options={}) {
     assertWritableLease(); assertRoomDraftIdle();
     if(window.PanelFillWorkspace?.pending)throw new Error("請先確認或取消完成面與鋪排草稿，再開啟專案。");
+    if(window.PanelFillBuilderWorkspace?.pending)throw new Error("請先確認或取消角材建議，再開啟專案。");
+    if(window.PanelFillSnapshotWorkspace?.pending)throw new Error("請先確認或取消獨立網格快照，再開啟專案。");
     if(window.FramingWorkspace?.pending)throw new Error("請先確認或取消平釘天花骨架草稿，再開啟專案。");
     if (busy || oc.busy || history.group || pendingLoad) throw new Error("請先完成目前的操作再開啟專案。");
     const stamp={context:context(),frame:history.frame,revision:revision(context())};
@@ -1922,8 +2153,10 @@ const ReferenceWorkspace = (() => {
       if (!unchanged(stamp)) throw new Error("開啟專案期間目前工程已有變更，未替換目前專案；請再次開啟。");
     };
     const indicator=document.getElementById("busyIndicator"), previousHTML=indicator?.innerHTML;
+    const reading={context:stamp.context,frame:stamp.frame,message:"正在讀取專案…"};
+    modelRead=reading;
     const stage=(label,short="讀取中")=>{
-      busyLabel=label;busyShort=short;
+      reading.message=label;busyLabel=label;busyShort=short;
       if(indicator){indicator.innerHTML='<span class="busy-spinner"></span><span>'+escape(label)+'</span>';indicator.hidden=false;}
       present();setStatus(label);
     };
@@ -1940,6 +2173,7 @@ const ReferenceWorkspace = (() => {
     } catch(error) {
       setStatus("未能完成開啟專案："+(error.message || "請重試。"));throw error;
     } finally {
+      if(modelRead===reading)modelRead=null;
       busy=false;busyLabel="";busyShort="處理中";
       if(indicator){indicator.hidden=true;indicator.innerHTML=previousHTML;}
       present();scheduleRecovery();
@@ -1965,6 +2199,7 @@ const ReferenceWorkspace = (() => {
       stage("正在驗證空間模型（"+(index+1)+"／"+m.models.length+"）…","驗證中");
       await verifyStoredModel(model);assertCurrent();
     }
+    await P.validateReconstructionModelReviews(m);assertCurrent();
     c.models=JSON.parse(JSON.stringify(m.models));
     c.assemblyDrafts=JSON.parse(JSON.stringify(m.assemblyDrafts?.records||[]));
     c.featureAttachments=JSON.parse(JSON.stringify(m.featureAttachments?.records||[]));
@@ -2022,7 +2257,7 @@ const ReferenceWorkspace = (() => {
       assertCurrent();
     }
     assertCurrent();
-    if(verifyOnly){
+    if(verifyOnly || m.models.some(model=>model.schema==="geometry-saved-space-model/1")){
       await ScenarioIntegration.verifyProject(loaded,assertCurrent);assertCurrent();
     }
     return {loaded,c,ids};
@@ -2213,6 +2448,8 @@ const ReferenceWorkspace = (() => {
   }
   function mayLeave() {
     if (window.PanelFillWorkspace?.pending) {toast("請先確認或取消完成面與鋪排草稿，再切換專案。"); return false;}
+    if (window.PanelFillBuilderWorkspace?.pending) {toast("請先確認或取消角材建議，再切換專案。"); return false;}
+    if (window.PanelFillSnapshotWorkspace?.pending) {toast("請先確認或取消獨立網格快照，再切換專案。"); return false;}
     if (window.FramingWorkspace?.pending) {toast("請先確認或取消平釘天花骨架草稿，再切換專案。"); return false;}
     if (window.RoomCollectionWorkspace?.hasWork) {toast("請先完成、取消或恢復目前房間草稿，再切換專案。"); return false;}
     if (window.RoomCollectionWorkspace?.hasUnacceptedCandidates && !window.confirm("未接受的房間候選只留在本分頁，離開後無法恢復。要離開嗎？")) return false;
@@ -2243,13 +2480,13 @@ const ReferenceWorkspace = (() => {
     document.getElementById("btnOpenProject").onclick=safe(()=>{assertWritableLease();if(mayLeave()){const i=document.getElementById("projectFile");i.value="";i.click();}});
     document.getElementById("projectFile").onchange=safe(async e=>{const f=e.target.files[0];if(!f)return;if(f.size>P.MAX_PACKAGE)throw new Error("專案檔案超過 256 MB。");try{await openProject(async()=>new Uint8Array(await f.arrayBuffer()),f.name);}finally{e.target.value="";}});
     document.getElementById("referenceFile").onchange=safe(async e=>{
-      assertEditable();
+      assertReferenceEditable();
       const input=e.target, f=input.files[0], c=context(), bid=input.dataset.bid===""?null:Number(input.dataset.bid);
       if(!f)return;
       const key=history.frame.ids.get(bid), request=++sequence; input.value="";
       const source=await sourceFromFile(f);
       if(request!==sequence)return;
-      assertEditable();
+      assertReferenceEditable();
       assertContext(c);
       if(bid!==null && history.frame.ids.get(bid)!==key)throw new Error("目標面已變更，請重新選擇來源。");
       await openSource(source,bid);
@@ -2275,12 +2512,15 @@ const ReferenceWorkspace = (() => {
   return { getEvidenceState,getEvidenceNavigationStamp,beginNativeOperation,observeNativeRevision,readEvidenceDocument,getReferenceNavigationStamp,prepareReferencePage,commitPreparedReferencePage,validateEvidenceClosure,
     init,observe,adoptLegacy,calibrated,changed,remove,paneHTML,statusHTML,present,bindPane,active,group,context,history,
     reconstructionState,reconstructionStatusHTML,markReconstructionReviewed,documentFor,library,tracingFeatures,sourceFromFile,openSource,renderPage,preparePage,addPage,selectPage,chooseFile,fitReference,
-    addSpaceModel,updateSpaceModel,removeSpaceModel,getSpaceModels,tryLocalHistory,
+    addSpaceModel,updateSpaceModel,removeSpaceModel,getSpaceModels,getModelReadState,tryLocalHistory,
+    reconstructionEdit,prepareReconstructionModel,commitReconstructionModel,
     getFaceProjection,getFaceProjections,setFaceProjection,
     readFeatureAttachment,setFeatureAttachment,prepareFeatureAttachment,commitPreparedFeatureAttachment,validateRuleCaseClosure,getRoomIntegration:()=>roomIntegration,
-    getAssemblyDrafts,setAssemblyDraft,removeAssemblyDraft,getEngineeringDrafts,setEngineeringDraft,removeEngineeringDraft,getProjectState,getModelOperationState,getProjectInfo,restoreSession,retryRecovery,persistSession,assertEditable,assertWritableLease,
+    getAssemblyDrafts,setAssemblyDraft,removeAssemblyDraft,getEngineeringDrafts,setEngineeringDraft,removeEngineeringDraft,getProjectState,getModelOperationState,getProjectInfo,restoreSession,retryRecovery,recoverExclusivePreview,persistSession,assertEditable,assertWritableLease,
     assertAssemblyIdle,beginAssemblyConfirmation,assemblyConfirmationCurrent,finishAssemblyConfirmation,
-    beginTimberPreview,assertTimberPreview,bindTimberPreview,assertTimberPreviewToken,beginTimberConfirmation,finishTimberPreview,
+    prepareExternalPreview,beginTimberPreview,assertTimberPreview,assertTimberPreviewKind,bindTimberPreview,clearTimberPreviewToken,assertTimberPreviewToken,beginTimberConfirmation,finishTimberPreview,
+    retainTimberPreviewCleanup,ownsTimberPreviewToken,
+    isTimberPresentationCommand,assertTimberPresentation,refreshTimberPreviewPresentation,
     readGridDrafts,setGridDraft,repinGridDraft,
     prepareFeatureConfirmation,beginFeatureConfirmation,cancelFeatureConfirmation,hasFeatureConfirmation:token=>featureConfirmations.has(featureTokenKey(token)),
     prepareEvidenceConfirmation,beginEvidenceConfirmation,cancelEvidenceConfirmation,hasEvidenceConfirmation:token=>evidenceConfirmations.has(featureTokenKey(token)),

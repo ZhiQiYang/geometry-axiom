@@ -1,0 +1,26 @@
+{
+  "execution": {
+    "cmd": [
+      "--test",
+      "--test-reporter=spec",
+      "tests/test_d09_override_discovery.js"
+    ],
+    "extra_env": {},
+    "kind": "node-test",
+    "label": "tests/test_d09_override_discovery.js",
+    "needs": [],
+    "needs_node": true,
+    "timeout": 300
+  },
+  "expected": {
+    "count": 17,
+    "mode": "count",
+    "unit": "node test"
+  },
+  "files": [
+    "tests/test_d09_override_discovery.js"
+  ],
+  "name": "node:d09_override_discovery",
+  "order": "new/node__d09_override_discovery",
+  "schema": "geometry-native-suite/1"
+}

@@ -1,0 +1,26 @@
+{
+  "execution": {
+    "cmd": [
+      "--test",
+      "--test-reporter=spec",
+      "tests/test_h4_pf6_native.js"
+    ],
+    "extra_env": {},
+    "kind": "node-test",
+    "label": "tests/test_h4_pf6_native.js",
+    "needs": [
+      "bridge"
+    ],
+    "needs_node": true,
+    "timeout": 300
+  },
+  "expected": {
+    "mode": "pending-ci-census"
+  },
+  "files": [
+    "tests/test_h4_pf6_native.js"
+  ],
+  "name": "node:h4_pf6_native",
+  "order": "new/node__h4_pf6_native",
+  "schema": "geometry-native-suite/1"
+}
