@@ -207,6 +207,16 @@
   - 超出第一片共同範圍的新增（不是 🔒 項）：每支柱四支柱邊料；多支互不相接的柱；每柱明選 R13 N1 紀錄並與正式柱逐端點核對。
 - 第一版刻意較窄、條文允許但本片仍拒絕：B14／B15（非矩形外環、帶孔的柱面）照原 `UNSUPPORTED_SCOPE`；料寬不是 27 時拒絕；X 大於料寬時拒絕（`framing_template_bridge.inc:277`）。W-C2 第 2 段「沿用同一宿主上已有的相符構件」在本片沒有可沿用的對象：模板不重用宿主，已有骨架的邊界在生成前就拒絕（`:597`），測試 `test_X5_K01_no_existing_host_so_no_member_to_keep`。
 - geo314：`tests/test_geo314_commit_paths.py` 不改。本分支 3 個紅，缺的列與底 `fbd44fc4b` 完全相同（`framing_template_batch_bridge.inc` 的整批重驗與基線、`framing_template_token` 改名、`apply_scene_line_candidate` 多一處），都來自 #594 與更早的疊層；本片沒有新增 commit 路徑列。
+- 2026-12-10 修正分支 `claude/h2-05-fix-1796943234`（從 `c7d61200e` 起；上方行號以 `c7d61200e` 為準）。層級仍 L2（分支，未開 PR、未進 main）。各項先紅後綠，並附具名撤回 [0,1,0]：
+  - B1（W-C5 第 2 段、W-C3 第 2 段）：只在角材層的柱不切面材，柱下面材連續。間距檢查不再把柱段整段排除（`flat_ceiling_rc_column.h:277–283`）。柱下空檔超過 M−w（340）整組拒絕：`POLICY_RULE_CONFLICT`＋GAP 明細（`gap`、`limit`、`column`、`panelUnderColumn`）。訊息指出哪根柱、空檔與上限，並說下一步。等於 340 照收。兩層都切的柱行為不變。不以柱底面承接面材。測試 N06b（340 收；341、450 拒）、N20、`test_timber_only_column_span_is_checked_against_gap_limit`、`test_gap_limit_is_m_minus_w_not_m`。純 W 對 G 680 例：接受 522／拒絕 158，與修正前逐例相同（掃描的柱都是兩層全高）。
+  - N1：「可用」寬度不再出現負數。重疊時寫「料帶與牆邊料重疊」或「與柱 c<id> 重疊」，可用 0 mm（`flat_ceiling_rc_column.h:140`、`:148`）。
+  - N2：`invalidate()` 清掉舊的 `failure`（`framing-template-session.js:262`）。
+  - N3（W-C7「已執行搜索範圍」）：預覽多一欄 `search`（不搜索，只評估明選的一個起鋪角與板長方向）。UI 在既有預覽表加一列 `<tfoot>`（`framing-template-workspace.js:84`），不新增入口、按鈕或常駐說明。
+  - N4：本模板開「沿用既有鋪排」時，訊息改講 `flat-ceiling-rc-column/1`（`framing_template_bridge.inc:321`）。
+  - N5（W-C1 第 2 段）：明選的柱與 RC 樑或原孔閉矩形相接或相交，且有共同層時，回 `UNSUPPORTED_SCOPE`、detail `COMPOSITE_RC_BOUNDARY`，附柱、交集與對方（`framing_template_bridge.inc:530–575`）。其他出口不動。
+  - N6（W-C6）：牆側 NO_ROOM 明細補 `sourceKey`（候選宿主外環 R41 鍵），碼不變（`framing_template_bridge.inc:1084`、`:1196`）。
+  - 另補審查指出原本撤回不會轉紅的 R03、R05、R06、R10、R12，各一個測試加撤回：R03 主支只與柱相切不算 `RC_COLUMN`；R05 面材被切時柱邊的單側料；R06 上限是 M−w 不是 M（空檔 351 拒絕）；R10 柱邊料托到的列列在預覽 `columnSupplied`；R12 兩層都沒有體積的柱不算 `COLUMN_LAYER_SCOPE`。
+  - **拿掉／合併（GEO-219）**：沒有新增可見入口、按鈕或常駐說明。搜索範圍是既有預覽表的一列，不是新說明塊。
 - 未驗：正式 native 計數與成本、P2056 正式 canvas 計數、同 head CI、獨立終審。
 
 ## 2026-12-10 H2 第 06 片：矩形多面整批（自 #567 重播）
