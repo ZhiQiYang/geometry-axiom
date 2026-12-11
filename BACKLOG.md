@@ -36,6 +36,22 @@
 - 全流程診斷及第一片 canvas `P4921` 見 `tests/diagnostics/X1-WORKFLOW.md`。R13、D07 快照頂面轉 live、派生宿主面內呈現與料單入口、保存模型裁切均為剩餘接縫；局部 bridge 走通到採購不等於 App 全鏈完成。
 - 本條為可套用 T／P 候選；沒有推送、PR 或合併，不調高需求帳層級。Chromium、`.gcanvas` fresh browser cold open、正式 native census／canvas 成本／完整 CI 與突變及架構證據仍待套用端依原流程取得，未手填任何正式收據或 golden。
 - **與 W7 合流（2026-12-01，#508 S1）**：沿用既有鏈只開放 `flat-ceiling/1`、`/2`；`flat-ceiling/7`（單一直樑）的 read 不提供 `existing`，generate 帶 `existing` 以 `UNSUPPORTED_SCOPE` 具名拒絕（前端 PROFILES 的 `reuse` 欄位同步以完整 (id, version) 判斷）。
+## 2026-11-28 R13 N1 補交重驗（#43，ChatGPT 實作 v4 候選）
+
+- 基底固定 PR #468 E1 `366365b89528809e0a33e9cc7f7e76691e72990a`。承接 #43 7230545802 的 v3 原件，保留目前 E1 的 textarea／原文投影、跨案草稿及歷史等待修正，對柱樑動態欄位補回歸與具名撤回。本次實跑另封存，不把舊工作樹、舊原件的輸出或 195 項報告冒充本次證據。
+- **具體拿掉／合併（GEO-219）**：原「新增房間高度資料」專用鈕合併為一個「資料種類」選擇與「新增資料」，房間、RC 柱、RC 樑共用既有 `#rdPanel`、逐欄確認、狀態及刪除列；不並排三套編輯器，也不增加常駐說明塊或頂層入口。RC 模式隱藏房間的「帶入 3D」鈕；兩段原說明在同位置依模板替換。
+- 只接人工 RC 待補原文、單位、世界軸基準、確認、有限推導與既有保存／歷史。研究 G adapter 是純資料函式，不載入 App，也不建立 World RC 或模型障礙。R10 活來源、正式採用及 D07 多筆範圍仍屬 N2–N4。
+- `/1`–`/21` 政策逐值保留，含 RC 的主案或方案使用 `/22` 並保留兩項宿主能力；未知 `/23` 仍拒絕。舊格式與 reader 能力精確清單、E1 oracle 的當前版本欄位及原 K1/R06 撤回 anchor 同步移轉，沒有減計數、歷史例外或改舊 canvas golden。
+- 新四套 Node suite 維持 pending-ci-census；P4314 為未量測候選，P4313 與全 CI／ME／架構收據依原流程重產。沒有產品 PR，這份補丁不宣稱 L2/L3/L4；實體觸控、IME、Windows 與檔案對話框待真實裝置核對。
+
+## 2026-11-26 R13 C／D 第一產品片 v2（#461 R4，ChatGPT 候選）
+
+- 基底 `b3c4b981bb96b118c1c05b7a1bd98062d710c8b2`；承接 [issue #43](https://github.com/ZhiQiYang/geometry-axiom/issues/43)，本 v2 回應 [#455 預審 7171270204](https://github.com/ZhiQiYang/geometry-axiom/issues/455#issuecomment-7171270204)，取代未套用的 v1。依已採納 D51a–c／I63a–c／R58a–b／D63，接人工房間高度原文、精確確認／有限推導、完整 `.gcanvas/21`、歷史及明選供值進 D07；未改公理層。明確資料契約與可執行 oracle 見 `geometry-web/docs/RECONSTRUCTION-E1-CONTRACT.md` 與 `tests/oracles/r13_e1_contract.json`。
+- **具體減項／合併（GEO-219）**：舊「來源紀錄與待補資訊」原節點移入同一「來源與補資料」群組，與房間高度共用位置；原紀錄、R10 資料及控制不刪。新入口留在底圖頁，沒有新增主工具列鈕、候選主工作區或保存列。3D 沿用原 D07 的預覽、核對與建立；R13 供值模式將既有高度／厚度自由輸入改為唯讀，不並排兩套供值表單。
+- 原手動 D07 的 3000／100 預設與舊草稿路徑保持；R13 候選禁止借用它們。模型＋核對同一歷史；改牆高／F1b 的明選解除及刪模型一起收口。附件是宿主能力；舊專案未使用本功能不升格式，`/1`–`/20` 原能力與拒絕規則保持。
+- v2 明示單位初始未知；觀察確認與 World Z 採用資格分離；底頂用途初始尚未指定。四欄紀錄有缺值／需複核時必明選已定子集，逐欄列原因並顯示條件結果；頂高只供人工核對，不能偽稱模型供值。編輯與保存仍共用既有歷史／保存入口，沒有另外增加字串管理器或保存列。
+- 第一片只接人工來源；R10 證據引用、RC 樑柱正式採用、多筆部分 3D、R09b 來源重新關聯及骨架生成留在後續片。後續片等首片套用結果，不因本候選提升為產品 L2／L3／L4。
+- 新 native suite 用候選片段等正式 census／cost；P4313 由 Canvas section measurement 實跑，再由有權下載官方 artifact 的 grokbot／本機 Claude 原樣 import-cost。Node／native 本地證據不能替代正式六片、canvas 或 L4，衍生帳本與架構收據由正式流程重產。
 
 ## 2026-11-15 R12／Q38j(a/b/c) App 接線（ChatGPT 實作候選）
 

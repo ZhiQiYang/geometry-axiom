@@ -513,7 +513,9 @@ int main(int argc, char **argv)
         size_t n = strlen(line); memcpy(canonical + used, line, n); used += n;
     }
     if (ferror(dump)) { free(canonical); fclose(dump); return model_error("UNSUPPORTED", "BASE_IO", "I32", "Could not read canonical scene."); }
-    fclose(dump);
+    if (fclose(dump) != 0) {
+        free(canonical); return model_error("UNSUPPORTED", "BASE_IO", "I32", "Could not close canonical scene.");
+    }
     while (used && (canonical[used - 1] == '\n' || canonical[used - 1] == '\r')) --used;
     canonical[used++] = '\n'; canonical[used] = '\0';
     ModelSources sources={0};
@@ -535,5 +537,8 @@ int main(int argc, char **argv)
     model_legacy_snapshot(&world,canonical);
     if(neutral){fputs(",\"neutralSources\":",stdout);model_sources_write(&sources,candidate);fputs("}\n",stdout);}
     model_sources_free(&sources);free(canonical);
-    return ferror(stdout) || !model_source_write_ok ? 1 : 0;
+    if (fflush(stdout) != 0 || ferror(stdout)) {
+        fputs("模型資料寫出失敗，未完成輸出。\n", stderr);return 1;
+    }
+    return !model_source_write_ok ? 1 : 0;
 }

@@ -237,7 +237,8 @@
       const q = JSON.parse(localStorage.getItem(PENDING) || "[]");
       q.push(Object.assign({}, payload, { page: "", screenshot: "", events: payload.events.slice(-300) }));
       localStorage.setItem(PENDING, JSON.stringify(q.slice(-10)));
-    } catch (_) { }
+      return true;
+    } catch (_) { return false; }
   }
   async function flushQueue() {
     let q;
@@ -362,8 +363,9 @@
       notify(`已記錄回報 ${r.id}`, "ok");
       flushQueue();
     } catch (e) {
-      if (payload) queue(payload);
-      msg.textContent = "寫入失敗(已暫存在瀏覽器,伺服器恢復後自動補送):" + e.message;
+      const queued = payload ? queue(payload) : false;
+      msg.textContent = (queued ? "寫入失敗(已暫存在瀏覽器,伺服器恢復後自動補送):" :
+        "寫入失敗，且未能暫存在瀏覽器；請保留此視窗並稍後重試：") + e.message;
     } finally { busy = false; btn.disabled = false; }
   }
   async function quickMark() {

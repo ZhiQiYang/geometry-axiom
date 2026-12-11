@@ -95,8 +95,8 @@ def file_request(body, ask_bridge, *, read=False):
     path = None
     try:
         with tempfile.NamedTemporaryFile('wb', suffix='.json', delete=False) as stream:
-            stream.write(body)
             path = Path(stream.name)
+            stream.write(body)
         command = 'timber-edit-read' if read else 'timber-edit-preview'
         return ask_bridge(f'{command} {path}')
     finally:
