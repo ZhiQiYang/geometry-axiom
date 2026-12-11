@@ -1,0 +1,42 @@
+name: Verify typed stops and adjacent native suites with the project import paths
+on:
+  push:
+    branches: ['codex/line4-593-h3-adjacent-d5d563a6']
+permissions:
+  contents: read
+jobs:
+  suites:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: audit
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: product
+          ref: d5d563a6d0b620314c5896d62d18c6c7feb53cfd
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Check stored receipts against the new sources
+        working-directory: product
+        run: |
+          python3 -I ../audit/inventory.py . ../left.txt
+          diff <(sort ../left.txt) <(sort ../audit/remaining.txt)
+      - name: Run the saved model and projection tests from the project root
+        if: always()
+        working-directory: product
+        run: |
+          set -euo pipefail
+          ulimit -s 16384
+          export TMPDIR="$RUNNER_TEMP"
+          python3 -Bu geometry-web/start_local.py --build-only --binary-dir "$TMPDIR/current" 2>&1 | tee "$TMPDIR/build.log"
+          sed -n 's/^LOCAL_RUNTIME //p' "$TMPDIR/build.log" > "$TMPDIR/build.json"
+          export GEOMETRY_TEST_BRIDGE=$(jq -er '.executables.bridge' "$TMPDIR/build.json")
+          export GEOMETRY_MODEL_BASE=$(jq -er '.executables["model-base"]' "$TMPDIR/build.json")
+          export PYTHONPATH="$PWD:$PWD/tests"
+          test -x "$GEOMETRY_TEST_BRIDGE" && test -x "$GEOMETRY_MODEL_BASE"
+          python3 -B -m unittest -v tests.test_timber_support_projection tests.test_source_inspector tests.test_framing_template tests.test_h3_space_skeleton
