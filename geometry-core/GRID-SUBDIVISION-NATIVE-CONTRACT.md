@@ -14,7 +14,7 @@ H1 keeps the existing `geometry-canvas/11` envelope (or a later envelope require
 
 ## R14 下一片：確認前候選子線查詢（工作包 P）
 
-本片承接 #57 設計 6436060391 §5.4，提供橋接器的只讀入口；尚未接到 App 預覽畫面，不構成 L4。原有 `grid-rule-query` 的輸出、錯誤、容量與正式場景語意保持不變。
+本片承接 #57 設計 6436060391 §5.4，提供橋接器的只讀入口。App 在網格工作區自己的影響預覽對話框內，只用本次 `reference` 令牌讀這個入口畫候選子線（`geometry-web/grid-system-workspace.js` `candidateOverlay`、`geometry-web/grid-rule-lines.js` `candidateRows`；canvas P5514），不在輸入時建立候選；不構成 L4。原有 `grid-rule-query` 的輸出、錯誤、容量與正式場景語意保持不變。
 
 ```text
 grid-rule-candidate-query reference|engineering TOKEN side before|after system|binding|grid ID rule K cell I J

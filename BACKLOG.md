@@ -1,5 +1,19 @@
 # BACKLOG — current_geometry.c 工單庫
 
+## 2026-12-11 R14：確認前候選子線疊圖（#514 重設計，疊在整疊 #593 上）
+
+- 依據：D19a（`公理層.md:491`，system 查詢尚無實際套用主格時只回預覽線、不偽造正式線引用）、I8a（`:1383`，預覽唯讀、確認只提交同一候選、取消／過期不改 World）、R32（`:2573`，查詢只讀）。設計來源 #57 留言 6436060391 §5.4：「不建立第二個 token，不在每次 draw 或輸入時建立 preview」「使用者已按『預覽規則變更』且候選 valid 後，才用回傳 ruleKey 讀 after」。
+- 為何不沿用 #514：#514 在每次輸入自動建立 `line preview` 候選再疊圖，違反上述 §5.4，也讓網格工作區長期占住原生唯一預覽槽，與 H4-01 獨占政策衝突，才需要在 10 個工作區各加撤回。重設計後網格候選只存在於使用者明按預覽到影響預覽對話框結束之間，不需要那 10 處改動。
+- 撤回順序（H4-01）：
+  1. 原生：獨占 owner 持有時，網格的 `line preview` 回 `PENDING`，網格不送任何取消、不讀別人的令牌（既有原生守門）。
+  2. 網格持有候選期間：`InfiniteGridWorkspace.retireForExternalPreview()` 回 `{ok:false,code:'PENDING'}`，中央 `prepareExternalPreview` 據此拒絕外部預覽；網格不取消使用者開著的確認。實際上 `oc.busy` 已先擋（雙層）。
+  3. 互頂（boundary-pair）預覽原本不經中央預檢；改為取得自己的 lease 後、送 HTTP 前呼叫 `prepareExternalPreview({kind:'boundary-pair',owner})`。framing-template-session、panel-fill-snapshot-session、PF-6、timber-edit 在整疊已接。
+- 疊圖：`grid-system-workspace.js` `candidateOverlay` 在同一影響預覽對話框內，用 `grid-rule-candidate-query reference <本次令牌> side before|after system S rule K cell I J` 畫該 cell 的候選子線（新增：實線；編輯：原虛線＋候選實線；刪除：原虛線＋「確認後移除」）。尺寸摘要用原生 `metrics`。只接受本次令牌、同一 side、封閉 envelope、ref 為 null 的回覆（`grid-rule-lines.js` `candidateRows`）；過期、被取代、晚到的回覆不畫。候選無效時不畫（不以 JS 自算候選）。疊圖沒有點選或放材入口。
+- **拿掉／合併（UI 減重）**：沒有新增入口、按鈕或常駐說明；疊圖只出現在既有的影響預覽對話框（暫時性，確認或取消即消失）。設計 §6 的減項（以原生摘要取代 `#igRuleNote` 靜態說明、移除 `reference-ui.js` 以 JS 算的「每一主格為 N 個…小格」）本片未做。
+- 測試：`tests/test_r14_candidate_overlay.js`（7 項，`node:r14_candidate_overlay`，pending-ci-census）；canvas 新段 `P5514`（真 Chromium 1400／390，本機 69／0；candidate 片段，count／cost 待 CI 量測導入）。原碼：node 0／7、P5514 第一個斷言 `1400_OVERLAY_READY` 紅。具名撤回 6 組皆 0／1／0。
+- 剩下：來源欄位變更（有規則的來源）與配置畫面的候選疊圖；`gridCardUnbind`（EngineeringAdapter）與面內 `grid-inspector.js` 的預覽未納入持有旗標；設計 §6 減項。
+- 層級：L2（未進 main）。
+
 ## 2026-12-10 NSN：native 分片六片改十二片（時間預算；疊在列車三上）
 
 - 依據：`決策佇列.md` 🔒 2026-11-02「native job 拆成並行、不放寬時限」：每個 job 仍 35 分鐘，片數屬實作細節。
