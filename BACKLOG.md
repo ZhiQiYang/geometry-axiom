@@ -190,7 +190,7 @@
 
 ## 2026-12-10 H2 第 05 片：獨立 RC 柱照 R⟨FT2⟩（自 #567 移植）
 
-- 範圍：#567 第 05 片移植到 #594（第 06 片重播）之上，分支 `claude/h2-05-rc-column-1796935339`。身分沿用 `flat-ceiling-rc-column/1`，不發 `/2`；政策描述與指紋改為 R⟨FT2⟩ 版（`flat_ceiling_rc_column.h:9–10`，指紋 `0d996e5e…fe53`）。接受域：無孔矩形房，零支或多支互不相接的獨立柱（W-C1）；每支柱要在 R13 N1 紀錄中明選。#567 的 `/22` 格式與 `reconstruction-rc-data/1` 能力不帶。層級 L2（分支，未開 PR、未進 main）。
+- 範圍：#567 第 05 片移植到 #594（第 06 片重播）之上，分支 `claude/h2-05-rc-column-1796935339`。身分沿用 `flat-ceiling-rc-column/1`，不發 `/2`；政策描述與指紋改為 R⟨FT2⟩ 版（`flat_ceiling_rc_column.h:9–10`，指紋 `0d996e5e…fe53`）。接受域：無孔矩形房，零支或多支互不相接的獨立柱（W-C1）；每支柱要在 R13 N1 紀錄中明選。#567 的 `/22` 格式與 `reconstruction-rc-data/1` 能力不帶。層級 L2：draft PR #596（2026-12-11 查：open、draft，head `93eda3e27`；未進 main）。
 - 對 #567 的行為改動（各附先紅後綠，條文依據在交付報告）：主支穿柱或擦柱邊料改回 `MAIN_COLUMN_CONFLICT`，detail 為 `RC_COLUMN`／`COLUMN_EDGE_MEMBER`，附逐項明細（W-C4；`flat_ceiling_rc_column.h:171–187`）；柱邊料帶重疊回 `COLUMN_EDGE_NO_ROOM`，相切照收、其餘交完整驗證（W-C6；`:123–154`）；柱邊料短於料寬回 `COLUMN_SHORT_SIDE`，等於照收（`:157–166`）；柱邊料已托到的板縫列不重放、不挪（W-C5；`:222–261`）；只在骨架層有體積的柱照收，只碰面材層回 `COLUMN_LAYER_SCOPE`（W-C1；`framing_template_bridge.inc:531`）；生成順序改為邊界、牆、平行柱邊、垂直柱邊、主支、副支（W-C3；`flat_ceiling_rc_column.h:192–209`）；柱邊料來源鍵 `[["c<id>:<side>",0,1]]`（W-C2；`framing_template_bridge.inc:980`）；平行柱邊料為主支層 2、垂直為副支層 3（W-C2）；死碼 `PARTIAL_ROW` 分支刪除。
 - **拿掉／合併（GEO-219）**：「平釘天花骨架（獨立 RC 柱）」是既有「面內工作」`data-face-product-mode` 下拉選單的一個選項（`panel-fill-workspace.js:330`；骨架模式表 `framing-template-workspace.js:19`），不新增常駐工具列、全域按鈕或頂層分頁。#567 原本的「RC 紀錄」「RC 目標」兩個選單拿掉，合併成每支柱一個選單「柱 c<id>（不選＝不納入）」（`framing-template-workspace.js:103`）。柱範圍說明是 1 塊（`:96`）。柱衝突明細是錯誤訊息下的收合 `<details>`（`:98`），只在拒絕時出現，屬錯誤訊息，不計入常駐說明。照 02／03 片的算法（`.ft-scope`＋配方區與來源區各一段，狀態列不計），常駐說明 3 塊；2026-12-10 本分支真 Chrome 1400 與 390 兩寬、就緒與可確認兩個時點實數都是 3 塊，頁面無橫向捲動。可確認時預覽表上方另有一句「圖與表逐項來自本次原生候選」，是各模式共用的表頭說明，不是本片新增。拒絕訊息先說哪支主支（座標與第幾支）或哪根柱哪一側、原因、需要與可用寬度，再說下一步（改起鋪角或板長方向，或確認 R13 柱紀錄）。
 - **第 05 片 相對既有 🔒 決定的實際變更**（🔒 2026-11-21 第 3 項要求的前置清單；行號以本分支為準，決策佇列行號為 LF）：
@@ -207,7 +207,7 @@
   - 超出第一片共同範圍的新增（不是 🔒 項）：每支柱四支柱邊料；多支互不相接的柱；每柱明選 R13 N1 紀錄並與正式柱逐端點核對。
 - 第一版刻意較窄、條文允許但本片仍拒絕：B14／B15（非矩形外環、帶孔的柱面）照原 `UNSUPPORTED_SCOPE`；料寬不是 27 時拒絕；X 大於料寬時拒絕（`framing_template_bridge.inc:277`）。W-C2 第 2 段「沿用同一宿主上已有的相符構件」在本片沒有可沿用的對象：模板不重用宿主，已有骨架的邊界在生成前就拒絕（`:597`），測試 `test_X5_K01_no_existing_host_so_no_member_to_keep`。
 - geo314：`tests/test_geo314_commit_paths.py` 不改。本分支 3 個紅，缺的列與底 `fbd44fc4b` 完全相同（`framing_template_batch_bridge.inc` 的整批重驗與基線、`framing_template_token` 改名、`apply_scene_line_candidate` 多一處），都來自 #594 與更早的疊層；本片沒有新增 commit 路徑列。
-- 2026-12-10 修正分支 `claude/h2-05-fix-1796943234`（從 `c7d61200e` 起；上方行號以 `c7d61200e` 為準）。層級仍 L2（分支，未開 PR、未進 main）。各項先紅後綠，並附具名撤回 [0,1,0]：
+- 2026-12-10 第一輪修正，分支 `claude/h2-05-fix-1796943234`（從 `c7d61200e` 起；上方行號以 `c7d61200e` 為準）。這個 head `93eda3e27` 之後成為 draft PR #596 的 head。層級仍 L2（未進 main）。各項先紅後綠，並附具名撤回 [0,1,0]：
   - B1（W-C5 第 2 段、W-C3 第 2 段）：只在角材層的柱不切面材，柱下面材連續。間距檢查不再把柱段整段排除（`flat_ceiling_rc_column.h:277–283`）。柱下空檔超過 M−w（340）整組拒絕：`POLICY_RULE_CONFLICT`＋GAP 明細（`gap`、`limit`、`column`、`panelUnderColumn`）。訊息指出哪根柱、空檔與上限，並說下一步。等於 340 照收。兩層都切的柱行為不變。不以柱底面承接面材。測試 N06b（340 收；341、450 拒）、N20、`test_timber_only_column_span_is_checked_against_gap_limit`、`test_gap_limit_is_m_minus_w_not_m`。純 W 對 G 680 例：接受 522／拒絕 158，與修正前逐例相同（掃描的柱都是兩層全高）。
   - N1：「可用」寬度不再出現負數。重疊時寫「料帶與牆邊料重疊」或「與柱 c<id> 重疊」，可用 0 mm（`flat_ceiling_rc_column.h:140`、`:148`）。
   - N2：`invalidate()` 清掉舊的 `failure`（`framing-template-session.js:262`）。
@@ -217,6 +217,13 @@
   - N6（W-C6）：牆側 NO_ROOM 明細補 `sourceKey`（候選宿主外環 R41 鍵），碼不變（`framing_template_bridge.inc:1084`、`:1196`）。
   - 另補審查指出原本撤回不會轉紅的 R03、R05、R06、R10、R12，各一個測試加撤回：R03 主支只與柱相切不算 `RC_COLUMN`；R05 面材被切時柱邊的單側料；R06 上限是 M−w 不是 M（空檔 351 拒絕）；R10 柱邊料托到的列列在預覽 `columnSupplied`；R12 兩層都沒有體積的柱不算 `COLUMN_LAYER_SCOPE`。
   - **拿掉／合併（GEO-219）**：沒有新增可見入口、按鈕或常駐說明。搜索範圍是既有預覽表的一列，不是新說明塊。
+- 2026-12-11 第二輪修正（依第二輪複審），分支 `claude/h2-05-fu-1797003814`（從 PR #596 head `93eda3e27` 起；尚未併入 PR #596）。層級仍 L2（未進 main）。行號以本分支為準。各項先紅後綠或補缺口，並附具名撤回 [0,1,0]：
+  - 複審的三個撤回存活補上測試：B1 沿 u 的只在角材層柱（340 收、341 拒；撤回「只修 v 向」轉紅）`test_X5_N06e_timber_only_column_gap_along_u`、`test_timber_only_column_gap_along_u`；面材層的樑貼角材層的柱、沒有共同層，不標 `COMPOSITE_RC_BOUNDARY`（撤回「拿掉共同層條件」轉紅）`test_X5_N16b_composite_needs_a_common_layer`；四個起鋪角乘兩個板長方向的 `search` 欄（撤回「u／v 對調」轉紅）`test_X5_N17_preview_lists_executed_search_range`。
+  - N5 漏標（W-C1 第 1、2 段）：未明選的有效柱與明選的柱在共同層相接，改回 `UNSUPPORTED_SCOPE`＋`COMPOSITE_RC_BOUNDARY`，明細 `other:{kind:"column",ref:"c<id>"}`；先評估全部明選柱再看未明選柱，不受 World 順序影響（`framing_template_bridge.inc:562`、`:637`）。原孔只碰未明選的有效柱，也回同一 detail（`:599–624`）。碼不變；沒有共同層時仍是原本的「另有未明選的有效 RC」。孔碰未明選的樑本輪沒做，仍是原本的矩形無孔拒絕。
+  - 鍵的形狀：柱側鍵統一成與牆側相同的完整 R41 鍵形狀 `sourceKey:[["c<id>:<side>",0,1]]`（明細項、對方柱邊料與預覽 `edges` 三處；`:477`、`:495`、`:1331`），與成員 at-face 實際用的鍵相同；`sideKey` 欄位拿掉。原孔不再用孔序號 `h0`，改列與柱相接的 D3 孔邊的 R41 來源名 `other:{kind:"hole",sources:["h0e3"]}`（`:576`）。相接的那條孔邊在混合孔裡沒有衍生邊，所以只列來源名，不假造段號與總段數。前端只原樣顯示明細 JSON，不需改。
+  - B1 訊息：原因句說規則，後面只說事實與下一步，不再重複（`flat_ceiling_rc_column.h:81`、`framing_template_bridge.inc:517–526`）。柱沿另一軸不超過上限時，才建議改板長方向；兩個邊長都超過時，改說本版本無法為這支柱生成。
+  - 政策描述字串沒改，政策指紋 `0d996e5e…fe53` 不換。這個身分還沒發布；進 main 或發布後若再改生成行為，要換版本或指紋。
+  - **拿掉／合併（GEO-219）**：沒有新增可見入口、按鈕或常駐說明。
 - 未驗：正式 native 計數與成本、P2056 正式 canvas 計數、同 head CI、獨立終審。
 
 ## 2026-12-10 H2 第 06 片：矩形多面整批（自 #567 重播）
