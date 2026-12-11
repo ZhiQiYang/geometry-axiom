@@ -7,6 +7,7 @@
 #include "../geometry-templates/woodworking/native/flat_ceiling_notch.h"
 #include "../geometry-templates/woodworking/native/flat_ceiling_rbutt.h"
 #include "../geometry-templates/woodworking/native/flat_ceiling_openings.h"
+#include "../geometry-templates/woodworking/native/flat_ceiling_rc_column.h"
 /* L511-2 W7_EXPLICIT_TEMPLATE_DISPATCH: every shipped (id, version) pair is listed with
  * its policy, read shape, generator and candidate contract. A pair not listed is refused
  * by name (SCHEMA) before any generator runs; there is no default generator or version. */
@@ -23,7 +24,7 @@ static const FramingTemplateProfile g_framing_profiles[]={
     {"flat-ceiling",3,3,"8d734a5128ac6e9e7ed486dbd7f86fc22997bb9a0f38cefd2ad314ecf14f87fc","rectangle-or-single-notch-l-centered-no-retreat",true,FRAMING_GENERATOR_NOTCH,true,false,true,false},
     {"flat-ceiling-rbutt",1,2,"2e4d5dc2507d00558dfd5a02389391101210c999bed8265bbee0a2656e2b9de7","rectangle-rc-parallel-rbutt-no-retreat",true,FRAMING_GENERATOR_RBUTT,true,false,true,false},
     {"flat-ceiling",4,4,"48b9a2a1800955ccaa9c2b1421c5d94698021770d27292f0e7fcf34609185225","rectangle-ordinary-openings-no-obstacles",true,FRAMING_GENERATOR_OPENINGS,true,false,true,false},
-    {"flat-ceiling-rc-column",1,2,"c168340bcb42fda02fc7b5207db0e33ee08a5d404153b731a5e568ed9091dbbf","rectangle-explicit-rc-column",true,FRAMING_GENERATOR_COLUMN,true,false,false,false},
+    {"flat-ceiling-rc-column",1,2,WOOD_FLAT_RC_COLUMN_POLICY,"rectangle-explicit-rc-column",true,FRAMING_GENERATOR_COLUMN,true,false,true,false},
 };
 #define FRAMING_PROFILE_COUNT (sizeof g_framing_profiles/sizeof *g_framing_profiles)
 typedef struct {
@@ -37,6 +38,10 @@ typedef struct {
     char opening_source[513];
     bool beam_selected,beam_panel,beam_timber;uint32_t beam_id;
     Coord beam_rect[4],beam_q[2];RcBeam beam;size_t component_count;int64_t components[2][4];
+    /* R⟨FT2⟩ independent columns: explicit typed ids, one N1 record each. */
+    bool rc_column,rc_deferred;size_t column_count;WoodRcColumn columns[WOOD_RC_COLUMNS_MAX];Coord column_q[WOOD_RC_COLUMNS_MAX][2];
+    Coord ceiling_z,thickness,x;WoodRcInfo rc;const char *detail;char rc_sources[16384],diagnostic[16384],plan_message[2048];
+    char rc_outer_keys[WOOD_RC_ISSUES][128]; /* N6 / W-C6: R41 outer-ring key of the blocking wall/boundary member, "" when unknown */
     const World *before;const char *failure_code;
 } FramingTemplateCall;
 static char g_framing_context[65],g_framing_owner[65];
@@ -177,37 +182,143 @@ static void cmd_framing_template_read(const char *path)
     for(size_t i=0;i<geo_parameters_card_count(&g_world.geo.parameters);++i){if(i)putchar(',');parameter_json_card(&g_world,&geo_parameters_cards(&g_world.geo.parameters)[i],stdout,true);}
     fputs("]",stdout);
     if(profile->beam){fputs(",\"beams\":[",stdout);for(size_t i=0;i<g_world.wood.beam_count;++i){if(i)putchar(',');framing_template_beam_json(&g_world.wood.beams[i]);}putchar(']');}
+    if(profile->generator==FRAMING_GENERATOR_COLUMN){fputs(",\"columns\":[",stdout);
+        for(size_t i=0;i<g_world.wood.column_count;++i){const RcColumn *q=&g_world.wood.columns[i];
+            printf("%s{\"id\":%u,\"rect\":[%lld,%lld,%lld,%lld],\"bottom_z\":%lld,\"top_z\":%lld}",i?",":"",q->id,
+                (long long)q->x_lo,(long long)q->y_lo,(long long)q->x_hi,(long long)q->y_hi,(long long)q->z_lo,(long long)q->z_hi);
+        }putchar(']');
+    }
     fputs("}}\n",stdout);
 done:geo_json_free(&j);free(text);
 }
-static bool framing_template_parse(GeoJson *j,FramingTemplateCall *c)
+/* The G context and obstacle in each item are the unchanged N1 adapter output.
+ * H checks its binding to the explicitly selected typed native column; W alone
+ * constructs members. No N1 values are adopted, persisted or promoted to an
+ * identity receipt by this ephemeral selection check (B14: narrower than W-C1). */
+static bool framing_template_rc_coord(GeoJson *j,int token,Coord *value)
+{return geo_json_integer(j,token,value)&&*value>=-GEO_COORD_LIMIT&&*value<=GEO_COORD_LIMIT;}
+static bool framing_template_rc_item(GeoJson *j,FramingTemplateCall *c,int rc,size_t index)
+{
+    int adapter=geo_json_member(j,rc,"adapter"),input=geo_json_member(j,adapter,"input");
+    int provenance=geo_json_member(j,adapter,"provenance"),obstacles=geo_json_member(j,input,"obstacles");
+    int outer=geo_json_member(j,input,"outer"),layout=geo_json_member(j,input,"layout"),params=geo_json_member(j,input,"params");
+    char target[16],fingerprint[65],rid[128],oid[128];int64_t revision;uint32_t space;FinishObstacleRef ref;
+    c->failure_code="SCHEMA";
+    if(!geo_json_keys(j,rc,"adapter,target,recordFingerprint","")||!geo_json_keys(j,adapter,"input,provenance","")||
+       !geo_json_keys(j,input,"outer,layout,params,ceiling_z,obstacles","")||
+       !geo_json_keys(j,layout,"A,a_start,b_start","")||!geo_json_keys(j,params,"P,L,gap,w,h,t,M,X,min_piece","")||
+       !geo_json_is_array(j,outer)||geo_json_size(j,outer)!=4||
+       !geo_json_is_array(j,provenance)||geo_json_size(j,provenance)!=1||
+       !geo_json_is_array(j,obstacles)||geo_json_size(j,obstacles)!=1||
+       !geo_json_string(j,geo_json_member(j,rc,"target"),target,sizeof target)||
+       !fs_obstacle_parse(target,&ref)||ref.kind!=FS_OBSTACLE_COLUMN||
+       !geo_json_string(j,geo_json_member(j,rc,"recordFingerprint"),fingerprint,sizeof fingerprint)||!boundary_pair_host_key(fingerprint))
+        return eng_fail("X5: 每根柱需一筆原樣 N1 adapter input/provenance、明選 c<ID> 與本次 record 指紋");
+    for(size_t k=0;k<index;++k)if(c->columns[k].id==ref.id)return eng_fail("X5: 同一正式柱不得重複明選");
+    int o=geo_json_at(j,obstacles,0),pv=geo_json_at(j,provenance,0),rect=geo_json_member(j,o,"rect");
+    int space_token=geo_json_member(j,pv,"spaceId");
+    if(!geo_json_keys(j,o,"id,type,rect,bottom_z,top_z","")||!framing_template_word(j,o,"type","column")||
+       !geo_json_string(j,geo_json_member(j,o,"id"),oid,sizeof oid)||!oid[0]||
+       !geo_json_keys(j,pv,"recordId,revision,spaceId,status,worldIdentity","")||
+       !geo_json_string(j,geo_json_member(j,pv,"recordId"),rid,sizeof rid)||strcmp(rid,oid)||
+       !geo_json_integer(j,geo_json_member(j,pv,"revision"),&revision)||revision<1||revision>9007199254740991LL||
+       !(geo_json_is_null(j,space_token)||eng_u32(j,space_token,&space,true))||
+       !framing_template_word(j,pv,"status","research-candidate")||!framing_template_word(j,pv,"worldIdentity","unproven")||
+       !geo_json_is_array(j,rect)||geo_json_size(j,rect)!=4)
+        return eng_fail("X5: 原樣 N1 柱來源與研究 provenance 不完整；不接受身分升格");
+    Coord lo[3],hi[3],bottom,top,column[4];
+    for(int k=0;k<4;++k)if(!framing_template_rc_coord(j,geo_json_at(j,rect,k),&column[k]))return eng_fail("X5: N1 柱端點必須是 D1 整數");
+    if(!framing_template_rc_coord(j,geo_json_member(j,o,"bottom_z"),&bottom)||!framing_template_rc_coord(j,geo_json_member(j,o,"top_z"),&top))return eng_fail("X5: 柱底頂必須是 D1 整數");
+    c->failure_code="RC_SOURCE_MISMATCH";
+    if(!fs_obstacle_box(&g_world,&ref,lo,hi)||
+       lo[0]!=column[0]||lo[1]!=column[1]||hi[0]!=column[2]||hi[1]!=column[3]||lo[2]!=bottom||hi[2]!=top) /* X5_EXACT_NATIVE_COLUMN */
+        return eng_fail("X5: 本次明選正式柱的六個端點與 N1 轉接結果不一致；未建立採用或身分收據");
+    SpaceBoundarySurface boundary_value;const SpaceBoundarySurface *boundary=app_boundary_read(&g_world,c->boundary,&boundary_value);const PlacementSurface *source=world_find_placement(&g_world,c->on);
+    c->failure_code="RC_CONTEXT_MISMATCH";
+    if(!boundary||!source||boundary->outline.count!=4)return eng_fail("X5: N1 context 需明選的四邊來源面");
+    for(int k=0;k<4;++k){int q=geo_json_at(j,outer,k);Coord u,v;
+        if(!geo_json_is_array(j,q)||geo_json_size(j,q)!=2||!framing_template_rc_coord(j,geo_json_at(j,q,0),&u)||!framing_template_rc_coord(j,geo_json_at(j,q,1),&v)||u!=boundary->outline.v[k].u||v!=boundary->outline.v[k].v)
+            return eng_fail("X5: N1 outer 與本次明選邊界不同");
+    }
+    int b=c->parameters.length_axis,a=1-b;Coord ceiling;
+    if(!framing_template_word(j,layout,"A",a?"y":"x")||
+       !framing_template_word(j,layout,"a_start",c->parameters.start_max[a]?"max":"min")||
+       !framing_template_word(j,layout,"b_start",c->parameters.start_max[b]?"max":"min")||
+       !framing_template_rc_coord(j,geo_json_member(j,input,"ceiling_z"),&ceiling)||ceiling!=source->frame.origin.z)
+        return eng_fail("X5: N1 排向或天花高度與本次框架／配方不一致");
+    c->ceiling_z=ceiling;
+    const EngMaterialVersion *m=eng_material(&g_world,c->panel.id,c->panel.version);WoodEngineeringContext context=app_eng_context(&g_world);GeoQuantity x;
+    if(!m||!wood_eng_material_integer(&context,m,WOOD_ENG_VERSION_THICKNESS,1,GEO_COORD_LIMIT,&c->thickness)||
+       !parameter_value(&g_world,c->threshold,&x)||x.unit!=GEO_UNIT_LENGTH||x.den<=0||x.num<=0||x.num%x.den)
+        return eng_fail("X5: 固定板厚及明選 X 必須可求得正整數，不作四捨五入");
+    const char *keys[]={"P","L","gap","w","h","t","M","X","min_piece"};
+    Coord expected[]={c->parameters.panel[a],c->parameters.panel[b],c->parameters.gap,c->parameters.width,c->parameters.depth,c->thickness,c->parameters.maximum,x.num/x.den,c->parameters.width};
+    for(int k=0;k<9;++k){Coord value;if(!eng_coord(j,geo_json_member(j,params,keys[k]),&value,false)||value!=expected[k])return eng_fail("X5: N1 G params 與明選板材／X／配方不同；不接受第二套數值");}
+    c->columns[index].id=ref.id;memcpy(c->columns[index].rect,column,sizeof column);
+    return true;
+}
+static bool framing_template_rc_input(GeoJson *j,FramingTemplateCall *c,int sources)
+{
+    int rc=geo_json_member(j,sources,"rc");int count=geo_json_size(j,rc);
+    c->failure_code="SCHEMA";
+    if(!geo_json_is_array(j,rc)||count<0)return eng_fail("X5: sources.rc 需逐根明選的陣列；零根柱明示空陣列");
+    if(count>WOOD_RC_COLUMNS_MAX){c->failure_code="CAPACITY";return eng_fail("I33: 本片每面至多 16 支明選獨立柱");}
+    for(int i=0;i<count;++i)if(!framing_template_rc_item(j,c,geo_json_at(j,rc,i),(size_t)i))return false;
+    c->column_count=(size_t)count;
+    /* Whole-template X and frame checks are independent of the column count. */
+    const PlacementSurface *source=world_find_placement(&g_world,c->on);GeoQuantity x;
+    c->failure_code="UNSUPPORTED_SCOPE";
+    if(!source)return eng_fail("需明選此邊界的一個既有普通框架來源");
+    c->ceiling_z=source->frame.origin.z;
+    const EngMaterialVersion *m=eng_material(&g_world,c->panel.id,c->panel.version);WoodEngineeringContext context=app_eng_context(&g_world);
+    if(!m||!wood_eng_material_integer(&context,m,WOOD_ENG_VERSION_THICKNESS,1,GEO_COORD_LIMIT,&c->thickness)||
+       !parameter_value(&g_world,c->threshold,&x)||x.unit!=GEO_UNIT_LENGTH||x.den<=0||x.num<=0||x.num%x.den){
+        c->failure_code="RC_CONTEXT_MISMATCH";return eng_fail("X5: 固定板厚及明選 X 必須可求得正整數，不作四捨五入");}
+    c->x=x.num/x.den;
+    if(c->x>c->parameters.width) /* X5_G_PARAMETER_DOMAIN; B19: column-perimeter edge support relies on X<=A */
+        return eng_fail("X5: 本版本要求 X 不大於角材寬；柱周板邊承接以四支料寬 A 不小於 X 成立");
+    Coord low=c->parameters.width/2-c->parameters.gap/2;
+    Coord high=c->parameters.width-c->parameters.width/2-(c->parameters.gap-c->parameters.gap/2);
+    if(!wood_flat_width_enough(low,x.num,x.den)||!wood_flat_width_enough(high,x.num,x.den)){ /* X5_G_GLOBAL_MAIN_BEARING */
+        c->failure_code="POLICY_RULE_CONFLICT";
+        return eng_fail("X5: 主支兩側可承接寬度小於 X；沒有有效板縫的小面也不能跳過此固定政策");
+    }
+    if(c->parameters.width!=27||source->frame.origin.x||source->frame.origin.y||source->frame.axis_u.x!=1||source->frame.axis_v.y!=1||source->frame.normal.z!=1) /* X5_WORLD_LOCAL_FRAME */
+        return eng_fail("X5 首版需寬 27、U=+X、V=+Y、原點 XY=0、N=+Z；不把 World 座標猜成面座標");
+    if(!geo_json_canonical(j,rc,c->rc_sources,sizeof c->rc_sources)){c->failure_code="CAPACITY";return eng_fail("X5: 本次 N1 來源核對資料超過 16383 bytes");}
+    return true;
+}
+static bool framing_template_rc_hole_composite(FramingTemplateCall *c,const SpaceBoundarySurface *b,const PlacementSurface *p);
+static bool framing_template_parse_at(GeoJson *j,int root,int seal,FramingTemplateCall *c,bool batch)
 {
     char context[65],hash[65],actual[65],corner[16],axis[4];uint64_t revision;
-    int tpl=geo_json_member(j,0,"template"),p=geo_json_member(j,0,"parameters"),layout=geo_json_member(j,0,"layout"),material=geo_json_member(j,0,"material"),sources=geo_json_member(j,0,"sources");
+    int tpl=geo_json_member(j,root,"template"),p=geo_json_member(j,root,"parameters"),layout=geo_json_member(j,root,"layout"),material=geo_json_member(j,root,"material"),sources=geo_json_member(j,root,"sources");
     int panel=geo_json_member(j,sources,"panel"),threshold=geo_json_member(j,sources,"threshold");
     c->profile=framing_template_profile(j,tpl);if(!c->profile)return eng_fail("需已啟用的完整模板 id、版本與政策指紋");
-    if(!geo_json_keys(j,0,c->profile->generator==FRAMING_GENERATOR_OPENINGS?"schema,expectedRevision,contextKey,definitionFingerprint,boundaryId,on,template,parameters,layout,material,sources,openings":"schema,expectedRevision,contextKey,definitionFingerprint,boundaryId,on,template,parameters,layout,material,sources","existing")||
-       !framing_template_word(j,0,"schema","framing-template-generate/1")||!timber_edit_revision(j,geo_json_member(j,0,"expectedRevision"),&revision)||
-       !geo_json_string(j,geo_json_member(j,0,"contextKey"),context,sizeof context)||!boundary_pair_host_key(context)||
-       !geo_json_string(j,geo_json_member(j,0,"definitionFingerprint"),hash,sizeof hash)||!boundary_pair_host_key(hash)||
-       !eng_u32(j,geo_json_member(j,0,"boundaryId"),&c->boundary,false)||!eng_u32(j,geo_json_member(j,0,"on"),&c->on,false)||
+    c->rc_column=c->profile->generator==FRAMING_GENERATOR_COLUMN;
+    if(!geo_json_keys(j,root,batch?"boundaryId,on,template,parameters,layout,material,sources":c->profile->generator==FRAMING_GENERATOR_OPENINGS?"schema,expectedRevision,contextKey,definitionFingerprint,boundaryId,on,template,parameters,layout,material,sources,openings":"schema,expectedRevision,contextKey,definitionFingerprint,boundaryId,on,template,parameters,layout,material,sources",batch?"":"existing")||
+       (!batch&&!framing_template_word(j,root,"schema","framing-template-generate/1"))||!timber_edit_revision(j,geo_json_member(j,seal,"expectedRevision"),&revision)||
+       !geo_json_string(j,geo_json_member(j,seal,"contextKey"),context,sizeof context)||!boundary_pair_host_key(context)||
+       !geo_json_string(j,geo_json_member(j,seal,"definitionFingerprint"),hash,sizeof hash)||!boundary_pair_host_key(hash)||
+       !eng_u32(j,geo_json_member(j,root,"boundaryId"),&c->boundary,false)||!eng_u32(j,geo_json_member(j,root,"on"),&c->on,false)||
        !geo_json_keys(j,p,"panelWidth,panelLength,gap,timberWidth,timberDepth,maxSecondarySpacing","")||
        !geo_json_keys(j,layout,"corner,lengthAlong","")||!geo_json_string(j,geo_json_member(j,layout,"corner"),corner,sizeof corner)||
        !geo_json_string(j,geo_json_member(j,layout,"lengthAlong"),axis,sizeof axis)||
        !geo_json_keys(j,material,"boundary,timber","")||!framing_template_word(j,material,"boundary","rc")||!framing_template_word(j,material,"timber","literal")||
-       !geo_json_keys(j,sources,c->profile->beam?"panel,threshold,obstacles":"panel,threshold","")||!geo_json_keys(j,panel,"id,version","")||
+       !geo_json_keys(j,sources,c->profile->beam?"panel,threshold,obstacles":c->rc_column?"panel,threshold,rc":"panel,threshold","")||!geo_json_keys(j,panel,"id,version","")||
        !wood_eng_ref_parse(j,panel,&c->panel,false)||!geo_json_keys(j,threshold,"parameterId,fieldId","")||
        !eng_u32(j,geo_json_member(j,threshold,"parameterId"),&c->threshold.parameter_id,false)||
        !eng_u32(j,geo_json_member(j,threshold,"fieldId"),&c->threshold.field_id,false))
         return eng_fail("需完整明選來源、固定模板版本與政策指紋，不接受缺欄、額外欄或推測材料");
     c->threshold.set=true;
-    int existing=geo_json_member(j,0,"existing");c->reuse=existing>=0;
+    int existing=geo_json_member(j,root,"existing");c->reuse=existing>=0;
     if(c->reuse&&(!geo_json_keys(j,existing,"fillId,hostId,gridId","")||
        !eng_u32(j,geo_json_member(j,existing,"fillId"),&c->fill,false)||
        !eng_u32(j,geo_json_member(j,existing,"hostId"),&c->host,false)||
        !eng_u32(j,geo_json_member(j,existing,"gridId"),&c->grid,false)))
         return eng_fail("沿用鋪排需明選完整的 fillId、hostId、gridId，不猜測或替換來源");
     if(c->reuse&&!c->profile->reuse){c->failure_code="UNSUPPORTED_SCOPE";
+        if(c->rc_column)return eng_fail("沿用既有鋪排只適用 flat-ceiling/1、/2 的無障礙矩形；獨立 RC 柱 flat-ceiling-rc-column/1 不沿用既有鏈，只建新宿主；請取消「沿用既有鋪排」後重新預覽"); /* N4 */
         return eng_fail("沿用既有鋪排只適用 flat-ceiling/1、/2 的無障礙矩形；單一直樑 flat-ceiling/7 不沿用既有鏈");}
     if(c->profile->beam){
         int obstacles=geo_json_member(j,sources,"obstacles");
@@ -232,7 +343,7 @@ static bool framing_template_parse(GeoJson *j,FramingTemplateCall *c)
     if(!g_framing_context[0]||strcmp(context,g_framing_context)){c->failure_code="CONTEXT";return eng_fail("工作區 contextKey 已失效，請重新讀取");}
     if(revision!=g_definition_revision||!eng_definition_hash(&g_world,actual)||strcmp(hash,actual)){c->failure_code="STALE";return eng_fail("來源或 World 指紋已變更，請重新讀取");}
     if(c->profile->generator==FRAMING_GENERATOR_OPENINGS){
-        int openings=geo_json_member(j,0,"openings"),count=geo_json_size(j,openings);char kind[40];
+        int openings=geo_json_member(j,root,"openings"),count=geo_json_size(j,openings);char kind[40];
         if(!geo_json_is_array(j,openings)||count<0)return eng_fail("普通開口須為完整陣列");
         if(count>1){c->failure_code="UNSUPPORTED_SCOPE";return eng_fail("普通開口第一片只收零或一個真孔");}
         c->opening_count=(size_t)count;
@@ -259,8 +370,24 @@ static bool framing_template_parse(GeoJson *j,FramingTemplateCall *c)
     if(!m||m->kind!=0||!m->has_thickness||m->width!=width||m->length!=length)return eng_fail("板寬、板長及板厚必須來自同一明選的固定 panel 版本");
     if(!parameter_value(&g_world,c->threshold,&x)||x.unit!=GEO_UNIT_LENGTH||x.num<=0||x.den<=0)return eng_fail("X 必須明選現存正 dimension ParameterRef；不可補隱藏預設");
     c->parameters.panel[c->parameters.length_axis]=length;c->parameters.panel[1-c->parameters.length_axis]=width;
+    if(c->rc_column){
+        SpaceBoundarySurface source_boundary;
+        const SpaceBoundarySurface *source=app_boundary_read(&g_world,c->boundary,&source_boundary);
+        if(!source||source->hole_count||source->outline.count!=4){
+            /* N5 / W-C1 para 2: name an exact column/hole contact as COMPOSITE_RC_BOUNDARY;
+             * when the selection cannot be read or no contact is exact, the original refusal stands. */
+            const PlacementSurface *placement=world_find_placement(&g_world,c->on);
+            if(source&&source->hole_count&&source->outline.count==4&&placement&&
+               framing_template_rc_input(j,c,sources)&&framing_template_rc_hole_composite(c,source,placement))return false;
+            c->failure_code="UNSUPPORTED_SCOPE";c->detail=NULL;c->diagnostic[0]=0;
+            return eng_fail("W-C1: 首版只收單一矩形外環、無孔面；L 形與孔柱組合未支援，未建立候選");
+        }
+        if(!framing_template_rc_input(j,c,sources))return false;
+    }
     return true;
 }
+static bool framing_template_parse(GeoJson *j,FramingTemplateCall *c)
+{return framing_template_parse_at(j,0,0,c,false);}
 static bool framing_template_frame_equal(const GeoFrame *a,const GeoFrame *b)
 {
     return a->origin.x==b->origin.x&&a->origin.y==b->origin.y&&a->origin.z==b->origin.z&&
@@ -321,6 +448,217 @@ static bool framing_template_reuse_check(FramingTemplateCall *c,const PlacementS
     }
     return true;
 }
+/* R⟨FT2⟩ W-C1 source/layer classification over every World RC. Columns are
+ * those explicitly selected; any other RC with positive volume in the two
+ * layers inside F is not silently omitted (narrower than the text: no
+ * implicit D41 membership). */
+static int64_t framing_template_k(const FramingTemplateCall *c,int axis,Coord coordinate);
+/* W-C4/W-C6/W-C5 diagnostics: typed sources, sides, exact intersections and the
+ * layout inputs that may be reselected. Candidate-only ids are reported when
+ * the candidate exists (W-C4 deferred), else null. Text is appended to the
+ * human message so a refusal names the column, member, reason and next step. */
+static void framing_template_rc_diagnostic(FramingTemplateCall *c,const World *w)
+{
+    char *o=c->diagnostic;size_t cap=sizeof c->diagnostic,n=0;
+#define RCD(...) do{int r_=snprintf(o+n,cap>n?cap-n:0,__VA_ARGS__);if(r_>0)n+=(size_t)r_;if(n>=cap)n=cap-1;}while(0)
+    const WoodRcInfo *info=&c->rc;int b=c->parameters.length_axis,a=1-b;
+    static const char *corners[]={"min-min","max-min","min-max","max-max"};
+    char corner[8];snprintf(corner,sizeof corner,"%s-%s",c->parameters.start_max[0]?"max":"min",c->parameters.start_max[1]?"max":"min");
+    if(w)RCD("{\"fillId\":%u,\"hostId\":%u,\"gridId\":%u",c->fill,c->host,c->grid);else RCD("{\"fillId\":null,\"hostId\":null,\"gridId\":null");
+    RCD(",\"layout\":{\"corner\":\"%s\",\"lengthAlong\":\"%c\",\"reselect\":{\"corner\":[",corner,b?'v':'u');
+    bool first=true;for(int i=0;i<4;++i)if(strcmp(corners[i],corner)){RCD("%s\"%s\"",first?"":",",corners[i]);first=false;}
+    RCD("],\"lengthAlong\":[\"%c\"]}},\"A\":%lld,\"B\":%lld,\"X\":%lld,\"items\":[",b?'u':'v',(long long)c->parameters.width,(long long)c->parameters.depth,(long long)c->x);
+    char message[1024]="";size_t m=0;
+    for(size_t i=0;i<info->issue_count;++i){const WoodRcIssue *is=&info->issues[i];
+        const WoodRcColumn *col=is->column>=0?&c->columns[is->column]:NULL;
+        RCD("%s{",i?",":"");
+        if(is->detail)RCD("\"detail\":\"%s\",",is->detail);else RCD("\"detail\":null,");
+        if(col)RCD("\"column\":\"c%u\",",col->id);
+        if(col&&is->side>=0)RCD("\"side\":\"%s\",\"sourceKey\":[[\"c%u:%s\",0,1]],",wood_rc_side_names[is->side],col->id,wood_rc_side_names[is->side]); /* key shape: complete R41 key, as the at-face reference and the wall side */
+        RCD("\"intersection\":[%lld,%lld,%lld,%lld]",(long long)is->rect[0],(long long)is->rect[1],(long long)is->rect[2],(long long)is->rect[3]);
+        if(is->what==WOOD_RC_ISSUE_MAIN){
+            long long k=(long long)framing_template_k(c,a,is->center);
+            RCD(",\"main\":{\"axis\":\"%c\",\"k\":%lld,\"center\":%lld,\"source\":",a?'v':'u',k,(long long)is->center);
+            if(w)RCD("{\"grid\":%u,\"axis\":\"%c\",\"k\":%lld}",c->grid,a?'v':'u',k);else RCD("null");
+            RCD(",\"direction\":\"+%c\",\"A\":%lld,\"B\":%lld,\"J\":[%lld,%lld]},\"blocked\":[%lld,%lld]",b?'v':'u',(long long)c->parameters.width,(long long)c->parameters.depth,
+                (long long)is->span[0],(long long)is->span[1],(long long)is->blocked[0],(long long)is->blocked[1]);
+            if(!i)m+=(size_t)snprintf(message+m,sizeof message-m,"主支（%c=%lld，k=%lld）%s柱 c%u%s%s；請改起鋪角（目前 %s）或板長方向後重新預覽。",a?'v':'u',(long long)is->center,k,
+                strcmp(is->detail,"RC_COLUMN")?"擦到":"穿過",col?col->id:0,strcmp(is->detail,"RC_COLUMN")?" 的柱邊料 ":"",strcmp(is->detail,"RC_COLUMN")?wood_rc_side_names[is->side]:"",corner);
+        }else if(is->what==WOOD_RC_ISSUE_EDGE){
+            const char *kinds[]={"none","wall","boundary","column","columnEdge"};
+            RCD(",\"other\":{\"kind\":\"%s\"",kinds[is->other_kind]);
+            if(is->other>=0)RCD(",\"column\":\"c%u\"",c->columns[is->other].id);
+            if(is->other_side>=0)RCD(",\"side\":\"%s\"",wood_rc_side_names[is->other_side]);
+            bool wall=is->other_kind==WOOD_RC_OTHER_WALL||is->other_kind==WOOD_RC_OTHER_BOUNDARY;
+            if(wall){RCD(",\"sourceKey\":");if(c->rc_outer_keys[i][0])RCD("%s",c->rc_outer_keys[i]);else RCD("null");} /* N6: typed outer-ring R41 key */
+            if(is->other_kind==WOOD_RC_OTHER_EDGE&&is->other>=0&&is->other_side>=0)
+                RCD(",\"sourceKey\":[[\"c%u:%s\",0,1]]",c->columns[is->other].id,wood_rc_side_names[is->other_side]);
+            RCD("},\"need\":%lld,\"have\":%lld,\"span\":[%lld,%lld]",(long long)is->need,(long long)is->have,(long long)is->span[0],(long long)is->span[1]);
+            if(!i){if(is->other_kind==WOOD_RC_OTHER_COLUMN&&is->detail&&!strcmp(is->detail,"COMPOSITE_RC_BOUNDARY"))
+                    m+=(size_t)snprintf(message+m,sizeof message-m,"柱 c%u 與柱 c%u 相接，形成混合孔，不是獨立柱；請確認 R13 柱紀錄的位置與尺寸；本版本不移柱、不截短、不共用。",col?col->id:0,c->columns[is->other].id);
+                else{ /* N1 / W-C6: actual need and available width; an overlap is named as one, never a negative width */
+                    char what[160];
+                    if(wall)snprintf(what,sizeof what,"%s",is->have>0?"離牆太近":"料帶與牆邊料重疊");
+                    else if(is->other_kind==WOOD_RC_OTHER_COLUMN)snprintf(what,sizeof what,is->have>0?"與柱 c%u 太近":"料帶與柱 c%u 重疊",c->columns[is->other].id);
+                    else snprintf(what,sizeof what,is->have>0?"與柱 c%u 的 %s 側柱邊料太近":"料帶與柱 c%u 的 %s 側柱邊料重疊",c->columns[is->other].id,is->other_side>=0?wood_rc_side_names[is->other_side]:"");
+                    m+=(size_t)snprintf(message+m,sizeof message-m,"柱 c%u 的 %s 側柱邊料放不下：%s（需要 %lld mm，可用 %lld mm），重疊區 %c=%lld 至 %lld、%c=%lld 至 %lld；請確認 R13 柱紀錄的位置與尺寸；本版本不移柱、不截短、不共用。",
+                        col?col->id:0,is->side>=0?wood_rc_side_names[is->side]:"",what,(long long)is->need,(long long)is->have,
+                        'u',(long long)is->rect[0],(long long)is->rect[2],'v',(long long)is->rect[1],(long long)is->rect[3]);}}
+        }else if(is->what==WOOD_RC_ISSUE_SHORT){
+            RCD(",\"length\":%lld,\"minPiece\":%lld",(long long)is->have,(long long)is->need);
+            if(!i)m+=(size_t)snprintf(message+m,sizeof message-m,"柱 c%u 的 %s 側柱邊料只有 %lld mm，短於料寬 %lld mm；本版本不生成短料；請確認 R13 柱紀錄的位置與尺寸。",col?col->id:0,wood_rc_side_names[is->side],(long long)is->have,(long long)is->need);
+        }else if(is->what==WOOD_RC_ISSUE_ROW){
+            RCD(",\"row\":{\"kind\":\"secondary:seam\",\"center\":%lld},\"required\":[%lld,%lld],\"edge\":[%lld,%lld],\"minBearing\":%lld",(long long)is->center,
+                (long long)is->span[0],(long long)is->span[1],(long long)is->blocked[0],(long long)is->blocked[1],(long long)is->have);
+            if(!i)m+=(size_t)snprintf(message+m,sizeof message-m,"板縫副支（%c=%lld）撞到柱 c%u 的 %s 側柱邊料，柱邊料托不滿兩側各 X=%lld mm；本版本不挪副支；請改起鋪角或板長方向後重新預覽。",b?'v':'u',(long long)is->center,col?col->id:0,wood_rc_side_names[is->side],(long long)c->x);
+        }else if(is->what==WOOD_RC_ISSUE_GAP){
+            RCD(",\"unsupported\":[%lld,%lld],\"gap\":%lld,\"limit\":%lld",(long long)is->rect[b],(long long)is->rect[b+2],(long long)is->have,(long long)is->need);
+            if(col)RCD(",\"panelUnderColumn\":true"); /* B1: the column does not cut the panel layer */
+            if(!i&&col){ /* B1: the reason states the rule; this states the facts and a next step that can work */
+                long long across=(long long)(col->rect[a+2]-col->rect[a]);
+                m+=(size_t)snprintf(message+m,sizeof message-m,"柱 c%u：%c=%lld 至 %lld 沒有角材，空檔 %lld mm，超過 %lld mm。下一步：若柱實際伸入面材層，請修正 R13 柱紀錄的柱底高度；",
+                    col->id,b?'v':'u',(long long)is->rect[b],(long long)is->rect[b+2],(long long)is->have,(long long)is->need);
+                if(m>=sizeof message){} /* truncated: nothing more is appended */
+                else if(across<=(long long)is->need) /* the run under the column along the other axis is the column's other side */
+                    m+=(size_t)snprintf(message+m,sizeof message-m,"或把板長方向改為沿 %c（柱沿 %c 只有 %lld mm，不超過上限），再重新預覽。",b?'u':'v',b?'u':'v',across);
+                else m+=(size_t)snprintf(message+m,sizeof message-m,"再重新預覽。柱的兩個邊長（u %lld mm、v %lld mm）都超過上限，改板長方向也無法承接，本版本無法為這支柱生成。",
+                    (long long)(col->rect[2]-col->rect[0]),(long long)(col->rect[3]-col->rect[1]));
+            }
+            else if(!i)m+=(size_t)snprintf(message+m,sizeof message-m,"柱旁 %c=%lld 至 %lld 的空檔 %lld mm 超過間距上限 %lld mm；本版本不補位；請改起鋪角或板長方向後重新預覽。",b?'v':'u',(long long)is->rect[b],(long long)is->rect[b+2],(long long)is->have,(long long)is->need);
+        }
+        RCD("}");
+    }
+    RCD("],\"supplied\":[");
+    for(size_t i=0;i<info->supplied_count;++i){const WoodRcSupplied *sp=&info->supplied[i];
+        RCD("%s{\"kind\":\"%s\",\"center\":%lld,\"column\":\"c%u\",\"side\":\"%s\"}",i?",":"",sp->kind==4?"secondary:seam":"secondary:mark",(long long)sp->center,c->columns[sp->column].id,wood_rc_side_names[sp->side]);}
+    RCD("]}");
+#undef RCD
+    if(message[0]){char full[sizeof c->plan_message];snprintf(full,sizeof full,"%s %s",c->plan.reason?c->plan.reason:"",message); /* the named column, widths and next step are not cut at the 256-byte engine buffer */snprintf(c->plan_message,sizeof c->plan_message,"%s",full);c->plan.reason=c->plan_message;}
+}
+/* N5 / W-C1 para 2: a selected column touching or crossing an RC beam, another
+ * effective RC column or an original hole forms a mixed hole ->
+ * UNSUPPORTED_SCOPE / COMPOSITE_RC_BOUNDARY. Reported only when exact: closed
+ * projected rectangles touch and both cut one common layer (W-C1 para 3: the
+ * layers' obstacle sets are evaluated separately), or the hole is an axis
+ * rectangle (holes cut both layers). Anything else keeps its original refusal
+ * without a detail. other_json: the typed other source after "kind";
+ * other_text: how the message names it. */
+static bool framing_template_rc_composite(FramingTemplateCall *c,uint32_t column_id,const int64_t column[4],
+    bool timber,bool panel,const char *other_kind,const char *other_json,const char *other_text,const int64_t other[4],bool other_timber,bool other_panel)
+{
+    if(!(timber||panel)||!((timber&&other_timber)||(panel&&other_panel))||!wood_flat_rc_column_touch(column,other))return false;
+    int64_t cut[4];wood_flat_rc_column_cut(column,other,cut);
+    c->failure_code="UNSUPPORTED_SCOPE";c->detail="COMPOSITE_RC_BOUNDARY";
+    snprintf(c->diagnostic,sizeof c->diagnostic,"{\"fillId\":null,\"hostId\":null,\"gridId\":null,\"items\":[{\"detail\":\"COMPOSITE_RC_BOUNDARY\",\"column\":\"c%u\",\"intersection\":[%lld,%lld,%lld,%lld],\"other\":{\"kind\":\"%s\",%s}}],\"supplied\":[]}",
+        column_id,(long long)cut[0],(long long)cut[1],(long long)cut[2],(long long)cut[3],other_kind,other_json);
+    const char *noun=!strcmp(other_kind,"beam")?"樑":!strcmp(other_kind,"column")?"柱":"孔";
+    char text[640];snprintf(text,sizeof text,"W-C1: 柱 c%u 與%s%s相接或相交，形成混合孔，不是本款獨立柱；本版本不按 bbox 補料、不以普通孔替代；請確認 R13 柱紀錄與%s的位置，或改用其他已支援的模板。",
+        column_id,other_text,strcmp(other_kind,"hole")?" ":"",noun);
+    eng_fail(text);return true;
+}
+/* An unselected effective RC is never omitted. N5 / N5a: an unselected beam or
+ * column (both are in the D41 obstacle set) touching a selected column in a
+ * common layer is named as the mixed hole it forms. */
+static bool framing_template_rc_unselected(FramingTemplateCall *c,int kind,uint32_t id,const int64_t rect[4],bool timber,bool panel,
+    const bool seen[WOOD_RC_COLUMNS_MAX],const bool in_timber[WOOD_RC_COLUMNS_MAX])
+{
+    char json[48],text[48];snprintf(json,sizeof json,"\"ref\":\"%c%u\"",kind?'b':'c',id);snprintf(text,sizeof text,"%s %c%u",kind?"樑":"柱",kind?'b':'c',id);
+    for(size_t k=0;k<c->column_count;++k)if(seen[k]&&
+        framing_template_rc_composite(c,c->columns[k].id,c->columns[k].rect,in_timber[k],c->columns[k].panel_cut,kind?"beam":"column",json,text,rect,timber,panel))return false;
+    return eng_fail("本面兩層內另有未明選的有效 RC；本片不忽略它，也不替使用者加入來源");
+}
+/* Key shape / W-C1 para 1: an original hole is named by the R41 source names
+ * h<i>e<j> (D3 hole and edge index) of its edges that meet the column, never by
+ * a bare hole sequence number. The touching hole edge leaves no derived edge in
+ * the mixed hole, so only source names are exact here (no segment/total).
+ * Positive-length contact first; a point-only contact names the edges through
+ * that point. */
+static bool framing_template_rc_hole_composite_at(FramingTemplateCall *c,uint32_t column_id,const int64_t column[4],bool timber,bool panel,
+    const PolygonLoop2 *loop,size_t hole)
+{
+    Coord rect[4];if(!framing_template_rect(loop,rect)||!wood_flat_rc_column_touch(column,rect))return false;
+    char json[160]="\"sources\":[",text[192]="原孔（R41 來源 ";
+    for(int positive=1;positive>=0;--positive){size_t named=0,nj=strlen(json),nt=strlen(text);
+        for(size_t e=0;e<loop->count;++e){SurfacePoint2 p=loop->v[e],q=loop->v[(e+1)%loop->count];
+            int64_t segment[4]={p.u<q.u?p.u:q.u,p.v<q.v?p.v:q.v,p.u>q.u?p.u:q.u,p.v>q.v?p.v:q.v},cut[4];
+            if(!wood_flat_rc_column_touch(segment,column))continue;
+            wood_flat_rc_column_cut(segment,column,cut);
+            if(positive&&cut[2]-cut[0]+cut[3]-cut[1]<=0)continue;
+            snprintf(json+nj,sizeof json-nj,"%s\"h%zue%zu\"",named?",":"",hole,e);nj=strlen(json);
+            snprintf(text+nt,sizeof text-nt,"%sh%zue%zu",named?"、":"",hole,e);nt=strlen(text);++named;
+        }
+        if(named)break;
+    }
+    snprintf(json+strlen(json),sizeof json-strlen(json),"]");snprintf(text+strlen(text),sizeof text-strlen(text),"）");
+    return framing_template_rc_composite(c,column_id,column,timber,panel,"hole",json,text,rect,true,true);
+}
+/* N5: the hole branch runs before the column views exist; evaluate each
+ * selected column's projection here only to name an exact column/hole
+ * contact. N5h: an unselected effective column meeting the hole forms the same
+ * mixed hole on this face (W-C1 para 2, 原孔與障礙). */
+static bool framing_template_rc_hole_composite(FramingTemplateCall *c,const SpaceBoundarySurface *b,const PlacementSurface *p)
+{
+    FinishSurface finish={0};finish.id=1;finish.boundary_id=c->boundary;finish.frame=p->frame;finish.side=1;
+    Coord t=c->thickness,top=c->thickness+c->parameters.depth,bounds[4];
+    for(size_t k=0;k<c->column_count;++k){
+        bool found=false;for(size_t i=0;i<g_world.wood.column_count;++i)if(g_world.wood.columns[i].id==c->columns[k].id)found=true;
+        if(!found)continue;
+        FinishObstacleRef ref={FS_OBSTACLE_COLUMN,c->columns[k].id};FsObstacleView view;
+        if(!fs_obstacle_view(&g_world,&finish,&ref,&view))continue;
+        bool timber=view.q[0]<top&&view.q[1]>t,panel=view.q[0]<t&&view.q[1]>0;
+        for(size_t h=0;h<b->hole_count;++h)
+            if(framing_template_rc_hole_composite_at(c,c->columns[k].id,view.rect,timber,panel,&b->holes[h],h))return true;
+    }
+    if(!framing_template_rect(&b->outline,bounds))return false;
+    for(size_t i=0;i<g_world.wood.column_count;++i){uint32_t id=g_world.wood.columns[i].id;bool selected=false;
+        for(size_t k=0;k<c->column_count;++k)if(c->columns[k].id==id)selected=true;
+        FinishObstacleRef ref={FS_OBSTACLE_COLUMN,id};FsObstacleView view;
+        if(selected||!fs_obstacle_view(&g_world,&finish,&ref,&view))continue;
+        bool face=view.rect[0]<bounds[2]&&view.rect[2]>bounds[0]&&view.rect[1]<bounds[3]&&view.rect[3]>bounds[1];
+        bool timber=view.q[0]<top&&view.q[1]>t,panel=view.q[0]<t&&view.q[1]>0;
+        if(!face||!(timber||panel))continue; /* the same effective-RC test as the scope pass */
+        for(size_t h=0;h<b->hole_count;++h)
+            if(framing_template_rc_hole_composite_at(c,id,view.rect,timber,panel,&b->holes[h],h))return true;
+    }
+    return false;
+}
+static bool framing_template_rc_scope(FramingTemplateCall *c,const PlacementSurface *p,const int64_t bounds[4])
+{
+    FinishSurface finish={0};finish.id=1;finish.boundary_id=c->boundary;finish.frame=p->frame;finish.side=1;
+    Coord t=c->thickness,top=c->thickness+c->parameters.depth;
+    c->failure_code="UNSUPPORTED_SCOPE";
+    bool seen[WOOD_RC_COLUMNS_MAX]={false},in_timber[WOOD_RC_COLUMNS_MAX]={false};
+    /* N5a: pass 0 evaluates every selected column, pass 1 the unselected
+     * columns and pass 2 the beams, so an unselected RC meets every selected
+     * column's projection whatever the World order. */
+    for(int pass=0;pass<3;++pass){int kind=pass==2;size_t count=kind?g_world.wood.beam_count:g_world.wood.column_count;
+        for(size_t i=0;i<count;++i){FinishObstacleRef ref={kind?FS_OBSTACLE_BEAM:FS_OBSTACLE_COLUMN,kind?g_world.wood.beams[i].id:g_world.wood.columns[i].id};
+            int selected=-1;if(!kind)for(size_t k=0;k<c->column_count;++k)if(c->columns[k].id==ref.id)selected=(int)k;
+            if(!kind&&(pass==0)!=(selected>=0))continue;
+            FsObstacleView view;
+            if(!fs_obstacle_view(&g_world,&finish,&ref,&view)){c->failure_code=g_fs_diagnostic==FS_DIAGNOSTIC_CAPACITY?"CAPACITY":"RC_SOURCE_MISMATCH";return eng_fail("正式 RC 來源的投影無法求值");}
+            bool face=view.rect[0]<bounds[2]&&view.rect[2]>bounds[0]&&view.rect[1]<bounds[3]&&view.rect[3]>bounds[1];
+            bool timber=view.q[0]<top&&view.q[1]>t,panel=view.q[0]<t&&view.q[1]>0;
+            if(selected<0){
+                if(face&&(timber||panel)) /* H2_COLUMN_RC_ZERO_INTERSECTION: only zero-volume RC is skipped */
+                    return framing_template_rc_unselected(c,kind,ref.id,view.rect,timber,panel,seen,in_timber);
+                continue;
+            }
+            memcpy(c->columns[selected].rect,view.rect,sizeof view.rect);c->column_q[selected][0]=view.q[0];c->column_q[selected][1]=view.q[1];
+            c->columns[selected].panel_cut=panel;seen[selected]=true;in_timber[selected]=timber;
+            if(!face||(!timber&&!panel&&!(view.q[0]==top||view.q[1]==t)))
+                return eng_fail("W-C1: 明選的柱與本面兩層都沒有相交；本面沒有這支獨立柱");
+            if(!timber){
+                c->detail="COLUMN_LAYER_SCOPE";
+                snprintf(c->diagnostic,sizeof c->diagnostic,"{\"column\":\"c%u\",\"q\":[%lld,%lld],\"panelLayer\":[0,%lld],\"timberLayer\":[%lld,%lld],\"panelIntersects\":%s,\"timberIntersects\":false}",
+                    ref.id,(long long)view.q[0],(long long)view.q[1],(long long)t,(long long)t,(long long)top,panel?"true":"false");
+                return eng_fail("W-C1: 柱只接觸角材層或只與面材層相交；本模板尚無板材單側邊承接政策，不生成四支柱邊料");
+            }
+            if(view.relation!=FS_INTERIOR)return eng_fail("W-C1: 柱與外環接觸或超出，不是獨立柱；本版本只收單一矩形外環內互離的獨立柱");
+        }
+    }
+    return true;
+}
 static bool framing_template_scope(FramingTemplateCall *c)
 {
     const SpaceBoundarySurface *b=world_find_boundary(&g_world,c->boundary);const PlacementSurface *p=world_find_placement(&g_world,c->on);
@@ -339,8 +677,16 @@ static bool framing_template_scope(FramingTemplateCall *c)
     }
     bool notch=c->profile->generator==FRAMING_GENERATOR_NOTCH;
     bool openings=c->profile->generator==FRAMING_GENERATOR_OPENINGS;
-    if((openings?b->hole_count>1:b->hole_count!=0)||(notch?(b->outline.count!=4&&b->outline.count!=6):b->outline.count!=4)||(!c->profile->beam&&(g_world.wood.column_count||g_world.wood.beam_count))) /* R03_WHOLE_MAIN_SCOPE */
+    if((openings?b->hole_count>1:b->hole_count!=0)||(notch?(b->outline.count!=4&&b->outline.count!=6):b->outline.count!=4)||(!c->profile->beam&&!c->rc_column&&(g_world.wood.column_count||g_world.wood.beam_count))){ /* R03_WHOLE_MAIN_SCOPE */
+        if(c->rc_column)return eng_fail("獨立 RC 柱第一版只接受無孔矩形；非矩形或孔柱組合須分片處理");
+        if(openings)return eng_fail(b->hole_count>1?"普通孔第一片只接受零或一個矩形真孔；多孔組合尚未支援":
+            b->outline.count!=4?"普通孔第一片只接受矩形外環；L 形或其他非矩形與孔的組合尚未支援":
+            "普通孔第一片不支援柱樑組合；不能忽略目前 World 的 RC 來源後生成");
+        if(c->profile->generator==FRAMING_GENERATOR_RBUTT)return eng_fail(b->hole_count?"沿 RC 對接第一片不支援有孔面；本片只接受無孔矩形":
+            b->outline.count!=4?"沿 RC 對接第一片不支援 L 形或其他非矩形；本片只接受無孔矩形":
+            "沿 RC 對接第一片不支援柱樑組合；不能忽略目前 World 的 RC 來源後生成");
         return eng_fail(notch?"第三片只接受無孔矩形或單一角落凹口 L 形、且 World 無柱樑；U 形與多凹口尚未支援":"第一片只接受無孔矩形、且 World 無柱樑；主支不因障礙被切成多段");
+    }
     if(openings){
         if(c->opening_count!=b->hole_count){c->failure_code="SCHEMA";return eng_fail("必須逐一明選目前真孔的用途，不能遺漏或憑空新增");}
         if(b->hole_count&&!framing_template_rect(&b->holes[0],c->opening_rect))return eng_fail("本片普通孔只收軸向矩形");
@@ -370,6 +716,7 @@ static bool framing_template_scope(FramingTemplateCall *c)
     if(c->reuse&&!framing_template_reuse_check(c,p,bounds,&selected))return false;
     if(!c->reuse)for(size_t i=0;i<g_world.wood.finish_surfaces.count;++i)if(g_world.wood.finish_surfaces.items[i].boundary_id==c->boundary)
         return eng_fail("邊界已有完成面或已生成骨架；第一片不在另一宿主重複排同一邊界");
+    if(c->rc_column&&!framing_template_rc_scope(c,p,bounds))return false;
     if(notch){
         int64_t points[6][2];GeoQuantity threshold;
         for(size_t i=0;i<b->outline.count;++i){points[i][0]=b->outline.v[i].u;points[i][1]=b->outline.v[i].v;}
@@ -392,11 +739,17 @@ static bool framing_template_scope(FramingTemplateCall *c)
     case FRAMING_GENERATOR_OPENINGS:built=wood_flat_openings_build(bounds,&c->parameters,c->opening_rect,c->opening_kind,x.num,x.den,&c->plan);break;
     case FRAMING_GENERATOR_COMMON:built=wood_flat_build(bounds,&c->parameters,&c->plan);break;
     case FRAMING_GENERATOR_FIXED_JIG:built=wood_flat_jig_build(bounds,&c->parameters,&c->plan);break;
+    case FRAMING_GENERATOR_COLUMN:built=wood_flat_rc_column_build(bounds,c->columns,c->column_count,&c->parameters,c->x,&c->plan,&c->rc);
+        if(!built&&!strcmp(c->plan.code,"MAIN_COLUMN_CONFLICT")){c->rc_deferred=true;built=true;} /* W-C4 diagnostics need the candidate fill/host/grid keys */
+        else if(!built&&!strcmp(c->plan.code,"COLUMN_EDGE_NO_ROOM")){ /* N6 / W-C6: the wall side's typed source is an R41 outer-ring key of the candidate host */
+            for(size_t i=0;i<c->rc.issue_count;++i)if(c->rc.issues[i].other_kind==WOOD_RC_OTHER_WALL||c->rc.issues[i].other_kind==WOOD_RC_OTHER_BOUNDARY){c->rc_deferred=true;built=true;break;}
+        }
+        break;
     case FRAMING_GENERATOR_NOTCH:case FRAMING_GENERATOR_RBUTT:
-    case FRAMING_GENERATOR_COLUMN:
         c->failure_code="UNSUPPORTED_TEMPLATE";return eng_fail("此配方身分已登記，但本片尚未啟用其生成器");
     }
-    if(!built){c->failure_code=c->plan.code;return eng_fail(c->plan.reason);}
+    if(!built){c->failure_code=c->plan.code;if(c->rc_column){c->detail=c->rc.detail;framing_template_rc_diagnostic(c,NULL);}return eng_fail(c->plan.reason);}
+    if(c->rc_deferred)return true;
     /* Existing oracle's R-butt can relocate a near-wall center. That policy
      * differs from this immutable from-fill center; reject the computed case. */
     int a=1-c->parameters.length_axis;Coord w=c->parameters.width,gl=c->parameters.gap/2,gu=c->parameters.gap-gl;
@@ -684,52 +1037,46 @@ static bool framing_template_opening_guide(World *w,const FramingTemplateCall *c
     snprintf(text,sizeof text,"guide %u %u %c edge-key:%s:%c+spec:%s",*id,c->host,m->axis?'v':'u',hex,cross?'v':'u',name);
     return framing_template_line(w,text); /* R03Q_REAL_HOLE_SOURCE */
 }
-static bool framing_template_evaluate(void *after,GeoEvalContext *sources,void *opaque)
+/* H2/W8 shared stages are extracted from the preceding single-face source.
+ * All shape-specific generation, immutable policies and final checks remain.
+ * Batch admission (framing_template_batch_bridge.inc) independently permits
+ * only flat-ceiling/1 and /2. */
+static bool framing_template_put_host(World *w,FramingTemplateCall *c)
 {
-    (void)sources;FramingTemplateCall *c=opaque;World *w=after;const PlacementSurface *source=world_find_placement(c->before,c->on);
-    const SpaceBoundarySurface *boundary=world_find_boundary(c->before,c->boundary);char text[4096];bool ok=true;
-    const World *previous=g_subgrid_before;bool capturing=g_reference_capturing;g_subgrid_before=c->before;g_reference_capturing=true;
-    size_t shifted=0;int main_cross=1-c->parameters.length_axis;
-    for(size_t i=0;i<c->plan.seam_count[main_cross];++i)if(c->main_shifts[i])++shifted;
-    /* R03R_GUIDE_CAPACITY: marks, R-butt shifted mains and large-opening guides. */
-    size_t guides_added=c->plan.mark_count+shifted+(c->profile->generator==FRAMING_GENERATOR_OPENINGS&&c->opening_kind==WOOD_OPEN_LARGE?4:0);
-    if(!c->profile->beam){
-        if(w->wood.timber_count+c->plan.count>WORLD_MAX_TIMBERS){
-            c->failure_code="CAPACITY";
-            snprintf(text,sizeof text,"位置：面 #%u 的下角材。原因：目前 %zu 支，本次新增 %zu 支，上限 %u 支。修改：請刪除未引用的角材，或拆分專案。",
-                (unsigned)c->boundary,w->wood.timber_count,c->plan.count,(unsigned)WORLD_MAX_TIMBERS);
-            ok=eng_fail(text);goto done;
-        }
-        if(geo_guides_count(&w->geo.guide_lines)+guides_added>WORLD_MAX_GUIDES){
-            c->failure_code="CAPACITY";
-            snprintf(text,sizeof text,"位置：面 #%u 的下角材輔助線。原因：目前 %zu 條，本次新增 %zu 條，上限 %u 條。修改：請刪除未引用的輔助線，或拆分專案。",
-                (unsigned)c->boundary,geo_guides_count(&w->geo.guide_lines),guides_added,(unsigned)WORLD_MAX_GUIDES);
-            ok=eng_fail(text);goto done;
-        }
-    }
-    if(!c->reuse){ /* X1_REUSE_CHAIN: retain authored R02 definitions and IDs. */
+    const PlacementSurface *source=world_find_placement(c->before,c->on);
+    char text[4096];
     WORLD_NEXT_ID(c->finish,w->wood.finish_surfaces.items,w->wood.finish_surfaces.count,false);
     WORLD_NEXT_ID(c->fill,w->wood.finish_surfaces.fills,w->wood.finish_surfaces.fill_count,false);
     WORLD_NEXT_ID_AT(c->host,world_placement_at(w,i_),world_placement_count(w),false);
-    WORLD_NEXT_ID(c->grid,w->wood.grid_applications.items,w->wood.grid_applications.count,false);
-    char obstacles[32]="";if(c->beam_selected)snprintf(obstacles,sizeof obstacles,"\"b%u\"",c->beam_id);
+    char obstacles[32*WOOD_RC_COLUMNS_MAX]="";if(c->beam_selected)snprintf(obstacles,sizeof obstacles,"\"b%u\"",c->beam_id);
+    if(c->rc_column){uint32_t ids[WOOD_RC_COLUMNS_MAX];size_t used=0;for(size_t k=0;k<c->column_count;++k){size_t at=k;ids[k]=c->columns[k].id;while(at&&ids[at-1]>ids[at]){uint32_t t=ids[at];ids[at]=ids[at-1];ids[at-1]=t;--at;}}
+        for(size_t k=0;k<c->column_count;++k){int r=snprintf(obstacles+used,sizeof obstacles-used,"%s\"c%u\"",k?",":"",ids[k]);if(r>0)used+=(size_t)r;}} /* D41 obstacle set: exactly the selected typed columns, R41 order */
     snprintf(text,sizeof text,"{\"op\":\"put-finish-surface\",\"value\":{\"id\":%u,\"name\":\"R03 ceiling\",\"boundaryId\":%u,\"frame\":{\"origin\":[%lld,%lld,%lld],\"U\":\"%s\",\"V\":\"%s\",\"N\":\"%s\"},\"structureSide\":1,\"obstacles\":[%s]}}",
         c->finish,c->boundary,(long long)source->frame.origin.x,(long long)source->frame.origin.y,(long long)source->frame.origin.z,framing_template_axis(source->frame.axis_u),framing_template_axis(source->frame.axis_v),framing_template_axis(source->frame.normal),obstacles);
-    if(!(ok=framing_template_operation(w,text)))goto done;
+    if(!framing_template_operation(w,text))return false;
     snprintf(text,sizeof text,"{\"op\":\"put-panel-fill\",\"value\":{\"id\":%u,\"finishSurfaceId\":%u,\"panel\":{\"id\":\"%s\",\"version\":%u},\"lengthAlong\":\"%c\",\"origin\":[%lld,%lld],\"gap\":%lld,\"pattern\":\"straight\",\"threshold\":{\"parameterId\":%u,\"fieldId\":%u}}}",
         c->fill,c->finish,c->panel.id,c->panel.version,c->parameters.length_axis?'v':'u',(long long)c->plan.origin[0],(long long)c->plan.origin[1],(long long)c->parameters.gap,c->threshold.parameter_id,c->threshold.field_id);
-    if(!(ok=framing_template_operation(w,text)))goto done;
+    if(!framing_template_operation(w,text))return false;
     snprintf(text,sizeof text,"{\"op\":\"put-derived-placement\",\"value\":{\"id\":%u,\"fillId\":%u,\"h\":%lld}}",c->host,c->fill,(long long)c->parameters.depth);
-    if(!(ok=framing_template_operation(w,text)))goto done;
-    if(!(ok=world_revalidate(w)))goto done;
-    if(c->profile->beam){
-        if(!(ok=framing_template_beam_plan(w,c)))goto done;
-        if(w->wood.timber_count+c->plan.count>WORLD_MAX_TIMBERS||geo_guides_count(&w->geo.guide_lines)+c->plan.mark_count>WORLD_MAX_GUIDES){c->failure_code="CAPACITY";ok=eng_fail("完整樑側骨架超過 World 容量，沒有截短清單");goto done;}
+    return framing_template_operation(w,text);
+}
+static bool framing_template_put_grid(World *w,FramingTemplateCall *c,bool staged)
+{
+    if(c->reuse)return true;
+    WORLD_NEXT_ID(c->grid,w->wood.grid_applications.items,w->wood.grid_applications.count,false);
+    if(staged){ /* W8: bounded batch stage; the whole batch is revalidated after all grids/marks. */
+        WoodGridContext context=app_grid_context(w);char error[256]="";
+        ReferenceGrid grid={0};grid.id=c->grid;grid.placement_id=c->host;grid.fill_id=c->fill;
+        grid.main_along=c->parameters.length_axis?2:1;
+        return wood_grid_apply_fill(&context,&grid,error,sizeof error)||eng_fail(error);
     }
-    snprintf(text,sizeof text,"grid %u on %u from-fill %u main-along %c",c->grid,c->host,c->fill,c->parameters.length_axis?'v':'u');
-    if(!(ok=framing_template_line(w,text)))goto done;
-    }
-    if(!(ok=framing_template_marks(w,c)))goto done;
+    char text[128];snprintf(text,sizeof text,"grid %u on %u from-fill %u main-along %c",c->grid,c->host,c->fill,c->parameters.length_axis?'v':'u');
+    return framing_template_line(w,text);
+}
+static bool framing_template_put_marks(World *w,FramingTemplateCall *c)
+{
+    char text[4096];bool ok=true;int main_cross=1-c->parameters.length_axis;
+    if(!(ok=framing_template_marks(w,c)))goto done; /* stack site kept for the X7 observer */
     for(size_t k=0;k<c->plan.seam_count[main_cross]&&ok;++k)if(c->main_shifts[k]){
         WORLD_NEXT_ID(c->main_guides[k],geo_guides_values(&w->geo.guide_lines),geo_guides_count(&w->geo.guide_lines),false);
         char name[64];unsigned suffix=0;
@@ -743,19 +1090,85 @@ static bool framing_template_evaluate(void *after,GeoEvalContext *sources,void *
             (long long)framing_template_k(c,main_cross,c->plan.seams[main_cross][k]),name); /* R03R_LIVE_ORIGINAL_SEAM */
         ok=framing_template_line(w,text);
     }
+done:
+    return ok;
+}
+/* B13 / W-C1: a column side is found by its R41 full source key — exactly one
+ * source "c<id>:<side>", segment 0 of total 1 — never by name, bbox or position. */
+static bool framing_template_column_edge(const World *w,const FramingTemplateCall *c,size_t k,char out[256],bool *positive)
+{
+    const PlacementSurface *p=world_find_placement(w,c->host);size_t matches=0;char key[256],want[96];
+    if(!p||!p->derived_fill_id)return eng_fail("X5: 柱側來源需正式 R41 衍生宿主");
+    int column=c->rc.member_column[k],side=c->rc.member_side[k];
+    if(column<0||side<0)return eng_fail("X5: 柱邊料缺少柱與側別");
+    snprintf(want,sizeof want,"[[\"c%u:%s\",0,1]]",c->columns[column].id,wood_rc_side_names[side]);
+    for(size_t component=0;component<p->component_count;++component){const SpaceBoundarySurface *region=&p->components[component];
+        for(size_t hole=0;hole<region->hole_count;++hole){const PolygonLoop2 *loop=&region->holes[hole];
+            for(size_t edge=0;edge<loop->count;++edge){
+                if(!dp_edge_key(w,p,component,(int)hole,edge,key,sizeof key))return eng_fail("X5: 柱側來源 R41 key 無法重算");
+                if(strcmp(key,want))continue;
+                int resolved_hole,resolved_edge;if(!dp_edge_resolve(w,p,key,&resolved_hole,&resolved_edge))return eng_fail("X5: 柱側來源 R41 key 不唯一");
+                SurfacePoint2 a=loop->v[edge],z=loop->v[(edge+1)%loop->count];int axis=c->plan.members[k].axis;
+                ++matches;*positive=(axis?z.v:z.u)>(axis?a.v:a.u);size_t n=strlen(key);if(n>115)return eng_fail("X5: 柱側來源 R41 key 超過端擋欄位容量");
+                memcpy(out,"key-hex:",8);for(size_t i=0;i<n;++i)snprintf(out+8+2*i,3,"%02x",(unsigned char)key[i]);
+            }
+        }
+    }
+    return matches==1||eng_fail("X5: 本次柱側需恰一條 R41 完整來源鍵（段號 0、總段數 1）的衍生孔邊");
+}
+static bool framing_template_rc_outer_key(const World *w,const FramingTemplateCall *c,int cross,Coord value,char out[256],bool *positive)
+{
+    const PlacementSurface *p=world_find_placement(w,c->host);size_t matches=0;int axis=1-cross;char key[256];
+    if(!p||p->component_count!=1)return eng_fail("X5: 柱片需一個完整衍生分量");
+    const PolygonLoop2 *loop=&p->components[0].outline;
+    /* Derived R41 loops may rotate their starting edge or normalize winding.
+     * Resolve the actual full segment, never reuse the source edge index. */
+    for(size_t edge=0;edge<loop->count;++edge){SurfacePoint2 a=loop->v[edge],z=loop->v[(edge+1)%loop->count];
+        Coord aa=axis?a.v:a.u,za=axis?z.v:z.u,ac=cross?a.v:a.u,zc=cross?z.v:z.u;
+        if(ac!=value||zc!=value||((aa<za?aa:za)!=c->plan.bounds[axis])||((aa>za?aa:za)!=c->plan.bounds[axis+2]))continue;
+        int hole,resolved_edge;
+        if(!dp_edge_key(w,p,0,-1,edge,key,sizeof key)||!dp_edge_resolve(w,p,key,&hole,&resolved_edge))return eng_fail("X5: 真外環來源鍵不唯一");
+        ++matches;if(positive)*positive=za>aa;size_t n=strlen(key);if(n>115)return eng_fail("X5: 真外環來源鍵超過欄位容量");
+        memcpy(out,"key-hex:",8);for(size_t i=0;i<n;++i)snprintf(out+8+2*i,3,"%02x",(unsigned char)key[i]);
+    }
+    return matches==1||eng_fail("X5: 真外環線段無唯一完整衍生來源");
+}
+/* N6 / W-C6: for each wall/boundary NO_ROOM item, the R41 outer-ring key the
+ * blocking member is at-face to, as JSON (decoded from the at-face hex form).
+ * Diagnostic only: any failure leaves that key null; the refusal stays W-C6. */
+static void framing_template_rc_wall_keys(const World *w,FramingTemplateCall *c)
+{
+    for(size_t i=0;i<c->rc.issue_count&&i<WOOD_RC_ISSUES;++i){const WoodRcIssue *is=&c->rc.issues[i];char hex[256];
+        c->rc_outer_keys[i][0]=0;
+        if(is->other_kind!=WOOD_RC_OTHER_WALL&&is->other_kind!=WOOD_RC_OTHER_BOUNDARY)continue;
+        if(!framing_template_rc_outer_key(w,c,is->other_side/2,is->center,hex,NULL)||strncmp(hex,"key-hex:",8))continue;
+        size_t n=strlen(hex+8)/2;if(n>=sizeof c->rc_outer_keys[i])continue;
+        for(size_t k=0;k<n;++k){unsigned v;if(sscanf(hex+8+2*k,"%2x",&v)!=1){n=0;break;}c->rc_outer_keys[i][k]=(char)v;}
+        c->rc_outer_keys[i][n]=0;
+    }
+    g_engineering_error[0]=0;
+}
+static bool framing_template_put_members(World *w,FramingTemplateCall *c)
+{
+    const SpaceBoundarySurface *boundary=world_find_boundary(c->before,c->boundary);
+    char text[4096];bool ok=true;
     for(size_t position=0;position<c->plan.count&&ok;++position){
         size_t k=c->profile->generator==FRAMING_GENERATOR_NOTCH?c->notch.order[position]:position;
         if(c->profile->generator==FRAMING_GENERATOR_NOTCH){ok=framing_template_notch_member(w,c,k,boundary);continue;}
         const WoodFlatMember *m=&c->plan.members[k];int axis=m->axis,cross=1-axis;char anchor[256],stop0[256],stop1[256];
         WORLD_NEXT_ID(c->ids[k],w->wood.timbers,w->wood.timber_count,false);
         bool opening_custom=c->profile->generator==FRAMING_GENERATOR_OPENINGS&&m->kind>=WOOD_OPEN_TRIMMER;
-        const char *role=opening_custom?"custom":m->kind==0?"boundary":m->kind<3?"primary":"secondary";
+        const char *role=opening_custom?"custom":m->kind==0?"boundary":(m->kind<3||(c->rc_column&&m->kind==WOOD_FLAT_RC_COLUMN_SIDE))?"primary":"secondary"; /* W-C2: parallel primary/2, perpendicular secondary/3 */
         if(opening_custom)snprintf(text,sizeof text,"timber %u %lld %lld role custom priority %d",c->ids[k],(long long)c->parameters.width,(long long)c->parameters.depth,m->kind==WOOD_OPEN_TRIMMER?4:5); /* R03Q_NORMAL_FRAME_PRIORITY */
         else snprintf(text,sizeof text,"timber %u %lld %lld role %s",c->ids[k],(long long)c->parameters.width,(long long)c->parameters.depth,role);
         if(!(ok=framing_template_line(w,text)))break;
         bool positive=true;
-        if(m->kind==0||m->kind==2){
+        if(c->rc_column&&(m->kind==WOOD_FLAT_RC_COLUMN_SIDE||m->kind==WOOD_FLAT_RC_COLUMN_CAP)){
+            if(!(ok=framing_template_column_edge(w,c,k,anchor,&positive)))break;
+            char key[256];snprintf(key,sizeof key,"%s",anchor);snprintf(anchor,sizeof anchor,"at-face %.240s",key);
+        }else if(m->kind==0||m->kind==2){
             if(c->profile->beam){if(!(ok=framing_template_beam_edge_key(w,c->host,m,cross,m->center,anchor,&positive)))break;}
+            else if(c->rc_column){if(!(ok=framing_template_rc_outer_key(w,c,cross,m->center,anchor,&positive)))break;}
             else {
             int edge=framing_template_edge(boundary,cross,m->center);
             if(!(ok=framing_template_edge_key(w,c->host,edge,anchor)))break;
@@ -777,6 +1190,8 @@ static bool framing_template_evaluate(void *after,GeoEvalContext *sources,void *
         if(m->kind==0){
             if(c->profile->beam)ok=framing_template_beam_edge_key(w,c->host,m,axis,m->rect[axis],stop0,NULL)&&
                framing_template_beam_edge_key(w,c->host,m,axis,m->rect[axis+2],stop1,NULL);
+            else if(c->rc_column)ok=framing_template_rc_outer_key(w,c,axis,m->rect[axis],stop0,NULL)&&
+               framing_template_rc_outer_key(w,c,axis,m->rect[axis+2],stop1,NULL);
             else ok=framing_template_edge_key(w,c->host,framing_template_edge(boundary,axis,m->rect[axis]),stop0)&&
                framing_template_edge_key(w,c->host,framing_template_edge(boundary,axis,m->rect[axis+2]),stop1);
         }else{
@@ -794,7 +1209,11 @@ static bool framing_template_evaluate(void *after,GeoEvalContext *sources,void *
         snprintf(text,sizeof text,"place %u on %u %s between %s %s %c%c +n",c->ids[k],c->host,anchor,stop0,stop1,positive?'+':'-',axis?'v':'u');
         ok=framing_template_line(w,text);
     }
-    if(ok)ok=world_revalidate(w); /* R03_COMPLETE_NATIVE_VALIDATION */
+    return ok;
+}
+static bool framing_template_check_values(World *w,const FramingTemplateCall *c)
+{
+    bool ok=true;
     if(ok){
         const PlacementSurface *host=world_find_placement(w,c->host);
         for(size_t k=0;k<c->plan.count&&ok;++k){int i=reference_timber_index(w,c->ids[k]);SurfaceRegion2 f;const WoodFlatMember *m=&c->plan.members[k];
@@ -816,6 +1235,49 @@ static bool framing_template_evaluate(void *after,GeoEvalContext *sources,void *
             pf_support_free(&support);pf_free(&layout);
         }
     }
+    return ok;
+}
+static bool framing_template_evaluate(void *after,GeoEvalContext *sources,void *opaque)
+{
+    (void)sources;FramingTemplateCall *c=opaque;World *w=after;char text[4096];bool ok=true;
+    const World *previous=g_subgrid_before;bool capturing=g_reference_capturing;g_subgrid_before=c->before;g_reference_capturing=true;
+    size_t shifted=0;int main_cross=1-c->parameters.length_axis;
+    for(size_t i=0;i<c->plan.seam_count[main_cross];++i)if(c->main_shifts[i])++shifted;
+    /* R03R_GUIDE_CAPACITY: marks, R-butt shifted mains and large-opening guides. */
+    size_t guides_added=c->plan.mark_count+shifted+(c->profile->generator==FRAMING_GENERATOR_OPENINGS&&c->opening_kind==WOOD_OPEN_LARGE?4:0);
+    if(c->rc_deferred&&!strcmp(c->plan.code,"COLUMN_EDGE_NO_ROOM")){ /* N6: host only to name the outer R41 keys; nothing else is built */
+        if(framing_template_put_host(w,c)&&world_revalidate(w))framing_template_rc_wall_keys(w,c);
+        c->failure_code="COLUMN_EDGE_NO_ROOM";c->detail=c->rc.detail;framing_template_rc_diagnostic(c,NULL);ok=eng_fail(c->plan.reason);goto done;
+    }
+    if(!c->profile->beam){
+        if(w->wood.timber_count+c->plan.count>WORLD_MAX_TIMBERS){
+            c->failure_code="CAPACITY";
+            snprintf(text,sizeof text,"位置：面 #%u 的下角材。原因：目前 %zu 支，本次新增 %zu 支，上限 %u 支。修改：請刪除未引用的角材，或拆分專案。",
+                (unsigned)c->boundary,w->wood.timber_count,c->plan.count,(unsigned)WORLD_MAX_TIMBERS);
+            ok=eng_fail(text);goto done;
+        }
+        if(geo_guides_count(&w->geo.guide_lines)+guides_added>WORLD_MAX_GUIDES){
+            c->failure_code="CAPACITY";
+            snprintf(text,sizeof text,"位置：面 #%u 的下角材輔助線。原因：目前 %zu 條，本次新增 %zu 條，上限 %u 條。修改：請刪除未引用的輔助線，或拆分專案。",
+                (unsigned)c->boundary,geo_guides_count(&w->geo.guide_lines),guides_added,(unsigned)WORLD_MAX_GUIDES);
+            ok=eng_fail(text);goto done;
+        }
+    }
+    if(!c->reuse){ /* X1_REUSE_CHAIN: retain authored R02 definitions and IDs. */
+        if(!(ok=framing_template_put_host(w,c)))goto done;
+        if(!(ok=world_revalidate(w)))goto done;
+        if(c->profile->beam){
+            if(!(ok=framing_template_beam_plan(w,c)))goto done;
+            if(w->wood.timber_count+c->plan.count>WORLD_MAX_TIMBERS||geo_guides_count(&w->geo.guide_lines)+c->plan.mark_count>WORLD_MAX_GUIDES){c->failure_code="CAPACITY";ok=eng_fail("完整樑側骨架超過 World 容量，沒有截短清單");goto done;}
+        }
+        if(!(ok=framing_template_put_grid(w,c,false)))goto done;
+        if(c->rc_deferred){ /* W-C4: the conflict is reported with this candidate's fill/host/grid line keys */
+            c->failure_code="MAIN_COLUMN_CONFLICT";c->detail=c->rc.detail;framing_template_rc_diagnostic(c,w);ok=eng_fail(c->plan.reason);goto done;
+        }
+    }
+    if(!(ok=framing_template_put_marks(w,c)&&framing_template_put_members(w,c)))goto done;
+    if(ok)ok=world_revalidate(w); /* R03_COMPLETE_NATIVE_VALIDATION */
+    if(ok)ok=framing_template_check_values(w,c);
 done:
     if(!ok&&!g_engineering_error[0])eng_fail(g_revalidate_error[0]?g_revalidate_error:scene_last_error()[0]?scene_last_error():"R03: complete native candidate rejected");
     g_subgrid_before=previous;g_reference_capturing=capturing;return ok;
@@ -824,7 +1286,9 @@ static const char *framing_template_member_kind(const FramingTemplateCall *c,con
 {
     const char *common[]={"boundary","main","rc_parallel","secondary:mark","secondary:seam"};
     const char *opening[]={"boundary","main","rc_parallel","secondary:mark","secondary:seam","opening:header","opening:trimmer","opening:residual","opening:residual"};
-    return c->profile->generator==FRAMING_GENERATOR_OPENINGS?opening[m->kind]:common[m->kind];
+    const char *column[]={"boundary","main","rc_parallel","secondary:mark","secondary:seam","column:parallel","column:perpendicular"};
+    return c->profile->generator==FRAMING_GENERATOR_OPENINGS?opening[m->kind]:
+        c->profile->generator==FRAMING_GENERATOR_COLUMN?column[m->kind]:common[m->kind];
 }
 static void framing_template_json_preview(const FramingTemplateCall *c,const World *w)
 {
@@ -839,6 +1303,7 @@ static void framing_template_json_preview(const FramingTemplateCall *c,const Wor
     fputs("},\"marks\":[",stdout);for(size_t k=0;k<c->plan.mark_count;++k)printf("%s%lld",k?",":"",(long long)c->plan.marks[k]);
     printf("],\"sources\":{\"panel\":{\"id\":\"%s\",\"version\":%u},\"threshold\":{\"parameterId\":%u,\"fieldId\":%u}",c->panel.id,c->panel.version,c->threshold.parameter_id,c->threshold.field_id);
     if(c->profile->beam){fputs(",\"obstacles\":[",stdout);if(c->beam_selected)printf("\"b%u\"",c->beam_id);putchar(']');}
+    if(c->rc_column)printf(",\"rc\":%s",c->rc_sources);
     fputs("},\"definitionChain\":[\"finish-surface\",\"panel-fill\",\"derived-placement\",\"from-fill\",\"guide\",\"timber\",\"place\"],\"supportComplete\":true,\"support\":",stdout);
     const PanelFill *fill=pf_find(w,c->fill);PfLayout layout;PfSupport support={0};
     if(fill&&pf_build(w,fill,&layout)){
@@ -856,6 +1321,24 @@ static void framing_template_json_preview(const FramingTemplateCall *c,const Wor
                 (long long)framing_template_k(c,a,c->plan.seams[a][i]),(long long)c->plan.seams[a][i],(long long)c->main_shifts[i],c->main_guides[i]);first=false;
         }
         fputs("],\"panelLayout\":",stdout);pf_json_layout(w,fill); /* R03R_REAL_PANEL_LAYOUT */
+    }
+    if(c->rc_column){ /* W-C7: sources, column evidence and rows not re-placed (W-C5) */
+        fputs(",\"columns\":[",stdout);
+        for(size_t k=0;k<c->column_count;++k){const WoodRcColumn *q=&c->columns[k];
+            printf("%s{\"ref\":\"c%u\",\"rect\":[%lld,%lld,%lld,%lld],\"q\":[%lld,%lld],\"panelIntersects\":%s,\"edges\":[",k?",":"",q->id,
+                (long long)q->rect[0],(long long)q->rect[1],(long long)q->rect[2],(long long)q->rect[3],(long long)c->column_q[k][0],(long long)c->column_q[k][1],q->panel_cut?"true":"false");
+            bool first=true;for(size_t i=0;i<c->plan.count;++i)if(c->rc.member_column[i]==(int)k){
+                printf("%s{\"handle\":\"new:%zu\",\"side\":\"%s\",\"sourceKey\":[[\"c%u:%s\",0,1]]}",first?"":",",i,wood_rc_side_names[c->rc.member_side[i]],q->id,wood_rc_side_names[c->rc.member_side[i]]);first=false;}
+            fputs("]}",stdout);
+        }
+        fputs("],\"columnSupplied\":[",stdout);
+        for(size_t i=0;i<c->rc.supplied_count;++i){const WoodRcSupplied *sp=&c->rc.supplied[i];
+            printf("%s{\"kind\":\"%s\",\"center\":%lld,\"column\":\"c%u\",\"side\":\"%s\"}",i?",":"",sp->kind==4?"secondary:seam":"secondary:mark",(long long)sp->center,c->columns[sp->column].id,wood_rc_side_names[sp->side]);}
+        putchar(']');
+        /* N3 / W-C7 "已執行搜索範圍": this template does not search; the range is
+         * exactly the one explicitly selected layout that was evaluated. */
+        printf(",\"search\":{\"kind\":\"none\",\"layouts\":[{\"corner\":\"%s-%s\",\"lengthAlong\":\"%c\"}]}",
+            c->parameters.start_max[0]?"max":"min",c->parameters.start_max[1]?"max":"min",c->parameters.length_axis?'v':'u');
     }
     if(c->profile->generator==FRAMING_GENERATOR_OPENINGS){
         fputs(",\"openings\":[",stdout);
@@ -876,6 +1359,16 @@ static void framing_template_json_preview(const FramingTemplateCall *c,const Wor
     }
     putchar('}');
 }
+/* Failure wire: unchanged {ok,code,error} unless an R⟨FT2⟩ detail or
+ * diagnostic exists; then detail/diagnostic are added (W-C4/W-C6/W-C1). */
+static void framing_template_failure(const FramingTemplateCall *c,const char *code,const char *message)
+{
+    if(!c||!c->rc_column||(!c->detail&&!c->diagnostic[0])){eng_bridge_error(code,message);return;}
+    fputs("{\"ok\":false,\"code\":",stdout);js_string(code);fputs(",\"error\":",stdout);js_string(c->plan_message[0]?c->plan_message:message);
+    fputs(",\"detail\":",stdout);if(c->detail)js_string(c->detail);else fputs("null",stdout);
+    if(c->diagnostic[0])printf(",\"diagnostic\":%s",c->diagnostic);
+    fputs("}\n",stdout);
+}
 static void cmd_framing_template_preview(const char *path)
 {
     if(g_history.grouping){eng_bridge_error("HISTORY_GROUP","請先結束目前歷史群組");return;}
@@ -883,7 +1376,7 @@ static void cmd_framing_template_preview(const char *path)
     GeoJson j;char *text;if(!framing_template_document(path,&j,&text))return;
     FramingTemplateCall *c=calloc(1,sizeof *c);if(!c){eng_bridge_error("CAPACITY","候選記憶體不足");goto done;}
     c->failure_code="SCHEMA";g_engineering_error[0]=0;g_revalidate_error[0]=0;g_scene_last_error[0]=0;g_reference_issue_count=0;
-    if(!framing_template_parse(&j,c)||!framing_template_scope(c)){eng_bridge_error(c->failure_code,g_engineering_error);goto free_call;}
+    if(!framing_template_parse(&j,c)||!framing_template_scope(c)){framing_template_failure(c,c->failure_code,g_engineering_error);goto free_call;}
     if(!timber_edit_random_key(g_framing_owner)){eng_bridge_error("RANDOM","無法建立候選擁有碼");goto free_call;}
     AppWorldCandidate *transaction=app_world_candidate_create(&g_world);if(!transaction){eng_bridge_error("CAPACITY","完整 World 候選記憶體不足");goto free_call;}
     c->before=&transaction->before;c->failure_code="NATIVE_INVALID";++g_framing_invocations;identity_drop_serials();
@@ -893,7 +1386,7 @@ static void cmd_framing_template_preview(const char *path)
     if(!valid){
         const char *message=g_engineering_error[0]?g_engineering_error:"原生完整候選封存失敗";
         if(!c->profile->beam&&!strcmp(c->failure_code,"CAPACITY"))eng_bridge_capacity_error(message);
-        else eng_bridge_error(c->profile->beam?c->failure_code:"NATIVE_INVALID",message);
+        else framing_template_failure(c,c->profile->beam||(c->rc_column&&c->detail)?c->failure_code:"NATIVE_INVALID",message);
         app_world_candidate_destroy(transaction);identity_drop_serials();goto free_call;
     }
     char *label="framing-template-transaction";
@@ -906,13 +1399,13 @@ static void cmd_framing_template_preview(const char *path)
 free_call:free(c);
 done:geo_json_free(&j);free(text);
 }
-static void cmd_framing_template_token(const char *arg,bool cancel)
+static void framing_template_token(const char *arg,bool cancel,const char *kind)
 {
     char text[112],*parts[3];uint32_t token;
     if(!arg||strlen(arg)>=sizeof text){eng_bridge_error("TOKEN","需候選 token 與擁有碼");return;}
     snprintf(text,sizeof text,"%s",arg);int count=split_tokens(text,parts,3);
     if(count!=2||!parse_u32(parts[0],&token)||!boundary_pair_host_key(parts[1])||!g_preview.ready||!g_preview.valid||
-       strcmp(g_preview.command,"framing-template-transaction")||g_preview.token!=token||g_framing_token!=token||strcmp(g_framing_owner,parts[1])){
+       strcmp(g_preview.command,kind)||g_preview.token!=token||g_framing_token!=token||strcmp(g_framing_owner,parts[1])){
         eng_bridge_error("TOKEN","候選失效、類型不符或擁有碼不符");return;
     }
     identity_drop_serials();uint64_t before=g_definition_revision;
@@ -933,3 +1426,5 @@ static void cmd_framing_template_token(const char *arg,bool cancel)
     identity_commit_serials();++g_definition_revision;g_preview.ready=false;g_framing_token=0;app_world_candidate_clear_stagger(g_preview.transaction);
     printf("{\"ok\":true,\"history_changed\":true,\"revision\":\"%llu\",\"before_revision\":\"%llu\",\"transaction_id\":%u}\n",(unsigned long long)g_definition_revision,(unsigned long long)before,token);
 }
+static void cmd_framing_template_token(const char *arg,bool cancel)
+{framing_template_token(arg,cancel,"framing-template-transaction");}

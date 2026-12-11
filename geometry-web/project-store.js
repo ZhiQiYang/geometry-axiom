@@ -1350,11 +1350,19 @@
       if (frame.sources) this.frame.context.sources = new Map(frame.sources);
       this.frame.context.reconstructionReviews = new Map([...(frame.reconstructionReviews || new Map())].map(([k,v])=>[k,copy(v)]));
       this.frame.context.assemblyDrafts = copy(frame.assemblyDrafts || []);
-      this.frame.context.featureAttachments = copy(frame.featureAttachments || []);
-      this.frame.context.featureAttachments=this.frame.context.featureAttachments.filter(r=>r.kind!==Features.Cutting.KIND);
-      if(cutting)this.frame.context.featureAttachments.push(Features.record(Features.Cutting.KIND,copy(cutting)));
-      this.frame.context.featureAttachments=this.frame.context.featureAttachments.filter(r=>r.kind!==reconstructionKind);
-      if(reconstruction)this.frame.context.featureAttachments.push(Features.record(reconstructionKind,reconstruction));
+      const records = copy(frame.featureAttachments || []);
+      // Counter preservation changes an owner's value, not its snapshot slot.
+      // Keep every unrelated record and its order; a previously absent owner
+      // is appended only when its existing high-water rule requires a value.
+      const restoreOwner = (kind, value) => {
+        const index = records.findIndex(record => record.kind === kind);
+        if (!value) { if (index >= 0) records.splice(index, 1); return; }
+        const record = Features.record(kind, copy(value));
+        if (index < 0) records.push(record); else records[index] = record;
+      };
+      restoreOwner(Features.Cutting.KIND, cutting);
+      restoreOwner(reconstructionKind, reconstruction);
+      this.frame.context.featureAttachments = records;
       this.frame.context.scenarioCatalog = copy(frame.scenarioCatalog || null);
       if (frame.models) this.frame.context.models = copy(frame.models);
       if (frame.faceProjections) this.frame.context.faceProjections = new Map([...frame.faceProjections].map(([key, value]) => [key, copy(value)]));
@@ -1451,7 +1459,7 @@
         this.pruneFaceProjections((bid, pid) => result.surfaces.some(s => s.id === pid && s.boundary === bid && s.u?.[2] === 0 && s.v?.[2] === 0));
         return;
       }
-      if (!/^(boundary-pair|framing-template|pf6)-confirm /.test(command))
+      if (!/^(boundary-pair|framing-template|framing-template-batch|pf6)-confirm /.test(command))
         if (!/^(line |drag |reset$|default$|loadfile |engineering-confirm |assembly-confirm |section-profile-confirm |panel-fill-confirm |definition-import-confirm |timber-edit-confirm )/.test(command)) return;
       const op = command.startsWith("line ") ? command.slice(5).trim().split(/\s+/)[0] : command.split(/\s+/)[0];
       if (result.preview) {

@@ -86,6 +86,8 @@ static void json_preview_pending_fields(void)
     if(!owner)owner=g_pair_interactive.active?"boundary-pair":"preview";
     const char *message=!strcmp(owner,"framing-template")?
         "目前有平釘天花骨架候選待確認；請回平釘天花骨架原操作確認或取消後再預覽。":
+        !strcmp(owner,"framing-template-batch")?
+        "整批骨架仍待確認或取消；請先由原操作處理，原候選保持可用。":
         !strcmp(owner,"timber-edit")?
         "目前有角材編輯候選待確認；請回角材編輯原操作確認或取消後再預覽。":
         !strcmp(owner,"boundary-pair")?
@@ -1308,6 +1310,7 @@ static void cmd_host_gate_check(const char *arg)
 #include "workspace_view_bridge.inc"
 #include "boundary_pair_bridge.inc"
 #include "framing_template_bridge.inc"
+#include "framing_template_batch_bridge.inc"
 #include "panel_fill_builder_bridge.inc"
 
 static void preview_recover_discard_candidate(void)
@@ -1321,7 +1324,7 @@ static void cmd_preview_recover_exclusive(void)
     bool recovered=owner!=NULL;
     if(recovered){
         snprintf(recovered_owner,sizeof recovered_owner,"%s",owner);identity_drop_serials();
-        if(!strcmp(owner,"framing-template")){
+        if(!strcmp(owner,"framing-template")||!strcmp(owner,"framing-template-batch")){
             preview_recover_discard_candidate();g_framing_token=0;g_framing_owner[0]='\0';
         }else if(!strcmp(owner,"timber-edit")){
             preview_recover_discard_candidate();memset(&g_timber_pending,0,sizeof g_timber_pending);
@@ -1445,6 +1448,14 @@ int GEOMETRY_BRIDGE_ENTRYPOINT(void)
             cmd_timber_edit_cancel(arg);
         } else if (strcmp(line,"framing-template-read")==0 && arg) {
             cmd_framing_template_read(arg);
+        } else if (strcmp(line,"framing-template-batch-read")==0 && !arg) {
+            cmd_framing_template_batch_read();
+        } else if (strcmp(line,"framing-template-batch-preview")==0 && arg) {
+            cmd_framing_template_batch_preview(arg);
+        } else if (strcmp(line,"framing-template-batch-confirm")==0) {
+            cmd_framing_template_batch_token(arg,false);
+        } else if (strcmp(line,"framing-template-batch-cancel")==0) {
+            cmd_framing_template_batch_token(arg,true);
         } else if (strcmp(line,"framing-template-preview")==0 && arg) {
             cmd_framing_template_preview(arg);
         } else if (strcmp(line,"framing-template-confirm")==0) {

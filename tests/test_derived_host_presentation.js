@@ -337,10 +337,12 @@ test('R205D_R01_R54_CURRENT_FULL_UNION_PINNED',()=>{
   // (candidates, cost pending) -> 132/8416. Sections 1, 2 and 4 (#587, #589, #591)
   // register no canvas section. Train 4 section 5-1 #566 (H2 02-04, via #590):
   // P2053 +51, P20531 +45, P20550 +120 -> 135/8632 (stack branch, recounted
-  // from the merged cdp_sections.d).
+  // from the merged cdp_sections.d). H2 06 replay: P2058 +0 (candidate, cost
+  // pending) -> 136/8632; P4314 keeps its declared 44 until re-measured.
+  // H2 05 (R-FT2 independent RC column): P2056 +0 (candidate, cost pending) -> 137/8632.
   assert.deepEqual({sections:Object.keys(current.golden.sections).length,total:current.golden.total,
     P420:current.golden.sections.P420,P5454:current.golden.sections.P5454},
-    {sections:135,total:8632,P420:187,P5454:19},'R205D_R01_R54_CURRENT_FULL_UNION');
+    {sections:137,total:8632,P420:187,P5454:19},'R205D_R01_R54_CURRENT_FULL_UNION');
 });
 test('R205D_HISTORY_USES_VERIFIED_AGGREGATION_WITH_UNCHANGED_OLD_COUNTS',()=>{
   const registry=require('../geometry-web/canvas_registry.js'),current=registry.load(root,{allowCandidates:true});

@@ -1,7 +1,8 @@
-/* H research bridge: validated observations + explicit World context -> G input.
- * Not loaded by App. Success does not prove G feasibility or World legality. */
+/* H bridge: explicit records and explicit G context only. The App can compare
+ * this research-shaped result to an explicitly selected formal RC source;
+ * conversion itself never proves World identity, adoption or G feasibility. */
+(function(root,factory){const node=typeof module==='object'&&module.exports,api=factory(node?require('./reconstruction-data.js'):root.GeometryReconstructionData,node?require('../geometry-templates/woodworking/reconstruction-rc.js'):root.GeometryReconstructionRc,node?require('../geometry-core/reconstruction-values.js'):root.GeometryReconstructionValues);if(node)module.exports=api;else root.GeometryReconstructionRcAdapter=api;})(typeof globalThis!=='undefined'?globalThis:this,(R,W,K)=>{
 'use strict';
-const R=require('./reconstruction-data.js'),W=require('../geometry-templates/woodworking/reconstruction-rc.js'),K=require('../geometry-core/reconstruction-values.js');
 const copy=value=>JSON.parse(JSON.stringify(value));
 const exact=(value,keys)=>value&&typeof value==='object'&&!Array.isArray(value)&&Object.keys(value).length===keys.length&&keys.every(key=>Object.hasOwn(value,key));
 function need(ok,code){if(!ok)throw Object.assign(Error(code+'：研究轉接輸入不完整或不支援。'),{code});}
@@ -24,4 +25,5 @@ function toGInput(records,context){
   }
   return {input:{...copy(context),obstacles},provenance};
 }
-module.exports=Object.freeze({toGInput});
+return Object.freeze({toGInput});
+});
