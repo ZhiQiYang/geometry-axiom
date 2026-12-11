@@ -134,7 +134,9 @@ module.exports=async helpers=>{
     await wait('oc.focus?.t==="face"&&oc.focus.id===8');
     if(width<=900&&await read("document.querySelector('#workspaceToggleRight')?.getAttribute('aria-expanded')==='false'"))await ctl('#workspaceToggleRight');
     await ctl('[data-fi-tab="prop"]');await ctl('[data-face-settings="8"]');await ctl('[data-panel-fill-open="8"]');
-    await wait('!!document.querySelector("[data-pf-workspace=\\"8\\"]")');
+    // open() renders the shell before Session.read() resolves. Wait for the
+    // face's editable snapshot, then check the builder entry independently.
+    await wait(`!!document.querySelector('[data-pf-workspace="8"] [data-pf-status="editing"]')`);
     check('PF6_DOM_ENTRY',await read(`document.querySelectorAll('[data-pf-action="suggest-timbers"]').length===1&&!!document.querySelector('[data-pf-action="suggest-timbers"][data-pf-fill-id="1"]')&&!document.querySelector('[data-pf6-open]')`));
   }
   async function openBuilder() {

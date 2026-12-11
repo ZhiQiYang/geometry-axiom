@@ -40,9 +40,14 @@ module.exports = async helpers => {
   }
   async function enter(){
     const selector='.object-row[data-kind="boundary"][data-id="1"]';
+    // The narrow object library is a drawer. Both Back and retirement close it.
+    if(await read("innerWidth<=900&&document.querySelector('#toggleLeft')?.getAttribute('aria-expanded')==='false'")){
+      await ctl('#toggleLeft');
+      await wait("document.querySelector('#toggleLeft')?.getAttribute('aria-expanded')==='true'");
+    }
     await ctl(selector);
     const point=await read(`(()=>{const e=document.querySelector(${JSON.stringify(selector)});e.scrollIntoView({block:'center'});const r=e.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2};})()`);
-    await dblclick(point.x,point.y);await wait("oc.focus?.t==='face'&&oc.focus.id===1");
+    await dblclick(point.x,point.y);await wait("oc.focus?.t==='face'&&oc.focus.id===1&&!document.getElementById('objectWorkspace').hidden&&!document.getElementById('faceWorkspaceLayout').hidden");
     if(await read("innerWidth<=900&&document.querySelector('#workspaceToggleRight')?.getAttribute('aria-expanded')==='false'"))await ctl('#workspaceToggleRight');
     await ctl('[data-fi-tab="prop"]');await ctl('[data-face-settings="1"]');await ctl('[data-panel-fill-open="1"]');
     await wait("!!document.querySelector('[data-face-product-mode]:not(:disabled)')");

@@ -4,7 +4,8 @@
 const {controlProbe,controlWithinClip}=require('../../tests/diagnostics/r16_control_probe.cjs');
 const {scrollProbe,pointProbe,pointWithinScrollOwner}=require('../../tests/diagnostics/w2_scroll_probe.cjs');
 module.exports=async helpers=>{
-  const {send,eval_,click,sleep,waitForUI,makeCheck,exceptionCount}=helpers;
+  const {send,eval_,click,sleep,waitForUI,makeCheck,exceptionCount,expectNativeDialog}=helpers;
+  console.log('=== P5355. W2 完整網格的窄螢幕自然捲動 ===');
   const check=makeCheck({prefix:'P5355 ',throwOnFail:true}),exceptions=exceptionCount();
   const read=async expression=>{const r=await eval_(expression);if(r?.__err)throw Error('P5355 evaluate '+r.__err);return r;};
   const call=(fn,...args)=>read('('+fn.toString()+')('+args.map(x=>JSON.stringify(x)).join(',')+')');
@@ -48,7 +49,29 @@ module.exports=async helpers=>{
     await key('Home','Home',36);for(let i=0;i<index;i++)await key('ArrowDown','ArrowDown',40);await key('Enter','Enter',13);await frames();
     check('W2_SELECTED_VALUE '+tag+' '+selector,await read(`document.querySelector(${JSON.stringify(selector)}).value`)===String(value));
   };
-  const outside=async(selector)=>{const p=await call(controlProbe,selector);check('W2_ENTRY '+tag+' '+selector,controlWithinClip(p),p);await click(p.points.at(0).x,p.points.at(0).y);await sleep(80);await frames();};
+  // At phone widths the main toolbar is a one-row scrollport. This is
+  // fixture navigation, before the first measured gesture inside the grid.
+  const outside=async selector=>{
+    let p=await call(controlProbe,selector);
+    for(let n=0;n<8&&!controlWithinClip(p);n++){
+      const clip=p.clips?.find(c=>c.overflowY==='auto'&&c.scrollHeight>c.clientHeight&&
+        (p.rect.top<c.top||p.rect.bottom>c.bottom));
+      if(!clip)break;
+      const x=(clip.left+clip.right)/2,y=(clip.top+clip.bottom)/2;
+      const hit=await call((sel,x,y)=>{
+        const node=document.elementFromPoint(x,y);
+        for(let e=document.querySelector(sel)?.parentElement;e;e=e.parentElement)
+          if(e.scrollHeight>e.clientHeight&&getComputedStyle(e).overflowY==='auto'&&e.contains(node))return true;
+        return false;
+      },selector,x,y);
+      if(!hit)break;
+      const deltaY=Math.round((p.rect.top+p.rect.bottom)/2-y);
+      await send('Input.dispatchMouseEvent',{type:'mouseWheel',x,y,deltaX:0,deltaY});
+      await sleep(100);await frames();p=await call(controlProbe,selector);
+    }
+    check('W2_ENTRY '+tag+' '+selector,controlWithinClip(p),p);
+    await click(p.points.at(0).x,p.points.at(0).y);await sleep(80);await frames();
+  };
   const dump=()=>read(`apiRequest('dump').then(r=>{if(!r.ok)throw Error('W2 dump');return r.text;})`);
   const history=()=>read(`(()=>{const h=ReferenceWorkspace.history;return {undo:h.undo.length,redo:h.redo.length,ids:[...h.frame.ids]};})()`);
   const unchanged=async(label,before)=>check('W2_WORLD_UNCHANGED '+tag+' '+label,(await dump())===before);
@@ -59,6 +82,12 @@ module.exports=async helpers=>{
   };
   const discard=async()=>{await ctl('#igDiscardDraft');await outside('#igDiscardConfirm');await waitForUI(`!$('infiniteGridWorkspace').open`);};
   const enter=async(kind)=>{
+    // A previous selection moves the zoom row out of the dock into a
+    // fixed inspector. Return to the ordinary canvas before fitting again.
+    if(await read("document.body.classList.contains('canvas-has-inspector')")){
+      await key('Escape','Escape',27);await frames();
+      await waitForUI("!document.body.classList.contains('canvas-has-inspector')");
+    }
     if(kind==='new'){
       const visible=await call(controlProbe,'#btnNewGridSystem');if(!controlWithinClip(visible))await outside('#toggleLeft');
       await outside('#btnNewGridSystem');
@@ -155,7 +184,10 @@ module.exports=async helpers=>{
     check('W2_GROW_FOUR_SIDES '+tag,JSON.stringify(grown)===JSON.stringify(expected),{expected,grown});
     await cancel('#igSaveBoundary',before);
     // Handle the real confirmation before any frame/evaluation wait.
-    const close=await reach('#igClose');await click(close.points.at(0).x,close.points.at(0).y);await send('Page.handleJavaScriptDialog',{accept:true});await waitForUI(`!$('infiniteGridWorkspace').open`);
+    const close=await reach('#igClose');
+    await expectNativeDialog(()=>click(close.points.at(0).x,close.points.at(0).y),{
+      message:'邊界頂點或承載面套用尚未確認。返回會捨棄這些設定；來源／配置原始輸入仍保留。確定返回？',accept:true});
+    await waitForUI(`!$('infiniteGridWorkspace').open`);
     await enter('binding');await select('#igSurface','1');await cancel('#igApplyBinding',before);await select('#igSurface','');
     await ctl('#igEditSource');await waitForUI(`!$('igSourceForm').hidden`);await reach('#igName');await ctl('#igClose');await unchanged('binding-roundtrip',before);
   };

@@ -128,6 +128,10 @@ module.exports = async helpers => {
     check('H3_FACE_PICK_EXACT_NATIVE_LENGTH',!!want&&got.id===want.id&&got.L===want.geometry.length&&got.text===want.geometry.length+' mm'&&got.visible,{got,want});
     await key('Delete','Delete',46);await idle();
     check('H3_FACE_INSPECTION_DELETE_ZERO_WRITE',H3.same(await state(),before));
+    // Delete leaves the read-only member selected. Use the visible return
+    // control before opening the source face settings for the saved model.
+    await ctl('#faceInspectorContent [data-face-skeleton-clear]');
+    await wait(`!document.querySelector('#faceInspectorContent [data-face-skeleton-inspector]')&&!!document.querySelector('#faceInspectorContent [data-face-settings="1"]')`);
     return want;
   }
   async function pick3D(record,want){
