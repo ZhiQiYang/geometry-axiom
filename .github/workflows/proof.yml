@@ -1,0 +1,37 @@
+name: Check grid card sampling at load and reconnection
+on:
+  push:
+    branches: ['codex/line4-593-grid-ready-64e8f6b2']
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          path: audit
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          path: product
+          ref: 64e8f6b225d3d5fa8c845b41b8417c8ea67db91c
+          sparse-checkout: geometry-web/grid-system-workspace.js
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Compare current card behaviour to the readiness guard
+        working-directory: product
+        run: |
+          set -euo pipefail
+          judge() { node --test --test-reporter=tap ../audit/grid-ready.cjs; }
+          if judge | tee ../before.log; then exit 1; fi
+          git apply ../audit/grid-ready.diff
+          judge | tee ../after.log
+          grep -Fx '# pass 5' ../after.log
+          grep -Fx '# fail 3' ../before.log
+          grep -F 'GRID_SAMPLE_DURING_LOADING' ../before.log
+          grep -F 'GRID_SAMPLE_AFTER_DISCONNECT' ../before.log

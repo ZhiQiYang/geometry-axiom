@@ -1,0 +1,33 @@
+--- a/geometry-web/grid-system-workspace.js
++++ b/geometry-web/grid-system-workspace.js
+@@ -1436,6 +1436,9 @@
+     }catch(error){if(current(s))status(error.message,true);}
+   });
+   const cardCache=new Map();let cardQueue=Promise.resolve();
++  // Recovery draws the same ocSeq again when ready. Keep cached previews, but
++  // never cache a loading-time refusal in place of the first real sample.
++  const canSampleCard=()=>typeof connection==='undefined'||connection.phase==='ready';
+   function cardBinding(o) {
+     const width=OC_W,height=OC_H,header=48,footer=47;
+     const source=oc.gridSystems.find(x=>x.id===o.system),sourceName=source?.name || '來源 '+o.system;
+@@ -1454,7 +1457,19 @@
+       const sequence=ocSeq,lines=svg('g',{class:'grid-binding-lines'},body),key=JSON.stringify([ReferenceWorkspace.context().id,sequence,sourceKey(source),bindingKey(o),loops]);
+       const add=result=>{if(!result?.ok)return;for(const a of axes)for(const line of result.axes?.[a]?.lines||[])for(const seg of line.segments||[]){const p=t.point(seg.a),q=t.point(seg.b);svg('line',{x1:p[0],y1:p[1],x2:q[0],y2:q[1],stroke:'#9bb8db','stroke-width':.75},lines);}};
+       if(cardCache.has(key))Promise.resolve(cardCache.get(key)).then(add);
+-      else {const context=ReferenceWorkspace.context(),job=cardQueue.then(async()=>{if(context!==ReferenceWorkspace.context()||sequence!==ocSeq)return null;const result=await apiRequest(`grid-query binding ${o.id} rect ${rect.join(' ')} mode sample limit 16`);return context===ReferenceWorkspace.context()&&sequence===ocSeq?result:null;}).catch(()=>null);cardQueue=job;cardCache.set(key,job);job.then(add);if(cardCache.size>80)cardCache.delete(cardCache.keys().next().value);}
++      else if(canSampleCard()){
++        const context=ReferenceWorkspace.context(),job=cardQueue.then(async()=>{
++          if(context!==ReferenceWorkspace.context()||sequence!==ocSeq||!canSampleCard())return null;
++          const result=await apiRequest(`grid-query binding ${o.id} rect ${rect.join(' ')} mode sample limit 16`);
++          return context===ReferenceWorkspace.context()&&sequence===ocSeq?result:null;
++        }).catch(()=>null);
++        cardQueue=job;cardCache.set(key,job);
++        job.then(result=>{
++          if((!result||result.transport)&&cardCache.get(key)===job)cardCache.delete(key);
++          add(result);
++        });
++        if(cardCache.size>80)cardCache.delete(cardCache.keys().next().value);
++      }
+       const vertex=loops.flatMap(l=>l.vertices || []).find(v=>v.key===o.vertexKey);
+       if(vertex){const p=t.point(vertex.uv);svg('circle',{cx:p[0],cy:p[1],r:7,fill:'#dbeaff'},body);svg('circle',{cx:p[0],cy:p[1],r:4,fill:'#3988ed',stroke:'#fff','stroke-width':1.5,'data-binding-vertex-key':o.vertexKey},body);}
+     }
