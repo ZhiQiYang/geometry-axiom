@@ -15,7 +15,9 @@
     "timeout": 90
   },
   "expected": {
-    "mode": "pending-ci-census"
+    "count": 10,
+    "mode": "count",
+    "unit": "test"
   },
   "files": [
     "tests/test_transaction_properties.py"

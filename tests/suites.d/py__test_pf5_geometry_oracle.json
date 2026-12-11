@@ -13,7 +13,9 @@
     "timeout": 1200
   },
   "expected": {
-    "mode": "pending-ci-census"
+    "count": 18,
+    "mode": "count",
+    "unit": "test"
   },
   "files": [
     "tests/test_pf5_geometry_oracle.py"

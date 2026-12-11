@@ -15,7 +15,9 @@
     "timeout": 300
   },
   "expected": {
-    "mode": "pending-ci-census"
+    "count": 15,
+    "mode": "count",
+    "unit": "node test"
   },
   "files": [
     "tests/test_z3_native_session.js"

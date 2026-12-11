@@ -16,7 +16,9 @@
     "timeout": 1200
   },
   "expected": {
-    "mode": "pending-ci-census"
+    "count": 2,
+    "mode": "count",
+    "unit": "test"
   },
   "files": [
     "tests/test_pf5_space_face_native.py"
