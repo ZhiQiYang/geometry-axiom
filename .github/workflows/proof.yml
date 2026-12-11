@@ -1,0 +1,49 @@
+name: Stage mutation records with the original supervisor and freshness checks
+on:
+  push:
+    branches: ['codex/line4-593-w1-mutation-64e8f6b2']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  stage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 64e8f6b225d3d5fa8c845b41b8417c8ea67db91c
+          persist-credentials: false
+      - name: Check original sealed artifact and stage only changed references and records
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/staged"
+          mkdir -p "$root"
+          run=48894298645
+          test "$(git rev-parse HEAD)" = 64e8f6b225d3d5fa8c845b41b8417c8ea67db91c
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run" | jq -e --arg sha "$(git rev-parse HEAD)" '.conclusion=="success" and .run_attempt==1 and .event=="workflow_dispatch" and .head_sha==$sha and .path==".github/workflows/mutation-evidence.yml"'
+          gh run download "$run" -R "$GITHUB_REPOSITORY" -n mutation-complete-evidence -D "$RUNNER_TEMP/mutation"
+          python3 -B .github/scripts/evidence_records.py adopt --root . --artifact "$RUNNER_TEMP/mutation" | tee "$root/adopt.log"
+          python3 -B .github/scripts/evidence_records.py check --root . | tee "$root/check.log"
+          python3 -B .github/scripts/evidence_records.py materialize --root .
+          python3 -B tests/mutate.py --check | tee "$root/mutate.log"
+          git restore --worktree -- tests/mutants_results.json
+          git add -- .github/evidence/mutations/
+          git diff --exit-code
+          git diff --cached --no-renames --name-only --diff-filter=AM > "$root/paths.txt"
+          test "$(git diff --cached --no-renames --name-only | wc -l)" = "$(wc -l < "$root/paths.txt")"
+          test -s "$root/paths.txt"
+          while IFS= read -r p; do
+            [[ "$p" == .github/evidence/mutations/* && "$p" != *..* && -f "$p" && ! -L "$p" ]]
+            dest="$root/payload/${p#.github/evidence/mutations/}"
+            mkdir -p "$(dirname "$dest")"
+            cp -- "$p" "$dest"
+          done < "$root/paths.txt"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: mutation-import
+          path: ${{ runner.temp }}/staged/
+          if-no-files-found: error
+          retention-days: 14
