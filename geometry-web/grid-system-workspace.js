@@ -1278,7 +1278,7 @@
     section.dataset.candidateToken=String(token);section.dataset.candidateState='loading';
     const heading=document.createElement('h3');heading.textContent='候選子線 · 尚未寫入';
     const note=document.createElement('p');note.dataset.candidateStatus='';note.setAttribute('role','status');note.textContent='正在讀取原生候選子線…';
-    const view=document.createElementNS(NS,'svg');view.setAttribute('class','ig-candidate-view');view.setAttribute('role','img');view.style.display='none';
+    const view=document.createElementNS(NS,'svg');view.setAttribute('class','ig-candidate-view');view.setAttribute('role','img');view.style.visibility='hidden';
     section.append(heading,note,view);
     const actions=impact.querySelector('.impact-actions');if(actions)actions.before(section);else impact.append(section);
     const finish=(stateName,text)=>{if(!owns())return false;section.dataset.candidateState=stateName;note.textContent=text;return true;};
@@ -1311,7 +1311,7 @@
           'data-candidate-side':side,'data-candidate-axis':l.axis,'data-candidate-index':l.innerIndex,'data-candidate-coordinate':l.coordinate});
         add('title',{},line).textContent=`${side==='before'?'原':'候選'} ${l.axis} 子線 ${l.innerIndex} · ${l.axis}=${l.coordinate} mm`;
       }
-      view.style.display='';
+      view.style.visibility='';
       const m=read.after?.metrics,size=m?['u','v'].map(a=>`${a}：${m[a].pitch} mm，${m[a].divisions} 等分，每份 ${m[a].innerStep} mm`).join('；'):'';
       const what=spec.intent==='delete'?'確認後移除虛線所示的子線':spec.intent==='edit'?'虛線為目前子線，實線為候選子線':'實線為候選子線';
       finish('ready',`cell (${cell.join(', ')})：${what}${size?'；'+size:''}。候選線只供核對，不能用來放材或建立參考線；確認後才成為正式子線。`);
