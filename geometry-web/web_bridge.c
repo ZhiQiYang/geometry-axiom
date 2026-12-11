@@ -381,6 +381,8 @@ static void json_deleted_objects(const World *before,bool all)
 
 static void cmd_line(const char *text)
 {
+    /* Each line owns its classification, including parser early returns. */
+    g_fs_diagnostic=FS_DIAGNOSTIC_INVALID;
     uint32_t token=g_preview.token;
     uint64_t before_revision=g_definition_revision;
     World *before=malloc(sizeof *before);
@@ -391,7 +393,10 @@ static void cmd_line(const char *text)
     printf(",\"history_changed\":%s,\"revision\":%llu,\"before_revision\":%llu",
         ok&&g_definition_revision!=before_revision?"true":"false",
         (unsigned long long)g_definition_revision,(unsigned long long)before_revision);
-    if(!ok){fputs(",\"error\":",stdout);js_string(scene_last_error());}
+    if(!ok){
+        fputs(",\"error\":",stdout);js_string(scene_last_error());
+        if(g_fs_diagnostic==FS_DIAGNOSTIC_CAPACITY)fputs(",\"code\":\"CAPACITY\"",stdout);
+    }
     if(g_preview.ready && g_preview.token!=token){fputs(",\"preview\":",stdout);json_reference_preview();}
     /* These are observed removals, not inferred identity from a fingerprint.
        Grouped delete/recreate emits the removal on the delete operation. */
@@ -699,14 +704,17 @@ static void cmd_surfaces(void)
         if (i) putchar(',');
         printf("{\"id\":%u,\"boundary\":%u,"
                "\"origin\":[%lld,%lld,%lld],"
-               "\"u\":[%lld,%lld,%lld],\"v\":[%lld,%lld,%lld],\"outerEdges\":[",
+               "\"u\":[%lld,%lld,%lld],\"v\":[%lld,%lld,%lld],"
+               "\"normal\":[%lld,%lld,%lld],\"outerEdges\":[",
                (unsigned)p->id, (unsigned)p->boundary_id,
                (long long)p->frame.origin.x, (long long)p->frame.origin.y,
                (long long)p->frame.origin.z,
                (long long)p->frame.axis_u.x, (long long)p->frame.axis_u.y,
                (long long)p->frame.axis_u.z,
                (long long)p->frame.axis_v.x, (long long)p->frame.axis_v.y,
-               (long long)p->frame.axis_v.z);
+               (long long)p->frame.axis_v.z,
+               (long long)p->frame.normal.x, (long long)p->frame.normal.y,
+               (long long)p->frame.normal.z);
         if(!p->derived_fill_id){PolygonLoop2 outline;placement_outline(p,world_placement_boundary(&g_world,p),&outline);
             for(size_t edge=0;edge<outline.count;++edge){SurfaceSegment2 segment;if(!loop_get_edge_segment(&outline,edge,&segment))continue;
                 printf("%s{\"edge\":%zu,\"axis\":\"%s\"}",edge?",":"",edge,segment.start.u==segment.end.u?"v":"u");}}
@@ -1053,24 +1061,37 @@ static void emit_dump_text(bool deidentified)
     if (deidentified) g_identity_include_marks = false;
     world_dump_dsl(&g_world, tmp);
     g_identity_include_marks = saved_marks;
-    fflush(tmp);
-    rewind(tmp);
+    /* 先把整份文字讀回、確認寫出與讀回都沒有錯，才回 ok:true。
+     * 寫出失敗（磁碟滿、檔案大小上限…）若照舊回 ok:true,text:"",
+     * 存檔端會把空字串當成「空場景」存下去（Y7 seed 7002 case 11）。
+     * 讀回方式與 cmd_load_prepare 相同。 */
+    char *text = NULL;
+    long size = -1;
+    if (!ferror(tmp) && !fflush(tmp) && !fseek(tmp, 0, SEEK_END)) size = ftell(tmp);
+    if (size >= 0 && (uint64_t)size < SIZE_MAX && !fseek(tmp, 0, SEEK_SET)) {
+        text = malloc((size_t)size + 1);
+        if (text) {
+            size_t got = fread(text, 1, (size_t)size, tmp);
+            if (got != (size_t)size || ferror(tmp)) { free(text); text = NULL; }
+            else {
+                /* 去掉 CR(文字模式的痕跡),其餘交給 js_string_body:
+                 * 跟 error / command 欄同一道 UTF-8 檢查,防線不留單點(GEO-174)。 */
+                char *w = text;
+                for (size_t i = 0; i < got; ++i) if (text[i] != '\r') *w++ = text[i];
+                *w = '\0';
+            }
+        }
+    }
+    fclose(tmp);
+    if (text == NULL) {
+        fputs("{\"ok\":false,\"error\":\"場景文字寫出失敗\"}\n", stdout);
+        return;
+    }
 
     fputs("{\"ok\":true,\"text\":", stdout);
-    char buf[2048];
-    /* JSON 字串逐段輸出，先寫開頭引號。 */
-    putchar('"');
-    while (fgets(buf, sizeof buf, tmp) != NULL) {
-        /* 去掉 CR(文字模式的痕跡),其餘交給 js_string_body:
-         * 跟 error / command 欄同一道 UTF-8 檢查,防線不留單點(GEO-174)。 */
-        char *w = buf;
-        for (const char *r = buf; *r; ++r) {
-            if (*r != '\r') *w++ = *r;
-        }
-        *w = '\0';
-        js_string_body(buf);
-    }
-    fputs("\",",stdout);json_engineering_capabilities(&g_world);
+    js_string(text);
+    free(text);
+    fputs(",",stdout);json_engineering_capabilities(&g_world);
     printf(",\"revision\":%llu",(unsigned long long)g_definition_revision);
     char hash[65];if(eng_definition_hash(&g_world,hash))printf(",\"definition_sha256\":\"%s\"",hash);
     if (deidentified && !complete) {
@@ -1078,7 +1099,6 @@ static void emit_dump_text(bool deidentified)
         js_string("身分帳不完整，此輸出不能還原記號");
     }
     fputs("}\n", stdout);
-    fclose(tmp);
 }
 static void cmd_dump(void) { emit_dump_text(false); }
 static void cmd_dump_deidentified(void) { emit_dump_text(true); }

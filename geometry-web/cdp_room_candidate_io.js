@@ -31,7 +31,7 @@ async function stop(child){
  }
 }
 function ownedSpawn(executable,args,options={}){
- const child=spawn(executable,args,{cwd:ROOT,detached:process.platform!=='win32',stdio:['ignore','pipe','pipe'],...options});
+ const child=spawn(executable,args,{cwd:ROOT,detached:process.platform!=='win32',stdio:['ignore','pipe','pipe'],env:{...process.env,LANG:'C.UTF-8',LC_ALL:'C.UTF-8'},...options});
  // The strict outer runner can be killed while this cold child's independent
  // process group is still alive. Record only processes started here, with the
  // Linux birth tick so the runner cannot mistake a reused PID for its child.

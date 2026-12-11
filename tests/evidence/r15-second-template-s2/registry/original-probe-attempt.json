@@ -1,0 +1,12 @@
+{
+  "commands": [
+    "python3 -B tests/diagnostics/r447_pf6_historical_budget.py --probe baseline",
+    "python3 -B tests/diagnostics/r447_pf6_historical_budget.py --probe R447_UNKNOWN_NEW_WITH_MATCHING_COST"
+  ],
+  "exits": [
+    0,
+    1
+  ],
+  "failure": "ValueError: R386_NATIVE_EXACT_COST_COVERAGE",
+  "accepted_as_R396_negative_control": false
+}

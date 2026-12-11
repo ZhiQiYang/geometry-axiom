@@ -41,7 +41,8 @@ WITHDRAWALS = [
     ('W1_UI_CLICK_DOES_NOT_PICK', 'node', 'W1_UI_CLICK_RECORDS_PICK', '  oc.skeletonPick = pick;\n  drawObjects(); renderInspector(); revealConfirmedSkeleton();',
      '  drawObjects(); renderInspector(); revealConfirmedSkeleton();'),
     ('W1_UI_LIST_FORGETS_OPEN', 'node', 'W1_UI_LIST_KEEPS_OPEN',
-     '  return oc.skeletonListOpen && oc.skeleton?.cards', '  return false && oc.skeleton?.cards'),
+     ' && oc.skeleton?.cards.get(sel.kind + ":" + sel.id)?.length ? " open" : "";',
+     ' && false ? " open" : "";'),
     # D16 decision A: putting the list back as its own resident block, or composing it
     # outside 「詳細資料」, must turn red on the named assertions.
     ('W1_UI_LIST_BACK_AS_RESIDENT_BLOCK', 'node', 'W1_UI_NO_RESIDENT_SKELETON_BLOCK',

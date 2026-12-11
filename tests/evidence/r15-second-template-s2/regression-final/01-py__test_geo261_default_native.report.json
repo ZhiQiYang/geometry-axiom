@@ -1,0 +1,52 @@
+{
+  "schema": "geometry-native-measurement/1",
+  "shard": null,
+  "commit_sha": "7de48218d0fa98d49f7f4d4ab7663dde09d9f8f5",
+  "universe": [
+    "py:test_geo261_default_native"
+  ],
+  "selected": [
+    "py:test_geo261_default_native"
+  ],
+  "rows": [
+    {
+      "name": "py:test_geo261_default_native",
+      "counted": true,
+      "total": 13,
+      "passed": 13,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 14.13036298751831,
+      "ran": true,
+      "process_exit_code": 0,
+      "allowed_skips": 0,
+      "env_problem": false,
+      "crashed": false,
+      "expected_problem": ""
+    }
+  ],
+  "exit_code": 0,
+  "seconds": 78.04392590599991,
+  "registry_errors": [],
+  "expected_problems": [],
+  "expected_sha256": "46d7f40fa9ee48c5397e5afcddea7f51339aee7832b4bd7e1ce2d7f604f4e2df",
+  "timings_sha256": null,
+  "acceptance": false,
+  "census_pending": false,
+  "expected_candidate": null,
+  "suite_binding": {
+    "name": "py:test_geo261_default_native",
+    "declaration_sha256": "ca8216f5d5cafe28dda2fa5e7c66c02b909d1941486ef543830e75f708d1675f",
+    "files": {
+      "tests/test_geo261_default_native.py": {
+        "bytes": 36283,
+        "sha256": "b019a52efa453505aba0b5f9b99c551aeec673014b8c44872bcef5b8d410c220",
+        "lf_sha256": "b019a52efa453505aba0b5f9b99c551aeec673014b8c44872bcef5b8d410c220"
+      }
+    }
+  },
+  "source_stable": true,
+  "ci_run_id": null,
+  "ci_run_attempt": null,
+  "ci_job": null
+}

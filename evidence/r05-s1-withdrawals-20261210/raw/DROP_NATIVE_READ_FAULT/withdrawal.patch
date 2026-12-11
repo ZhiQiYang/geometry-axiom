@@ -1,0 +1,11 @@
+--- a/geometry-web/identity-ledger.js
++++ b/geometry-web/identity-ledger.js
+@@ -130,7 +130,7 @@
+         // Keep the five statuses for diagnostics; neither update gate may use it.
+         return {...copy(root), id: savedId, currentIncarnation, status: "unknown", confirmed: false,
+           ...(incompleteNativeRead || malformedNativeRoot ?
+-            {readFault: incompleteNativeRead ? 'incomplete-read' : 'malformed-root'} : {})};
++            {} : {})};
+       }
+       let status = "absent";
+       if (node?.conflict === true || entries.some(([key, value]) => key !== liveKey(root) && value?.incarnation === root.incarnation)) status = "conflict";

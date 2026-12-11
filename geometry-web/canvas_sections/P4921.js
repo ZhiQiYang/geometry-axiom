@@ -67,6 +67,8 @@ module.exports = async helpers => {
       await send('Emulation.setDeviceMetricsOverride', {...size, deviceScaleFactor: 1, mobile: size.width < 560});
       const ids = await read(`(async()=>{
         for(const d of document.querySelectorAll('dialog[open]'))d.close();resetSceneFocus();await setView3(false);closePanels();
+        // Start this fixture's card layout from the origin, independent of a preceding section's camera.
+        ocHome();
         const ok=async cmd=>{const r=await apiRequest(cmd);if(!r.ok)throw Error('P4921 fixture '+JSON.stringify(r));return r;};
         await ok('reset');const a=await ok('newid 1'),on=a.surfaces.at(0),room=${JSON.stringify(ROOM)};
         await ok('line boundary '+on+' outline '+room.map(p=>p.join(',')).join(' ')+' kind room_plan');

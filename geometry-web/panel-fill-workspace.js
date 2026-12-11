@@ -2,7 +2,7 @@
 "use strict";
 window.PanelFillWorkspace = (() => {
   const A=window.PanelFillAdapter,clone=A.clone,esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  let active=null;const retiredSessions=new Set();
+  let active=null,sourceReturn=null;const retiredSessions=new Set();
   const scalar=(value,label)=>{
     if(!/^-?\d+$/.test(String(value)))throw new Error(label+'須明設整數 mm。');
     const n=Number(value);if(!Number.isSafeInteger(n)||Math.abs(n)>100000000)throw new Error(label+'超出 D1 範圍。');return n;
@@ -103,7 +103,11 @@ window.PanelFillWorkspace = (() => {
     return ops;
   }
   const input=(label,key,value,attrs='')=>`<label>${esc(label)}<input data-pf-field="${key}" value="${esc(value)}" ${attrs}></label>`;
-  const select=(label,key,value,options)=>`<label>${esc(label)}<select data-pf-field="${key}">${options.map(([v,t])=>`<option value="${esc(v)}"${String(v)===String(value)?' selected':''}>${esc(t)}</option>`).join('')}</select></label>`;
+  const select=(label,key,value,options)=>{
+    const retained=value!==''&&value!==null&&value!==undefined&&!options.some(([v])=>String(v)===String(value));
+    const rows=retained?[...options,[value,`目前無此選項：${value}（請重新選擇）`]]:options;
+    return `<label>${esc(label)}<select data-pf-field="${key}">${rows.map(([v,t])=>`<option value="${esc(v)}"${String(v)===String(value)?' selected':''}>${esc(t)}</option>`).join('')}</select></label>`;
+  };
   const options=(items,label)=>[['','請明選'],...items.map(item=>[item.key,label?label(item):item.label])];
   function sourceFields(s,label,key,d,host=false,extension='') {
     const kinds=[['literal','明設整數 mm'],['parameter','尺寸參數欄位'],...(host?[['spec','具名尺寸'],['material','固定角材版本 B']]:[])];
@@ -125,6 +129,8 @@ window.PanelFillWorkspace = (() => {
       ${gridRecords(s,d.hostId).length?`<p data-pf-grid-existing>來源主格 #${gridRecords(s,d.hostId)[0].id} 已引用此鋪排；有效值隨來源重算。本入口不替換其來源或主支偏好。</p>`:
         `<label class="pf-toggle"><input type="checkbox" data-pf-field="createGrid"${d.createGrid?' checked':''}>建立跟隨此鋪排的主格</label>
         ${d.createGrid?select('主支偏好（不改變格線幾何）','gridMainAlong',d.gridMainAlong,[['','請明選'],['u','沿 u'],['v','沿 v'],['none','未設定']]):''}`}</div>`:'';
+    // 門檻提議的常駐句陳述兩種返回結果（決策包第 6 題第 3 項；I8a，公理層.md:1313-1314、:1326）：
+    // 定義未變保留輸入；外部變更依目前定義重讀、不帶回。只改字，不新增可見元素。
     return `<fieldset class="pf-form"${disabled?' disabled':''}><legend>本面定義</legend>
       ${select('完成面','selectFinish',s.selection.finish??'new',[...finishes.map(r=>[r.id,`${r.name} · #${r.id}`]),['new','新增完成面']])}
       ${d.remove?`<p class="pf-warning">待刪除 ${esc(d.remove[0])} #${esc(d.remove[1])}。預覽會檢查全部依賴，確認前正式資料保持不變。</p><button type="button" data-pf-action="restore-edit">返回編輯</button>`:`
@@ -135,7 +141,7 @@ window.PanelFillWorkspace = (() => {
       ${select('鋪排定義','selectFill',s.selection.fill??'new',[...fills.map(r=>[r.definition.id,'鋪排 #'+r.definition.id]),['new','新增鋪排']])}
       <label class="pf-toggle"><input type="checkbox" data-pf-field="fill"${d.fill?' checked':''}>設定鋪排（PF-2／3）</label>
       ${d.fill?`<fieldset><legend>鋪排 #${d.fillId}</legend><div class="pf-fields">${select('固定面材版本','panel',d.panel,[['','請明選'],...list(s.sources.materials).map(material).filter(r=>r.kind==='panel').map(r=>[ref(r),`${r.name} · ${r.id} v${r.version} · ${r.width}×${r.length} · 厚 ${r.thickness??'未設'}`])])}${select('面材長邊軸向','lengthAlong',d.lengthAlong,[['','請明選'],['u','u 軸'],['v','v 軸']])}${d.fillOrigin.map((v,i)=>input(['鋪排原點 u mm','鋪排原點 v mm'][i],'fillOrigin.'+i,v,'inputmode="numeric"')).join('')}${select('鋪排方式','pattern',d.pattern,[['','請明選'],['straight','正排'],['stagger','交丁']])}${select('支撐門檻 X（尺寸參數）','threshold',d.threshold,options(parameters(s)))}</div>
-      ${s.selection.fill===null?'<section data-pf-threshold-proposal><p>建議新建 8 mm 的 D31 尺寸欄位作為 X，也可在上方改選既有欄位。來源將另行建立並獨立確認、可復原；取消鋪排不撤銷來源操作。離開後本次未提交的鋪排草稿與候選會捨棄，返回時重新讀取。</p><button type="button" data-pf-action="propose-threshold">準備新的 8 mm 門檻欄位…</button></section>':''}
+      ${s.selection.fill===null?'<section data-pf-threshold-proposal><p>建議新建 8 mm 的 D31 尺寸欄位作為 X，也可在上方改選既有欄位。來源將另行建立並獨立確認、可復原；取消鋪排不撤銷來源操作。返回時重新讀取來源並保留本次輸入；原完成面、鋪排或宿主定義若已在外部變更，改依目前定義、不帶回先前輸入。舊候選不可確認。</p><button type="button" data-pf-action="propose-threshold">準備新的 8 mm 門檻欄位…</button></section>':''}
       ${sourceFields(s,'板縫 gap','gap',d.gap)}${d.pattern==='stagger'?select('交丁軸向','staggerAxis',d.staggerAxis,[['','請明選'],['u','u 軸'],['v','v 軸']])+sourceFields(s,'交丁量','stagger',d.stagger):''}
       ${s.selection.fill!==null?'<button type="button" data-pf-action="delete-fill">刪除此鋪排候選</button>':''}
       ${select('宿主定義','selectHost',s.selection.host??'new',[...hosts.map(r=>[r.definition.id,'宿主 #'+r.definition.id]),['new','新增宿主']])}
@@ -289,7 +295,7 @@ window.PanelFillWorkspace = (() => {
       <details class="pf-source-preparation"><summary>來源與本片能力</summary><p>材料與尺寸參數須先在既有工程規格獨立確認。取消本次鋪排不會撤回先前已正式確認的來源。</p><button type="button" data-pf-action="sources"${['confirming','unknown'].includes(s.phase)?' disabled':''}>前往既有工程規格準備來源</button><p>本片：完成面、鋪排、板縫支撐與派生宿主（PF1–3＋PF-H）${s.contract?.supportedActions.includes('create-from-fill-grid')?'，以及既有宿主的跟隨鋪排主格（PF-4A）':''}。PF-6 角材建議、PF-4 獨立網格快照、PF-5 空間流程尚未提供，沒有可執行動作。整體 complete:false。</p><p>服務支援：${esc(s.contract?.supportedActions.join('、')??'尚未取得相容契約')}；範圍完整：${s.contract?String(s.contract.completeForScope):'未知'}。</p></details>
       ${s.draft?results(s):''}
       ${(s.candidate?.violations?.length||s.candidate?.uiContract.errors.length)?`<section class="pf-diagnostics" role="alert"><h3>原生診斷</h3><pre>${esc(JSON.stringify({violations:s.candidate?.violations,errors:s.candidate?.uiContract.errors},null,2))}</pre></section>`:''}
-      <div class="pf-actions"><button type="button" data-pf-action="preview"${!s.draft||s.retired||['loading','previewing','confirming','unknown'].includes(s.phase)?' disabled':''}>預覽</button><button type="button" data-pf-action="confirm"${s.phase!=='confirmable'||s.retired?' disabled':''}>確認一次變更</button><button type="button" data-pf-action="cancel"${['confirming','unknown'].includes(s.phase)?' disabled':''}>取消／返回</button></div></section>`;
+      <div class="pf-actions"><button type="button" data-pf-action="preview"${!s.draft||(s.retired&&!s.resumeBookmark)||['loading','previewing','confirming','unknown'].includes(s.phase)?' disabled':''}>${s.resumeBookmark?'重新讀取來源':'預覽'}</button><button type="button" data-pf-action="confirm"${s.phase!=='confirmable'||s.retired?' disabled':''}>確認一次變更</button><button type="button" data-pf-action="cancel"${['confirming','unknown'].includes(s.phase)?' disabled':''}>取消／返回</button></div></section>`;
     const region=pane.querySelector('[data-pf-workspace]');
     s.renderedRegion=region;
     region.querySelector('[data-face-product-mode]').addEventListener('change',event=>{const mode=event.target.value;if(['framing','framing-fixed','framing-beam'].includes(mode)&&active===s&&close())window.FramingWorkspace?.open(s.boundaryId,s.trigger,mode);});
@@ -343,46 +349,133 @@ window.PanelFillWorkspace = (() => {
       if(output){let value;try{value=sourceValue(s.draft[sourceKey],sourceKey==='h');}catch(_){value={kind:s.draft[sourceKey].kind,input:s.draft[sourceKey].value};}output.textContent='定義來源：'+JSON.stringify(value);}
     }
   }
+  function selectedDefinitions(s) {
+    return {finish:A.definition(s.snapshot.finishSurfaces.find(r=>r.id===s.selection.finish),'finish'),
+      fill:A.definition(s.snapshot.panelFills.find(r=>r.definition.id===s.selection.fill),'fill'),
+      host:A.definition(s.snapshot.derivedPlacements.find(r=>r.definition.id===s.selection.host),'host')};
+  }
+  function navigationOwner() {
+    const focus=oc.focus;
+    return {sequence:oc.navigationSequence,focus,type:focus?.t,id:focus?.id,placementId:focus?.placementId??null};
+  }
+  function sameNavigation(pin) {
+    return oc.navigationSequence===pin.sequence&&oc.focus===pin.focus&&oc.focus?.t===pin.type&&
+      oc.focus?.id===pin.id&&(oc.focus?.placementId??null)===pin.placementId;
+  }
+  function suspendForSource(s) {
+    if(s.retired||!A.isCurrent(s.owner)||!s.draft)return null;
+    const pin=s.owner,bookmark={boundaryId:s.boundaryId,placementId:s.sourcePlacementId,draft:clone(s.draft),selection:clone(s.selection),definitions:selectedDefinitions(s),
+      navigation:navigationOwner(),view:{snapshot:s.snapshot,sources:s.sources,objects:s.objects,ids:s.ids,contract:s.contract}};
+    bookmark.sameSource=()=>{
+      const p=ReferenceWorkspace.getProjectState();
+      return ReferenceWorkspace.context()===pin.context&&p.contextToken===pin.contextToken&&p.id===pin.projectId&&
+        ReferenceWorkspace.history.frame.ids.get(s.boundaryId)===pin.incarnation&&
+        connection.phase==='ready'&&connection.session===pin.session;
+    };
+    if(!close())return null;
+    sourceReturn=bookmark;return bookmark;
+  }
+  async function resumeFromSource(bookmark,outcome={}) {
+    if(sourceReturn!==bookmark)return null; // B183_SOURCE_RETURN_OWNER
+    if(!bookmark.sameSource())throw new Error('原專案或來源面已變更，請重新從面設定開啟。');
+    if(!sameNavigation(bookmark.navigation))return null; // B183_SOURCE_NAVIGATION_OWNER
+    const beforeNavigation=oc.navigationSequence,sameFocus=oc.focus?.t==='face'&&oc.focus.id===bookmark.boundaryId&&
+      (oc.focus.placementId??null)===bookmark.placementId;
+    const pending=sameFocus?null:enterFocus('face',bookmark.boundaryId,
+      bookmark.placementId===null?{}:{placementId:bookmark.placementId}),focus=oc.focus,navigation=oc.navigationSequence;
+    const ownsReturn=()=>sourceReturn===bookmark&&bookmark.sameSource()&&navigation===beforeNavigation+(sameFocus?0:1)&&
+      oc.navigationSequence===navigation&&oc.focus===focus&&focus?.t==='face'&&focus.id===bookmark.boundaryId&&
+      (focus.placementId??null)===bookmark.placementId;
+    await pending;if(!ownsReturn())return null;
+    bookmark.navigation=navigationOwner();
+    fiShowTab('prop');if(innerWidth<=900)openPanel('right',document.getElementById('workspaceToggleRight'));
+    const opening=open(bookmark.boundaryId,null,bookmark),next=active,opened=await opening;
+    if(!ownsReturn()||active!==next){if(active===next)close();return null;}
+    if(!opened){
+      const failure=next.reason;
+      Object.assign(next,bookmark.view,{draft:clone(bookmark.draft),selection:clone(bookmark.selection),resumeBookmark:bookmark,
+        snapshotFresh:false,retired:true,phase:'invalid',dirty:true});
+      next.reason=`來源重讀失敗：${failure}。保留原輸入供核對，禁止確認；請重新讀取來源。`;
+      display();return null;
+    }
+    const unchanged=A.canonical(selectedDefinitions({snapshot:next.snapshot,selection:bookmark.selection}))===A.canonical(bookmark.definitions);
+    if(!unchanged){
+      // 決策包第 6 題第 3 項：I8a（公理層.md:1313-1326）只要求重新預覽，推不出「禁止套回」。
+      // 回到 main 16f64b652 的返回行為：依目前定義重讀，原完成面仍在就重選，不帶回舊輸入，也不退役表單。
+      // 下面的狀態句只陳述這個事實；題號留在註解，不放進使用者可見文字。
+      sourceReturn=null;outcome.kept=false;const finish=bookmark.selection.finish;
+      if(finish!==null&&finishRecords(next).some(r=>r.id===finish))selectFinish(next,String(finish));
+      outcome.sourceApplied=bookmark.afterResume?.(next,false)===true;
+      next.reason='原完成面、鋪排或宿主定義已在外部變更；已依目前定義重新讀取，先前輸入未帶回。'+
+        (bookmark.afterResume?next.reason:'');
+      display();return next;
+    }
+    next.selection=clone(bookmark.selection);
+    next.draft=clone(bookmark.draft); // B183_SOURCE_RETURN_RAW_DRAFT
+    if(next.selection.finish===null)next.draft.finishId=next.ids.finishSurface;
+    if(next.selection.fill===null)next.draft.fillId=next.ids.panelFill;
+    if(next.selection.host===null)next.draft.hostId=next.ids.placement;
+    next.changed();sourceReturn=null;outcome.kept=true;
+    next.reason='已保留輸入並重讀來源；請重新預覽，舊候選不可確認。';
+    outcome.sourceApplied=bookmark.afterResume?.(next,true)===true; // B183_SOURCE_RETRY_CONTINUATION
+    display();return next;
+  }
+  async function startSource(bookmark,start,opened=()=>false) {
+    const navigation=oc.navigationSequence,focus=oc.focus;let failure='';
+    try{
+      const started=await start();
+      // Parameter create reports success only after its own navigation checks.
+      // A material modal keeps the original navigation owner even while loading.
+      if(started&&sourceReturn===bookmark)bookmark.navigation=navigationOwner();
+      if(started||opened())return;
+    }catch(error){if(opened())return;failure=error.message;}
+    if(sourceReturn!==bookmark||!bookmark.sameSource()||oc.navigationSequence!==navigation||oc.focus!==focus)return;
+    const outcome={},next=await resumeFromSource(bookmark,outcome);if(!next)return;
+    // 本次來源已確認並帶入表單時，來源其實已開啟；保留 resumeFromSource 的狀態句，不加「來源未開啟」。
+    if(outcome.sourceApplied)return;
+    // 只有真的保留了原輸入才說「已保留原輸入」；外部變更時舊輸入已丟，沿用 resumeFromSource 的狀態句。
+    const failed=`來源未開啟${failure?'：'+failure:''}。`;
+    next.reason=outcome.kept?failed+'已保留原輸入；請重新開啟來源或繼續編輯。':failed+next.reason;display();
+  }
   async function act(s,action) {
     if(active!==s)return;
     try {
       if(action==='close'||action==='cancel'){close();return;}
-      if(action==='sources'){if(close())await window.EngineeringWorkspace.open();return;}
+      if(action==='sources'){
+        const bookmark=suspendForSource(s);
+        // 決策包第 6 題第 6 項：退役或未讀到的表單沒有可保存的輸入，照 main 16f64b652 關表單並開工程規格。
+        if(!bookmark){if(active===s&&close())await window.EngineeringWorkspace.open();return;}
+        await startSource(bookmark,()=>window.EngineeringWorkspace.open({section:'materials',returnLabel:'返回原面鋪排',
+          onReturn:()=>resumeFromSource(bookmark)}),()=>window.EngineeringWorkspace.isOpen);return; // B183_MATERIAL_RETURN
+      }
       if(action==='propose-threshold'){
         if(s.retired||!A.isCurrent(s.owner)||s.selection.fill!==null)return;
-        const pin=s.owner,finish=s.selection.finish;
-        const sameSource=()=>{
-          const p=ReferenceWorkspace.getProjectState();
-          return ReferenceWorkspace.context()===pin.context&&p.contextToken===pin.contextToken&&p.id===pin.projectId&&
-            ReferenceWorkspace.history.frame.ids.get(s.boundaryId)===pin.incarnation&&
-            connection.phase==='ready'&&connection.session===pin.session;
-        };
+        const bookmark=suspendForSource(s);if(!bookmark)return;
         let confirmed=null,confirmedOwner=null;
-        if(!close())return;
-        await window.ParameterUI.create({proposal:'panel-fill-threshold',isCurrent:sameSource,
+        bookmark.afterResume=(next,kept)=>{
+          const card=next.sources.parameters.find(c=>c.id===confirmed?.id),field=card?.fields.find(f=>f.id===1);
+          const valid=confirmedOwner&&A.isCurrent(confirmedOwner)&&A.canonical(card)===A.canonical(confirmed)&&field?.type==='dimension'&&BigInt(field.value?.num??'0')>0n&&BigInt(field.value?.den??'0')>0n;
+          if(valid){next.draft.fill=true;next.draft.threshold=card.id+':'+field.id;
+            next.reason=`已建立來源：${card.name}／${field.name}（${card.id}:${field.id}）。來源獨立保存，可復原；本次鋪排尚未提交。`;return true;}
+          next.reason=kept?'已保留輸入並重讀原面；未帶入未確認或已變更的來源。請明選有效尺寸欄位並重新預覽。':'未帶入未確認或已變更的來源。請明選有效尺寸欄位。'; // kept=false 只接在外部變更的「已依目前定義重新讀取」之後
+        };
+        await startSource(bookmark,()=>window.ParameterUI.create({proposal:'panel-fill-threshold',isCurrent:()=>sourceReturn===bookmark&&bookmark.sameSource(),
           onConfirmed:card=>{confirmed=clone(card);confirmedOwner=A.owner(s.boundaryId);},
-          onReturn:async()=>{
-            if(!sameSource())throw new Error('原專案或來源面已變更，請重新從面設定開啟。');
-            const beforeNavigation=oc.navigationSequence,pending=enterFocus('face',s.boundaryId),focus=oc.focus,navigation=oc.navigationSequence;
-            const ownsReturn=()=>sameSource()&&navigation===beforeNavigation+1&&oc.navigationSequence===navigation&&oc.focus===focus&&focus?.t==='face'&&focus.id===s.boundaryId;
-            await pending;if(!ownsReturn())return;
-            fiShowTab('prop');if(innerWidth<=900)openPanel('right',document.getElementById('workspaceToggleRight'));
-            const opening=open(s.boundaryId,null),next=active;
-            if(!await opening||!ownsReturn()||active!==next)return;
-            if(finish!==null&&finishRecords(next).some(r=>r.id===finish))selectFinish(next,String(finish));
-            const card=next.sources.parameters.find(c=>c.id===confirmed?.id),field=card?.fields.find(f=>f.id===1);
-            const valid=confirmedOwner&&A.isCurrent(confirmedOwner)&&A.canonical(card)===A.canonical(confirmed)&&field?.type==='dimension'&&BigInt(field.value?.num??'0')>0n&&BigInt(field.value?.den??'0')>0n;
-            if(valid){next.draft.fill=true;next.draft.threshold=card.id+':'+field.id;
-              next.reason=`已建立來源：${card.name}／${field.name}（${card.id}:${field.id}）。來源獨立保存，可復原；本次鋪排尚未提交。`;}
-            else next.reason='已重新讀取原面；未帶入未確認或已變更的來源。請明選有效尺寸欄位。';
-            display();
-          }});return;
+          onConfirmedSelection:(id,previousSequence)=>{
+            const pin=bookmark.navigation;
+            if(sourceReturn===bookmark&&confirmed?.id===id&&previousSequence===pin.sequence&&
+                oc.sel?.kind==='parameter'&&oc.sel.id===id&&sameNavigation({...pin,sequence:previousSequence+1})){
+              bookmark.navigation=navigationOwner();
+            }
+          },
+          onReturn:()=>resumeFromSource(bookmark)}));return;
       }
       if(action==='restore-edit'){s.changed();s.draft.remove=null;display();return;}
       if(action.startsWith('delete-')){
         const kind=action.slice(7),map={finish:['finish-surface',s.selection.finish],fill:['panel-fill',s.selection.fill],host:['derived-placement',s.selection.host]};
         if(map[kind]?.[1]!=null){s.changed();s.draft.remove=map[kind];display();}return;
       }
+      if(action==='preview'&&s.resumeBookmark){await resumeFromSource(s.resumeBookmark);return;}
       if(action==='preview')await s.preview(operations(s));
       if(action==='confirm'){
         await s.confirm();if(active!==s||s.retired||s.phase!=='committed')return;
@@ -392,21 +485,26 @@ window.PanelFillWorkspace = (() => {
       }
     }catch(error){if(active===s){s.reason=error.message;display();}}
   }
-  async function open(boundaryId,trigger) {
-    if(active&&!close())return false;
+  async function open(boundaryId,trigger,continuation=null) {
+    if(continuation){if(sourceReturn!==continuation)return false;}else sourceReturn=null;
+    if(active&&!close(continuation))return false;
     const s=new A.Session(Number(boundaryId),()=>{if(active===s)display();});active=s;s.trigger=trigger;
+    const placement=typeof oc!=='undefined'&&oc.focus?.t==='face'&&oc.focus.id===s.boundaryId?oc.focus.placementId:null;
+    s.sourcePlacementId=Number.isSafeInteger(placement)&&placement>=0?placement:null;
     display();
     try{await s.read();if(active!==s||s.retired)return false;selectFinish(s,String(finishRecords(s)[0]?.id??'new'));display();return true;}
     catch(error){if(active===s){s.phase='invalid';s.reason=error.message;display();}return false;}
   }
-  function close() {
+  function close(continuation=null) {
     const s=active;if(!s)return true;if(!s.close()){s.reason='原確認回執尚未取得，禁止放棄或重送。';display();return false;}
+    if(sourceReturn!==continuation)sourceReturn=null;
     active=null;if(typeof renderFaceInspector==='function')renderFaceInspector();
     const entry=document.querySelector(`[data-face-settings="${s.boundaryId}"]`);
     (entry||(s.trigger?.isConnected?s.trigger:null))?.focus({preventScroll:true});ReferenceWorkspace.present?.();return true;
   }
   function invalidate(reason) {if(active)active.invalidate(reason);}
   function retireContext() {
+    sourceReturn=null;
     const s=active;if(!s)return;active=null;
     if(['confirming','unknown'].includes(s.phase))retiredSessions.add(s);
     s.invalidate('專案或面已退出；舊視圖已退役，原確認仍只接收既有回執。');

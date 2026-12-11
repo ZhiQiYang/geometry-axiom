@@ -93,3 +93,67 @@ typed root 保留 uint32（含 0），不以 live ID、label、尺寸、componen
 負例只延遲真正 native 回覆，保留來源／專案／紀錄替換移除／關閉重開／改選／連點的
 零 Blob 或單次 Blob 斷言；新專案視窗必須精確匹配既有確認訊息。P83 為 16 項，
 原 1839 個 Chromium 斷言不減少；正式全量須不設 scope 或 update-golden。
+
+## R05 F4b 前置片：逐列來源診斷
+
+`deriveModelSchedule` 追加唯讀 `sourceChecks`，不改既有料單列、CSV schema 或保存格式。
+每一明選原生列對應一個診斷列，包含 typed `timberRoot` 與 `placementRoot`，
+以及 `localIncarnationComparison`、`definition`、`effectiveValues`、
+`exactSupport`、`sourceContent`。零號根合法；相同尺寸的不同角材仍各自保留。
+
+`purpose` 固定為 `source-diagnostics`；`scopeProof` 與 `physicalSameness`
+固定為 `unverified`。這個唯讀 adapter 沒有完整專案 owner／讀取世代證明，
+不能因局部記號相等授權跨世界歸併。局部 incarnation 的 `same-mark` 只表示
+兩份已提供資料的記號相等，不等於 D62 的完整來源證明或使用者明示同件。
+只有目前資料是完整 live 讀取且身分帳啟用時才比較局部記號；不完整讀取維持
+`unknown`，不把未讀到的根說成已刪除。舊無 pins 模型仍可讀歷史料單。
+baseline 與 current 的實際節點須核對自身 key、kind 與字串 id；索引鍵存在
+不能代替 typed root。錯型別、錯 id、數字／字串混用或錯 key 只回 `unknown`。
+baseline 缺失同樣是缺證；完整 current 真正沒有該鍵且無矛盾節點時，仍依
+R57(3) 回 `absent`，保留既有完整讀取與局部缺讀的區別。整體延續摘要也會
+拒絕真 `source-inspector/1` graph 的錯型別根，不會逐列未知卻又聲稱已證明延續。
+
+兩個根的 definition 與 effective-value 指紋分開核對：同有效值改來源時，
+不得以數值相等掩蓋定義改變。根指紋相同也不能替代被引用來源閉包的核對，
+`sourceContent` 仍使用既有 `freshness`。支承另外比較原生 exact 資料與 owner；
+任一端非 exact、資料不完整或根缺失，不會因兩端未知值相等就回報支承一致。
+
+診斷不修改 World、歷史、模型紀錄或 dirty；有效完整資料的既有 CSV 輸出不變。
+無效讀取原先誤判的 `snapshot_identity_continuity` 會更正為 `unknown`，
+這是既有診斷欄位的錯誤修正，不新增 CSV 欄位。不新增 itemKey、
+同件附件、跨模型合計或裁切 `/2` 入口。完整 F4b 的十處條文全文已核可，
+但尚待 #540 採入主線；完整來源取得／owner 守門、明示同件及保存／過期契約
+不能直接用診斷旗標取代。S1 本身依現行 K3（尤其 I72 的唯讀檢查）獨立續審，
+不以 #540 或 R09b 產品完成為前置。
+
+### J5 搶救範圍與正式採入
+
+本片僅承接 #472 的 S1 診斷及其既有十個回歸案例，依現行 D59／D62／D63／R57
+核對來源，不實作尚未採入主線的 R05 新條文。全文核可與採納狀態以
+[issue #47 的 2026-12-08 查核](https://github.com/ZhiQiYang/geometry-axiom/issues/47#issuecomment-7500258826)
+為準：方向與十處全文均已核可，待主線採入，不重新要求使用者核可。
+
+S2 研究候選、CT34／CT37 的重建閉包及原件保留於 #472 固定 head
+`7b9bfdf3d0b3c34f328c257002cee6cf97bf9f6b` 的 Git 歷史；不在此片註冊為正式產品。
+S3 的 itemKey／takeoff-set／同件附件、跨表示合計、正式裁切 `/2` 與 App 入口，
+均屬條文採入後的獨立工作，不以本診斷輸出替它們提供授權。
+
+原 `tests/test_model_snapshot_schedule.js` 與 `node:tests-js` 計數不動。
+十個 S1 案例原樣移到 `tests/test_j5_r05_source_diagnostics.cjs`，加上三個 J5 回歸，
+本輪另加無效讀取預覽、確認與恢復提示三案，共十六案；具名實體撤回共二十四項。
+以官方 initializer 產生 `node:j5_r05_source_diagnostics` 的 pending 宣告。
+套用端須在最終合流來源以原 Native suite measurement／import-suite 採正式
+census 與成本，並用原 Mutation／Architecture 工具重驗 freshness、需要時真重產。
+原生夾具仍是 79,573 bytes 的原件；同目錄 provenance 列出固定 pin 與重播命令。
+本片沒有宣稱新的 Chromium 實跑、完整 CI、L4 或完整 F4b。
+
+### 無效讀取與更新守門
+
+S1 沿用原 K3 的五種身分狀態；讀取不完整、不是目前 live World，或原生根的
+key／kind／id 互相矛盾時，另附當次判定的 `readFault`。這是讀取失敗診斷，
+不是第六種身分狀態，也不寫入模型保存格式。唯讀料單仍能保留歷史數值並顯示未知，
+但更新模型的預覽與確認都必須拒絕這次讀取，不能用移除或改指繞過。
+合法的舊引用缺記號仍可人工明選；完整有效讀取中的 absent／replaced／conflict
+仍沿原明示決定規則處理。依據為 D59／D62、I70、I75(a)(b)(g) 與 R57。
+確認前即使狀態同為 unknown、目前記號亦相同，重新讀取無效仍不得提交。
+無效讀取的預覽提示要求重新開啟並檢查來源，不引導使用者以移除／改指解除讀取失敗。

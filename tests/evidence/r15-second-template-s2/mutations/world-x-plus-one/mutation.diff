@@ -1,0 +1,10 @@
+--- a/geometry-templates/suspended_ceiling/native.c
++++ b/geometry-templates/suspended_ceiling/native.c
+@@ -74,6 +74,7 @@
+     if(!world_in_range(wa)||!world_in_range(wb))return false;
+     SCMember *member=&result->members[result->member_count++];
+     member->role=role; member->line=line; member->bay=bay;
++    wa.x+=1; wb.x+=1;
+     member->local=local; member->world=(GeoSegment3){wa,wb}; member->span=span;
+     member->support_a=a; member->support_b=b;
+     member->boundary_edge=role==SC_PERIMETER ? boundary_edge(&face->region.outline,local) : SC_NO_SUPPORT;

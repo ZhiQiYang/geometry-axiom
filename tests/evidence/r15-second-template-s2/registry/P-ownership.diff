@@ -1,0 +1,58 @@
+diff --git a/tests/test_unittest_runner.py b/tests/test_unittest_runner.py
+index d69d92c575..37f24b1738 100644
+--- a/tests/test_unittest_runner.py
++++ b/tests/test_unittest_runner.py
+@@ -213,6 +213,24 @@ X1_ADDED_COUNTS = {
+     'py:test_x1_existing_fill': 14,
+ }
+ 
++# R15-S2: exact formal census; costs are planning bounds above the CI observations.
++R15_ADDED_SUITES = frozenset({
++    'py:test_r15_second_template_direction',
++    'py:test_r15_suspended_ceiling_native',
++})
++R15_ADDED_ORDERS = {
++    'py:test_r15_second_template_direction': 'new/py__test_r15_second_template_direction',
++    'py:test_r15_suspended_ceiling_native': 'new/py__test_r15_suspended_ceiling_native',
++}
++R15_ADDED_COUNTS = {
++    'py:test_r15_second_template_direction': 8,
++    'py:test_r15_suspended_ceiling_native': 18,
++}
++R15_ADDED_COSTS = {
++    'py:test_r15_second_template_direction': 10000,
++    'py:test_r15_suspended_ceiling_native': 5000,
++}
++
+ class BrowserPathScopeWiring(unittest.TestCase):
+     """#391 審查 F2：釘住「文件／測試類 PR 只跑 native」的 workflow 接線。
+ 
+@@ -984,7 +1002,8 @@ class NativeShardCoverage(unittest.TestCase):
+         # Merely inventing a new/ row and an added-cost dictionary is not proof.
+         verified = native_registry.timing_profile(run_all.ROOT)['added']
+         fragment_additions = (PF6_ADDED_SUITES | R443_ADDED_SUITES | Z2_ADDED_SUITES
+-                              | W7_ADDED_SUITES | A1V4_ADDED_SUITES | W1_ADDED_SUITES | X1_ADDED_SUITES | U1_ADDED_SUITES)
++                              | W7_ADDED_SUITES | A1V4_ADDED_SUITES | W1_ADDED_SUITES | X1_ADDED_SUITES | U1_ADDED_SUITES
++                              | R15_ADDED_SUITES)
+         self.assertFalse(
+             (set(added) & U1_ADDED_SUITES) - fragment_additions,
+             'U1_NEW_SUITES_HAVE_EXPLICIT_ACCOUNTING')
+@@ -1065,6 +1084,18 @@ class NativeShardCoverage(unittest.TestCase):
+         self.assertEqual(X1_ADDED_COSTS,
+                          {name: added.get(name) for name in X1_ADDED_SUITES},
+                          'X1_REGISTERED_NEW_SUITES_HAVE_INDEPENDENT_COSTS')
++        r15_rows = [row for row in rows if row['name'] in R15_ADDED_SUITES]
++        self.assertEqual(len(R15_ADDED_SUITES), len(r15_rows),
++                         'R15_NEW_SUITES_REGISTERED_ONCE')
++        self.assertEqual(R15_ADDED_ORDERS,
++                         {row['name']: row['order'] for row in r15_rows},
++                         'R15_NEW_SUITES_REGISTERED_IN_NEW_FRAGMENT')
++        self.assertEqual(R15_ADDED_COUNTS,
++                         {row['name']: row['expected'].get('count') for row in r15_rows},
++                         'R15_NEW_SUITES_EXACT_CENSUS')
++        self.assertEqual(R15_ADDED_COSTS,
++                         {name: added.get(name) for name in R15_ADDED_SUITES},
++                         'R15_REGISTERED_NEW_SUITES_HAVE_INDEPENDENT_COSTS')
+         self.assertEqual(
+             R396_ADDED_SUITES,
+             historical_additions
