@@ -1,0 +1,24 @@
+{
+  "execution": {
+    "cmd": [
+      "--test",
+      "--test-reporter=spec",
+      "tests/test_io_main_restore.js"
+    ],
+    "extra_env": {},
+    "kind": "node-test",
+    "label": "tests/test_io_main_restore.js",
+    "needs": [],
+    "needs_node": true,
+    "timeout": 300
+  },
+  "expected": {
+    "mode": "pending-ci-census"
+  },
+  "files": [
+    "tests/test_io_main_restore.js"
+  ],
+  "name": "node:io_main_restore",
+  "order": "new/node__io_main_restore",
+  "schema": "geometry-native-suite/1"
+}

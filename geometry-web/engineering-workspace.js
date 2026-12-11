@@ -14,7 +14,7 @@ window.EngineeringWorkspace = (() => {
   const integer = (value, min = 0) => /^-?\d+$/.test(String(value).trim()) && Number.isSafeInteger(Number(value)) && Number(value) >= min && Number(value) <= 100000000;
   const decimal = value => /^\d+(?:\.\d+)?$/.test(String(value).trim()) && /[1-9]/.test(String(value));
   const state = {snapshot:null, context:null, section:"apply", inlineKind:null, mobile:"settings", activePlacement:null, request:0, formRevision:0, busy:false, preview:null, intent:null, selectedMaterial:null, selectedMethod:null, material:null, method:null, application:{method:null,targets:{}}, search:"", importText:""};
-  let adapter = null, dialog = null, unsubscribe = null, opener = null, draftBaseline = null;
+  let adapter = null, dialog = null, unsubscribe = null, opener = null, draftBaseline = null, returnToSource = null, returnGeneration = 0;
   const drafts = new Map();
   const $ = id => dialog?.querySelector(`#${id}`);
 
@@ -60,7 +60,7 @@ window.EngineeringWorkspace = (() => {
     unsubscribe = adapter?.subscribe?.(() => {
       if (!dialog?.open) return;
       const now = context();
-      if (!sameContext(now, state.context)) { invalidate();dialog.close();return; }
+      if (!sameContext(now, state.context)) { returnToSource=null;invalidate();dialog.close();return; }
       if ($('ewConfirm')?.dataset.committing === 'true') return;
       invalidate(); message('工程定義已改變，請重新讀取後再預覽。未提交的表單仍保留。', 'warning');
       load(false);
@@ -105,6 +105,8 @@ window.EngineeringWorkspace = (() => {
     ensure(); opener = document.activeElement;
     invalidate();
     const nextContext = context();
+    ++returnGeneration;
+    returnToSource=typeof options.onReturn==='function'?{context:nextContext,generation:returnGeneration,run:options.onReturn}:null;
     // A snapshot and its rendered form belong to one project context; never
     // leave the previous project's editable form visible while reading another.
     const contextChanged=!sameContext(nextContext, state.context);
@@ -133,8 +135,14 @@ window.EngineeringWorkspace = (() => {
   }
   function close() {
     if (state.busy && $('ewConfirm')?.dataset.committing === 'true') return;
+    const returning=returnToSource;returnToSource=null;
     saveDraft(); invalidate(); dialog?.close(); WorkspaceShell.detach(dialog);
     if (opener?.isConnected)opener.focus();
+    if(returning)
+      Promise.resolve().then(()=>{
+        if(returning.generation!==returnGeneration||!sameContext(context(),returning.context))return; // B183_ENGINEERING_RETURN_GENERATION
+        return returning.run();
+      }).catch(error=>toast(error.message,'error')); // B183_ENGINEERING_RETURN
   }
   async function load(initial, options = {}) {
     const sequence = ++state.request, sourceContext = context(), initialFormRevision=state.formRevision;

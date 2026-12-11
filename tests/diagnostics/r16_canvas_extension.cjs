@@ -96,7 +96,9 @@ function registeredView(current, retained = [SECTION]) {
   plan.boundaries[0].after = current.baseline.plan.boundaries[0].after;
   delete plan.registryCandidate; delete plan.registryPlanning;
   for (const id of other) { golden.total -= golden.sections[id]; delete golden.sections[id]; }
-  return {plan, golden};
+  // Full-union validation above uses the current exact counts. Only this
+  // historical R16 input receives the separately reviewed P420 count amendment.
+  return {plan, golden:require('../../geometry-web/canvas_registry.js').projectHistoricalCounts(current, golden)};
 }
 // Check the exact shared tail while both modules are present. Remove only
 // P1231 for R433's original judge; preserve P2052, handoff and every other row.
@@ -164,6 +166,10 @@ function fromRegisteredFullResult(baseRaw, basePlan, current, result) {
   scoped.sections = Object.fromEntries(Object.entries(result.sections).filter(([id])=>keep.has(id)));
   scoped.sectionOrder = result.sectionOrder.filter(id=>keep.has(id));
   scoped.passedAssertions = Object.values(scoped.sections).reduce((a,b)=>a+b,0);
+  const historical = require('../../geometry-web/canvas_registry.js').projectHistoricalCounts(current,
+    {schema:'geometry-cdp-sections/1',mode:'full',sections:scoped.sections,total:scoped.passedAssertions});
+  scoped.sections = historical.sections;
+  scoped.passedAssertions = historical.total;
   return fromFullResult(baseRaw, basePlan, view.plan, scoped);
 }
 module.exports = {SECTION, BASE_SHA, BASE_GOLDEN_SHA256, REGISTRY_BASE_SHA,

@@ -5,6 +5,7 @@ const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypt
 const {spawnSync}=require('node:child_process');
 const nodeModule=require('node:module');
 const floor=require('./cdp_floor.js');
+const r420=require('../tests/diagnostics/r420_canvas_extension.cjs');
 const ROOT=path.resolve(__dirname,'..');
 const PLAN='geometry-web/canvas_shards.json',GOLDEN='geometry-web/cdp_sections.golden.json';
 const DIRECTORY='geometry-web/cdp_sections.d',MODULES='geometry-web/canvas_sections';
@@ -700,6 +701,41 @@ function archive(root){
   const ids=legacyInputs(plan,golden);
   return {meta,plan,golden,ids};
 }
+function legacyCountAmendments(inherited){
+  if(!inherited.ids.includes('P420'))return {};
+  requireThat(inherited.golden.sections.P420===r420.historical.P420_ADDED&&
+    inherited.golden.sections.P353===r420.P353_UNCHANGED,'R550_P420_ARCHIVED_BASE');
+  requireThat(r420.P420_ADDED===187&&r420.P420_COUNT_DELTA===63,'R550_P420_NAMED_CONTRACT');
+  return {P420:{before:r420.historical.P420_ADDED,after:r420.P420_ADDED,id:'R550_P420_DRAFTS'}};
+}
+function projectHistoricalCounts(current,value){
+  const amendments=legacyCountAmendments(current.baseline);
+  requireThat(same(current.countAmendments||{},amendments),'R550_P420_AMENDMENT_INVENTORY');
+  return amendments.P420?r420.projectToHistorical(value):clone(value);
+}
+// A named source-contract initializer, not a measurement importer. It emits
+// just P420's row; historical archives, costs, order and handoff stay untouched.
+function stageP420Count(root=ROOT,outdir){
+  requireThat(typeof outdir==='string'&&outdir,'R386_CANVAS_OUTPUT_REQUIRED');
+  const inherited=archive(root),amendment=legacyCountAmendments(inherited).P420;
+  requireThat(!!amendment,'R550_P420_ARCHIVED_BASE');
+  const relative=DIRECTORY+'/P420.json',row=readJson(root,relative),unit=inherited.plan.shards.find(item=>item.sections.includes('P420'));
+  exactKeys(row,['schema','id','assertions','unit','order','execution','provenance','cost'],'R386_CANVAS_FRAGMENT_KEYS');
+  requireThat(row.schema===SCHEMA&&row.id==='P420'&&[amendment.before,amendment.after].includes(row.assertions),
+    'R550_P420_INITIALIZER_INPUT');
+  requireThat(row.unit===unit.index&&same(row.order,{legacy:unit.sections.indexOf('P420')})&&
+    same(row.execution,{kind:'legacy'}),'R386_CANVAS_LEGACY_ORDER','P420');
+  requireThat(same(row.provenance,{kind:'migration',baseSha:inherited.meta.baseSha,
+    planSha256:inherited.meta.files[0].sha256,goldenSha256:inherited.meta.files[1].sha256}),
+    'R386_CANVAS_LEGACY_PROVENANCE','P420');
+  requireThat(row.cost===null,'R386_CANVAS_COST_LEGACY_OPAQUE','P420');
+  const target=path.join(outdir,relative);
+  requireThat(path.resolve(target)!==path.resolve(root,relative),'R550_P420_STAGING_REQUIRED');
+  row.assertions=amendment.after;const raw=encode(row);
+  fs.mkdirSync(path.dirname(target),{recursive:true});fs.writeFileSync(target,raw);
+  return {schema:'geometry-canvas-named-count-stage/1',id:amendment.id,files:[relative],
+    hashes:{[relative]:sha(raw)},browserExecuted:false,acceptance:false};
+}
 function migrate(root=ROOT,{baseSha,outdir}={}){
   requireThat(/^[0-9a-f]{40}$/.test(baseSha||''),'R386_CANVAS_BASE_SHA');
   requireThat(typeof outdir==='string'&&outdir,'R386_CANVAS_OUTPUT_REQUIRED');
@@ -710,13 +746,14 @@ function migrate(root=ROOT,{baseSha,outdir}={}){
       writes.set(relative,fs.readFileSync(path.join(root,relative)));
   }else{
     const planRaw=fs.readFileSync(relativeFile(root,PLAN)),goldenRaw=fs.readFileSync(relativeFile(root,GOLDEN));
-    const plan=parseJson(planRaw,PLAN),golden=parseJson(goldenRaw,GOLDEN);legacyInputs(plan,golden);
+    const plan=parseJson(planRaw,PLAN),golden=parseJson(goldenRaw,GOLDEN),ids=legacyInputs(plan,golden);
+    const countAmendments=legacyCountAmendments({ids,golden});
     writes.set(ARCHIVE_PLAN,planRaw);writes.set(ARCHIVE_GOLDEN,goldenRaw);
     const pins=[{path:ARCHIVE_PLAN,bytes:planRaw.length,sha256:sha(planRaw)},{path:ARCHIVE_GOLDEN,bytes:goldenRaw.length,sha256:sha(goldenRaw)}];
     writes.set(META,Buffer.from(encode({schema:'geometry-canvas-registry-legacy/1',baseSha,files:pins,
       policy:'Preserve the two proven stateful units and their sole P88/P72 handoff. Unknown legacy section costs are null, never estimates.'})));
     for(const unit of plan.shards)for(const [index,id] of unit.sections.entries()){
-      writes.set(DIRECTORY+'/'+id+'.json',Buffer.from(encode({schema:SCHEMA,id,assertions:golden.sections[id],unit:unit.index,
+      writes.set(DIRECTORY+'/'+id+'.json',Buffer.from(encode({schema:SCHEMA,id,assertions:countAmendments[id]?.after??golden.sections[id],unit:unit.index,
         order:{legacy:index},execution:{kind:'legacy'},provenance:{kind:'migration',baseSha,
           planSha256:sha(planRaw),goldenSha256:sha(goldenRaw)},cost:null})));
     }
@@ -1038,14 +1075,16 @@ function load(root=ROOT,{allowCandidates=false,ignorePlacementCandidate=false}={
   });
   const ids=fragments.map(row=>row.id);requireThat(new Set(ids).size===ids.length,'R386_CANVAS_DUPLICATE_SECTION');
   for(const id of inherited.ids)requireThat(ids.includes(id),'R386_CANVAS_MISSING_FRAGMENT',id);
-  const sourceFiles=[META,ARCHIVE_PLAN,ARCHIVE_GOLDEN,...files],modules=[],drivers=[],costs={},allowed={};
+  const countAmendments=legacyCountAmendments(inherited);
+  const sourceFiles=[META,ARCHIVE_PLAN,ARCHIVE_GOLDEN,...files,
+    ...(countAmendments.P420?['tests/diagnostics/r420_canvas_extension.cjs']:[])],modules=[],drivers=[],costs={},allowed={};
   let acceptance=true;
   for(const row of fragments){
     if(inherited.ids.includes(row.id)){
       const unit=inherited.plan.shards.find(shard=>shard.sections.includes(row.id));
       requireThat(row.unit===unit.index,'R386_CANVAS_OWNER',row.id);
       requireThat(same(row.order,{legacy:unit.sections.indexOf(row.id)})&&same(row.execution,{kind:'legacy'}),'R386_CANVAS_LEGACY_ORDER',row.id);
-      requireThat(row.assertions===inherited.golden.sections[row.id],'R386_CANVAS_COUNT_DRIFT',row.id);
+      requireThat(row.assertions===(countAmendments[row.id]?.after??inherited.golden.sections[row.id]),'R386_CANVAS_COUNT_DRIFT',row.id);
       requireThat(same(row.provenance,{kind:'migration',baseSha:inherited.meta.baseSha,
         planSha256:inherited.meta.files[0].sha256,goldenSha256:inherited.meta.files[1].sha256}),'R386_CANVAS_LEGACY_PROVENANCE',row.id);
       requireThat(row.cost===null,'R386_CANVAS_COST_LEGACY_OPAQUE',row.id);
@@ -1120,7 +1159,7 @@ function load(root=ROOT,{allowCandidates=false,ignorePlacementCandidate=false}={
   for(const row of [...drivers,...extensions])golden.sections[row.id]=row.assertions;
   golden.total=Object.values(golden.sections).reduce((sum,count)=>sum+count,0);
   return {schema:'geometry-canvas-registry/1',root,plan,golden,fragments,extensions,drivers,sourceFiles:[...new Set(sourceFiles)].sort(),acceptance,
-    assignment,costs,unitCosts,planning,candidate,
+    assignment,costs,unitCosts,planning,candidate,countAmendments,
     baseline:inherited,planSha256:sha(encode(plan)),goldenSha256:sha(encode(golden))};
 }
 const loadPlan=(root=ROOT,options={})=>load(root,options).plan;
@@ -1130,7 +1169,8 @@ function legacyView(root=ROOT,options={}){
   for(const shard of plan.shards)shard.sections=shard.sections.filter(id=>keep.has(id));
   for(const id of Object.keys(golden.sections))if(!keep.has(id))delete golden.sections[id];
   plan.boundaries[0].after=current.baseline.plan.boundaries[0].after;delete plan.registryCandidate;delete plan.registryPlanning;
-  golden.total=Object.values(golden.sections).reduce((sum,count)=>sum+count,0);return {plan,golden};
+  golden.total=Object.values(golden.sections).reduce((sum,count)=>sum+count,0);
+  return {plan,golden:projectHistoricalCounts(current,golden)};
 }
 async function dispatch(root=ROOT,scope,helpers,options={}){
   const registry=load(root,options);
@@ -1309,7 +1349,7 @@ function verifyCiSources(root=ROOT,{trustedRef=null}={}){
   return {verified_online:verified,inherited_from_base:inherited,trusted_base:trustedRef,status:'verified'};
 }
 module.exports={ROOT,PLAN,GOLDEN,DIRECTORY,MODULES,META,ARCHIVE_PLAN,ARCHIVE_GOLDEN,SCHEMA,sha,lf,stable,encode,parseJson,
-  requireThat,migrate,load,loadPlan,loadGolden,legacyView,dispatch,createSectionTimer,verifyMeasurement,importCost,verifyCiSources,
+  requireThat,migrate,load,loadPlan,loadGolden,legacyView,projectHistoricalCounts,stageP420Count,dispatch,createSectionTimer,verifyMeasurement,importCost,verifyCiSources,
   slotIdentity,slotMetadata:slotIdentity,verifySlotRun,verifySlotProof,solvePlacement,placementCandidate,runSlotIsolation,restoreStorageExpression,
   STORAGE_EXPRESSION,PROTOCOL_FILES,importUnitCost,importSlots,proposeBalance,stageModule,sourceClosure,moduleSourceHash,
   DRIVER_SECTIONS,DRIVER_MEASUREMENT_SCHEMA,DRIVER_RECEIPT_FILES,DRIVER_OUTPUTS,driverClosure,driverIdentity,driverSourceHash,verifyDriverMeasurement,stageDriver};
@@ -1320,6 +1360,7 @@ if(require.main===module){
       if(name==='verify-ci'){options[name]=true;if(args[at+1]==='true')at++;}else{requireThat(args[at+1]!==undefined,'R386_CANVAS_ARGUMENT');options[name]=args[++at];}}
     const root=path.resolve(options.root||ROOT);let result;
     if(mode==='migrate')result=migrate(root,{baseSha:options['base-sha'],outdir:options.outdir});
+    else if(mode==='stage-p420-count')result=stageP420Count(root,options.outdir);
     else if(mode==='check'||mode==='report'){const registry=load(root);result={schema:registry.schema,sections:registry.fragments.length,
       assertions:registry.golden.total,units:registry.plan.shards.map(row=>({index:row.index,sections:row.sections.length})),
       planSha256:registry.planSha256,goldenSha256:registry.goldenSha256,declarations_complete:registry.acceptance,
@@ -1335,7 +1376,7 @@ if(require.main===module){
     else if(mode==='stage-driver')result=stageDriver(root,options.id);
     else if(mode==='driver-identity')result=driverIdentity(root,options.id);
     else if(mode==='stage-module')result=stageModule(root,options.id,options.after?options.after.split(','):[],options.before?options.before.split(','):[]);
-    else throw Error('Use migrate, check, report, golden, plan, import-cost, import-unit-cost, placement-candidate, import-slots, propose-balance, stage-module, stage-driver or driver-identity');
+    else throw Error('Use migrate, check, report, golden, plan, import-cost, import-unit-cost, placement-candidate, import-slots, propose-balance, stage-module, stage-driver, driver-identity or stage-p420-count');
     process.stdout.write(encode(result));
   }catch(error){process.stderr.write(String(error.message)+'\n');process.exitCode=1;}
 }

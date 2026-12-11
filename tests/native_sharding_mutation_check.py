@@ -1,21 +1,28 @@
 """在CI用真覆蓋／預算測試反證：各具名撤回必須正常AssertionError紅，恢復綠。"""
 import argparse
+import atexit
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
+import hashlib
 import json
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
+import tempfile
 from threading import Lock
 import time
 
 PROGRAM = r'''
-import json, pathlib, sys, unittest
+import json, os, pathlib, sys, unittest
 sys.path.insert(0, str(pathlib.Path('tests').resolve()))
 import run_all
 import native_shards
 mode, output = sys.argv[1:]
+# NSN: share real-registry scenario plans between children. The key binds the
+# planner code, so a withdrawn planner recomputes (the parent checks hits == 0).
+native_shards.PLAN_CACHE_DIR = os.environ.get('NATIVE_PLAN_CACHE') or None
 def drop_added_suites(names):
     # R386: after fragment migration the effective costs come from the
     # registry; dropping one historical source must also remove exactly those
@@ -44,12 +51,14 @@ if mode == 'capacity-baseline' or mode in capacity_modes:
         replacement = 'if False:' if withdrawal == 'restore' else anchor.replace(' > ', ' >= ')
         exec(compile(source.replace(anchor, replacement), '<' + mode + '>', 'exec'),
              native_shards.__dict__)
-if mode in ('drop-one-suite', 'R348_FOUR_SHARD_DROP_ONE_SUITE', 'R378_SIX_SHARD_DROP_ONE_SUITE'):
+if mode in ('drop-one-suite', 'R348_FOUR_SHARD_DROP_ONE_SUITE', 'R378_SIX_SHARD_DROP_ONE_SUITE',
+            'NSN_CI_SHARD_DROP_ONE_SUITE'):
     original = run_all.partition_suites
     def mutated(suites, count, weights=None):
         parts = original(suites, count, weights)
         if (mode == 'drop-one-suite' or mode == 'R348_FOUR_SHARD_DROP_ONE_SUITE' and count == 4
-                or mode == 'R378_SIX_SHARD_DROP_ONE_SUITE' and count == 6):
+                or mode == 'R378_SIX_SHARD_DROP_ONE_SUITE' and count == 6
+                or mode == 'NSN_CI_SHARD_DROP_ONE_SUITE' and count == native_shards.CI_SHARD_COUNT):
             removed.append(parts[0].pop(0).name)
         return parts
     run_all.partition_suites = mutated
@@ -67,7 +76,9 @@ historical_workflow_replacements = {
     'R348_REVERT_COVERAGE_PARTS': [('--parts 4', '--parts 3')],
     'R348_RELAX_NATIVE_JOB_TIMEOUT': [('timeout-minutes: 35', 'timeout-minutes: 36')],
 }
-current_workflow_replacements = {
+# NSN froze R378's six-shard blocks as HISTORICAL_SIX_NATIVE_WORKFLOW; its
+# original named mutants keep their exact anchors against that fixture.
+historical_six_workflow_replacements = {
     'R378_REVERT_TO_FOUR_NATIVE_SHARDS': [
         ('matrix.shard }}/6', 'matrix.shard }}/4'),
         ('max-parallel: 6', 'max-parallel: 4'),
@@ -84,6 +95,27 @@ current_workflow_replacements = {
     'R378_RELAX_NATIVE_JOB_TIMEOUT': [('timeout-minutes: 35', 'timeout-minutes: 36')],
     'R378_NATIVE_ALLOW_SKIP': [('python3 tests/run_all.py --build --shard',
                                'python3 tests/run_all.py --allow-skip --build --shard')],
+}
+# NSN: live-workflow mutants derive their anchors from the one CI_SHARD_COUNT.
+_n = native_shards.CI_SHARD_COUNT
+_matrix = 'shard: [' + ', '.join(str(i) for i in range(1, _n + 1)) + ']'
+current_workflow_replacements = {
+    'NSN_REVERT_TO_SIX_NATIVE_SHARDS': [
+        ('matrix.shard }}/%d' % _n, 'matrix.shard }}/6'),
+        ('max-parallel: %d' % _n, 'max-parallel: 6'),
+        (_matrix, 'shard: [1, 2, 3, 4, 5, 6]'),
+        ('--parts %d' % _n, '--parts 6')],
+    'NSN_REVERT_NATIVE_JOB_NAME': [('name: native (${{ matrix.shard }}/%d)' % _n,
+                                   'name: native (${{ matrix.shard }}/6)')],
+    'NSN_REVERT_NATIVE_RUNNER_DENOMINATOR': [("--shard '${{ matrix.shard }}/%d'" % _n,
+                                            "--shard '${{ matrix.shard }}/6'")],
+    'NSN_DROP_LAST_MATRIX_ENTRY': [(_matrix, _matrix.replace(', %d]' % _n, ']'))],
+    'NSN_REVERT_COVERAGE_PARTS': [('--parts %d' % _n, '--parts %d' % (_n - 1))],
+    'NSN_REVERT_MAX_PARALLEL': [('max-parallel: %d' % _n, 'max-parallel: 6')],
+    'NSN_RELAX_NATIVE_JOB_TIMEOUT': [('timeout-minutes: 35', 'timeout-minutes: 36')],
+    'NSN_NATIVE_ALLOW_SKIP': [('python3 tests/run_all.py --build --shard',
+                              'python3 tests/run_all.py --allow-skip --build --shard')],
+    'NSN_NARROW_RECEIPT_DOWNLOAD': [('pattern: native-shard-*', 'pattern: native-shard-1*')],
     # #391 F2: the browser path-scope gate and canvas-complete skipped branch.
     'R391_BROWSER_GATE_TRUE_ONLY': [("if: needs.path-scope.outputs.browser != 'false'",
                                      "if: needs.path-scope.outputs.browser == 'true'")],
@@ -122,6 +154,98 @@ if mode in ('provenance-baseline', 'R379_ALLOW_DUPLICATE_SOURCE',
     target = 'test_unittest_runner.NativeShardCoverage.test_added_suite_provenance_rejects_named_mutations'
 if mode == 'path-scope-baseline' or mode.startswith('R391_'):
     target = path_scope_target
+if mode == 'NSN_RESTRICT_ENVELOPE_GATE_TO_SIX':
+    # Withdraw only the generalization: the gate is again tied to six shards.
+    import inspect
+    source = inspect.getsource(native_shards._scenario_owners)
+    anchor = 'if count >= ENVELOPE_GATE_MIN_SHARDS:'
+    assert source.count(anchor) == 1, 'NSN_ENVELOPE_GATE_WITHDRAWAL_SITE'
+    exec(compile(source.replace(anchor, 'if count == 6:'), '<' + mode + '>', 'exec'),
+         native_shards.__dict__)
+# Each value: (module, function, anchor, replacement, ...) for one exec'd
+# source edit that withdraws exactly one plan-cache guard.
+plan_cache_source_modes = {
+    # Default arguments no longer reach the fingerprint.
+    'NSN_PLAN_CACHE_IGNORE_DEFAULTS': [
+        ('native_shards', '_plan_fingerprint', 'enumerate(value.__defaults__ or ())', 'enumerate(())',
+         'sorted((value.__kwdefaults__ or {}).items())', 'sorted({}.items())')],
+    # A set literal's constant is hashed in hash-seed order again.
+    'NSN_PLAN_CACHE_SEED_DEPENDENT_KEY': [
+        ('native_shards', '_code_names',
+         "        elif isinstance(const, frozenset):\n"
+         "            # A set literal's repr follows the per-process hash seed.\n"
+         "            h.update(repr(sorted(const, key=repr)).encode())\n", '')],
+    # Names that resolve to builtins are no longer followed.
+    'NSN_PLAN_CACHE_IGNORE_BUILTINS': [
+        ('native_shards', '_plan_fingerprint', 'if n not in module and n in builtin)', 'if False)')],
+    # Only the format is checked; recorded loads/peak are trusted.
+    'NSN_PLAN_CACHE_SKIP_CONTENT_CHECK': [
+        ('native_shards', '_plan_cache_valid',
+         "return stored['loads'] == loads and stored['peak'] == max(max(load) for load in loads)",
+         'return True')],
+    # A repeated suite name collapses to its last value instead of refusing.
+    'NSN_PLAN_CACHE_ALLOW_DUPLICATE_SUITE': [
+        ('native_shards', '_plan_cache_read', ", object_pairs_hook=_unique_pairs)", ')')],
+    # The proof reuses whatever an earlier run left in its cache directory.
+    'NSN_PLAN_CACHE_KEEP_STALE': [
+        ('native_sharding_mutation_check', 'plan_cache_dir',
+         'shutil.rmtree(directory, ignore_errors=True)', 'pass')],
+    # The cache lands inside the uploaded proof directory again.
+    'NSN_PLAN_CACHE_UNDER_OUTPUT': [
+        ('native_sharding_mutation_check', 'plan_cache_dir',
+         "Path(tempfile.gettempdir()) / ('native-plan-cache-' + digest)", "Path(output) / 'plan-cache'")],
+}
+if mode == 'plan-cache-baseline' or mode.startswith('NSN_PLAN_CACHE_'):
+    target = 'test_unittest_runner.NativeShardCoverage._assert_plan_cache_isolation'
+    if mode == 'NSN_PLAN_CACHE_IGNORE_CODE':
+        # Withdraw the code binding: every planner variant shares one key.
+        native_shards._plan_fingerprint = lambda root: 'withdrawn'
+    elif mode == 'NSN_PLAN_CACHE_IGNORE_SOURCE':
+        # Withdraw the on-disk binding: editing the planner file keeps the key.
+        native_shards._planner_source_digest = lambda: 'withdrawn'
+    elif mode == 'NSN_PLAN_CACHE_PRODUCTION_READS':
+        # The production runner starts reading the proof's cache directory.
+        _run_all_path = pathlib.Path(run_all.__file__).resolve()
+        _original_runner_read = pathlib.Path.read_text
+        def runner_reads_cache(path, *args, **kwargs):
+            value = _original_runner_read(path, *args, **kwargs)
+            if path.resolve() == _run_all_path:
+                value += "\nnative_shards.PLAN_CACHE_DIR = os.environ.get('NATIVE_PLAN_CACHE')\n"
+            return value
+        pathlib.Path.read_text = runner_reads_cache
+    elif mode in plan_cache_source_modes:
+        import importlib, inspect
+        for module_name, function, *edits in plan_cache_source_modes[mode]:
+            module = importlib.import_module(module_name)
+            source = inspect.getsource(getattr(module, function))
+            for anchor, replacement in zip(edits[::2], edits[1::2]):
+                assert source.count(anchor) == 1, (mode, 'withdrawal site', anchor)
+                source = source.replace(anchor, replacement)
+            exec(compile(source, '<' + mode + '>', 'exec'), module.__dict__)
+if mode == 'NSN_REVERT_CI_COUNT_TO_SIX':
+    # The single source disagrees with the live workflow's count sites.
+    native_shards.CI_SHARD_COUNT = 6
+if mode == 'NSN_SHIFT_COUNT_WITH_WORKFLOW':
+    # The single source and every live workflow count site move together to
+    # 13: only the independent value pin can notice.
+    _old, _new = native_shards.CI_SHARD_COUNT, native_shards.CI_SHARD_COUNT + 1
+    _workflow_path = pathlib.Path('.github/workflows/integration-tests.yml').resolve()
+    _shift_replacements = [
+        ('shard: [' + ', '.join(str(i) for i in range(1, _old + 1)) + ']',
+         'shard: [' + ', '.join(str(i) for i in range(1, _new + 1)) + ']'),
+        ('matrix.shard }}/%d' % _old, 'matrix.shard }}/%d' % _new),
+        ('max-parallel: %d' % _old, 'max-parallel: %d' % _new),
+        ('--parts %d' % _old, '--parts %d' % _new)]
+    _original_workflow_read = pathlib.Path.read_text
+    def shifted_workflow(path, *args, **kwargs):
+        value = _original_workflow_read(path, *args, **kwargs)
+        if path.resolve() == _workflow_path:
+            for before, after in _shift_replacements:
+                assert before in value, ('NSN_SHIFT_COUNT_WITH_WORKFLOW anchor', before)
+                value = value.replace(before, after)
+        return value
+    pathlib.Path.read_text = shifted_workflow
+    native_shards.CI_SHARD_COUNT = _new
 if mode == 'r03-provenance-baseline' or mode.startswith('R03_'):
     target = 'test_unittest_runner.NativeShardCoverage.test_r03_workspace_cost_provenance'
     import native_shard_workspace as workspace
@@ -584,28 +708,42 @@ if mode in current_workflow_replacements or mode in evidence_modes:
             value = json.dumps(profile)
         return value
     pathlib.Path.read_text = mutated_read
-if mode in ('receipt-baseline', 'R378_RELAX_RECEIPT_LIMIT', 'R378_ACCEPT_RECEIPT_AT_LIMIT'):
+if mode in ('receipt-baseline', 'R378_RELAX_RECEIPT_LIMIT', 'R378_ACCEPT_RECEIPT_AT_LIMIT',
+            'NSN_ALLOW_DUPLICATE_SHARD_INDEX'):
     target = 'test_unittest_runner.NativeShardCoverage.test_cross_shard_report_requires_all_rows'
     if mode != 'receipt-baseline':
         import native_shard_receipts
         source_path = pathlib.Path(native_shard_receipts.__file__)
         source = source_path.read_text(encoding='utf-8')
-        anchor = "report['seconds'] < 1200"
+        if mode == 'NSN_ALLOW_DUPLICATE_SHARD_INDEX':
+            # Withdraw only the identity-stage duplicate check; the row
+            # Counter stays, so the receipt is still refused, but later.
+            anchor, replacement = ' or index in seen\n', '\n'
+        else:
+            anchor = "report['seconds'] < 1200"
+            replacement = ("report['seconds'] < 1201" if mode == 'R378_RELAX_RECEIPT_LIMIT'
+                           else "report['seconds'] <= 1200")
         assert source.count(anchor) == 1
-        replacement = ("report['seconds'] < 1201" if mode == 'R378_RELAX_RECEIPT_LIMIT'
-                       else "report['seconds'] <= 1200")
         exec(compile(source.replace(anchor, replacement), str(source_path), 'exec'),
              native_shard_receipts.__dict__)
 import test_unittest_runner
 if mode in historical_workflow_replacements:
     # Preserve every old four-shard mutation against the frozen four-shard
-    # fixture; six-shard wiring mutations above operate on the live workflow.
+    # fixture; R378 six-shard mutants use the frozen six-shard fixture below and
+    # NSN mutants operate on the live workflow.
     value = test_unittest_runner.HISTORICAL_FOUR_NATIVE_WORKFLOW
     for before, after in historical_workflow_replacements[mode]:
         if before not in value:
             raise RuntimeError('historical mutation anchor missing: ' + before)
         value = value.replace(before, after)
     test_unittest_runner.HISTORICAL_FOUR_NATIVE_WORKFLOW = value
+if mode in historical_six_workflow_replacements:
+    value = test_unittest_runner.HISTORICAL_SIX_NATIVE_WORKFLOW
+    for before, after in historical_six_workflow_replacements[mode]:
+        if before not in value:
+            raise RuntimeError('historical six mutation anchor missing: ' + before)
+        value = value.replace(before, after)
+    test_unittest_runner.HISTORICAL_SIX_NATIVE_WORKFLOW = value
 suite = unittest.defaultTestLoader.loadTestsFromName(target)
 result = unittest.TextTestRunner(verbosity=2).run(suite)
 markers = ('R443_NATIVE_SWAP_REJECTED_TRIAL_CAPACITY',
@@ -640,16 +778,31 @@ markers = ('R443_NATIVE_SWAP_REJECTED_TRIAL_CAPACITY',
            'R03_CI_GUARD_DUPLICATE', 'R03_CI_GUARD_BINARY_SOURCE', 'R03_CI_GUARD_ORIGINAL_ROW',
            'R03_CI_GUARD_RUNNER', 'R03_CI_GUARD_SOURCE_REQUIRED', 'R03_CI_GUARD_CROSS_SOURCE',
            'R03_CI_GUARD_PROFILE_DIGEST', 'R03_PRIOR_324_REGISTRY_UNCHANGED',
-           'R03_HISTORICAL_WEIGHT_UNIVERSE', 'R03_CI_GUARD_CHILD_REPORT', 'R03_CI_GUARD_RUNTIME_SOURCE')
+           'R03_HISTORICAL_WEIGHT_UNIVERSE', 'R03_CI_GUARD_CHILD_REPORT', 'R03_CI_GUARD_RUNTIME_SOURCE',
+           'NSN_CI_NATIVE_WORKFLOW', 'NSN_CI_SHARDS_COVER_FULL_REGISTRY',
+           'NSN_ENVELOPE_GATE_EVERY_CI_COUNT', 'NSN_CI_MEASURED_RECEIPT_BUDGET',
+           'NSN_CI_NATIVE_RECEIPTS_REQUIRED', 'NSN_CI_NATIVE_RECEIPT_LIMIT',
+           'NSN_PLAN_CACHE_ISOLATION', 'NSN_DUPLICATE_SHARD_RECEIPT_IDENTITY',
+           'NSN_CI_SHARD_COUNT_PINNED')
 row = dict(tests=result.testsRun, failures=len(result.failures), errors=len(result.errors),
            skips=len(result.skipped), failure_ids=[case.id() for case,_ in result.failures],
            assertion_failure=all('AssertionError' in text for _,text in result.failures), removed=removed,
            budget_failure=all('R348_MEASURED_RECEIPT_BUDGET' in text for _,text in result.failures),
            failure_markers=[marker for marker in markers
-                            if result.failures and all(marker in text for _, text in result.failures)])
+                            if result.failures and all(marker in text for _, text in result.failures)],
+           plan_cache=dict(native_shards.PLAN_CACHE_STATS))
 pathlib.Path(output).write_text(json.dumps(row, ensure_ascii=False, indent=2)+'\n', encoding='utf-8')
 raise SystemExit(0 if result.wasSuccessful() else 1)
 '''
+
+
+def plan_cache_dir(output):
+    """NSN: an emptied plan cache for one proof run, outside the uploaded --output."""
+    digest = hashlib.sha256(str(Path(output).resolve()).encode('utf-8')).hexdigest()[:16]
+    directory = Path(tempfile.gettempdir()) / ('native-plan-cache-' + digest)
+    shutil.rmtree(directory, ignore_errors=True)
+    directory.mkdir(parents=True, exist_ok=True)
+    return directory
 
 
 def main():
@@ -665,7 +818,13 @@ def main():
     proof_started = time.monotonic()
     proof_started_at = datetime.now(timezone.utc).isoformat()
     rows = []
-    env = dict(os.environ, PYTHONDONTWRITEBYTECODE='1', PYTHONIOENCODING='utf-8')
+    # NSN: one plan cache per proof run, emptied at the start, kept outside
+    # the uploaded --output, and removed when the proof ends.
+    # (atexit keeps main() a single function: R396 reads its catalog by AST.)
+    cache = plan_cache_dir(args.output)
+    atexit.register(shutil.rmtree, cache, ignore_errors=True)
+    env = dict(os.environ, PYTHONDONTWRITEBYTECODE='1', PYTHONIOENCODING='utf-8',
+               NATIVE_PLAN_CACHE=str(cache))
     clock_lock = Lock()
 
     def run_child(stem, mode):
@@ -761,6 +920,30 @@ def main():
         'R378_LOWER_FOURTH_MEASUREMENT': ('measured-baseline', 'R378_RETAINED_MEASURED_EVIDENCE'),
         'R378_RELAX_RECEIPT_LIMIT': ('receipt-baseline', 'R378_SIX_NATIVE_RECEIPT_LIMIT'),
         'R378_ACCEPT_RECEIPT_AT_LIMIT': ('receipt-baseline', 'R378_SIX_NATIVE_RECEIPT_LIMIT'),
+        'NSN_REVERT_TO_SIX_NATIVE_SHARDS': ('baseline', 'NSN_CI_NATIVE_WORKFLOW'),
+        'NSN_REVERT_NATIVE_JOB_NAME': ('baseline', 'NSN_CI_NATIVE_WORKFLOW'),
+        'NSN_REVERT_NATIVE_RUNNER_DENOMINATOR': ('baseline', 'NSN_CI_NATIVE_WORKFLOW'),
+        'NSN_DROP_LAST_MATRIX_ENTRY': ('baseline', 'NSN_CI_NATIVE_WORKFLOW'),
+        'NSN_REVERT_COVERAGE_PARTS': ('baseline', 'NSN_CI_NATIVE_WORKFLOW'),
+        'NSN_REVERT_MAX_PARALLEL': ('baseline', 'NSN_CI_NATIVE_WORKFLOW'),
+        'NSN_RELAX_NATIVE_JOB_TIMEOUT': ('baseline', 'NSN_CI_NATIVE_WORKFLOW'),
+        'NSN_NATIVE_ALLOW_SKIP': ('baseline', 'NSN_CI_NATIVE_WORKFLOW'),
+        'NSN_NARROW_RECEIPT_DOWNLOAD': ('baseline', 'NSN_CI_NATIVE_WORKFLOW'),
+        'NSN_REVERT_CI_COUNT_TO_SIX': ('baseline', 'NSN_CI_NATIVE_WORKFLOW'),
+        'NSN_CI_SHARD_DROP_ONE_SUITE': ('baseline', 'NSN_CI_SHARDS_COVER_FULL_REGISTRY'),
+        'NSN_RESTRICT_ENVELOPE_GATE_TO_SIX': ('baseline', 'NSN_ENVELOPE_GATE_EVERY_CI_COUNT'),
+        'NSN_PLAN_CACHE_IGNORE_CODE': ('plan-cache-baseline', 'NSN_PLAN_CACHE_ISOLATION'),
+        'NSN_PLAN_CACHE_IGNORE_SOURCE': ('plan-cache-baseline', 'NSN_PLAN_CACHE_ISOLATION'),
+        'NSN_PLAN_CACHE_IGNORE_DEFAULTS': ('plan-cache-baseline', 'NSN_PLAN_CACHE_ISOLATION'),
+        'NSN_PLAN_CACHE_IGNORE_BUILTINS': ('plan-cache-baseline', 'NSN_PLAN_CACHE_ISOLATION'),
+        'NSN_PLAN_CACHE_SKIP_CONTENT_CHECK': ('plan-cache-baseline', 'NSN_PLAN_CACHE_ISOLATION'),
+        'NSN_PLAN_CACHE_ALLOW_DUPLICATE_SUITE': ('plan-cache-baseline', 'NSN_PLAN_CACHE_ISOLATION'),
+        'NSN_PLAN_CACHE_KEEP_STALE': ('plan-cache-baseline', 'NSN_PLAN_CACHE_ISOLATION'),
+        'NSN_PLAN_CACHE_UNDER_OUTPUT': ('plan-cache-baseline', 'NSN_PLAN_CACHE_ISOLATION'),
+        'NSN_PLAN_CACHE_PRODUCTION_READS': ('plan-cache-baseline', 'NSN_PLAN_CACHE_ISOLATION'),
+        'NSN_PLAN_CACHE_SEED_DEPENDENT_KEY': ('plan-cache-baseline', 'NSN_PLAN_CACHE_ISOLATION'),
+        'NSN_SHIFT_COUNT_WITH_WORKFLOW': ('baseline', 'NSN_CI_SHARD_COUNT_PINNED'),
+        'NSN_ALLOW_DUPLICATE_SHARD_INDEX': ('receipt-baseline', 'NSN_DUPLICATE_SHARD_RECEIPT_IDENTITY'),
         'R391_BROWSER_GATE_TRUE_ONLY': ('path-scope-baseline', 'R391_BROWSER_PATH_SCOPE_WIRING'),
         'R391_DROP_BROWSER_NEEDS_PATH_SCOPE': ('path-scope-baseline', 'R391_BROWSER_PATH_SCOPE_WIRING'),
         'R391_DROP_CANVAS_SKIPPED_BRANCH': ('path-scope-baseline', 'R391_BROWSER_PATH_SCOPE_WIRING'),
@@ -794,6 +977,9 @@ def main():
         'R443F_R396_DROP_HISTORICAL_SUITE': ('r443-r396-baseline', 'R396_HISTORICAL_321_REGISTRY'),
         'R443F_R396_ADMIT_UNKNOWN_HISTORICAL_COST': ('r443-r396-baseline', 'R396_NEW_SUITES_HAVE_INDEPENDENT_CI_RECEIPTS'),
     }
+    planner_code_mutants = {'R348_REMOVE_SCENARIO_SWAP', 'R380_REVERT_SINGLE_PAIR_SWEEP',
+                            'R380_REMOVE_MULTISTART_SCREENING', 'R379_REVERT_SINGLE_START_ONE_SWEEP',
+                            'NSN_RESTRICT_ENVELOPE_GATE_TO_SIX'}
     def prove(item):
         mutation, (baseline, marker) = item
         proof = []
@@ -821,9 +1007,13 @@ def main():
                            'r03-provenance-baseline': ('NativeShardCoverage.'
                                                        'test_r03_workspace_cost_provenance'),
                            'r443-r396-baseline': ('NativeShardCoverage.'
-                                                 'test_workspace_historical_budget')}
+                                                 'test_workspace_historical_budget'),
+                           'plan-cache-baseline': 'NativeShardCoverage._assert_plan_cache_isolation'}
                 assert all(name.startswith('test_unittest_runner.' + methods[baseline])
                            for name in row['failure_ids']), row
+            if label == 'withdrawn' and mutation in planner_code_mutants:
+                # A withdrawn planner must never be served an unwithdrawn plan.
+                assert row['plan_cache']['hits'] == 0, ('NSN_PLAN_CACHE_MUTANT_ISOLATION', row)
             proof.append(dict(label=label, exit=result.returncode, **row))
         return mutation, dict(baseline_mutant_restored_exit=[r['exit'] for r in proof], rows=proof)
     # Independent child processes mutate only their own in-memory imports.
@@ -833,7 +1023,12 @@ def main():
                           r03_mutations if args.r03 else mutations)
     with ThreadPoolExecutor(max_workers=2) as pool:
         timing_proofs = dict(pool.map(prove, selected_mutations.items()))
+    cache_totals = {}
+    for row in rows + [r for proof in timing_proofs.values() for r in proof['rows']]:
+        for key, value in row.get('plan_cache', {}).items():
+            cache_totals[key] = cache_totals.get(key, 0) + value
     receipt = dict(passed=True, baseline_mutant_restored_exit=[r['exit'] for r in rows], rows=rows,
+                   plan_cache_totals=cache_totals,
                    timing_proofs=timing_proofs,
                    timing=dict(started_at=proof_started_at,
                                finished_at=datetime.now(timezone.utc).isoformat(),

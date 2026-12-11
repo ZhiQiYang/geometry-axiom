@@ -1,0 +1,31 @@
+{
+  "cwd": "/tmp/r15-baseline-regression",
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "-B",
+    "tests/run_all.py",
+    "--build",
+    "--only",
+    "py:test_geo261_wood_",
+    "--only",
+    "node:woodworking_frontend",
+    "--only",
+    "py:test_rectangular_",
+    "--only",
+    "py:test_geo261_domain_product",
+    "--only",
+    "py:test_geo261_default_native",
+    "--only",
+    "py:test_geo261_panel_native",
+    "--only",
+    "py:test_domain_decoupling_compatibility",
+    "--only",
+    "py:test_geo261_contact_sources",
+    "--only",
+    "py:test_geo261_assembly_sources",
+    "--only",
+    "py:test_geo261_finish_sources",
+    "--report",
+    "/tmp/r15-research/regression/run.report.json"
+  ]
+}
