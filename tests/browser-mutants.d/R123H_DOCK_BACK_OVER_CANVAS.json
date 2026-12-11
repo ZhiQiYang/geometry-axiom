@@ -1,0 +1,19 @@
+{
+  "id": "R123H_DOCK_BACK_OVER_CANVAS",
+  "case": "P1231",
+  "assertions": [
+    "R123H_UNOBSCURED"
+  ],
+  "meaning": "Withdraw the physical separation of face controls from the drawable rectangle.",
+  "changes": [
+    {
+      "file": "geometry-web/workspace-height.css",
+      "before": "#faceCanvasDock { left: 100%; }",
+      "after": "#faceCanvasDock { left: 0; }"
+    }
+  ],
+  "beforeBytes": 20026,
+  "beforeSha256": "c51777b3531dd13090640315ed2e09649dd20cefee32ff90638406e96404b1fd",
+  "afterBytes": 20023,
+  "afterSha256": "8055e392ad91c38c9583087dbb6f38e7b3ad6749517d0fe76132655fbf9288a0"
+}

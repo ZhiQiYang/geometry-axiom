@@ -1,0 +1,52 @@
+{
+  "schema": "geometry-native-measurement/1",
+  "shard": null,
+  "commit_sha": "5abd3c61e2b945a1f662531c56968809c41255a9",
+  "universe": [
+    "py:test_geo261_wood_contacts"
+  ],
+  "selected": [
+    "py:test_geo261_wood_contacts"
+  ],
+  "rows": [
+    {
+      "name": "py:test_geo261_wood_contacts",
+      "counted": true,
+      "total": 10,
+      "passed": 10,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 5.714173078536987,
+      "ran": true,
+      "process_exit_code": 0,
+      "allowed_skips": 0,
+      "env_problem": false,
+      "crashed": false,
+      "expected_problem": ""
+    }
+  ],
+  "exit_code": 0,
+  "seconds": 6.282368388999203,
+  "registry_errors": [],
+  "expected_problems": [],
+  "expected_sha256": "46d7f40fa9ee48c5397e5afcddea7f51339aee7832b4bd7e1ce2d7f604f4e2df",
+  "timings_sha256": null,
+  "acceptance": false,
+  "census_pending": false,
+  "expected_candidate": null,
+  "suite_binding": {
+    "name": "py:test_geo261_wood_contacts",
+    "declaration_sha256": "f196dd318580909cb1ee9d5cd044150c28e91a60a7710e3c171e58266a0d0eb3",
+    "files": {
+      "tests/test_geo261_wood_contacts.py": {
+        "bytes": 15098,
+        "sha256": "9114d797f422b5ecc421a8e3aed1e75f0080c948e3aa8435dcf2084e97e3bd2e",
+        "lf_sha256": "9114d797f422b5ecc421a8e3aed1e75f0080c948e3aa8435dcf2084e97e3bd2e"
+      }
+    }
+  },
+  "source_stable": true,
+  "ci_run_id": null,
+  "ci_run_attempt": null,
+  "ci_job": null
+}

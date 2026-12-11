@@ -11,13 +11,13 @@ from pathlib import Path
 import secrets
 
 from .common import (ModelError, canonical_bytes, digest, strict_json_loads,
-                     ENGINEERING_CAPABILITY, PARAMETER_CAPABILITY, GRID_CARD_CAPABILITY, SECTION_PROFILE_CAPABILITY,
+                     ENGINEERING_CAPABILITY, PARAMETER_CAPABILITY, GRID_CARD_CAPABILITY, SECTION_PROFILE_CAPABILITY, PANEL_FILL_CAPABILITY,
                      scene_required_capabilities)
 
 # The source commit contains the adopted axiom bytes identified by this digest.
 # Update only after committing the corresponding SSOT change (MODELING-CONTRACT).
-AXIOM_REVISION = "4423f5b76ed37db71edf28f7d22c97358711efe4"
-AXIOM_SHA256 = "480708e9b2547b31bd29164bc0310cb69007d9112d6b3bc4376d5c9a7b1bcecd"
+AXIOM_REVISION = "3255c089bbefbe92dc1545eca24e9ca4f5558967"
+AXIOM_SHA256 = "1ad22e43f20db11e1305c95f376151129e6323ba859320ebb3602b49884b1594"
 # GEO-261 separates general geometry from the default woodworking template;
 # it does not change these saved packages' geometry, formats or capabilities.
 # Preserve the exact released pre-adoption pair, including every source-era gate.
@@ -76,6 +76,14 @@ PRE_RECONSTRUCTION_AXIOM_VERSIONS = frozenset({
 PRE_SOURCE_REASSOCIATION_AXIOM_VERSIONS = frozenset({
     ("fd52705bbcbc387679b02b8bef0bb80db174a6e9", "3628b16ba37fc84e193a57fb8523a6290882c8e4a005382beb74faba392645a0"),
 })
+# J8 (#508 items 1, 2, 5, 6, 8 and 26, approved 2026-12-02) adopts cutting-plan/2
+# and timber-takeoff-sets/1 wording, R⟨FT2⟩, the beam-wrap text, FTG1, the
+# A01-A59 audit revisions and the 1A one-time copy (D41a/I52a/R41a, D9/D63
+# add-ons; saved-space-finish-copy/1) as text only. This executor implements none of them.
+# Preserve the exact previous released R09b pair, its geometry and every source-era gate.
+PRE_J8_AXIOM_VERSIONS = frozenset({
+    ("4423f5b76ed37db71edf28f7d22c97358711efe4", "480708e9b2547b31bd29164bc0310cb69007d9112d6b3bc4376d5c9a7b1bcecd"),
+})
 # The #260 A/B text of 0d9015bc (the #309 commit: one staggered axis per grid
 # system, I5/R18 wording) appeared only mid-train: #309 reaches main as a second
 # parent of a merge commit, so no first-parent state of main ever declared that
@@ -84,13 +92,17 @@ PRE_SOURCE_REASSOCIATION_AXIOM_VERSIONS = frozenset({
 # refused with AXIOM_VERSION.
 # grid-card-reference/1 needs D64/I74/R60, adopted at b3c79615 (#256) and kept by
 # GEO-261. Besides the current revision, only these accepted pairs contain that
-# text; every other accepted pair predates it. A later adoption that retires the
+# contract; every other accepted pair predates it. A later adoption that retires the
 # current pair must add it here, otherwise its card packages fail closed. The
 # #260 adoption retired e744f531 (the GEO-261 release); its D64/I74/R60 text is
-# byte-identical to the current revision's (pinned by the clause hashes in
-# tests/test_engineering_model_compatibility.py), so it stays.
+# byte-identical to the current revision's. The historical test extractor also
+# pins neighbouring I38/R33 paragraphs beginning with a D64 reference. J8 A43
+# and A29 change those neighbours, not D64/I74/R60 themselves; the closed proof
+# in card-reference/axiom_compatibility.py retains every old broad-block pin and
+# checks only those exact approved replacements. Package replay is unchanged:
+# no stamp rewriting, field-id reconstruction, flattening or migration.
 CARD_REFERENCE_AXIOM_VERSIONS = (PRE_DECOUPLING_AXIOM_VERSIONS | PRE_ONE_AXIS_STAGGER_AXIOM_VERSIONS |
-                                 PRE_READING_A_AXIOM_VERSIONS | PRE_R14_AXIOM_VERSIONS | PRE_BOUNDARY_PAIR_AXIOM_VERSIONS | PRE_FLAT_TIMBER_AXIOM_VERSIONS | PRE_RECONSTRUCTION_AXIOM_VERSIONS | PRE_SOURCE_REASSOCIATION_AXIOM_VERSIONS)
+                                 PRE_READING_A_AXIOM_VERSIONS | PRE_R14_AXIOM_VERSIONS | PRE_BOUNDARY_PAIR_AXIOM_VERSIONS | PRE_FLAT_TIMBER_AXIOM_VERSIONS | PRE_RECONSTRUCTION_AXIOM_VERSIONS | PRE_SOURCE_REASSOCIATION_AXIOM_VERSIONS | PRE_J8_AXIOM_VERSIONS)
 # The P-046 amendment (2026-10-11: I68 flag sentence aligned with R54's in-window undo)
 # replaced the ff18cb6 text before it reached main; that interim digest was never
 # declared by a main executor, so it is deliberately not listed as a compatible version.
@@ -192,6 +204,7 @@ INFINITE_GRID_AXIOM_VERSIONS = frozenset({
 SCHEMA = "geometry-model-package/1"
 PROFILE = "orthogonal-model/1"
 GENERATOR = {"name": "geometry-axiom-reference", "version": "1.4.0"}
+SPACE_GENERATOR = {"name": "geometry-axiom-space-panel-fill", "version": "1.0.0"}
 CAPABILITIES = ("extrusion/1", "shell/1", "composite-space/1",
                 "solid-composition/1", "model-export/1", ENGINEERING_CAPABILITY, PARAMETER_CAPABILITY,
                 SECTION_PROFILE_CAPABILITY, GRID_CARD_CAPABILITY)
@@ -256,7 +269,7 @@ def _scene_uses_stagger(scene):
 
 
 def build_package(definitions, request, *, capabilities=None, max_cells=200000,
-                  base_executable=None, presentation=None):
+                  base_executable=None, presentation=None, space_panel_fill=False):
     """Validate and evaluate sources; return a complete, empty or explicit partial package.
 
     Invalid or unsupported input, and incomplete requests without allow_partial,
@@ -267,18 +280,21 @@ def build_package(definitions, request, *, capabilities=None, max_cells=200000,
     canonical_bytes(request)
     if type(max_cells) is not int or max_cells < 1:
         raise ModelError("INVALID", "CONFIG", "I33", "max_cells must be a positive integer")
-    available = list(CAPABILITIES) if capabilities is None else capabilities
+    if type(space_panel_fill) is not bool:
+        raise ModelError("INVALID", "CONFIG", "I32", "Saved-space source admission must be explicit")
+    catalog = (*CAPABILITIES, PANEL_FILL_CAPABILITY) if space_panel_fill else CAPABILITIES
+    available = list(catalog) if capabilities is None else capabilities
     result = evaluate(copy.deepcopy(definitions), copy.deepcopy(request),
                       capabilities=available, max_cells=max_cells,
-                      base_executable=base_executable)
+                      base_executable=base_executable, space_panel_fill=space_panel_fill)
     # evaluate checks known definition contradictions before capability errors.
-    active = [c for c in CAPABILITIES if c in available and
-              (c not in (ENGINEERING_CAPABILITY, PARAMETER_CAPABILITY, GRID_CARD_CAPABILITY, SECTION_PROFILE_CAPABILITY) or c in result["required_capabilities"])]
+    active = [c for c in catalog if c in available and
+              (c not in (ENGINEERING_CAPABILITY, PARAMETER_CAPABILITY, GRID_CARD_CAPABILITY, SECTION_PROFILE_CAPABILITY, PANEL_FILL_CAPABILITY) or c in result["required_capabilities"])]
     package = {
         "manifest": {"schema": SCHEMA, "profile": PROFILE,
                      "axiom_revision": AXIOM_REVISION,
                      "axiom_sha256": _axiom_hash(),
-                     "generator": dict(GENERATOR), "capabilities": active,
+                     "generator": dict(SPACE_GENERATOR if space_panel_fill else GENERATOR), "capabilities": active,
                      "units": "mm",
                      "coordinate_system": {"handedness": "right", "up": "+Z"},
                      "source_sha256": digest(result["definitions"]),
@@ -307,7 +323,7 @@ def _accepted_axiom_versions(current_version):
             *PRE_CARD_REFERENCE_AXIOM_VERSIONS,
             *PRE_DECOUPLING_AXIOM_VERSIONS,
             *PRE_ONE_AXIS_STAGGER_AXIOM_VERSIONS,
-            *PRE_READING_A_AXIOM_VERSIONS, *PRE_R14_AXIOM_VERSIONS, *PRE_BOUNDARY_PAIR_AXIOM_VERSIONS, *PRE_FLAT_TIMBER_AXIOM_VERSIONS, *PRE_RECONSTRUCTION_AXIOM_VERSIONS, *PRE_SOURCE_REASSOCIATION_AXIOM_VERSIONS})
+            *PRE_READING_A_AXIOM_VERSIONS, *PRE_R14_AXIOM_VERSIONS, *PRE_BOUNDARY_PAIR_AXIOM_VERSIONS, *PRE_FLAT_TIMBER_AXIOM_VERSIONS, *PRE_RECONSTRUCTION_AXIOM_VERSIONS, *PRE_SOURCE_REASSOCIATION_AXIOM_VERSIONS, *PRE_J8_AXIOM_VERSIONS})
 
 
 def _pre_card_reference_versions(current_version):
@@ -315,7 +331,7 @@ def _pre_card_reference_versions(current_version):
     return _accepted_axiom_versions(current_version) - {current_version} - CARD_REFERENCE_AXIOM_VERSIONS
 
 
-def verify_package(package, *, max_cells=200000, base_executable=None):
+def verify_package(package, *, max_cells=200000, base_executable=None, space_panel_fill=None):
     """Rebuild from definitions and reject any altered or incompatible snapshot."""
     canonical_bytes(package)
     keys = {"manifest", "definitions", "request", "derived", "diagnostics"}
@@ -343,19 +359,19 @@ def verify_package(package, *, max_cells=200000, base_executable=None):
             if (GRID_CARD_CAPABILITY in scene_required_capabilities(definitions["base_scene"]) or
                     isinstance(manifest["capabilities"], list) and GRID_CARD_CAPABILITY in manifest["capabilities"]):
                 raise ModelError("UNSUPPORTED", "AXIOM_VERSION", "I32", "grid-card-reference/1 requires the adopted D64/I74/R60 axiom revision")
-        if supplied_version not in PRE_PANEL_FILL_AXIOM_VERSIONS | PRE_CUTTING_PLAN_AXIOM_VERSIONS | PRE_ZERO_ROOM_AXIOM_VERSIONS | PRE_DRAFTS_TOPOLOGY_AXIOM_VERSIONS | PRE_STACK_CLARIFY_AXIOM_VERSIONS | PRE_IDENTITY_TRACE_AXIOM_VERSIONS | PRE_SPACE_MERGE_AXIOM_VERSIONS | PRE_CARD_REFERENCE_AXIOM_VERSIONS | PRE_DECOUPLING_AXIOM_VERSIONS | PRE_ONE_AXIS_STAGGER_AXIOM_VERSIONS | PRE_READING_A_AXIOM_VERSIONS | PRE_R14_AXIOM_VERSIONS | PRE_BOUNDARY_PAIR_AXIOM_VERSIONS | PRE_FLAT_TIMBER_AXIOM_VERSIONS | PRE_RECONSTRUCTION_AXIOM_VERSIONS | PRE_SOURCE_REASSOCIATION_AXIOM_VERSIONS and (
+        if supplied_version not in PRE_PANEL_FILL_AXIOM_VERSIONS | PRE_CUTTING_PLAN_AXIOM_VERSIONS | PRE_ZERO_ROOM_AXIOM_VERSIONS | PRE_DRAFTS_TOPOLOGY_AXIOM_VERSIONS | PRE_STACK_CLARIFY_AXIOM_VERSIONS | PRE_IDENTITY_TRACE_AXIOM_VERSIONS | PRE_SPACE_MERGE_AXIOM_VERSIONS | PRE_CARD_REFERENCE_AXIOM_VERSIONS | PRE_DECOUPLING_AXIOM_VERSIONS | PRE_ONE_AXIS_STAGGER_AXIOM_VERSIONS | PRE_READING_A_AXIOM_VERSIONS | PRE_R14_AXIOM_VERSIONS | PRE_BOUNDARY_PAIR_AXIOM_VERSIONS | PRE_FLAT_TIMBER_AXIOM_VERSIONS | PRE_RECONSTRUCTION_AXIOM_VERSIONS | PRE_SOURCE_REASSOCIATION_AXIOM_VERSIONS | PRE_J8_AXIOM_VERSIONS and (
                 SECTION_PROFILE_CAPABILITY in scene_required_capabilities(definitions["base_scene"]) or
                 isinstance(manifest["capabilities"], list) and SECTION_PROFILE_CAPABILITY in manifest["capabilities"]):
             raise ModelError("UNSUPPORTED", "AXIOM_VERSION", "I32", "Section profiles require the adopted Q38 axiom revision")
-        if supplied_version not in PRE_SECTION_PROFILE_AXIOM_VERSIONS | PRE_PANEL_FILL_AXIOM_VERSIONS | PRE_CUTTING_PLAN_AXIOM_VERSIONS | PRE_ZERO_ROOM_AXIOM_VERSIONS | PRE_DRAFTS_TOPOLOGY_AXIOM_VERSIONS | PRE_STACK_CLARIFY_AXIOM_VERSIONS | PRE_IDENTITY_TRACE_AXIOM_VERSIONS | PRE_SPACE_MERGE_AXIOM_VERSIONS | PRE_CARD_REFERENCE_AXIOM_VERSIONS | PRE_DECOUPLING_AXIOM_VERSIONS | PRE_ONE_AXIS_STAGGER_AXIOM_VERSIONS | PRE_READING_A_AXIOM_VERSIONS | PRE_R14_AXIOM_VERSIONS | PRE_BOUNDARY_PAIR_AXIOM_VERSIONS | PRE_FLAT_TIMBER_AXIOM_VERSIONS | PRE_RECONSTRUCTION_AXIOM_VERSIONS | PRE_SOURCE_REASSOCIATION_AXIOM_VERSIONS and "grid-subdivision-rules/1" in scene_required_capabilities(definitions["base_scene"]):
+        if supplied_version not in PRE_SECTION_PROFILE_AXIOM_VERSIONS | PRE_PANEL_FILL_AXIOM_VERSIONS | PRE_CUTTING_PLAN_AXIOM_VERSIONS | PRE_ZERO_ROOM_AXIOM_VERSIONS | PRE_DRAFTS_TOPOLOGY_AXIOM_VERSIONS | PRE_STACK_CLARIFY_AXIOM_VERSIONS | PRE_IDENTITY_TRACE_AXIOM_VERSIONS | PRE_SPACE_MERGE_AXIOM_VERSIONS | PRE_CARD_REFERENCE_AXIOM_VERSIONS | PRE_DECOUPLING_AXIOM_VERSIONS | PRE_ONE_AXIS_STAGGER_AXIOM_VERSIONS | PRE_READING_A_AXIOM_VERSIONS | PRE_R14_AXIOM_VERSIONS | PRE_BOUNDARY_PAIR_AXIOM_VERSIONS | PRE_FLAT_TIMBER_AXIOM_VERSIONS | PRE_RECONSTRUCTION_AXIOM_VERSIONS | PRE_SOURCE_REASSOCIATION_AXIOM_VERSIONS | PRE_J8_AXIOM_VERSIONS and "grid-subdivision-rules/1" in scene_required_capabilities(definitions["base_scene"]):
             raise ModelError("UNSUPPORTED", "AXIOM_VERSION", "I32", "Source subdivision requires its adopted axiom revision")
-        if supplied_version not in PRE_GENERATION_AXIOM_VERSIONS | PRE_SUBDIVISION_AXIOM_VERSIONS | PRE_SECTION_PROFILE_AXIOM_VERSIONS | PRE_PANEL_FILL_AXIOM_VERSIONS | PRE_CUTTING_PLAN_AXIOM_VERSIONS | PRE_ZERO_ROOM_AXIOM_VERSIONS | PRE_DRAFTS_TOPOLOGY_AXIOM_VERSIONS | PRE_STACK_CLARIFY_AXIOM_VERSIONS | PRE_IDENTITY_TRACE_AXIOM_VERSIONS | PRE_SPACE_MERGE_AXIOM_VERSIONS | PRE_CARD_REFERENCE_AXIOM_VERSIONS | PRE_DECOUPLING_AXIOM_VERSIONS | PRE_ONE_AXIS_STAGGER_AXIOM_VERSIONS | PRE_READING_A_AXIOM_VERSIONS | PRE_R14_AXIOM_VERSIONS | PRE_BOUNDARY_PAIR_AXIOM_VERSIONS | PRE_FLAT_TIMBER_AXIOM_VERSIONS | PRE_RECONSTRUCTION_AXIOM_VERSIONS | PRE_SOURCE_REASSOCIATION_AXIOM_VERSIONS and _scene_uses_stagger(definitions["base_scene"]):
+        if supplied_version not in PRE_GENERATION_AXIOM_VERSIONS | PRE_SUBDIVISION_AXIOM_VERSIONS | PRE_SECTION_PROFILE_AXIOM_VERSIONS | PRE_PANEL_FILL_AXIOM_VERSIONS | PRE_CUTTING_PLAN_AXIOM_VERSIONS | PRE_ZERO_ROOM_AXIOM_VERSIONS | PRE_DRAFTS_TOPOLOGY_AXIOM_VERSIONS | PRE_STACK_CLARIFY_AXIOM_VERSIONS | PRE_IDENTITY_TRACE_AXIOM_VERSIONS | PRE_SPACE_MERGE_AXIOM_VERSIONS | PRE_CARD_REFERENCE_AXIOM_VERSIONS | PRE_DECOUPLING_AXIOM_VERSIONS | PRE_ONE_AXIS_STAGGER_AXIOM_VERSIONS | PRE_READING_A_AXIOM_VERSIONS | PRE_R14_AXIOM_VERSIONS | PRE_BOUNDARY_PAIR_AXIOM_VERSIONS | PRE_FLAT_TIMBER_AXIOM_VERSIONS | PRE_RECONSTRUCTION_AXIOM_VERSIONS | PRE_SOURCE_REASSOCIATION_AXIOM_VERSIONS | PRE_J8_AXIOM_VERSIONS and _scene_uses_stagger(definitions["base_scene"]):
             raise ModelError("UNSUPPORTED", "AXIOM_VERSION", "I32", "Stagger sources and band anchors require the stagger axiom revision")
-        if supplied_version not in PARAMETER_AXIOM_VERSIONS | PRE_GENERATION_AXIOM_VERSIONS | PRE_SUBDIVISION_AXIOM_VERSIONS | PRE_SECTION_PROFILE_AXIOM_VERSIONS | PRE_PANEL_FILL_AXIOM_VERSIONS | PRE_CUTTING_PLAN_AXIOM_VERSIONS | PRE_ZERO_ROOM_AXIOM_VERSIONS | PRE_DRAFTS_TOPOLOGY_AXIOM_VERSIONS | PRE_STACK_CLARIFY_AXIOM_VERSIONS | PRE_IDENTITY_TRACE_AXIOM_VERSIONS | PRE_SPACE_MERGE_AXIOM_VERSIONS | PRE_CARD_REFERENCE_AXIOM_VERSIONS | PRE_DECOUPLING_AXIOM_VERSIONS | PRE_ONE_AXIS_STAGGER_AXIOM_VERSIONS | PRE_READING_A_AXIOM_VERSIONS | PRE_R14_AXIOM_VERSIONS | PRE_BOUNDARY_PAIR_AXIOM_VERSIONS | PRE_FLAT_TIMBER_AXIOM_VERSIONS | PRE_RECONSTRUCTION_AXIOM_VERSIONS | PRE_SOURCE_REASSOCIATION_AXIOM_VERSIONS and (PARAMETER_CAPABILITY in scene_required_capabilities(definitions["base_scene"]) or PARAMETER_CAPABILITY in manifest["capabilities"]):
+        if supplied_version not in PARAMETER_AXIOM_VERSIONS | PRE_GENERATION_AXIOM_VERSIONS | PRE_SUBDIVISION_AXIOM_VERSIONS | PRE_SECTION_PROFILE_AXIOM_VERSIONS | PRE_PANEL_FILL_AXIOM_VERSIONS | PRE_CUTTING_PLAN_AXIOM_VERSIONS | PRE_ZERO_ROOM_AXIOM_VERSIONS | PRE_DRAFTS_TOPOLOGY_AXIOM_VERSIONS | PRE_STACK_CLARIFY_AXIOM_VERSIONS | PRE_IDENTITY_TRACE_AXIOM_VERSIONS | PRE_SPACE_MERGE_AXIOM_VERSIONS | PRE_CARD_REFERENCE_AXIOM_VERSIONS | PRE_DECOUPLING_AXIOM_VERSIONS | PRE_ONE_AXIS_STAGGER_AXIOM_VERSIONS | PRE_READING_A_AXIOM_VERSIONS | PRE_R14_AXIOM_VERSIONS | PRE_BOUNDARY_PAIR_AXIOM_VERSIONS | PRE_FLAT_TIMBER_AXIOM_VERSIONS | PRE_RECONSTRUCTION_AXIOM_VERSIONS | PRE_SOURCE_REASSOCIATION_AXIOM_VERSIONS | PRE_J8_AXIOM_VERSIONS and (PARAMETER_CAPABILITY in scene_required_capabilities(definitions["base_scene"]) or PARAMETER_CAPABILITY in manifest["capabilities"]):
             raise ModelError("UNSUPPORTED", "AXIOM_VERSION", "I32", "Parameter sources require the parameter axiom revision")
-        if supplied_version not in INFINITE_GRID_AXIOM_VERSIONS | PARAMETER_AXIOM_VERSIONS | PRE_GENERATION_AXIOM_VERSIONS | PRE_SUBDIVISION_AXIOM_VERSIONS | PRE_SECTION_PROFILE_AXIOM_VERSIONS | PRE_PANEL_FILL_AXIOM_VERSIONS | PRE_CUTTING_PLAN_AXIOM_VERSIONS | PRE_ZERO_ROOM_AXIOM_VERSIONS | PRE_DRAFTS_TOPOLOGY_AXIOM_VERSIONS | PRE_STACK_CLARIFY_AXIOM_VERSIONS | PRE_IDENTITY_TRACE_AXIOM_VERSIONS | PRE_SPACE_MERGE_AXIOM_VERSIONS | PRE_CARD_REFERENCE_AXIOM_VERSIONS | PRE_DECOUPLING_AXIOM_VERSIONS | PRE_ONE_AXIS_STAGGER_AXIOM_VERSIONS | PRE_READING_A_AXIOM_VERSIONS | PRE_R14_AXIOM_VERSIONS | PRE_BOUNDARY_PAIR_AXIOM_VERSIONS | PRE_FLAT_TIMBER_AXIOM_VERSIONS | PRE_RECONSTRUCTION_AXIOM_VERSIONS | PRE_SOURCE_REASSOCIATION_AXIOM_VERSIONS and _scene_uses_infinite_grid(definitions["base_scene"]):
+        if supplied_version not in INFINITE_GRID_AXIOM_VERSIONS | PARAMETER_AXIOM_VERSIONS | PRE_GENERATION_AXIOM_VERSIONS | PRE_SUBDIVISION_AXIOM_VERSIONS | PRE_SECTION_PROFILE_AXIOM_VERSIONS | PRE_PANEL_FILL_AXIOM_VERSIONS | PRE_CUTTING_PLAN_AXIOM_VERSIONS | PRE_ZERO_ROOM_AXIOM_VERSIONS | PRE_DRAFTS_TOPOLOGY_AXIOM_VERSIONS | PRE_STACK_CLARIFY_AXIOM_VERSIONS | PRE_IDENTITY_TRACE_AXIOM_VERSIONS | PRE_SPACE_MERGE_AXIOM_VERSIONS | PRE_CARD_REFERENCE_AXIOM_VERSIONS | PRE_DECOUPLING_AXIOM_VERSIONS | PRE_ONE_AXIS_STAGGER_AXIOM_VERSIONS | PRE_READING_A_AXIOM_VERSIONS | PRE_R14_AXIOM_VERSIONS | PRE_BOUNDARY_PAIR_AXIOM_VERSIONS | PRE_FLAT_TIMBER_AXIOM_VERSIONS | PRE_RECONSTRUCTION_AXIOM_VERSIONS | PRE_SOURCE_REASSOCIATION_AXIOM_VERSIONS | PRE_J8_AXIOM_VERSIONS and _scene_uses_infinite_grid(definitions["base_scene"]):
             raise ModelError("UNSUPPORTED", "AXIOM_VERSION", "I32", "Infinite-grid sources require the infinite-grid axiom revision")
-        if supplied_version not in FINITE_GRID_AXIOM_VERSIONS | INFINITE_GRID_AXIOM_VERSIONS | PARAMETER_AXIOM_VERSIONS | PRE_GENERATION_AXIOM_VERSIONS | PRE_SUBDIVISION_AXIOM_VERSIONS | PRE_SECTION_PROFILE_AXIOM_VERSIONS | PRE_PANEL_FILL_AXIOM_VERSIONS | PRE_CUTTING_PLAN_AXIOM_VERSIONS | PRE_ZERO_ROOM_AXIOM_VERSIONS | PRE_DRAFTS_TOPOLOGY_AXIOM_VERSIONS | PRE_STACK_CLARIFY_AXIOM_VERSIONS | PRE_IDENTITY_TRACE_AXIOM_VERSIONS | PRE_SPACE_MERGE_AXIOM_VERSIONS | PRE_CARD_REFERENCE_AXIOM_VERSIONS | PRE_DECOUPLING_AXIOM_VERSIONS | PRE_ONE_AXIS_STAGGER_AXIOM_VERSIONS | PRE_READING_A_AXIOM_VERSIONS | PRE_R14_AXIOM_VERSIONS | PRE_BOUNDARY_PAIR_AXIOM_VERSIONS | PRE_FLAT_TIMBER_AXIOM_VERSIONS | PRE_RECONSTRUCTION_AXIOM_VERSIONS | PRE_SOURCE_REASSOCIATION_AXIOM_VERSIONS and _scene_uses_grid_system(definitions["base_scene"]):
+        if supplied_version not in FINITE_GRID_AXIOM_VERSIONS | INFINITE_GRID_AXIOM_VERSIONS | PARAMETER_AXIOM_VERSIONS | PRE_GENERATION_AXIOM_VERSIONS | PRE_SUBDIVISION_AXIOM_VERSIONS | PRE_SECTION_PROFILE_AXIOM_VERSIONS | PRE_PANEL_FILL_AXIOM_VERSIONS | PRE_CUTTING_PLAN_AXIOM_VERSIONS | PRE_ZERO_ROOM_AXIOM_VERSIONS | PRE_DRAFTS_TOPOLOGY_AXIOM_VERSIONS | PRE_STACK_CLARIFY_AXIOM_VERSIONS | PRE_IDENTITY_TRACE_AXIOM_VERSIONS | PRE_SPACE_MERGE_AXIOM_VERSIONS | PRE_CARD_REFERENCE_AXIOM_VERSIONS | PRE_DECOUPLING_AXIOM_VERSIONS | PRE_ONE_AXIS_STAGGER_AXIOM_VERSIONS | PRE_READING_A_AXIOM_VERSIONS | PRE_R14_AXIOM_VERSIONS | PRE_BOUNDARY_PAIR_AXIOM_VERSIONS | PRE_FLAT_TIMBER_AXIOM_VERSIONS | PRE_RECONSTRUCTION_AXIOM_VERSIONS | PRE_SOURCE_REASSOCIATION_AXIOM_VERSIONS | PRE_J8_AXIOM_VERSIONS and _scene_uses_grid_system(definitions["base_scene"]):
             raise ModelError("UNSUPPORTED", "AXIOM_VERSION", "I32", "Grid-system sources require the grid-system axiom revision")
         if supplied_version in LEGACY_AXIOM_VERSIONS and (
                 scene_required_capabilities(definitions["base_scene"]) or
@@ -369,12 +385,19 @@ def verify_package(package, *, max_cells=200000, base_executable=None):
         raise ModelError("INVALID", "COORDINATE_SYSTEM", "D25", "An explicit adapter is required for other units or axes")
     if type(manifest["capabilities"]) is not list:
         raise ModelError("INVALID", "PACKAGE_SCHEMA", "D25", "Manifest capabilities must be an ordered array")
+    expected_space_producer = space_panel_fill
+    space_panel_fill = manifest["generator"] == SPACE_GENERATOR
+    if expected_space_producer is not None and expected_space_producer is not space_panel_fill:
+        raise ModelError("UNSUPPORTED", "CAPABILITY", "I32", "Saved-space producer does not match the supplied package")
+    if PANEL_FILL_CAPABILITY in manifest["capabilities"] and (
+            not space_panel_fill or supplied_version != current_version):
+        raise ModelError("UNSUPPORTED", "CAPABILITY", "I32", "Panel-fill saved models require their explicit producer and adopted source revision")
     if manifest["source_sha256"] != digest(package["definitions"]) or manifest["geometry_sha256"] != digest(package["derived"]):
         raise ModelError("INVALID", "HASH_MISMATCH", "I31", "Package definitions or geometry digest differs")
     rebuilt = build_package(package["definitions"], package["request"],
                             capabilities=manifest["capabilities"], max_cells=max_cells,
                             base_executable=base_executable,
-                            presentation=package.get("presentation"))
+                            presentation=package.get("presentation"), space_panel_fill=space_panel_fill)
     for key in ("definitions", "request", "derived"):
         if canonical_bytes(rebuilt[key]) != canonical_bytes(package[key]):
             raise ModelError("INVALID", "SNAPSHOT_MISMATCH", "I31", "Rebuilt package differs in " + key, path=[key])

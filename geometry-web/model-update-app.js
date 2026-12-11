@@ -154,7 +154,7 @@
         const graph = await readIdentityGraph(current);
         if (current.before?.sourceIdentity) {
           current.judged = IdentityLedger.judgeRoots(current.before.sourceIdentity, graph);
-          if (!IdentityLedger.previewAllowed(withDecisions(current.judged))) throw Error('有來源已不存在、已重建或衝突。請明確移除或改指後再預覽。');
+          if (!IdentityLedger.previewAllowed(withDecisions(current.judged))) throw Error(current.judged.some(root => root.readFault) ? '來源讀取不完整或不一致，請重新開啟並檢查來源後再預覽。' : '有來源已不存在、已重建或衝突。請明確移除或改指後再預覽。');
         } else current.judged = null;
         current.builtIdentity = IdentityLedger.buildSourceIdentity({...next.input, boundary_id:next.source?.boundary_id}, graph.nodes);
         const roots = (current.judged || []).map(root => ({role:root.role, kind:root.kind, id:root.id, before:root.incarnation, current:root.currentIncarnation, status:root.status}));
@@ -184,7 +184,11 @@
         if (!response.ok || result.ok !== true) throw Error(result.error || result.diagnostics?.[0]?.message || '隔離候選驗證失敗，未更新模型。');
         return result;
       },validateRecord:value => GeometryProject.validateSpaceModel(value),sha:bytes => GeometryProject.sha(bytes),
-      commit:(id, value) => ReferenceWorkspace.updateSpaceModel(id, value)});
+      commit:(id, value) => {
+        guard(current);
+        if(current.reconstructionReview&&!$('muReleaseReconstruction').checked)throw Error('這個模型帶有房間高度核對；未明選解除，這次更新沒有寫入。');
+        return ReferenceWorkspace.updateSpaceModel(id,value,{releaseReconstructionReview:!!current.reconstructionReview&&$('muReleaseReconstruction').checked});
+      }});
   }
 
   function ensureDialog() {
@@ -200,7 +204,7 @@
           <details class="mu-details"><summary>淨空計算的柱樑 <span id="muObstacleCount"></span></summary><div id="muObstacles" class="mu-choices"></div></details>
         </fieldset></section>
       <details class="mu-details" id="muSettings"><summary>沿用原模型設定（唯讀）</summary><dl id="muSavedSettings" class="mu-settings"></dl></details>
-      <section id="muReview" aria-labelledby="muReviewTitle" hidden><h3 id="muReviewTitle" tabindex="-1">2. 核對新舊差異</h3><p class="mu-note">確認後將完整替換同一模型的來源、輸入與結果；可一步復原完整舊模型。</p><div id="muDiff"></div><div id="muFullDetails"></div><label class="mu-confirm"><input id="muConfirmed" type="checkbox"><span>我已核對這次明選來源、新舊差異及完整結果，確認更新此模型</span></label></section>
+      <section id="muReview" aria-labelledby="muReviewTitle" hidden><h3 id="muReviewTitle" tabindex="-1">2. 核對新舊差異</h3><p class="mu-note">確認後將完整替換同一模型的來源、輸入與結果；可一步復原完整舊模型。</p><div id="muDiff"></div><div id="muFullDetails"></div><label id="muReleaseReconstructionWrap" class="mu-confirm" hidden><input id="muReleaseReconstruction" type="checkbox"><span>這次更新解除原房間高度核對；補資料保留，可一步復原模型與核對。</span></label><label class="mu-confirm"><input id="muConfirmed" type="checkbox"><span>我已核對這次明選來源、新舊差異及完整結果，確認更新此模型</span></label></section>
       </div><footer class="mu-footer"><p id="muStatus" role="status" aria-live="polite"></p><div class="mu-actions"><button id="muPreview" class="mu-button" type="button" disabled>預覽新舊差異</button><button id="muApply" class="mu-button mu-primary" type="button" disabled>確認更新模型</button></div></footer>`;
     document.body.append(dialog);
     $('muClose').addEventListener('click', close);
@@ -209,6 +213,7 @@
     $('muPlacement').addEventListener('change', choosePlacement);
     $('muChoices').addEventListener('change', selectionChanged);
     $('muConfirmed').addEventListener('change', actions);
+    $('muReleaseReconstruction').addEventListener('change', actions);
     $('muPreview').addEventListener('click', preview);
     $('muApply').addEventListener('click', confirm);
     $('muActivate').addEventListener('click', activateLedger);
@@ -315,10 +320,12 @@
   async function open(id) {
     ensureDialog(); close();
     const current = {id,stamp:hostState(),abort:new AbortController(),sequence:++serial,recordSignature:json(record(id)),
-      invalid:false,busy:true,committing:false,review:null,surface:null,sourcePin:null,projection:null,ledgerKnown:false,ledgerActive:false,judged:null,builtIdentity:null,returnFocus:document.activeElement};
+      invalid:false,busy:true,committing:false,review:null,surface:null,sourcePin:null,projection:null,ledgerKnown:false,ledgerActive:false,judged:null,builtIdentity:null,
+      reconstructionReview:!!window.ReconstructionWorkspace?.hasReview?.(id),returnFocus:document.activeElement};
     session = current;
     $('muPlacement').innerHTML = '<option value="">請選擇現行放置面</option>'; $('muPlacement').value = '';
     $('muChoices').hidden = true; $('muChoices').disabled = true; $('muReview').hidden = true; $('muConfirmed').checked = false;
+    $('muReleaseReconstructionWrap').hidden=!current.reconstructionReview;$('muReleaseReconstruction').checked=false;
     $('muFaceChoices').replaceChildren(); $('muEdges').replaceChildren(); $('muTimbers').replaceChildren(); $('muProfiles').replaceChildren(); $('muProfileUnavailable').textContent=''; $('muObstacles').replaceChildren();
     dialog.querySelector('#muDecisions')?.remove();
     $('muDiff').replaceChildren(); $('muFullDetails').replaceChildren(); $('muOutline').replaceChildren();
@@ -397,10 +404,13 @@
       if (!Array.isArray(loops) || !loops.length || loops.some(loop => !Array.isArray(loop.verts) || loop.verts.length < 3 || loop.verts.some(p => !Array.isArray(p) || p.length !== 2 || !p.every(Number.isSafeInteger)))) throw Error('現行輪廓資料不完整。');
       if (!Array.isArray(references.timbers) || references.sourceFingerprint !== current.sourcePin.fingerprint) throw Error('角材與來源版本不一致，請重新選擇。');
       current.surface = surface; current.loops = loops; current.projection = clone(projectionFor(surface));
-      current.timbers = references.timbers.filter(item => item.geometry?.surface === id);
+      current.timbers = SourceInspector.timbersForPlacement(references,id);
       for (const item of current.timbers) {
         const node = current.graph.nodes.get('timber:' + item.id);
-        if (!uint(item.id) || !node || node.kind !== 'timber' || node.placed !== true || node.surface !== id || node.nativeOwner !== null) throw Error('這個來源含有本版不支援的角材所有權或不完整放置資料。');
+        if (!uint(item.id) || !node || node.kind !== 'timber' || node.placed !== true || node.surface !== item.geometry.surface || node.nativeOwner !== null) throw Error('這個來源含有本版不支援的角材所有權或不完整放置資料。');
+        if (node.surface !== id && (item.geometry.sourceBoundaryId !== surface.boundary ||
+            SourceInspector.resolveLocation(current.graph,{kind:'timber',id:item.id}).boundaryId !== surface.boundary))
+          throw Error('角材的派生宿主與明選來源面無法核對。');
       }
       current.obstacles = obstacleChoices(current);
       renderChoices(current); current.busy = false; actions();
@@ -418,7 +428,7 @@
       const fixed = current.loops[0].fixity?.[index], fixity = fixed === 0 || fixed === false || fixed === 'FREE' ? 'FREE' : fixed === 1 || fixed === true || fixed === 'FIXED' ? 'FIXED' : '未提供 fixity';
       return `<label class="mu-choice"><input type="checkbox" data-mu-edge="${index}"><span>邊 ${index+1}<small>(${point.join(', ')}) → (${end.join(', ')}) · ${length} mm · ${fixity}</small></span></label>`;
     }).join('');
-    $('muTimbers').innerHTML = surface.boundary <= 0 ? `<p class="mu-note">${embeddedTimberWarning}</p>` : current.timbers.length ? current.timbers.map(item => `<label class="mu-choice"><input type="checkbox" data-mu-timber="${item.id}"><span>角材 #${item.id}<small>${esc(item.role || '未指定角色')} · 放置 #${surface.id} · ${esc(item.geometry.length)} × ${esc(item.geometry.A)} × ${esc(item.geometry.B)} mm</small></span></label><span data-mu-proof="timber:${item.id}" hidden>身分延續已證明（可改選）</span>`).join('') : '<p class="mu-note">此放置面没有可選角材；本次清單為空。</p>';
+    $('muTimbers').innerHTML = surface.boundary <= 0 ? `<p class="mu-note">${embeddedTimberWarning}</p>` : current.timbers.length ? current.timbers.map(item => `<label class="mu-choice"><input type="checkbox" data-mu-timber="${item.id}"><span>角材 #${item.id}<small>${esc(item.role || '未指定角色')} · 放置 #${item.geometry.surface} · ${esc(item.geometry.length)} × ${esc(item.geometry.A)} × ${esc(item.geometry.B)} mm</small></span></label><span data-mu-proof="timber:${item.id}" hidden>身分延續已證明（可改選）</span>`).join('') : '<p class="mu-note">此放置面没有可選角材；本次清單為空。</p>';
     $('muProfiles').innerHTML = current.profileRuns.map(run => `<label class="mu-choice"><input type="checkbox" data-mu-profile-run="${run.id}"><span>拉伸件 #${run.id} · ${esc(run.profileName)}<small>L ${run.length} mm · ${run.memberCount} 個構件 · ${esc(run.placement)}</small></span></label>`).join('');
     $('muProfileUnavailable').textContent = `已定位 ${current.profileRuns.length} 條，均需逐條明選。未定位 ${current.profileUnavailable} 條，不能納入。`;
     $('muObstacles').innerHTML = current.obstacles.length ? current.obstacles.map(item => `<label class="mu-choice"><input type="checkbox" data-mu-obstacle="${esc(item.kind)}" value="${item.id}"><span>${item.kind === 'column' ? '柱' : '樑'} #${item.id}<small>世界範圍 ${esc(json(item.box))} mm</small></span></label>`).join('') : '<p class="mu-note">目前沒有可選柱樑；本次清單為空。</p>';
@@ -500,7 +510,7 @@
     if (current?.before?.input.mode === 'faces') {try {sourcesReady = !!selection();} catch (_) {sourcesReady = false;}}
     $('muPreview').disabled = !ready || !sourcesReady || identityBlocksPreview(current);
     if ($('muActivate')) $('muActivate').disabled = !current || current.invalid;
-    $('muApply').disabled = !ready || !current?.review || !$('muConfirmed').checked;
+    $('muApply').disabled = !ready || !current?.review || !$('muConfirmed').checked || !!current?.reconstructionReview&&!$('muReleaseReconstruction').checked;
     $('muClose').textContent = current?.busy ? '取消本次處理' : '取消更新';
     $('muPreview').textContent = current?.busy && !current.committing ? '正在產生隔離候選…' : '預覽新舊差異';
     $('muApply').textContent = current?.committing ? '正在重驗並更新…' : '確認更新模型';
@@ -585,12 +595,13 @@
         return [`${packageNames[kind]}\n完整包：${changed ? '已變更' : '相同'}`,text(before.result[kind])+`\nmanifest SHA: ${pin?.before || '—'}`,text(after.result[kind])+`\nmanifest SHA: ${pin?.after || '—'}`,changed];
       }));
     $('muFullDetails').replaceChildren(fullDetail('完整差異 JSON（含所有交換包摘要）',review.diff),fullDetail('舊模型完整來源／輸入／結果 JSON',before),fullDetail('候選模型完整來源／輸入／結果 JSON',after));
-    $('muConfirmed').checked = false; $('muReview').hidden = false;
+    $('muConfirmed').checked = false; $('muReleaseReconstruction').checked=false; $('muReview').hidden = false;
   }
   async function confirm() {
     const current = session; if (!current || $('muApply').disabled) return;
     try {
       guard(current); guardSelection(current); const reviewId = current.review.reviewId;
+      if(current.reconstructionReview&&!$('muReleaseReconstruction').checked)throw Error('請先明選這次更新解除原房間高度核對；補資料仍保留。');
       current.busy = true; current.committing = true; actions(); message('正在再次重驗現行來源、完整候選與執行版本…');
       await current.controller.confirm(reviewId);
       if (session !== current || !dialog.open) return;

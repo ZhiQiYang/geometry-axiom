@@ -14,7 +14,7 @@ window.EngineeringWorkspace = (() => {
   const integer = (value, min = 0) => /^-?\d+$/.test(String(value).trim()) && Number.isSafeInteger(Number(value)) && Number(value) >= min && Number(value) <= 100000000;
   const decimal = value => /^\d+(?:\.\d+)?$/.test(String(value).trim()) && /[1-9]/.test(String(value));
   const state = {snapshot:null, context:null, section:"apply", inlineKind:null, mobile:"settings", activePlacement:null, request:0, formRevision:0, busy:false, preview:null, intent:null, selectedMaterial:null, selectedMethod:null, material:null, method:null, application:{method:null,targets:{}}, search:"", importText:""};
-  let adapter = null, dialog = null, unsubscribe = null, opener = null, draftBaseline = null;
+  let adapter = null, dialog = null, unsubscribe = null, opener = null, draftBaseline = null, returnToSource = null, returnGeneration = 0;
   const drafts = new Map();
   const $ = id => dialog?.querySelector(`#${id}`);
 
@@ -60,7 +60,7 @@ window.EngineeringWorkspace = (() => {
     unsubscribe = adapter?.subscribe?.(() => {
       if (!dialog?.open) return;
       const now = context();
-      if (!sameContext(now, state.context)) { invalidate();dialog.close();return; }
+      if (!sameContext(now, state.context)) { returnToSource=null;invalidate();dialog.close();return; }
       if ($('ewConfirm')?.dataset.committing === 'true') return;
       invalidate(); message('工程定義已改變，請重新讀取後再預覽。未提交的表單仍保留。', 'warning');
       load(false);
@@ -105,6 +105,8 @@ window.EngineeringWorkspace = (() => {
     ensure(); opener = document.activeElement;
     invalidate();
     const nextContext = context();
+    ++returnGeneration;
+    returnToSource=typeof options.onReturn==='function'?{context:nextContext,generation:returnGeneration,run:options.onReturn}:null;
     // A snapshot and its rendered form belong to one project context; never
     // leave the previous project's editable form visible while reading another.
     const contextChanged=!sameContext(nextContext, state.context);
@@ -133,8 +135,14 @@ window.EngineeringWorkspace = (() => {
   }
   function close() {
     if (state.busy && $('ewConfirm')?.dataset.committing === 'true') return;
+    const returning=returnToSource;returnToSource=null;
     saveDraft(); invalidate(); dialog?.close(); WorkspaceShell.detach(dialog);
     if (opener?.isConnected)opener.focus();
+    if(returning)
+      Promise.resolve().then(()=>{
+        if(returning.generation!==returnGeneration||!sameContext(context(),returning.context))return; // B183_ENGINEERING_RETURN_GENERATION
+        return returning.run();
+      }).catch(error=>toast(error.message,'error')); // B183_ENGINEERING_RETURN
   }
   async function load(initial, options = {}) {
     const sequence = ++state.request, sourceContext = context(), initialFormRevision=state.formRevision;
@@ -243,8 +251,6 @@ window.EngineeringWorkspace = (() => {
           else {select.insertAdjacentHTML('afterbegin','<option value="keep">保留新建起點設定</option>');select.insertAdjacentHTML('beforeend','<option value="upper">使用本次面上界</option>');}
           select.value=target.anchors[axis].mode;
         }
-        const existing=list(state.snapshot.applications).find(a=>a.placement_id===state.activePlacement);
-        if(existing)$('ewFormError')?.insertAdjacentHTML('beforebegin',`<details><summary>目前本面套用與覆寫</summary><p class="ew-note">升級預設保留這些設定。以下是目前核心定義。</p>${renderData(existing)}</details>`);
       }
     }
     if(state.section==='materials'||state.section==='methods')for(const recordElement of $('ewContent').querySelectorAll('.ew-record')){
@@ -295,12 +301,12 @@ window.EngineeringWorkspace = (() => {
     const panel=list(state.snapshot.materials).find(m=>sameRef(m,d.route==='method'?method?.panel:d.panel));
     const heading=d.gridId==null?'用材料規格建立網格':`用材料規格更新網格 #${d.gridId}`;
     const panelSummary=panel?`<p class="ew-panel-summary" id="ewGridPanelSummary"><strong>${esc(refText(panel))}</strong><br>${esc(panel.width)} × ${esc(panel.length)} mm · 厚 ${esc(panel.thickness??'未設定')} mm<br><small>固定引用這個材料版本的長、寬。</small></p>`:'';
-    return `<div class="ew-mobile-tabs"><button type="button" data-ew-mobile="settings" aria-pressed="${state.mobile==='settings'}">設定與套用</button><button type="button" data-ew-mobile="canvas" aria-pressed="${state.mobile==='canvas'}">查看畫布</button></div><div class="ew-apply ew-grid-flow" data-mobile="${state.mobile}"><section class="ew-stage" aria-label="目前面的核心幾何"><div class="ew-stage-head"><h2>${esc(placementLabel(p))}</h2><span id="ewGridTarget">${d.gridId==null?'建立一個主網格':`更新既有網格 #${d.gridId}`}</span></div><div class="ew-stage-geometry">${renderGeometry(p)}</div><p class="ew-note">只有確認後才會改變工程；預覽由核心計算，既有角材不自動改綁。</p></section><section class="ew-editor" aria-label="材料規格排格設定"><div class="ew-form"><h2>${heading}</h2>${select('規格來源','gridFlow.route',d.route,[['panel','選用已發布面材'],['new','新增面材規格'],['method','選用已發布工程做法']])}
+    return `<div class="ew-mobile-tabs"><button type="button" data-ew-mobile="settings" aria-pressed="${state.mobile==='settings'}">設定與套用</button><button type="button" data-ew-mobile="canvas" aria-pressed="${state.mobile==='canvas'}">查看畫布</button></div><div class="ew-apply ew-grid-flow" data-mobile="${state.mobile}"><section class="ew-stage" aria-label="目前面的核心幾何"><div class="ew-stage-head"><h2>${esc(placementLabel(p))}</h2><span id="ewGridTarget">${d.gridId==null?'建立一個主網格':`更新既有網格 #${d.gridId}`}</span></div><div class="ew-stage-geometry">${renderGeometry(p)}</div><p class="ew-note">只有確認後才會改變工程；預覽由核心計算，既有角材不自動改綁。</p></section><section class="ew-editor" aria-label="材料規格排格設定"><div class="ew-form"><h2>${heading}</h2>${renderOverrideOverview(d.placementId)}${select('規格來源','gridFlow.route',d.route,[['panel','選用已發布面材'],['new','新增面材規格'],['method','選用已發布工程做法']])}
       ${d.route==='method'?select('工程做法版本','gridFlow.method',refKey(d.method),recordOptions('methods'))+`<button type="button" data-ew-grid-method-defaults${method?'':' disabled'}>採用做法排格設定</button>`:d.route==='panel'?select('面材版本','gridFlow.panel',refKey(d.panel),recordOptions('materials','panel')):`<fieldset><legend>新增面材規格</legend>${input('材料名稱','gridFlow.name',d.name,'maxlength="160"')}<div class="ew-fields">${input('面材寬 mm','gridFlow.width',d.width,'inputmode="numeric"')}${input('面材長 mm','gridFlow.length',d.length,'inputmode="numeric"')}${input('面材厚 mm（選填）','gridFlow.thickness',d.thickness,'inputmode="decimal"')}</div><p class="ew-note">厚度可留空；這一步以長寬排格，不建立面材實體。</p></fieldset>`}${panelSummary}
       ${d.route==='method'?'':`<fieldset><legend>建立排格做法</legend>${input('排格做法名稱','gridFlow.methodName',d.methodName,'maxlength="160"')}<p class="ew-note">確認時一起發布此做法與所選材料的固定版本引用。${existing?'沿用目前做法的三角色用料；本面與物件覆寫仍保留。':'三角色角材用料保持未設定。'}</p></fieldset>`}
       <fieldset><legend>排格方向與縫寬</legend>${select('面材長邊方向','gridFlow.longAxis',d.longAxis,[['','請選擇'],['u','沿 u（橫向）'],['v','沿 v（直向）']])}${select('主支長度方向','gridFlow.mainAlong',d.mainAlong,[...(d.gridId!=null?[['none','未設定角色預設（保留）']]:[['','請選擇']]),['u','沿 u（橫向）'],['v','沿 v（直向）']])}${d.gridId!=null?'<p class="ew-note">更新材料來源時保留既有網格的主支方向；未設定時繼續保持未設定，不改角材角色。</p>':''}<div class="ew-fields">${input('u 軸縫寬 mm','gridFlow.gaps.u',d.gaps.u,'inputmode="numeric"')}${input('v 軸縫寬 mm','gridFlow.gaps.v',d.gaps.v,'inputmode="numeric"')}</div><p class="ew-note">兩軸縫寬各自明設，可為 0；與做法不同的數值會列為此網格覆寫。</p></fieldset>
       <fieldset><legend>具體起算點</legend><div class="ew-fields">${input('u 起算點 mm','gridFlow.anchors.u',d.anchors.u,'inputmode="numeric"')}${input('v 起算點 mm','gridFlow.anchors.v',d.anchors.v,'inputmode="numeric"')}</div><button type="button" data-ew-grid-origin${origin?'':' disabled'}>使用面起點${origin?`（u ${origin.u}、v ${origin.v} mm）`:''}</button><p class="ew-note">沿用網格表單已填的座標。留空時請明寫，或按上方按鈕採用目前面下界。</p></fieldset>
-      ${existing?`<details><summary>本面已有做法與覆寫，核對保留內容</summary><p class="ew-note">更換做法或長邊方向可能影響本面已綁定的其他物件，預覽會完整列出。角材不會新增綁定。</p>${renderData(existing)}${renderData(bindingsForPlacement(d.placementId).filter(binding=>binding.override))}</details>`:''}<p class="ew-field-error" id="ewFormError" role="alert"></p></div></section></div>`;
+      <p class="ew-field-error" id="ewFormError" role="alert"></p></div></section></div>`;
   }
   function renderUsage(kind,record) {
     const methods=kind==='material'?list(state.snapshot.methods).filter(m=>sameRef(m.panel,record)||Object.values(m.roles||{}).some(r=>sameRef(r,record))):[record];
@@ -349,9 +355,40 @@ window.EngineeringWorkspace = (() => {
     // create an edit or replace it with its current numeric result.
     return {mode:'saved',source};
   }
+  function renderOverrideOverview(placementId) {
+    if(placementId==null)return '';
+    // Read the current native definition, never the draft or a comparison with
+    // defaults: explicit zero/equal-value overrides still own their sources.
+    const application=list(state.snapshot.applications).find(a=>a.placement_id===placementId);
+    const face=Object.entries(application?.overrides||{}).map(([field,source])=>({label:sourceFieldLabel(field),source:sourceLabel(source)}));
+    if(application?.longAxis!=null)face.push({label:'面材長邊對應',source:'長邊沿 '+application.longAxis});
+    if(application?.mainAlong!=null)face.push({label:'主支長度方向',source:'沿 '+application.mainAlong});
+    const objects=bindingsForPlacement(placementId).filter(binding=>binding.override!=null).map(binding=>({
+      label:targetLabel(binding.target),source:sourceLabel(binding.override),effective:binding.effective}));
+    const rows=[...face,...objects],first=rows[0],target=state.application.targets[placementId];
+    const controls=state.mode!=='grid'&&target?`<div class="ew-button-row"><button type="button" data-ew-reveal-overrides="face">檢視本面覆寫欄位</button>${objects.length?'<button type="button" data-ew-reveal-overrides="object">檢視物件覆寫欄位</button>':''}</div>`:'';
+    return `<details id="ewOverrideOverview" class="ew-override-overview" data-ew-owner="${placementId}" data-ew-face-count="${face.length}" data-ew-object-count="${objects.length}"><summary>${esc(faceName(placementId))} · 已套用覆寫 ${rows.length} 項${first?`<span>${esc(first.label)}：${esc(first.source)}${rows.length>1?' · 另 '+(rows.length-1)+' 項':''}</span>`:''}</summary><p class="ew-note">本面 ${face.length} 項 · 物件 ${objects.length} 項。這是目前工程的已套用設定；未確認的編輯另在下方欄位，須先預覽。</p>${rows.length?`<ul>${rows.map(row=>`<li>${esc(row.label)}：${esc(row.source)}${Object.hasOwn(row,'effective')?` · 生效值：${esc(row.effective??'待核心提供')} mm`:''}</li>`).join('')}</ul>`:'<p>目前沒有明示覆寫；各欄位依自己的來源取值。</p>'}${controls}${application?`<h3>目前本面核心定義</h3>${renderData(application)}`:''}</details>`;
+  }
+  function appliedFaceOverrideControl(details) {
+    // Target the control of an override that the native definition actually
+    // holds, in overview order; never the first form field. Fixed material
+    // references stay {id,version,field} and so have only a mode selector.
+    const placementId=state.activePlacement,base=`application.targets.${placementId}`;
+    const application=list(state.snapshot?.applications).find(a=>a.placement_id===placementId);
+    const byField=(scope,path)=>scope?.querySelector(`[data-ew-field="${path}"]`);
+    for(const key of Object.keys(application?.overrides||{})){
+      const path=`${base}.overrides.${key==='gap'?key:key.replace(/\.(A|B)$/,'$1')}`;
+      const control=byField(details,path+'.value')||byField(details,path+'.mode');if(control)return control;
+    }
+    for(const field of ['longAxis','mainAlong'])if(application?.[field]!=null){const control=byField(dialog,`${base}.${field}`);if(control)return control;}
+    return null;
+  }
   function overrideField(label,path,value,options={}) {
     const setting=value||{mode:'inherit',value:''};
-    return `<div class="ew-override">${select(label,path+'.mode',setting.mode,[...(setting.mode==='saved'?[['saved','保留目前本面覆寫']]:[]),['inherit','沿用來源'],['literal','改成本面數值'],['spec','引用具名尺寸']])}${setting.mode==='spec'?select('具名尺寸',path+'.value',setting.value,[['','請選擇'],...list(state.snapshot.specs).map(s=>[s.name,`${s.name} · ${s.value} mm`])]):setting.mode==='literal'?input(label+' mm',path+'.value',setting.value,'inputmode="numeric"'):setting.mode==='saved'?`<small>${esc(sourceLabel(setting.source))}</small>`:'<small>移除覆寫後會重新預覽來源與完整影響。</small>'}</div>`;
+    // D28: a role A/B face override may name a fixed D26 timber version field;
+    // the axis of this control fixes the field, so only id/version is chosen.
+    const material=/(A|B)$/.test(path)&&!path.endsWith('.gap');
+    return `<div class="ew-override">${select(label,path+'.mode',setting.mode,[...(setting.mode==='saved'?[['saved','保留目前本面覆寫']]:[]),['inherit','沿用來源'],['literal','改成本面數值'],['spec','引用具名尺寸'],...(material?[['material','引用固定材料版本']]:[])])}${setting.mode==='spec'?select('具名尺寸',path+'.value',setting.value,[['','請選擇'],...list(state.snapshot.specs).map(s=>[s.name,`${s.name} · ${s.value} mm`])]):setting.mode==='material'&&material?select('固定材料版本',path+'.value',setting.value,recordOptions('materials','timber')):setting.mode==='literal'?input(label+' mm',path+'.value',setting.value,'inputmode="numeric"'):setting.mode==='saved'?`<small>${esc(sourceLabel(setting.source))}</small>`:'<small>移除覆寫後會重新預覽來源與完整影響。</small>'}</div>`;
   }
   function bindingsForPlacement(id) {
     const gridIds=new Set(list(state.snapshot.grids).filter(g=>(g.placement_id??g.surface)===id).map(g=>g.id));
@@ -413,11 +450,11 @@ window.EngineeringWorkspace = (() => {
   }
   function renderApply() {
     const placements=list(state.snapshot.placements),selected=Object.keys(state.application.targets),p=placements.find(p=>p.id===state.activePlacement),t=p&&state.application.targets[p.id];
-    return `<div class="ew-mobile-tabs"><button type="button" data-ew-mobile="settings" aria-pressed="${state.mobile==='settings'}">設定與套用</button><button type="button" data-ew-mobile="canvas" aria-pressed="${state.mobile==='canvas'}">查看畫布</button></div><div class="ew-apply" data-mobile="${state.mobile}"><section class="ew-stage" aria-label="目前面的核心幾何"><div class="ew-stage-head"><h2>${p?esc(placementLabel(p)):'尚無已放置的面'}</h2><span>目前工程 · 尚未套用草稿</span></div><div class="ew-stage-geometry">${renderGeometry(p)}</div><p class="ew-note">預覽線段由核心提供；此處不自行依面材尺寸猜排格。</p></section><section class="ew-editor"><div class="ew-form"><h2>選做法，再核對要套用的面</h2>${select('工程做法版本','application.method',refKey(state.application.method),recordOptions('methods'))}<div class="ew-button-row"><button type="button" data-ew-section="materials">設定面材尺寸</button><button type="button" data-ew-new-method>新增工程做法</button></div><details${!selected.length?' open':''}><summary>套用目標 · 已選 ${selected.length} 個放置面</summary><div class="ew-target-list">${placements.map(item=>`<label><input type="checkbox" data-ew-target="${item.id}"${state.application.targets[item.id]?' checked':''}>${esc(placementLabel(item))}</label>`).join('')||'<p>請先建立並放置面。</p>'}</div></details>${select('核對這個面','activePlacement',state.activePlacement??'',placements.map(item=>[item.id,placementLabel(item)]))}${p&&!t?'<p class="ew-note">此面未勾選，不會直接套用。仍會列出引用鏈造成的連帶影響。</p>':t?renderTarget(p,t):''}<p class="ew-field-error" id="ewFormError" role="alert"></p></div></section></div>`;
+    return `<div class="ew-mobile-tabs"><button type="button" data-ew-mobile="settings" aria-pressed="${state.mobile==='settings'}">設定與套用</button><button type="button" data-ew-mobile="canvas" aria-pressed="${state.mobile==='canvas'}">查看畫布</button></div><div class="ew-apply" data-mobile="${state.mobile}"><section class="ew-stage" aria-label="目前面的核心幾何"><div class="ew-stage-head"><h2>${p?esc(placementLabel(p)):'尚無已放置的面'}</h2><span>目前工程 · 尚未套用草稿</span></div><div class="ew-stage-geometry">${renderGeometry(p)}</div><p class="ew-note">預覽線段由核心提供；此處不自行依面材尺寸猜排格。</p></section><section class="ew-editor"><div class="ew-form"><h2>選做法，再核對要套用的面</h2>${renderOverrideOverview(p?.id)}${select('工程做法版本','application.method',refKey(state.application.method),recordOptions('methods'))}<div class="ew-button-row"><button type="button" data-ew-section="materials">設定面材尺寸</button><button type="button" data-ew-new-method>新增工程做法</button></div><details${!selected.length?' open':''}><summary>套用目標 · 已選 ${selected.length} 個放置面</summary><div class="ew-target-list">${placements.map(item=>`<label><input type="checkbox" data-ew-target="${item.id}"${state.application.targets[item.id]?' checked':''}>${esc(placementLabel(item))}</label>`).join('')||'<p>請先建立並放置面。</p>'}</div></details>${select('核對這個面','activePlacement',state.activePlacement??'',placements.map(item=>[item.id,placementLabel(item)]))}${p&&!t?'<p class="ew-note">此面未勾選，不會直接套用。仍會列出引用鏈造成的連帶影響。</p>':t?renderTarget(p,t):''}<p class="ew-field-error" id="ewFormError" role="alert"></p></div></section></div>`;
   }
   function renderTarget(p,t) {
     const base=`application.targets.${p.id}`,grids=list(state.snapshot.grids).filter(g=>(g.placement_id??g.surface)===p.id&&g.kind!=='subgrid'),timbers=list(state.snapshot.timbers).filter(item=>(item.placement_id??item.surface??item.geometry?.placement_id)===p.id);
-    return `${select('網格處理',base+'.gridAction',t.gridAction,[['create','建立新主網格'],['update','更新指定主網格'],['defaults','只提供後續新建預設']])}${t.gridAction==='update'?select('要更新的主網格',base+'.gridId',t.gridId??'',[['','請明確選擇'],...grids.map(g=>[g.id,`主網格 #${g.id}`])]):''}${select('面材長邊對應',base+'.longAxis',t.longAxis,[['inherit','沿用做法'],['u','長邊沿 u，寬沿 v'],['v','長邊沿 v，寬沿 u']])}${select('主支長度方向',base+'.mainAlong',t.mainAlong,[['inherit','沿用做法'],['u','沿 u'],['v','沿 v']])}<fieldset><legend>起算點 · mm</legend><p class="ew-note">更新已有主格時保留具體起點，除非這次明確指定新值。</p>${['u','v'].map(axis=>`<div class="ew-fields">${select(axis+' 軸起算',base+'.anchors.'+axis+'.mode',t.anchors[axis].mode,[...(t.gridAction==='update'?[['keep','保留目前起點']]:[]),['lower','使用本次面下界'],['value','明寫座標']])}${t.anchors[axis].mode==='value'?input(axis+' 起算座標',base+'.anchors.'+axis+'.value',t.anchors[axis].value,'inputmode="numeric"'):''}</div>`).join('')}</fieldset><details><summary>本面覆寫與恢復沿用</summary><label class="ew-checkbox"><input type="checkbox" data-ew-field="${base}.preserveOverrides"${t.preserveOverrides?' checked':''}>升級時保留原有覆寫</label>${overrideField('縫寬',base+'.overrides.gap',displayedOverride(t,'gap'))}${roles.map(([key,label])=>`<details><summary>${label}截面覆寫</summary>${['A','B'].map(axis=>overrideField(label+' '+axis,base+'.overrides.'+key+axis,displayedOverride(t,key+axis))).join('')}</details>`).join('')}</details><details><summary>綁定既有角材 · 已選 ${t.timberIds.length} 支</summary><p class="ew-note">勾選才套用角色對應材料；位置引用與角色保持。custom 角色不能綁定三角色槽位。</p>${timbers.map(item=>`<label class="ew-checkbox"><input type="checkbox" data-ew-timber="${item.id}" data-placement="${p.id}"${t.timberIds.includes(item.id)?' checked':''}${item.role==='custom'?' disabled':''}>角材 #${item.id} · ${esc(item.role)}${item.role==='custom'?'（本次不綁定）':''}</label>`).join('')||'<p>這個放置面沒有已放角材。</p>'}</details>`;
+    return `${select('網格處理',base+'.gridAction',t.gridAction,[['create','建立新主網格'],['update','更新指定主網格'],['defaults','只提供後續新建預設']])}${t.gridAction==='update'?select('要更新的主網格',base+'.gridId',t.gridId??'',[['','請明確選擇'],...grids.map(g=>[g.id,`主網格 #${g.id}`])]):''}${select('面材長邊對應',base+'.longAxis',t.longAxis,[['inherit','沿用做法'],['u','長邊沿 u，寬沿 v'],['v','長邊沿 v，寬沿 u']])}${select('主支長度方向',base+'.mainAlong',t.mainAlong,[['inherit','沿用做法'],['u','沿 u'],['v','沿 v']])}<fieldset><legend>起算點 · mm</legend><p class="ew-note">更新已有主格時保留具體起點，除非這次明確指定新值。</p>${['u','v'].map(axis=>`<div class="ew-fields">${select(axis+' 軸起算',base+'.anchors.'+axis+'.mode',t.anchors[axis].mode,[...(t.gridAction==='update'?[['keep','保留目前起點']]:[]),['lower','使用本次面下界'],['value','明寫座標']])}${t.anchors[axis].mode==='value'?input(axis+' 起算座標',base+'.anchors.'+axis+'.value',t.anchors[axis].value,'inputmode="numeric"'):''}</div>`).join('')}</fieldset><details data-ew-face-overrides><summary>本面覆寫與恢復沿用</summary><label class="ew-checkbox"><input type="checkbox" data-ew-field="${base}.preserveOverrides"${t.preserveOverrides?' checked':''}>升級時保留原有覆寫</label>${overrideField('縫寬',base+'.overrides.gap',displayedOverride(t,'gap'))}${roles.map(([key,label])=>`<details><summary>${label}截面覆寫</summary>${['A','B'].map(axis=>overrideField(label+' '+axis,base+'.overrides.'+key+axis,displayedOverride(t,key+axis))).join('')}</details>`).join('')}</details><details><summary>綁定既有角材 · 已選 ${t.timberIds.length} 支</summary><p class="ew-note">勾選才套用角色對應材料；位置引用與角色保持。custom 角色不能綁定三角色槽位。</p>${timbers.map(item=>`<label class="ew-checkbox"><input type="checkbox" data-ew-timber="${item.id}" data-placement="${p.id}"${t.timberIds.includes(item.id)?' checked':''}${item.role==='custom'?' disabled':''}>角材 #${item.id} · ${esc(item.role)}${item.role==='custom'?'（本次不綁定）':''}</label>`).join('')||'<p>這個放置面沒有已放角材。</p>'}</details>`;
   }
   function renderGeometry(placement,segments) {
     if(!placement)return '<p class="ew-empty">從正式畫布放置面後，即可選取。</p>';
@@ -483,6 +520,16 @@ window.EngineeringWorkspace = (() => {
   }
   function handleClick(event) {
     const button=event.target.closest('button');if(!button||!dialog.contains(button)||state.busy)return;
+    if(button.hasAttribute('data-ew-reveal-overrides')){
+      const face=button.dataset.ewRevealOverrides==='face';
+      const details=dialog.querySelector(face?'[data-ew-face-overrides]':'[data-ew-source-details]');
+      const control=face?appliedFaceOverrideControl(details):details?.querySelector('[data-ew-source-mode][data-ew-source-level="override"]');
+      if(details&&(!control||details.contains(control)))details.open=true;
+      const focusTarget=control||details?.querySelector('summary');
+      for(let ancestor=focusTarget?.closest('details');ancestor&&dialog.contains(ancestor);ancestor=ancestor.parentElement?.closest('details'))ancestor.open=true;
+      focusTarget?.focus({preventScroll:true});focusTarget?.scrollIntoView({block:'center',inline:'nearest'});
+      return;
+    }
     if(button.hasAttribute('data-ew-parameter')){close();window.ParameterUI?.jump('parameter',Number(button.dataset.ewParameter));return;}
     if(button.hasAttribute('data-ew-grid-origin')){const origin=gridOrigin();if(origin){state.gridFlow.anchors={u:String(origin.u),v:String(origin.v)};changed();render();}return;}
     if(button.hasAttribute('data-ew-grid-method-defaults')){applyGridMethodDefaults(true);changed();render();return;}
@@ -665,7 +712,8 @@ window.EngineeringWorkspace = (() => {
       const application={id:existing?.id??'application-'+crypto.randomUUID(),placement_id:target.placement_id,method:clone(d.method),longAxis:target.longAxis==='inherit'?null:target.longAxis,mainAlong:target.mainAlong==='inherit'?null:target.mainAlong,overrides:target.preserveOverrides?clone(existing?.overrides||{}):{},anchorOptions:clone(existing?.anchorOptions||{u:null,v:null})};
       for(const [field,setting] of Object.entries(target.overrides)){
         const key=field==='gap'?field:field.replace(/(A|B)$/,'.$1');
-        const source=sourceFromDraft(setting,key==='gap'?0:1);
+        // A face material reference binds the timber field named by its own axis (D28).
+        const source=sourceFromDraft(setting.mode==='material'&&key!=='gap'?{...setting,field:key.slice(-1)}:setting,key==='gap'?0:1);
         if(source===null)delete application.overrides[key];else application.overrides[key]=source;
       }
       if(target.gridAction==='create'||target.gridAction==='defaults'||target.gridAction==='application')for(const axis of ['u','v']){

@@ -1,0 +1,25 @@
+{
+  "id": "O467_PF4A_LABEL_COLUMN_95",
+  "case": "P1284",
+  "assertions": [
+    "PF4A_DISPLAY_390_1400"
+  ],
+  "meaning": "Take nearly all comparison width for labels; inspect the unchanged P1284 readability/hit judges.",
+  "changes": [
+    {
+      "file": "geometry-web/panel-fill-workspace.css",
+      "before": ".pf-readable-table th:first-child{width:40%}",
+      "after": ".pf-readable-table th:first-child{width:95%}"
+    }
+  ],
+  "beforeBytes": 5971,
+  "beforeSha256": "43fefd446d84cc26cdf29c32254cacee8ced181d10d2cbabb9cda1fc0740363b",
+  "afterBytes": 5971,
+  "afterSha256": "66ba5d803f4804c26dd5a4eb4dcf4fc497d02edbd568ff7b9afbfc993baf6529",
+  "legacyPlan": {
+    "selector": "GEOMETRY_PANEL_FILL_ONLY=1",
+    "test": "node geometry-web/cdp_test.js",
+    "status": "unrun-real-Chromium-required",
+    "resultContract": "original full section and golden; no generic per-case receipt exists"
+  }
+}

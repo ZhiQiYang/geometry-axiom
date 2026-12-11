@@ -108,9 +108,40 @@ test('R205D_THREE_VIEW_PICK_AND_ARIA_KEEP_DERIVED_KIND',async()=>{
   e.env.replay([{op:'rect',s:0,owner:{kind:'placement',id:10},x0:0,y0:0,x1:10,y1:10}],canvas);
   assert.equal(canvas.children[0].attrs['aria-label'],'派生宿主 10','R205D_ARIA_DERIVED_NAME');
 });
-test('R205D_OPEN_REJECTION_IS_NOT_RECTANGLE_AND_WRITES_NOTHING',async()=>{
-  const e=environment();vm.runInContext(between(app,'async function openCanvasObject(','function canvasCardDoubleDown('),e.env);await e.env.openCanvasObject('placement',10);
-  assert.equal(e.calls.length,1);assert.equal(e.calls[0][0],'status');assert.doesNotMatch(e.calls[0][1],/自帶矩形/,'R205D_OPEN_REFUSAL_DERIVED');
+// U3（#527 預審必修 2）：派生宿主的「開啟」由拒絕改為唯讀進入來源面。
+// 用真正的產品函式 openCanvasObject＋openDerivedHost 驗新契約；只替換讀取傳輸、
+// 導航終點與過期守門這三個邊界，不補假的 openDerivedHost。
+function openEnvironment({surfaces,current=true}={}){
+  const e=environment(),focus=[];
+  e.env.presentationCurrent=()=>()=>current;
+  e.env.api=async command=>{e.calls.push(['read',command]);return command==='surfaces'?{ok:true,surfaces:surfaces??[
+    {id:10,derived:true,sourceBoundaryId:3,fillId:6},{id:11,derived:false}]}:{ok:false};};
+  e.env.enterFocus=async(...args)=>{focus.push(plain(args));};
+  vm.runInContext(between(app,'async function openDerivedHost(','async function returnDerivedSource('),e.env);
+  vm.runInContext(between(app,'async function openCanvasObject(','function canvasCardDoubleDown('),e.env);
+  return {...e,focus};
+}
+const noRectangle=calls=>calls.filter(c=>c[0]==='status'||c[0]==='toast').every(c=>!/自帶矩形/.test(c[1]));
+test('R205D_OPEN_DERIVED_IS_READONLY_ENTRY_NOT_RECTANGLE_AND_WRITES_NOTHING',async()=>{
+  const e=openEnvironment();await e.env.openCanvasObject('placement',10);
+  assert.deepEqual(e.focus,[['face',3,{derivedHost:10}]],'R205D_OPEN_DERIVED_ENTERS_READONLY_SOURCE_FACE');
+  assert.deepEqual(e.calls,[['read','surfaces']],'R205D_OPEN_DERIVED_ONLY_READS');
+  assert.ok(noRectangle(e.calls),'R205D_OPEN_DERIVED_NOT_RECTANGLE');
+  assert.equal(e.env.ocObjectOpening,false,'R205D_OPEN_DERIVED_RELEASES_GUARD');
+});
+test('R205D_OPEN_DERIVED_GONE_OR_STALE_DOES_NOT_ENTER',async()=>{
+  const gone=openEnvironment({surfaces:[{id:11,derived:false}]});await gone.env.openCanvasObject('placement',10);
+  assert.deepEqual(gone.focus,[],'R205D_OPEN_DERIVED_GONE_REFUSES');
+  assert.equal(gone.calls.filter(c=>c[0]==='toast').length,1,'R205D_OPEN_DERIVED_GONE_EXPLAINS');
+  assert.ok(noRectangle(gone.calls),'R205D_OPEN_DERIVED_GONE_NOT_RECTANGLE');
+  const stale=openEnvironment({current:false});await stale.env.openCanvasObject('placement',10);
+  assert.deepEqual(stale.focus,[],'R205D_OPEN_DERIVED_STALE_DOES_NOT_ENTER');
+});
+test('R205D_OPEN_ORDINARY_PLACEMENT_STILL_REFUSES',async()=>{
+  const e=openEnvironment();await e.env.openCanvasObject('placement',11);
+  assert.deepEqual(e.focus,[],'R205D_OPEN_ORDINARY_NO_ENTRY');
+  assert.deepEqual(e.calls.map(c=>c[0]),['status'],'R205D_OPEN_ORDINARY_ONE_STATUS_ZERO_WRITE');
+  assert.ok(noRectangle(e.calls),'R205D_OPEN_ORDINARY_NOT_RECTANGLE');
 });
 const slotUses=()=>[
   {parameterId:90,fieldId:1,kind:'panel-fill',id:6,slot:'threshold',label:'鋪排 6 · 承接門檻 X',navigationTarget:{kind:'boundary',id:3},canvasTargets:[{kind:'boundary',id:3},{kind:'placement',id:10}]},
@@ -291,6 +322,26 @@ test('R205D_BROWSER_PAN_REJECTS_OBSCURED_CONTROL_AND_ALWAYS_RELEASES_CAPTURE',as
   assert.ok(closeError?.includes('R205D_PAN_CONTROL_UNREACHABLE')&&closeFails.events.length===0,'R205D_PAN_REJECTS_UNDISMISSED_LESSON');
 });
 
+// 列車四（段三）：全集 pin 原本放在下一項 R205D_HISTORY 的開頭。test_l4_canvas_history 會以
+// 「加了無關新段」的結構 current 呼叫那一項（L4_CANVAS_UNRELATED_REGISTERED_ADDITIONS…），pin 必然不符，
+// 列車二（#579）起 node:l4_canvas_history 3 紅（列車二 f16ccaea6、列車三 c3e269771 已各自同樣修正）。pin 移到獨立一項，只讀真實登錄；數值與斷言訊息不變。
+test('R205D_R01_R54_CURRENT_FULL_UNION_PINNED',()=>{
+  const registry=require('../geometry-web/canvas_registry.js'),current=registry.load(root,{allowCandidates:true});
+  // Current union after train 2 (actual cdp_sections.d): main 9766e5a9 109/7347;
+  // #579 P420 124->187 (+63), P5454 +19; #543 P5091 +57; #570 P4313 +40,
+  // P4314 +44, P4635 +8 (its P5356 was withdrawn in #570 itself); #580 none.
+  // Train 3: #560 P5341 +52, P5344 +23 (116/7653). Train 4 section 3: #561 (H5)
+  // P1163 +97, P1236 +49, P2054 +15, P4541 +346, P4549 +84, P4924 +39,
+  // P4956 +74, P5355 +0 (candidate, cost pending) -> 124/8357. #563 (H3): P5193 +59,
+  // P5353 +0 (candidate); #562 (H4): P1285, P1286, P4923, P4953, P5073, P5354 +0
+  // (candidates, cost pending) -> 132/8416. Sections 1, 2 and 4 (#587, #589, #591)
+  // register no canvas section. Train 4 section 5-1 #566 (H2 02-04, via #590):
+  // P2053 +51, P20531 +45, P20550 +120 -> 135/8632 (stack branch, recounted
+  // from the merged cdp_sections.d).
+  assert.deepEqual({sections:Object.keys(current.golden.sections).length,total:current.golden.total,
+    P420:current.golden.sections.P420,P5454:current.golden.sections.P5454},
+    {sections:135,total:8632,P420:187,P5454:19},'R205D_R01_R54_CURRENT_FULL_UNION');
+});
 test('R205D_HISTORY_USES_VERIFIED_AGGREGATION_WITH_UNCHANGED_OLD_COUNTS',()=>{
   const registry=require('../geometry-web/canvas_registry.js'),current=registry.load(root,{allowCandidates:true});
   // Explicit structural fixture counts; no measured artifact or fragment is written.

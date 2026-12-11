@@ -1,0 +1,19 @@
+{
+  "id": "R123H_RESTORE_STATUSBAR_BREAKPOINT_GAP",
+  "case": "P1231",
+  "assertions": [
+    "R123H_STATUSBAR_CONTAINS_COMMAND"
+  ],
+  "meaning": "Restore the old 560px-only status row: the 561px composition falls back to 26px and its command button overlaps the canvas by 0.5px.",
+  "changes": [
+    {
+      "file": "geometry-web/workspace-height.css",
+      "before": "/* R123H_STATUSBAR_ROW_BEGIN: the adopted 32px row contains the existing\n * 28px command button and 1px top border at every composition width.\n */\nbody.canvas-composition { --statusbar-h: 32px; }\n/* R123H_STATUSBAR_ROW_END */",
+      "after": "@media (max-width: 560px) { body.canvas-composition { --statusbar-h: 32px; } }"
+    }
+  ],
+  "beforeBytes": 20026,
+  "beforeSha256": "c51777b3531dd13090640315ed2e09649dd20cefee32ff90638406e96404b1fd",
+  "afterBytes": 19879,
+  "afterSha256": "ccffce71b18af95a55e4254ea75be8b7984490733492ef6fbcc54aa6c378c247"
+}

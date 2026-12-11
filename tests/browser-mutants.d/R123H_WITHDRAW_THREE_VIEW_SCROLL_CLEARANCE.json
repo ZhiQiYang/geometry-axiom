@@ -1,0 +1,19 @@
+{
+  "id": "R123H_WITHDRAW_THREE_VIEW_SCROLL_CLEARANCE",
+  "case": "P1231",
+  "assertions": [
+    "R123H_CONTROLS"
+  ],
+  "meaning": "Restore the old three-view toolbar row that also has to contain its horizontal scrollbar.",
+  "changes": [
+    {
+      "file": "geometry-web/workspace-height.css",
+      "before": "/* R123H_THREE_VIEW_SCROLL_CLEARANCE_BEGIN: 44px buttons plus the thin\n * horizontal scrollbar need 52px inside the same adopted 56px header.\n * Narrow headers already use scrollbar-width:none and retain two 44px rows.\n */\n@media (min-width: 561px) {\n  body.v3-mode .topbar { grid-template-rows: 52px; padding-block: 2px; }\n  body.v3-mode .topbar > #viewToolbar { height: 52px; min-height: 52px; }\n}\n/* R123H_THREE_VIEW_SCROLL_CLEARANCE_END */",
+      "after": "/* R123H_WITHDRAW_THREE_VIEW_SCROLL_CLEARANCE: old 44px clipped row applies. */"
+    }
+  ],
+  "beforeBytes": 20026,
+  "beforeSha256": "c51777b3531dd13090640315ed2e09649dd20cefee32ff90638406e96404b1fd",
+  "afterBytes": 19662,
+  "afterSha256": "86dcf0f230a733105fdcc11a05ed69f3e426964155d4d229d892b3562285545b"
+}

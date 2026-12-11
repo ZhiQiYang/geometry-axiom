@@ -1,5 +1,95 @@
 # BACKLOG — current_geometry.c 工單庫
 
+## 2026-12-10 NSN：native 分片六片改十二片（時間預算；疊在列車三上）
+
+- 依據：`決策佇列.md` 🔒 2026-11-02「native job 拆成並行、不放寬時限」：每個 job 仍 35 分鐘，片數屬實作細節。
+- 原因：R378 預算 `max(片負載)+120000+30000 < 1200000` 在六片下，自列車四段三起放不下（段三 head `8488669b` 成本集六片 1275.9 s，整疊包絡總和約 7.6–7.8 M ms，大於 6×1050 s）。整疊再加 #567 九套按高估，九片 1255.5 s（下界 1211.2 s）也放不下，十二片 1024.7 s。
+- 改動：
+  - `tests/native_shards.py`：`CI_SHARD_COUNT = 12`（片數單一來源）；envelope 退路由 `count == 6` 改為 `count >= 6`，三片／四片凍結回放不變；反證用的規劃快取（鍵含規劃器程式碼指紋）。
+  - `.github/workflows/integration-tests.yml`：matrix 1–12、`native (i/12)`、`max-parallel 12`、`--shard i/12`、`--parts 12`。
+  - `tests/test_unittest_runner.py`：五處接線由 `CI_SHARD_COUNT` 推導並釘住；R378 六片區塊凍結為 fixture；envelope 退路、規劃快取隔離、重複片號收據測試。`tests/native_sharding_mutation_check.py` 共 14 組 NSN 具名反證（81 組全 0/1/0）。
+  - coverage 反證本機整疊規模 775.1 s → 206.2 s，換算 CI 約 141–155 s（5 分鐘上限不變）。
+  - 審查後續（同日）：快取鍵加入 `native_shards.py` 整檔 sha256（CRLF→LF）、函式預設值與被替換的內建函式；讀回時驗證是這批套件的合法分配且各片負載／最大負載與記錄一致；快取改放系統暫存目錄、開始清空、結束刪除，不隨產物上傳；`CI_SHARD_COUNT == 12` 獨立值釘。新增 10 組 NSN 反證（共 24 組 NSN、91 組全 0/1/0）。殘餘風險（自洽但較差的偽造分配會被採用）寫在 `tests/NATIVE-SHARDING.md`。
+- 不變：35 分鐘、1200 s 收據上限、120 s／30 s 扣除、coverage 5 分鐘、子程序 60 秒、並行 2；成本收據與 `planning_upper_ms` 未動；沒有略過測試。非 UI 變更，不涉及 UI 減重。
+- 待維護方：Mutation evidence 與 Architecture evidence 重產；若 required checks 用 `native (i/6)` 列管，要改成十二個 `native (i/12)`（未查證）。
+- 層級：L2（未進 main）。
+
+## 2026-12-10 裁切對話框與方案表的派生宿主名稱（列車三，使用者回報「承載面 2 沒建過」）
+
+- 依據：D4（`公理層.md:124`）衍生承載面保存來源 D42 試排 id；D42（:867）試排保存完成面 id；D41（:851）完成面保存 D3 邊界引用。原生 `scheduleScopes` 已逐筆宣告這條鏈。#555 只改了料單列與左欄（「面 1 的鋪排（承載面 2）」），裁切對話框與方案表仍寫「承載面 2」／「2」。
+- 改動（`geometry-web/cutting-workspace.js`、`app.js`）：
+  - 「本次需求範圍」每列：派生宿主寫「面 N 的鋪排（承載面 M）：構件 …」；直屬承載面不變。
+  - 方案表「承載面」欄：派生宿主寫「面 N 的鋪排（承載面 M）」；直屬承載面仍寫 id。
+  - 求方案後重繪範圍清單，名稱改用該次求值讀到的 `references`。
+  - 鏈未宣告或不唯一時不命名，維持「承載面 M」。
+- 不變：需求範圍、方案件、CSV 的 `surface_id`（R50 `:2706`）與下載檔名。
+- **拿掉／合併（GEO-219）**：只替換既有範圍列與既有表格欄的文字；沒有新增入口、按鈕或常駐說明。
+- 測試：`tests/diagnostics/train3_cutting_surface_label_vm.cjs`（3 項，接進 Geometry integration 的 timber suite）。原碼 0/3，新碼 3/3；6 處逐一撤回各打紅對應的具名斷言。P5341 的方案表檢查改為核對新名稱（直屬仍為 1）。
+- 層級：L2（未進 main）。
+
+## 2026-12-10 DQ-550-01 A：網格套用寫明「已提交配置」（列車二）
+
+- 依據：`決策佇列.md` 2026-12-10「待決題目委由雲端 Claude 判斷」表第 4 項，DQ-550-01 選 A。D10、D30、D56 已限定 `from-binding` 只引用正式配置；#579 放行帶配置草稿的「預覽套用」後，畫面上未提交的 cell／錨點和實際套用的已提交配置可能不同。`公理層.md` 未動。
+- 只做 A 寫的三處文案（`geometry-web/grid-system-workspace.js`）：
+  - 按鈕 `#igApplyBinding`「預覽套用」→「預覽套用已提交配置」。
+  - 既有套用說明 `#igApplyNote`（已選承載面、可套用時）「建立引用此配置的主網格。」後接「本次不含尚未提交的配置輸入。」
+  - 預覽題名「將配置 B 套用到承載面 P」→「將已提交的配置 B 套用到承載面 P（本次不含尚未提交的配置輸入）」。
+  - 送出的指令 `grid … on … from-binding …`、守門與草稿行為都不變。
+- **拿掉／合併（GEO-219）**：替換既有按鈕、既有說明句與既有題名的文字；沒有新增入口、按鈕或常駐說明塊。
+- 未改：草稿提示「承載面已選取但尚未套用。請先「預覽套用」並確認…」仍引用舊鈕名（A 未列這一句，不延伸）。
+- 測試：`tests/diagnostics/dq550_01_apply_wording_vm.cjs`（3 項，接進 Geometry integration 的 grid suite）。原碼 0/3 紅，新碼 3/3；逐處撤回各打紅對應的具名斷言。
+- 層級：L2（未進 main）。
+
+## 2026-12-10 B570-02：#549 的 IO 片 09–15 改回 main（決策包第 13 題，PR #570 終審阻擋）
+
+- 依據：決策包第 13 題拍板「IO 片 09–15 擬條文給使用者核，或改回原樣」，本條選改回原樣，不寫新條文，`公理層.md` 未動。條文推得出的部分保留，其餘回到 main `16f64b652` 的樣子。
+- 改回（產品）：
+  - 片 09：dump 拒絕不帶 `code`，文字回到 main 的「暫存檔失敗」與「場景文字寫出失敗」（`web_bridge.c:1049`、`:1079`）；暫存關檔失敗不再另判失敗。
+  - 片 10：拿掉 `geometry-app/native/atomic_output.inc`；命令列 SVG 與桌面「匯出場景檔」回到直接寫檔，狀態列回到「✓ 已匯出 .scene」「✗ 無法寫入檔案」（`current_geometry.c:4758`、`:4760`）；橋接回覆寫不出不再停機。架構登錄同步拿掉 `atomic_output.inc` 與 `unistd.h`。
+  - 片 11：場景匯出回到「✓ 已匯出 canvas_export.scene」（`app.js:1827`）、拒絕「✗ <錯誤>」；保存失敗不另寫「✗ 專案未保存」；寫入中止、恢復資料交易、料單 CSV／裁切 CSV／參數包／做法包／來源快照 CSV／筆記／空間模型／斷面模型的下載匯出回到 main。
+  - 片 12：建模執行器暫存關檔失敗不再另判失敗（`model_base.c:516`）。
+  - 片 13：6 個 transport 回到 main 的寫入順序（寫到一半失敗時暫存檔可能殘留）。
+  - 片 14：回報視窗送出失敗回到 main 文字「寫入失敗(已暫存在瀏覽器,伺服器恢復後自動補送):」。
+  - 片 15：`scenario_verify.py` 回到片 15 之前（`991c76b2c^`）。
+- 保留（條文推得出）：
+  - 片 09 的拒絕本體：暫存寫出或讀回失敗回 `ok:false`、不帶 `text`，不回空或截斷的場景文字。R4 `公理層.md:2139–2140`「dump = World → DSL 序列化：…全部輸出，重放逐字相同」。
+  - 片 12 的 `stdout` 清空失敗以非零結束（`model_base.c:538–540`）。I31 `公理層.md:1583–1584`「整個請求失敗，不輸出冒充完整的成功包」。
+- 測試：新增 `tests/test_io_main_restore.js`（`node:io_main_restore`，11 項）鎖 main 的可見文字；`test_dump_io_contract.py` 改驗 main 形狀。撤除只驗被改回行為的 `test_atomic_output_contract.py`、`dump_close_harness.c`、`atomic_output_harness.c`、`test_write_safety.js`、`test_scenario_cleanup_contract.py` 與 canvas 段 `P5356`；`test_model_output_contract.py` 撤關檔一項（3→2）；`test_host_write_contract.py` 寫入中途一項不再驗暫存檔清除（數不變）。
+- **拿掉／合併（GEO-219）**：拿掉 IO 片帶進來的 5 種可見文字（場景匯出、專案未保存、各匯出失敗前綴、回報未能暫存、桌面匯出原檔未變更）；沒有新增入口、按鈕或常駐說明。
+- 待維護方：`node:io_main_restore`、`py:test_model_output_contract` 為 pending-ci-census，要派 `Native suite measurement` 後 `--import-suite`；內容變了但數不變的 `py:test_dump_io_contract`、`py:test_host_write_contract`、`node:derived_host_presentation` 成本要重量；架構與突變證據重產。
+- 層級：L2（未進 main）。IO 行為若之後要回來，先擬條文給使用者核（草稿 I78 不在條文內）。
+
+## 2026-12-10 R13 B570-01：可精確換算但不可確認的頂高照列矛盾（PR #570 終審阻擋）
+
+- 現象（`98f8aabd3` 起）：底高 0 mm、高度 2700 mm 已確認，頂高世界 Z、單位已選時，未確認的 `2701` mm 擋並列差值 1 mm，但 `2700.1` mm、`270.05` cm、`100000001` mm 只標「頂高：非法值」放行，畫面沒有矛盾與差值。
+- 依據：D51c `公理層.md:1016` 以精確十進位值換算（可確認者須為整數 mm，但原字串的精確值不因不可確認而消失）；`:1020` 三個已提供值矛盾時保留三者、列出矛盾並阻擋相關採用；I63a `:1931` 只以精確值檢查、不自定容差；`:1937` 列出預期關係與實際差異。
+- 修正：K 層 `geometry-core/reconstruction-values.js` 加精確十進位值（BigInt，不用浮點）的加、差、比較與字串；H 層 `relationCheck`／`relationConflict` 共用同一取值：字面合法、單位已選即有值，底高與頂高同為世界 Z 才比較。寫入端與讀取端同一判斷，把矛盾偽造成「非法值」的核對列開啟前拒絕。
+- 不變：解析不出值（`?`、`2,700`、`1e3`、`abc`、空白）、單位未選、基準未知時無從比較，仍是 549-15 的不擋、逐欄列非法值或需複核。精確相等（`2700.0` mm、`270.0` cm）照舊。
+- 可見文字：沿用既有矛盾句，數字改為精確十進位 mm（例「與頂高 2700.1 mm（人工輸入）不符；…實際差值為 0.1 mm」），不捨入。549-15／16（`98f8aabd3`）與本條都只改既有狀態列、摘要句的內容。**拿掉／合併（GEO-219）**：無；沒有新增入口、按鈕或常駐說明。
+- 549-15／16 現行行為（補記，原無條目）：已確認底高、高度時，頂高解析不出值列「非法值」、牆厚有輸入未確認列「需複核」、牆厚非法列「非法值」，都是已定子集，不再整份擋；只有已確認的牆厚供值。
+- 測試：`tests/test_r13_reconstruction.js`（`R13_B570_01_*`）、`tests/test_r13_reconstruction_ui.js`、`tests/test_r13_rc_data.js`、`tests/test_r13_rc_ui.js`。測試數不變（125）。
+
+## 2026-12-08 #550：來源名稱與狀態列換行候選
+
+- 依本次明確指示，只處理 `#smSourceSummary strong` 與 `#smStatus` 的長模型名稱：加 `overflow-wrap:anywhere`，保留全文與既有垂直捲動；不改 renderer、輸入上限、資料或狀態。
+- **拿掉／合併（GEO-219）**：無；沒有新增入口、按鈕、可見文字或常駐說明。
+- 新增 `tests/diagnostics/r13_model_name_fields_browser.cjs`，以真 App 的範例建立／重開流程準備 1400×900、390×844，短名、100 字元 ASCII／中文與 50 個 emoji。量測文字行框、內層水平溢出、裁切與全文；`BASE_SHORT_JSON` 比較修前短名幾何，未提供時明示沒有比對。
+- **未驗**：本次 Chromium 啟動失敗，系統啟動檔所指的 `/usr/lib/chromium/chromium` 不存在，沒有取得產品斷言紅燈或任何版面量測。CSS 是待真瀏覽器驗證的候選；修前紅、修後綠、逐項撤回、短名版面及正式 CI 均需要維護方重跑，不宣稱 L4 或可合併。
+- **2026-12-08 雲端 Claude 真瀏覽器驗證（上列「未驗」之後的實測）**：分支 `claude/pr549-chatgpt-1796719799`，Chromium＋原生橋接，1400×900／390×844。`r13_model_name_fields_browser.cjs` 原 CSS 紅（97 檢查 8 紅，全在 100 字元 ASCII：狀態列 633／814 px、來源名稱容器 765／930 px），新 CSS 綠（97／97，短名四份快照與原 CSS 相同）。撤回：拿掉 `#smSourceSummary strong` 4 紅、拿掉 `#smStatus` 4 紅、改省略號 38 紅、改 `overflow-x:hidden` 6 紅；改 `break-word` 不紅（兩節點都是 block，量測與 `anywhere` 逐值相同）。中文、emoji、ZWJ 名稱原 CSS 就會斷行，前後皆 0，字素沒有被拆開。牆高更新訊息（space-workspace.js:919）633／814 → 0。
+- **已量到、未處理**：390 px 寬、100 字元 ASCII 名稱時，狀態列內容高由 75 變 150 px，超過框高 77 px，訊息後半要在框內捲動才看得到（原 CSS 是名稱橫向溢出 814 px、後半可見）。全文仍在，沒有截斷；100 字中文在原 CSS 已是 150／77。1400 px 不需捲動。是否調整框高是版面決定，本分支不動。
+- **本批落地狀態（2026-12-08）**：來源名稱／狀態列兩處 CSS 修正及診斷已接進 PR #570，到 L2、尚未進 main；原分支尚無實作 PR 的記錄是當時狀態。正式 CI 與 Windows 結果以 #570 的對應 head 為準。實機尚未驗收；其他顯示面的已知紅線仍保留，框高仍待使用者決定。
+
+## 2026-12-08 #550 使用者命名文字水平溢出清查（L1；驗證受阻）
+
+- 出處：2026-12-08 使用者獨立任務，交付至 [#550](https://github.com/ZhiQiYang/geometry-axiom/issues/550)。以 `claude/pr549-summary4-1796529398` 的 `972a9675deef2a8eda12f9626878e45646cfd606` 為固定基底，保留 #549 兩輪既有名稱／摘要修正。
+- 範圍：使用者命名欄位及其各個顯示位置；分開記錄正式資料、合法匯入、未提交草稿、原生控制項及 SVG。依實際 UTF-8／UTF-16 上限產生無斷點 ASCII、CJK、emoji，在 1400／390 px 比較元素及容器 scrollWidth/clientWidth、文字行框，以及短名稱修補前後座標。沒有獨立上限的外部檔名只列壓力案例，不冒稱最長。
+- 已回報的兩處：`#smSourceSummary strong` 與 `#smStatus`。P 候選只對這兩個輸出容器加 `overflow-wrap:anywhere`，沒有套用至本工作樹；其餘顯示面的溢出量、修法及短名稱相容性尚未查證，不能宣稱全面修好。
+- 測試候選：`tests/diagnostics/user_name_layout_browser.cjs` 與 `user_name_layout_{reference,surfaces,extras,more}.cjs`。沿既有 R13 真 App 診斷，以真 validator／原生交易／renderer 建立夾具；有使用公開 API 或載入資料的部分均揭露，不當成純 UI L4 驗收。環境啟動失敗以 `blocked`、exit 3 回報，量測通過數為 0，不能算「先紅」或「轉綠」。
+- 本輪 Chromium 本體缺失，官方安裝下載回 403，套件安裝無可用權限；原始輸出隨 #550 交付。需要維護方在可用且獲授權的瀏覽器環境，先跑未套 P 的 T，保留紅燈原件，再逐項套 CSS、重啟同版服務並跑綠燈及短名比較。原生 input/select、prompt 和已在 SVG renderer 截短的字，不能以 CSS 換行宣稱解決。
+- **拿掉或合併了什麼：無。** 候選只修改既有文字的換行方式，沒有新增入口、按鈕、常駐說明或改寫名稱。公理層未改；本輪沒有推碼、合併、刪分支或刪資料，尚未到 L2–L5。
+- **2026-12-08 雲端 Claude 真瀏覽器量測**：五個測具檔已套進分支 `claude/pr549-chatgpt-1796719799`，另修三個讓它跑不完的夾具缺陷（原生預覽確認對話框沒有人按、夾具沒有總時限、匯入對話框關不掉）。space 模組：原 CSS 112 量測 12 紅，新 CSS 112／112、短名 20 份快照相同。P 候選的父層選擇器沒有套用，以較晚的 `#smSourceSummary strong,#smStatus` 為準；兩種寫法量測逐值相同。其餘模組只量不修，新 CSS 下仍紅：reference＋surfaces 538 量測 152 紅，extras＋more 360 量測 49 紅。紅的集中在既有省略號欄位（專案名稱、物件清單、網格標題與綁定欄位、文件檔名）與沒有換行規則的標題（組構、工程變更預覽、方案比較與試改標題、匯入定義對話框、網格草稿選擇、參數引用晶片）。中文與 emoji 除省略號欄位外都是 0。逐欄溢出量在交付報告。
+- 未量：保存快照料單標題、房間確認、面內網格來源摘要、網格變更預覽標題、面內子規則摘要、角材實例、工程來源摘要、試改中斷狀態（測具沒有對應量測）；參數影響清單在 390 px（夾具點不到預覽鈕）。
+
 ## 2026-12-02 狀態校正（18-9）
 
 固定核對 main `16f64b652bf9100c8db1d563dbba5b1c7f42a459`。下列切片說明保留交付當日的歷史；本節補上合併與限定實機原件。
@@ -9,6 +99,103 @@
 - [#497](https://github.com/ZhiQiYang/geometry-axiom/pull/497) merge `d5c1718060f552266b7b48c31ad69f823b3be129` 是研究／測試L3；[#505](https://github.com/ZhiQiYang/geometry-axiom/pull/505) merge `1090260dc1899946af741d32275b9ca69d628f93` 是證據工具L3；[#506](https://github.com/ZhiQiYang/geometry-axiom/pull/506) merge `c788e9cb10592bb9ce7daf6c9f7e2c6a7bd8e728` 保全11/28全鏈缺口；[#529](https://github.com/ZhiQiYang/geometry-axiom/pull/529) merge `d2a94dc612630f489d5ea5de923990b224a921ea`、[#530](https://github.com/ZhiQiYang/geometry-axiom/pull/530) merge `2676756a2223923df033a6cb94c059e71ae6f114` 的工程規格／儲存修正已L3，沒有新增AppL4。
 - [#509](https://github.com/ZhiQiYang/geometry-axiom/issues/509) 的其他World容量須單獨處理：固定main的boundary／placement／guide／grid各16、RC32；角材512不解除輔助線限制。[#543](https://github.com/ZhiQiYang/geometry-axiom/pull/543) head `b749e9ad8b1f7773008f772ed2319c3a2db1a1ed` 的16→128整合仍L2，取代 [#526](https://github.com/ZhiQiYang/geometry-axiom/pull/526)，未進main。
 - R05全文採納沿革依 [11/29查核](https://github.com/ZhiQiYang/geometry-axiom/issues/47#issuecomment-7243940997)、[#538](https://github.com/ZhiQiYang/geometry-axiom/pull/538) head `6b8f562679d93546efc891765ec8f51c2ed3b28b` 的12/02 J8紀錄及待採入 [#540](https://github.com/ZhiQiYang/geometry-axiom/pull/540)；#472診斷與U1料單接線不等於跨表示去重App全鏈。本文件不提高實作優先序或修改公理。
+
+## 2026-12-08 issue #209：試擺逾時後恢復第一片（送審候選）
+
+- 舊 T／P 從 `c788e9cb` 重定基底到指定 main `16f64b652`，只處理當前 `grid-trial-query` 的明示重試及取消。I8／I8a、D9／D57、I37／I68、R32／R54／R56 的逐條界線、未實作項目與原始證據見 [第一片核對紀錄](tests/evidence/issue209-trial-recover-20261209/README.md)。公理層保持原件。
+- **合併（GEO-219）**：把失敗後原需「離開工作區 → 全域重新連線 → 重開／改輸入才觸發查詢」的操作合成目前試擺錯誤區內的一次明示重試。新增按鈕僅在傳輸失敗時顯示，沿用原狀態段落，成功、容量／來源拒絕與未啟用時隱藏；沒有刪除現有控制或另建常駐操作列。鍵盤沿既有返回／取消流程保留原始草稿，不另建取消入口。
+- 重試前重用既有草稿 pin 與來源本體核對；驗證 await 期間取消／改輸入不再送舊查詢。沒有自動重取來源、改綁、清除 lost／orphan、放寬期限或重送正式修改。
+- 本片僅為 L2 送審範圍；未合併、不升為 L3／L4／L5。原 P78 自然逾時根因仍未確認，#209 的其他時間型失敗未在本片閉合。
+
+## 2026-12-02 H5／W2：390／320 完整網格自然捲動
+
+- 依 issue #123 comment 7243310856 的最小候選，在完整網格既有 mobile dock 讓垂直邊界手勢傳給 `.ig-layout`；桌面與水平方向 containment、U123-H:A 完整預覽高度及 R16 footer 避讓不變。
+- **拿掉／合併（GEO-219）**：去掉既有 mobile dock 不必要的垂直捲動封鎖，沿同一控制欄／設定捲動；沒有新增入口、按鈕、常駐說明或第二工作區。
+- 三項 Node CSS 合約先紅後綠，`W2_MOBILE_VERTICAL_CHAIN` 撤回真 0／1／0；P5355 八格真 wheel／touch、完整控制命中與 native dump 核對已寫好，**未在 Chromium 實跑**。正式量測、整車證據與 L4 待套用端，詳見 `geometry-web/docs/W2-MOBILE-SCROLL.md`。
+
+## 2026-12-02 H5／D09：本面覆寫摘要與固定材料入口整合
+
+- 承接 #479 `3b9e7c57805e219ec61ebb8a47bb7da8306b7a10`；工程規格與材料規格排格共用已套用覆寫摘要，明示檢視才展開實際已套用欄位與移動焦點。三角色 A／B 沿一般表單選固定角材版本，預覽保留 id／version／field，縫寬不新增材料來源。
+- **拿掉／合併（GEO-219）**：兩個工作區底部原始已套用定義區合併到頂部同一 disclosure；不增加平行工作區、常駐工具列或第二提交路徑。固定材料選項沿既有覆寫模式與同一值控制取代手填數值，完整來源不扁平化。
+- 原 14 項 Node 與全部 P4549／冷開裁判保留，新增 3 項固定材料正常入口裁判；17 項先紅後綠、13 項具名撤回實跑 0／1／0。Chromium、正式成本／Native census、Mutation／Architecture evidence 與 L4 均待最終整車來源核對，未搬入舊收據或手寫新收據。
+
+## 2026-12-02 H5／R16：網格表單標籤、焦點與頁尾整合
+
+- 以 #533 `1f0716dfaa74ca86ad607e08e6e6a1016c7284cf` 承接 #481 `181a3cae8c952834781e6f7d1691eb4d6fd91466` 的產品與裁判。簡式標籤共用 root muted，保留完整工作區的深色標籤與原密度；鍵盤焦點和複合框可辨識，頁尾依實際捲軸寬度內縮。
+- **拿掉／合併（GEO-219）**：去掉簡式 label 的獨立色值，重用原 DOM 與主鈕；沒有新增入口或常駐說明。43 項介面統一仍按原需求帳逐項追蹤。
+- 保留 P4541、Python／Node 裁判與九項具名撤回。套件與畫布段由官方 initializer 重建為待量測，舊來源成本／突變與架構收據不搬入；最終整車來源交套用端正式量測。Chromium 未實跑，不上調需求帳層級。
+
+## 2026-12-05 H4-9 待 D41a 落地後重做（決策包第 10 題）
+
+- 使用者 2026-12-05 對決策包回「都照你的建議，推」。第 10 題：H4-9「從保存空間模型的 boundary 面複製為獨立面並開啟鋪排」與 562-2「模型 frame 預填進完成面草稿」條文推不出（D63:1186「不回寫 World」、:1190；D41:853「沒有高度預設」）。#540 的候選 D41a（head `b3b21eb8`，`公理層.md:865–877`）正是這條的條文，等它合併後照 D41a 重做。
+- 現況：`space-workspace.js` 的 `SPACE_FACE_COPY_ENABLED=false`。面清單上既有的「完成面與鋪排…」入口改為停用狀態，文字「完成面與鋪排（這一版未開放）」，title 寫範圍說明。兩個 click handler 都不再進到複製控制器，所以 `openFinishFaceCopy` → `PanelFillWorkspace.open(…,{spaceFace})` 與返回書籤帶 `spaceFace` 的預填都走不到。`panel-fill-space-face.js` 與工作區內的 `spaceFace` 程式碼保留未刪，重做時依下列差異改寫，不是直接打開開關。
+- **拿掉／合併**：沒有新增入口、按鈕或常駐說明；既有入口改成停用，選面後的來源說明窗格因此不再出現。
+- **2026-12-10 列車四（段三）再拿掉（GEO-219）**：停用的「完成面與鋪排（這一版未開放）」按鈕整個不渲染。依據：決策佇列 2026-12-10 委由雲端判斷表與任務要求「沒有入口、沒有呈現」；停用按鈕仍是可見控制，UI 減重 🔒 不留沒作用的按鈕。面清單只剩面名、編號、朝向與用途。守門：`node:pf5_space_face` 的 `H4_9_NO_SPACE_FACE_ENTRY`（不得有 `data-sm-finish-face`、按鈕或入口文字）與 `H4_9_SPACE_FACE_COPY_UNREACHABLE_UNTIL_D41A`（開關關閉、強制點擊到不了複製）；`tests/pf5_space_face_withdrawals.py` 第一項改為撤回本守門，本機 0/1/0。
+- **拿掉（驗證補修）**：PF 工作區「來源與本片能力」展開區原有一句「保存空間的實際邊界面可明示複製為獨立完成面來源。」，入口停用後是假宣稱，整句拿掉，不換新句。守門 `H4_9_DISCLOSURE_NO_COPY_CLAIM`（`tests/test_panel_fill_spatial_ui.js` 的 `PF5_UI_EXISTING_ENTRY`）。
+- 現做法不符 D41a（#540 head `b3b21eb8` 行號）：
+  - 867：要支援 `saved-space-finish-copy/1`，來源要有完整模型輸入、來源快照與具型別鍵。現做法沒有這個能力標記，也沒有具型別鍵。
+  - 871：使用者要明選新面名稱、邊界分類、各邊 fixity、結構側 s，以及必填的退縮距離 d（未填不得預設 0，也不得產生可確認候選）。現做法的 `surface` 命令不寫 fixity，所以全邊 FIXED；沒有 s 與 d 的明選。
+  - 873：同一步新建 D3、D4、D41 三份定義，兩個面採相同目標框架 O_t=O_s−d·n。現做法只建 D3＋D4，另開完成面表單並把模型 frame 原樣預填（562-2），D41 不在同一步。
+  - 877：同一歷史步驟保存取值說明（來源模型 id、指紋、生成面鍵、s、d、O_s、O_t、新建目標 id 等）。現做法沒有。
+- 562-2（模型 frame 預填進完成面草稿）隨入口停用一起處理。已查證沒有其他路徑：`geometry-web/*.js` 產品檔只有 `panel-fill-workspace.js` 與 `space-workspace.js` 帶 `spaceFace`；表單的 `s.spaceFace` 只由 `open()` 的 options 設定，書籤只轉帶自己的值；space 端唯一來源在 `openFinishFaceCopy`，它只接到複製控制器，控制器只在兩個已擋下的 handler 內呼叫；其他 `PanelFillWorkspace.open` 呼叫都不帶 options。測試 `H4_9_562_2_NO_OTHER_MODEL_FRAME_PREFILL_PATH` 鎖住這個閉包。
+- 文件：`geometry-web/docs/PF5-SPATIAL.md:7` 原寫「這是 D63 允許的明示值副本」，D63 沒有這句；重做時改引 D41a。
+- 另：B183 的 placement frame 預填（`panel-fill-workspace.js:62` `B183_FRAME_PREFILL`）是決策包第 6 題 #560 第 2 項，不在本筆範圍。
+
+## 2026-12-05 H4-10 只留單一 fill 診斷（決策包第 10 題）
+
+- 兩份 fill 之間的共同邊、接觸維度、`minimumL1Gap`、四種層組合交疊體積在條文推不出（R41:2573、I53:1799 只定義單一 fill；D13:393、D41:847、R43:2624、§四:2889 反向），已從原生、前端、獨立 constructor／checker 拿掉。
+- **拿掉／合併**：PF 結果區的「鋪排 #a、#b 的交界」卡片整塊拿掉；標題由「雙層與交界」改為「雙層」。沒有新增可見入口。
+- **拿掉（驗證補修）**：PF 工作區外框只要有 spatial wire 就常駐一句「PF-5 提供雙層、交界及原生三視圖診斷；角材層是可用包絡，接法仍未選。」，宣稱已拿掉的交界與 joinPolicy。整句拿掉，不換新句；包絡說明原本就在雙層區標頭（`panel-fill-spatial.js:121`）。守門 `PF5_UI_ENTRY_NO_PAIR_CLAIM` 檢查工作區實際輸出。
+
+## 2026-12-02 H4／PF-5 V1：空間面明示副本與原生雙層核對（待套用）
+
+- 以 main `16f64b652bf9100c8db1d563dbba5b1c7f42a459` 的 H4 前綴重建 #486 自有 spatial、兩層與三視圖來源，保留 #533 的 framing-beam 共用欄位；沿既有仲裁、PF-6、PF-4B 前綴串接，不搬其舊版本。完整來源與限制見 [PF5-SPATIAL.md](geometry-web/docs/PF5-SPATIAL.md)。
+- 已保存 plan 模型的實際邊界面清單提供「完成面與鋪排…」。明選面後沿 Q38 原生驗包取得全部輪廓、孔及框架；使用者明示「複製為獨立面並開啟鋪排」，由 `newid 1` 與單行 `surface` 在既有一筆歷史交易建立 D3＋D4。副本不跟隨模型，不把模型 id 或相同內容當 World 身分；計算封口沒有入口。完成面表單帶入真框架，結構側、材料、h、障礙繼續明選。2026-12-05 起此入口停用（決策包第 10 題 H4-9），見上方「H4-9 待 D41a 落地後重做」。
+- **拿掉／合併（GEO-219）**：完成面與宿主的分散來源 details 合併到一個可展開來源區，空間面原純文字列合併成同列來源動作；移除面清單下重複的保存／牆高說明，沿用既有建模導引與保存提示。新增複製說明僅在選面時出現，沒有全域按鈕、頂層分頁或第二個 PF 確認列。
+- 複製來源是一筆明示可復原歷史；稍後取消鋪排保留該副本。所有非同步讀取與導航守 model、frame、project revision、native revision、session、history、navigation；拒絕晚到重送及跨交易取消。
+- #547 原 `walk_flow.js` 由 T 搬入並把 S4 升為正式核對：真保存頂面、明示完整副本、精確框架、後續鋪排同一副本；另附相對原 blob 的差異。Node／oracle／native 的原始命令與撤回證據由 H4 交付索引列示。Chromium 1400／390、正式量測導入、完整 native 六片／canvas 兩片、ME／AE 與 App 冷開均未由此文字宣稱完成，不提升需求帳等級。
+
+## 2026-12-02 H4：R02 PF-4B App 獨立 D29 快照整合候選
+
+- 固定 main `16f64b652bf9100c8db1d563dbba5b1c7f42a459`，依序接 H4-01、PF-6 App、PF-4B 原生片。只移植 #515 自身差異與審查修正，不帶舊 B 相依來源。原 PR #515 已存在，固定來源 `d0025eb225b08f0179883b6ebd9b10e79e401442` 為 L2；本輪未推送／合流，完整 R44 與使用者核收未完成。
+- **拿掉／合併（GEO-219）**：各正式鋪排原常駐「建議角材」按鈕，與新快照動作合併到同一「鋪排 #N 動作」展開區；表單沿原 inspector 取代原動作列，返回恢復原動作區及焦點。不增頂層工作區、全域常駐按鈕或第二候選面板。
+- 明設名稱與主支方向，顯示 native 普通 D29 候選值；取消零寫入，確認一筆歷史，來源鋪排與快照各自修改。僅支援原生接受的週期子集，不保存活引用或暗建配置／宿主。規格、路徑與未驗邊界見 [PF4B-APP.md](geometry-web/docs/PF4B-APP.md)。
+- 沿 H4 中央 preflight 先等待再取得租約，Session 經正式 transport 傳精確 owner，POST 等待後再 assert 同一 owner；PENDING 無本次 token 釋放新 lease，未知／缺 token 保留原回執與清理責任，畸形回執不餓死其它有效回執。reload 孤兒候選沿 H4-01 typed recovery 清理。
+- T／P 路徑分離，具名撤回使用完整 suite 的 0／1／0 原件。新 Native／Canvas 由官方 initializer 產 pending，正式 census／成本／CI／ME／AE 留套用端核收，不改舊 golden 或手填收據。已撰寫 1400／390 Chromium 與冷開測試碼，本輪尚未實跑，不宣稱 L3／L4。
+
+## 2026-12-10 補記 H2 第 02、03 片：政策 A L 形與沿 RC 對接（#566，隨 #590）
+
+- 範圍：#566 的第 02 片 `flat-ceiling/3`（政策 A，矩形或單一凹角 L 形）與第 03 片 `flat-ceiling-rbutt/1`（無孔矩形，主支沿 RC 對接）。兩片的 BACKLOG 原本只在第 04 條提到，本節補上 GEO-219 紀錄。層級 L2（隨 #590，未進 main）。
+- **第 02 片 拿掉／合併（GEO-219）**：「平釘天花骨架（政策 A L 形第一片）」是既有「面內工作」`data-face-product-mode` 下拉選單的一個選項（`geometry-web/panel-fill-workspace.js:292`、`geometry-web/framing-template-workspace.js:10` 的 `MODES`）。選了之後由同一個 `open(bid,trigger,mode)` 開同一個工作區（`framing-template-workspace.js:79`），共用同一配方、來源、預覽／取消／確認區；不新增面入口、頂層工具、獨立版本按鈕或常駐教學卡。此模式的範圍說明放在同一個 `.ft-scope`，按所選版本與其他模式的說明互相取代（`framing-template-workspace.js:67`）。常駐說明維持 3 塊：`.ft-scope`＋配方區與來源區各一個 `.ft-source-note`（`:71`、`:73`；狀態列不計）。2026-12-10 獨立預審用真瀏覽器在 1400 與 390 兩寬實數，都是 3 塊。照 `/2` 前例記錄，沒有另外拿掉東西。
+- **第 03 片 拿掉／合併（GEO-219）**：「平釘天花骨架（沿 RC 對接）」同樣是上述同一份選單的一個選項（同兩處），由同一個 `open` 開同一個工作區，共用同一配方、來源、預覽／取消／確認區；不新增入口、工具列、按鈕或常駐教學卡。範圍說明放在同一個 `.ft-scope` 互相取代（`framing-template-workspace.js:67`）。常駐說明維持 3 塊，預審在 1400 與 390 實數相同。照 `/2` 前例記錄，沒有另外拿掉東西。
+- **第 02 片 相對既有 🔒 決定的實際變更**（🔒 2026-11-21 第 3 項要求的前置清單；行號以本節加入時的 #590 樹為準，決策佇列行號為 LF）：
+  - FT-S1 A（保存配方意圖，確認後成為一般正式物件）：**不變**。配方仍是同一 schema，只新增模板身分 `flat-ceiling/3`（`geometry-web/framing-recipes.js:9`、`:13`），預設值表未動；政策描述含 `ordinary-world-definitions;no-search-on-load`（`geometry-templates/woodworking/native/flat_ceiling_notch.h:11`）。測試 `test_framing_template_notch.py` 的 `test_B04_cancel_commit_undo_redo_and_cold_native_load`。
+  - §十全文：**不變**。`公理層.md` 相對列車三底 `c3e269771113bf93a36618fcf2b34a473fffb2a2` 零差異；候選仍須整組原生重驗與逐縫 R43 才可確認（`geometry-web/framing_template_bridge.inc:797`、`:809–815`）。測試 `test_B06_retreat_conflict_and_native_support_still_reject`（`R03B_NATIVE_R43_REQUIRED`）。
+  - 短格同一治具 367：**不變**。L 形的記號用與 `/2` 相同的固定 M 步距、ceil 格數與末兩步合併／分段公式（`flat_ceiling_notch.h:161–170` 對照 `flat_ceiling_jig.h:45–65`）；M 取配方的 `maxSecondarySpacing`（`framing_template_bridge.inc:256`，預設 367，`framing-recipes.js:25`）。凹口截去的記號不補位；剩下空檔超過 M−w 就整組拒絕（`flat_ceiling_notch.h:255`）。測試 `test_B02_L_every_member_native_and_oracle` 以 M=367、min_piece=27 對已核定 oracle 逐支相同（`R03B_ORACLE_EVERY_MEMBER`，`tests/test_framing_template_notch.py:93`、`:109`）；`test_B03_rectangle_degeneracy_preserves_v2_exact_rows`（矩形與 `/2` 逐列相同）。
+  - 27 mm 短料（2026-10-18 🔒，決策佇列 LF 1338 起）：**決定不變**，門檻仍是料寬 w（預設 27）。實作範圍較窄：凹口造成短於料寬的主支段、沿牆段或副支跨時，本片不走「不放」再生成，而是整組拒絕（`flat_ceiling_notch.h:311`、`:318`、`:334`）；矩形退化仍走 `/2` 的不放規則（`flat_ceiling_notch.h:289` 呼叫 `flat_ceiling_jig.h:94`）。這是接受域較小，不是放寬。三條拒絕分支沒有具名測試：2026-12-10 複審逐一撤回與一起撤回，相關六個套件都照綠。複審另掃了 384 組會觸發這三條的 L 形：拿掉後全部改由「需要 R-butt」的守門（`flat_ceiling_notch.h:231`）拒絕，0 組產出短於料寬的料，所以目前沒有可重現的退化路徑。補具名測試列為後續。
+  - 累積退距：**不變**。本片不退縫，需要退縫就整組拒絕（`flat_ceiling_notch.h:157`；描述 `no-seam-retreat`，`:11`）。測試 `test_B06…` 的 `R03B_NO_RETREAT`（3700×2000 回 `POLICY_RULE_CONFLICT`）只守矩形退化走的 `flat_ceiling_jig.h:36–37`；L 形分支的 `flat_ceiling_notch.h:157` 沒有具名測試（2026-12-10 複審撤回 `:157`，套件照綠）。補一條 L 形需退縫的測試列為後續。
+  - 2026-10-16 🔒 縫上副支挪位（決策佇列 LF 1304 起）：**有變更（接受域縮小）；決定本身沒改**。🔒 的要點是縫上副支撞到擋料時，先在間距上限內調整位置，找不到合乎上限的位置才報衝突。本片的 L 形不做這一步：需要挪縫上副支或補位時整組拒絕，不默默省略（`flat_ceiling_notch.h:277`、`:255`）。也就是有些照 🔒 調位置就排得出來的 L 形，本片會拒絕；拒絕不產生違規骨架。挪位留給後續片。2026-12-10 複審實測：一般網格 11,152 組 L 形裡 884 組（約 7.9%）被 `:255` 拒絕；每類抽 25 組，已核定 oracle 在同樣不退縫、不 R-butt 的條件下 25/25 排得出來。測試 `test_B13_notch_needs_seam_member_shift_not_silent_omission`（`R03B_SEAM_BAND_CANNOT_BE_DROPPED`）守的是「拒絕而不是默默省略」。（本格原先寫成「決定不變」，2026-12-10 複審指出不符 🔒 2026-11-21 第 3 項的寫法，已更正。）
+  - 2026-10-18 🔒 凹角沿牆料選項 C（決策佇列 LF 1320 起）：**不變，本片照 C 落實**。端面頂在凹角邊界材延伸段上的沿牆料登錄 custom、優先級 3；端面頂到它的副支登錄 custom、優先級 4；只改宣告，不改點位（`flat_ceiling_notch.h:202–207`），之後照 I19 做數值比較（`:208–212`）。與已核定 oracle 的 `promote_custom4`（`geometry-core/framing-template/oracle/framing_oracle.py:510`）一致。測試 `R03B_REFLEX_CUSTOM3`、`R03B_REFLEX_CUSTOM4`（`tests/test_framing_template_notch.py:115–116`），以及逐支比對 role／priority 的 `R03B_ORACLE_EVERY_MEMBER`（`:108–109`）。
+  - 超出第一片共同範圍的新增（不是 🔒 項）：單一凹角 L 形；主支以 RC 相連段為單位（`flat_ceiling_notch.h:308–313`）；凹角邊界材延伸到第一個真擋面（`:322–329`）。
+  - 相對已核定 oracle 的其他接受域縮小（不是 🔒 項，屬政策 A 的分片範圍）：需要 R-butt、需要退 FT02 縫、需要移料才能避開正面積重疊、I19／I22 擋面排序不成立的 L 形，本片一律整組拒絕；已核定 oracle 對其中一部分排得出來（2026-12-10 複審每類抽 25 組，25/25）。
+- **第 03 片 相對既有 🔒 決定的實際變更**（同上要求與行號基準）：
+  - FT-S1 A：**不變**。只新增模板身分 `flat-ceiling-rbutt/1`（`framing-recipes.js:10`、`:13`）；政策描述含 `ordinary-world-definitions;no-search-on-load`（`geometry-templates/woodworking/native/flat_ceiling_rbutt.h:9`）。測試 `test_framing_template_rbutt.py` 的 `test_R09_cancel_confirm_one_history_and_cold_load`（`R03R_COLD_NO_GENERATOR`、`R03R_ORDINARY_WORLD_ONLY`）。
+  - §十全文：**不變**。`公理層.md` 零差異（同上）；整組原生重驗與 R43 同上（`framing_template_bridge.inc:797`、`:809–815`）。測試 `test_R06_ft02_and_native_gap_remain_real_rejections`（3720 回 `NATIVE_INVALID`、含 R43，`R03R_COMPLETE_R43_REQUIRED`）。
+  - 短格同一治具 367：**不變**。先跑 `/2` 同一個 `wood_flat_jig_build`（`flat_ceiling_rbutt.h:16`），記號原樣用來重建副支（`:60`）。測試 `R03R_FIXED_JIG_UNCHANGED`、`R03R_SEAMS_DO_NOT_MOVE`（`tests/test_framing_template_rbutt.py:269–270`）。注意：這兩個斷言的期待值來自本 PR 新增的測試用參考 `tests/diagnostics/r03_retreat_oracle.py`，不是已核定 oracle 本身。另有不靠該參考檔的錨點：`test_R07_immutable_v1_v2_and_zero_action_equivalence` 的 `R03R_ZERO_ACTION_OLD_V2_EQUIVALENCE`（零位移時與 `/2` 逐欄相同，含記號；`tests/test_framing_template_rbutt.py:398`）。2026-12-10 複審另跑該參考檔的 `--legacy`，對已核定 oracle 的 8 個具名案例 8/8 逐支相同；`--legacy` 還沒接進任何套件或 CI，列為後續。
+  - 27 mm 短料：**不變**。主支平移後重建副支，跨長短於料寬不放、等於料寬照放（`flat_ceiling_rbutt.h:59`，與 `flat_ceiling_jig.h:94` 同式）。測試 `test_R14_minimum_piece_equality_and_no_short_infill`：`R03R_MIN_PIECE_EQUALITY`（27 mm 照放）、`R03R_SHORT_PIECE_NOT_FABRICATED`（更短不補料，承接不足由原生 R43 拒絕）。
+  - 累積退距：**不變**。不退縫，沿用 `flat_ceiling_jig.h:36–37` 的守門；描述 `no-seam-retreat`（`flat_ceiling_rbutt.h:9`）；每條縫的主支位移各自計算、不累加（`:20–28`）。測試 `test_R06…` 的 3700 回 `POLICY_RULE_CONFLICT`（`R03R_NO_UNSUPPORTED_APPROVAL`）。
+  - 2026-10-16 🔒 縫上副支挪位：**不適用（本片接受域內不會發生）**。本片只收無柱樑的矩形，`flat_ceiling_jig.h:36–37` 又會先拒絕離對牆太近的縫，所以縫上副支和邊界材最多端面相貼，不會撞到擋料。縫上副支照原縫中心重建，不挪（`flat_ceiling_rbutt.h:61`）；沒有專屬拒絕分支，也沒有專屬測試，萬一發生仍由整組原生重驗擋下（`framing_template_bridge.inc:797`）。
+  - 2026-10-18 🔒 凹角沿牆料選項 C：**不適用**。本片只收四邊軸向矩形（`framing_template_bridge.inc:342–343`、`:354`），沒有凹角延伸段，也沒有沿牆料。
+  - 超出第一片共同範圍的新增（不是 🔒 項）：主支在承接 ≥ X 內平移、貼住平行 RC 邊材（R-butt）。依據是已核定 oracle 的 G3 R-butt（`framing_oracle.py:18`），該處自註是 Claude 由 2026-10-16 原則推論，不是使用者原話。授權來源（2026-12-10 複審查證）：決策佇列、需求帳、本檔與 oracle README 都沒有使用者對 R-butt 的原話；它在 2026-10-18 進入 oracle（commit `6078590650d1`），早於 🔒 2026-11-21，政策 A 採的是「沿用目前已核定 oracle 版本」整體，R-butt 含在其中；推導依據落在 🔒 2026-10-15 使用者交代「這類細節由協調 agent 依物理目標自行推導」的範圍。本片是使用者要明選的獨立模式，不是預設。兩側同距取負向（`flat_ceiling_rbutt.h:27`，oracle「同分貼 − 側」`:776`）。原板縫不動，主支保留原縫身分加具名位移（`flat_ceiling_rbutt.h:51–52`）。相鄰主支互貼不在本片，明確拒絕（`:39–44`）。
+
+## 2026-12-02 H2 第 04 片：普通孔 Q 接續完整配方分派
+
+- 承接 #503 head `f4149b1152cfe18334fce7bc1c87e4f65340d7fd` 與必修測試分支 `618ba3e3b38347bbe3ec24cda1bd4f1f24d73ec5`；接在 H2 第 03 片 R-butt 之後，以完整 `(id, version)` profile 接上 `flat-ceiling/4`。不搬回舊分支的共享 dispatcher、oracle、正式證據或成本。
+- 原為 issue #205 的 L1 可套用 T／P 交付；之後隨 [#566](https://github.com/ZhiQiYang/geometry-axiom/pull/566) 成為實作 PR，2026-12-10 再隨 [#590](https://github.com/ZhiQiYang/geometry-axiom/pull/590)（列車四段五之一，draft）合流，**L2**，尚未進 main。歷史 #503 自身為 L2，不能把其局部 Chromium 120 項回報當成這份新整合來源的 L3／L4；本輪 Chromium 明確未實跑，正式 suite census、P20550 成本、Mutation／Architecture evidence 與完整 integration 由套用端對最終來源執行原流程。
+- 必修：Q05／Q06 精確分辨輕型單板與侵料原因；Q17 釘低側／高側／40 mm 無完整主支跨；Q05／Q07／Q13／Q15／Q16 釘專屬拒絕碼，保留精確 X、完整原生 R43 與零寫入。隔離撤回只承認實際 unittest 的具名 AssertionError 及精確失敗集合，編譯／逾時／import／其他斷言不得算 kill。
+- **拿掉／合併（GEO-219）**：普通孔併入原「面內工作」選單、共用配方／來源／預覽／確認區；此模式把原兩段來源說明合為同一段，開口用途與分類依據置於既有來源區。不新增常駐工具列、第二預覽工作區或永久操作列。
+- **拿掉／合併（GEO-219），第 02、03 片**：見上方「2026-12-10 補記 H2 第 02、03 片」各片的「拿掉／合併」條。2026-12-10 一度寫成「寫不出減項」並入 `決策佇列.md`「DQ-590-01」；同日依獨立預審撤回該題，不需使用者決定。
+- J8 第 26 項沿已授權的 Q 有界政策；第 3B 的 W-C6 柱件門檻不改 Q 既有短殘段政策。Q 不切主支、不移孔、不自動移治具補支撐；孔框短於料寬拒絕，既有短殘段省略仍須通過原雙側真承接條件、M−A 與完整候選驗證。L 形／柱／樑／退縫／R-butt 組合仍依各版本明確拒絕；擴充 FTG1 行為標為 **待 #540**，不依尚未合併的條文實作。
 
 ## 2026-11-29 R03 W7：單一直樑第一片（ChatGPT T／P 候選）
 
@@ -36,6 +223,43 @@
 - 全流程診斷及第一片 canvas `P4921` 見 `tests/diagnostics/X1-WORKFLOW.md`。R13、D07 快照頂面轉 live、派生宿主面內呈現與料單入口、保存模型裁切均為剩餘接縫；局部 bridge 走通到採購不等於 App 全鏈完成。
 - 本條為可套用 T／P 候選；沒有推送、PR 或合併，不調高需求帳層級。Chromium、`.gcanvas` fresh browser cold open、正式 native census／canvas 成本／完整 CI 與突變及架構證據仍待套用端依原流程取得，未手填任何正式收據或 golden。
 - **與 W7 合流（2026-12-01，#508 S1）**：沿用既有鏈只開放 `flat-ceiling/1`、`/2`；`flat-ceiling/7`（單一直樑）的 read 不提供 `existing`，generate 帶 `existing` 以 `UNSUPPORTED_SCOPE` 具名拒絕（前端 PROFILES 的 `reuse` 欄位同步以完整 (id, version) 判斷）。
+## 2026-12-05 R13 改回 I63c 形狀（決策包第 13 題，549-29／549-25）
+
+- 549-29：RC 柱、RC 樑與房間高度同屬 `reconstruction-data/1` 一份附件、一項同名能力，格式 `/21`（I63c，`公理層.md:1949`；D51c，`:1012`）。拿掉 `reconstruction-rc-data/1` 與 `/22`；兩者都未進過 main。
+- 549-25：模型核對讀取端接受 1–256 筆不重複範圍列，可表示 D51b 的「未納入」列與五種原因（I63c `:1951`；D51b `:1004`–`:1008`）。寫入端仍一次明選一筆。
+- 可見文字：只改既有模型核對摘要那一行，依實際筆數寫「明選 N 筆」，並列出未納入紀錄與原因。沒有新增入口、按鈕或常駐說明。
+- 549-25 補完（驗證者阻擋項）：讀取端接受多筆已採用列。每列的供值欄位是該紀錄已確認的底高、高度、牆厚的子集，可以為空，即僅供人工核對來源（D51b `:1006`）。同一欄位仍只能一列供值；有列宣稱供值的欄位才和模型輸入比對（I63c `:1955`）。底高或高度沒有列供值時只能是已定子集。RC 列只能僅供核對來源。
+- 摘要那一行另寫「名稱：僅供人工核對來源，未供值」；多列供值時逐欄加紀錄名稱。仍沒有新增入口、按鈕或常駐說明。
+- 549-25 補完二（驗證者 v549b 阻擋項）：每個已採用列都做矛盾判斷。供底高或高度的列，底高＋高度≠頂高仍整份拒絕（D51c `:1020` 阻擋相關採用）；僅核對來源與只供牆厚的列不拒絕，三欄逐欄列為需複核（矛盾），整份只能是已定子集（D51c `:1020`；D51b `:1008`；R58b `:2819`）。不供值的未確認牆厚逐欄列為需複核，不再整份拒絕（D51b `:1004`）。
+- 寫入端與讀取端一致：寫入端只比對它宣稱供值的欄位，紀錄沒有牆厚時不再要求模型牆厚為 null（D51b `:1006`；I63c `:1955`）。（2026-12-10 更正：`98f8aabd3`（549-16）之後寫入端也不再拒絕「牆厚有輸入但未確認」，兩端都逐欄列需複核，見最上方 B570-01 條目。）
+- 摘要那一行：範圍不全是房間高度時，「房間高度已核對／已過期／缺失」改稱「補資料」（D51c `:1012`）；僅核對來源的列在名稱後括號列出缺值、矛盾、需複核（R58b `:2819`、`:2829`）。只改既有那一行，沒有新增入口、按鈕或常駐說明，所以沒有要拿掉或合併的東西。
+- 未修（記帳）：`tests/mutation_r13_reconstruction.py` 跑不起來（基線寫死 22/22，現為 25；4 個錨點 `R13_REVIEW_STALENESS_REMOVED`、`R13_E1_COMPLETENESS_VALIDATION_REMOVED`、`R13_E1_OMITTED_REASONS_VALIDATION_REMOVED`、`R13_E1_TOP_CHECK_HASH_TRUSTED` 自 `a064a2f6d` 起出現 0 次）。沒有任何 workflow、測試或文件引用它，依規則不改 tests/ 頂層 .py。`tests/mutation_r13_ui.py` 的基線同樣寫死 19＋14，`tests/diagnostics/test_r13_ui_withdrawal_baseline.py` 因此不綠，也沒有 workflow 引用。兩者待維護方決定重釘或退役。
+- 突變錨點隨格式清單少一項同步移轉；`run_archive_mutations.py` 的架構 exclusion 雜湊同步重釘。
+- 549-25 補測試（驗證 549c 的測試缺口）：只補斷言，不改產品碼。關係判斷的各分支（只供高度或只供底高的列遇矛盾須拒、不能解析不算矛盾、基準未知不相減、RC 樑矛盾）與摘要名詞、供值列的「矛盾」字樣都有測試守住。沒有新增入口、按鈕或常駐說明。
+- I63a 摘要差值（已處理，2026-12-05；原為另案缺口）：I63a `公理層.md:1937` 要求衝突時列出涉及欄位、各自來源、預期關係與實際差異。模型核對摘要原本只寫「底高：矛盾、頂高：矛盾、高度：矛盾」。現在矛盾列在同一行末另寫「名稱矛盾，關係：底高＋高度＝頂高。底高 … mm（人工輸入）＋高度 … mm（人工輸入）＝… mm，與頂高 … mm（人工輸入）不符；頂高－（底高＋高度）的實際差值為 … mm」（RC 樑用樑底、樑深、樑頂）。值取自核對當時的快照：來源紀錄改過（過期）或已刪（缺失）時，編輯區已看不到這個衝突，摘要仍照列。這句與編輯區 `#rdPlanStatus` 共用 `geometry-web/reconstruction-workspace.js` 的 `relationText`，編輯區文字逐字不變。只在既有摘要那一行補內容，沒有新增入口、按鈕或常駐說明，所以沒有要拿掉或合併的東西。測試：`tests/test_r13_reconstruction_ui.js` 的 `R13_I63C_SOURCE_ONLY_ROW_FIELDS_VISIBLE`、`R13_I63C_SUPPLIED_ROW_CONTRADICTION_VISIBLE`、`R13_I63A_STALE_SUMMARY_KEEPS_SNAPSHOT_DIFFERENCE`、`R13_I63A_MISSING_SUMMARY_KEEPS_SNAPSHOT_DIFFERENCE`、`R13_I63A_BEAM_SUMMARY_RELATION_AND_DIFFERENCE`。
+- I63a 摘要差值後續（2026-12-05，驗證 fu549s 非阻擋）：核對過期或缺失時，矛盾句寫的是快照值，現改寫「乙核對當時矛盾，關係：…」；目前有效時不加（D51b `公理層.md:1008` 當時已核對與現在仍有效不可合成同一標記；I63c `:1955` 保留原資料並顯示過期／缺失）。已採用列的來源紀錄已刪時，名稱改取快照名稱，不再只剩紀錄 id（I63c `:1955`）；紀錄仍在時照舊用現行名稱，現行名稱為空時寫紀錄 id（同編輯區清單；改名不推進修訂，I63b `:1941`，狀態仍目前有效，不取快照舊名）。只在既有句內補字，沒有新增入口、按鈕或常駐說明，所以沒有要拿掉或合併的東西。補測試：編輯區衝突句逐字（含句尾「請核對三欄原件；不自動選擇或覆蓋任何一欄。」，`R13_CONFLICT_EDITOR_TEXT_EXACT`，base 與舊 head 也綠，證明編輯區輸出未變）、兩列矛盾以句號分隔（`R13_I63A_CLASH_ROWS_SENTENCE_SEPARATED`）、缺失時名稱取快照（`R13_I63A_MISSING_SUMMARY_NAMES_FROM_SNAPSHOT`）、紀錄仍在時用現行名稱或 id（`R13_I63C_PRESENT_RECORD_USES_CURRENT_NAME`）。
+- 既有缺口（另案，未修）：範圍內未納入列的紀錄已刪時，摘要取不到紀錄種類，純房間範圍也會寫成「補資料來源資料缺失」（實測：客廳已採用、臥室未納入後刪除）。範圍內未納入列的紀錄已刪時，名稱也只剩紀錄 id（例：`rd-2`）：未納入列不存快照，沒有名稱可取。已採用列的名稱已改取快照（見上一條）。原記的長名稱水平溢出已修，見下一條。
+- 長名稱水平溢出（已修，2026-12-06）：紀錄名稱可為 96 位元組不斷行字串（`reconstruction-data.js` 只限長度），模型核對摘要照全文寫出名稱（I63a `公理層.md:1937` 列出涉及欄位，不截斷）。修正前實測（兩個 96 位元組名稱，真 App＋Chromium）：1400 px 設定欄摘要溢出 457 px；390 px 設定欄摘要 622 px、模型庫卡片 569 px、模型庫面板 553 px。現在 `geometry-web/space-workspace.css` 對 `#smReconstructionSummary` 與模型庫卡片的 `[data-sm-reconstruction-model]` 加 `overflow-wrap:anywhere`，只換行，文字不變。同畫面的補資料編輯區（`.rd-note` 原本就有 `overflow-wrap:anywhere`，`relationText` 不含名稱，選單與名稱欄寬度 100%）實測不溢出，沒改。拿掉或合併：無（沒有新增入口、按鈕或常駐說明）。測試：`tests/diagnostics/r13_summary_long_name_browser.cjs`（需隔離服務，`GEOMETRY_TEST_URL`），量 1400／390 px 的 scrollWidth≤clientWidth，並確認兩個名稱全文都在。
+- 模型庫卡片：模型名稱溢出與摘要並排（已修，2026-12-06；驗證 fu549u 非阻擋，base 就有）：(1) 卡片 `<h3>` 是模型名稱（`#smModelName` maxlength=100，`space-workspace.js:50`；卡片 `:977`），100 字元不斷行時修正前實測卡片溢出 1400 px 525 px、390 px 1118 px。(2) 日期／來源 `<small>` 與核對摘要 `<small>`（I63a `公理層.md:1937`）是相鄰 inline，摘要接在「來源範例」後面讀成一串。現在 `geometry-web/space-workspace.css` 加 `.sm-model-card h3{overflow-wrap:anywhere}`（只換行，名稱全文不變、不截斷）與 `.sm-model-card [data-sm-reconstruction-model]{display:block}`（摘要另起一行；`hidden` 仍由 `.sm-workspace [hidden]{display:none!important}` 生效）。沒有加任何分隔文字。短名稱版面：沒有摘要時卡片與設定欄逐點相同；有摘要時摘要改成區塊、行距由 20.3 px 變 15.95 px（改用 `<small>` 自己的行高），1400 px 的「修改模型」按鈕不再被擠成兩行。`h3` 規則同時套到拉伸件卡片（`section-profile-workspace.js:105` 同用 `.sm-model-card`，斷面名稱），未另測。拿掉或合併：無（沒有新增入口、按鈕或常駐說明）。測試：`tests/diagnostics/r13_library_card_layout_browser.cjs`（需隔離服務，`GEOMETRY_TEST_URL`）。同畫面另見未修（另案記帳）：重開模型後設定欄 `#smSourceSummary strong`（模型名稱）不換行，1400 px 撐出 777 px、`.sm-setup-scroll` 溢出 738 px，390 px 942／913 px；建立後的狀態列 `#smStatus`（「名稱」已加入目前專案…）出現內部水平捲動，1400 px 633 px、390 px 814 px。
+
+## 2026-11-28 R13 N1 補交重驗（#43，ChatGPT 實作 v4 候選）
+
+- 基底固定 PR #468 E1 `366365b89528809e0a33e9cc7f7e76691e72990a`。承接 #43 7230545802 的 v3 原件，保留目前 E1 的 textarea／原文投影、跨案草稿及歷史等待修正，對柱樑動態欄位補回歸與具名撤回。本次實跑另封存，不把舊工作樹、舊原件的輸出或 195 項報告冒充本次證據。
+- **具體拿掉／合併（GEO-219）**：原「新增房間高度資料」專用鈕合併為一個「資料種類」選擇與「新增資料」，房間、RC 柱、RC 樑共用既有 `#rdPanel`、逐欄確認、狀態及刪除列；不並排三套編輯器，也不增加常駐說明塊或頂層入口。RC 模式隱藏房間的「帶入 3D」鈕；兩段原說明在同位置依模板替換。
+- 只接人工 RC 待補原文、單位、世界軸基準、確認、有限推導與既有保存／歷史。研究 G adapter 是純資料函式，不載入 App，也不建立 World RC 或模型障礙。R10 活來源、正式採用及 D07 多筆範圍仍屬 N2–N4。
+- `/1`–`/21` 政策逐值保留，含 RC 的主案或方案使用 `/22` 並保留兩項宿主能力；未知 `/23` 仍拒絕。舊格式與 reader 能力精確清單、E1 oracle 的當前版本欄位及原 K1/R06 撤回 anchor 同步移轉，沒有減計數、歷史例外或改舊 canvas golden。
+- 新四套 Node suite 維持 pending-ci-census；P4314 為未量測候選，P4313 與全 CI／ME／架構收據依原流程重產。沒有產品 PR，這份補丁不宣稱 L2/L3/L4；實體觸控、IME、Windows 與檔案對話框待真實裝置核對。
+- **併入 H6 後的現況（2026-12-05 補記）**：上面是候選階段原文。本片已由 H6 資料列車 [#549](https://github.com/ZhiQiYang/geometry-axiom/pull/549)（draft）以 H6 原件帶入，基底為 main `16f64b65`，不再固定 #468；H6 原件不等於 #468 head，#468 的審查結論不直接沿用。產品層級改以需求帳 R13 為準（#549 的 L2，未進 main，非 L4）。P4313／P4314 的成本收據承繼 #468 正式量測，P5356 仍待量測。
+
+## 2026-11-26 R13 C／D 第一產品片 v2（#461 R4，ChatGPT 候選）
+
+- 基底 `b3c4b981bb96b118c1c05b7a1bd98062d710c8b2`；承接 [issue #43](https://github.com/ZhiQiYang/geometry-axiom/issues/43)，本 v2 回應 [#455 預審 7171270204](https://github.com/ZhiQiYang/geometry-axiom/issues/455#issuecomment-7171270204)，取代未套用的 v1。依已採納 D51a–c／I63a–c／R58a–b／D63，接人工房間高度原文、精確確認／有限推導、完整 `.gcanvas/21`、歷史及明選供值進 D07；未改公理層。明確資料契約與可執行 oracle 見 `geometry-web/docs/RECONSTRUCTION-E1-CONTRACT.md` 與 `tests/oracles/r13_e1_contract.json`。
+- **具體減項／合併（GEO-219）**：舊「來源紀錄與待補資訊」原節點移入同一「來源與補資料」群組，與房間高度共用位置；原紀錄、R10 資料及控制不刪。新入口留在底圖頁，沒有新增主工具列鈕、候選主工作區或保存列。3D 沿用原 D07 的預覽、核對與建立；R13 供值模式將既有高度／厚度自由輸入改為唯讀，不並排兩套供值表單。
+- 原手動 D07 的 3000／100 預設與舊草稿路徑保持；R13 候選禁止借用它們。模型＋核對同一歷史；改牆高／F1b 的明選解除及刪模型一起收口。附件是宿主能力；舊專案未使用本功能不升格式，`/1`–`/20` 原能力與拒絕規則保持。
+- v2 明示單位初始未知；觀察確認與 World Z 採用資格分離；底頂用途初始尚未指定。四欄紀錄有缺值／需複核時必明選已定子集，逐欄列原因並顯示條件結果；頂高只供人工核對，不能偽稱模型供值。編輯與保存仍共用既有歷史／保存入口，沒有另外增加字串管理器或保存列。
+- 第一片只接人工來源；R10 證據引用、RC 樑柱正式採用、多筆部分 3D、R09b 來源重新關聯及骨架生成留在後續片。後續片等首片套用結果，不因本候選提升為產品 L2／L3／L4。
+- 新 native suite 用候選片段等正式 census／cost；P4313 由 Canvas section measurement 實跑，再由有權下載官方 artifact 的 grokbot／本機 Claude 原樣 import-cost。Node／native 本地證據不能替代正式六片、canvas 或 L4，衍生帳本與架構收據由正式流程重產。
+- **併入 H6 後的現況（2026-12-05 補記）**：同上節，本片由 [#549](https://github.com/ZhiQiYang/geometry-axiom/pull/549) 帶入；上文「不因本候選提升為產品 L2」只描述候選當時，現行層級見需求帳 R13。
 
 ## 2026-11-15 R12／Q38j(a/b/c) App 接線（ChatGPT 實作候選）
 
@@ -65,6 +289,82 @@
 - 接通已採納 K3-48 的具型別證據目標、R57 判讀、尺寸字面值採用；採用仍由既有參數預覽及原生確認決定，附件與原生確認同一復原步。候選來源讀取為唯讀，不以前端計算取代原生內容指紋。
 - UI 減項／合併：移除原本未接確認流程的直接 DOM 預填做法，改接同一參數卡編輯器；圖面與量測採用合併為一個觀察選擇器和原有單一「採用」鈕，只有兩項皆可用時顯示選擇器。邊界與角材反向證據合併到既有「詳細資料」，不另增常駐說明區塊或證據副本。
 - 交付仍須固定最終 #360、最新 main 的一般合流、正式 CI 及最終 head 獨立審查；本條不是完成或可合併宣告。不更動已拍板條文、既有 golden 計數或舊收據來源。
+
+## 2026-10-23 帳本續補（接 2026-10-22 12:45 之後）
+
+- 本節只新增。上一節「2026-10-22 帳本續補」、各工單舊文，以及既有鎖定行，都沒改。沒有重跑測試。工單條目裡既有的 2026-10-22 註記也沒改。
+- 查詢在台北 2026-10-23 13:56 這一輪。合併狀態用 `gh pr view`；main 用 `gh api repos/ZhiQiYang/geometry-axiom/commits/main`；#288 留言用 issue comments API，共 72 則。祖先檢查用本機 `git merge-base --is-ancestor <merge commit> origin/main`，當時 `origin/main` 是 `4ccced59315d0bcf01084ad89c760bb43d8b363b`，六筆結束碼都是 0（2026-10-23 13:56:43 +08）。各筆時間以該筆 GitHub 時間戳為準，下面另換算成 Asia/Taipei。
+- 上一節的查詢時點是台北 2026-10-22 12:45，當時 main 是 `adbaebf9`。那節留著。本輪 GitHub `main` 的 commit 是 `4ccced59`，committer date `2026-10-22T08:51:51Z`（台北 2026-10-22 16:51:51），訊息是 Merge pull request #327。
+
+### 已合併進 main
+
+- **[#326](https://github.com/ZhiQiYang/geometry-axiom/pull/326)** state=MERGED、isDraft=false、base=`main`、mergedAt `2026-10-22T05:41:49Z`（台北 2026-10-22 13:41:49）、merge commit `ed459c1b`、headRefOid `2228b63d`。標題是 `docs(decisions): 2026-10-22 step-column boundary-end joints accepted (locked)`。祖先檢查結束碼 0。本輪沒有重讀決策正文。
+- **[#328](https://github.com/ZhiQiYang/geometry-axiom/pull/328)** state=MERGED、isDraft=false、base=`main`、mergedAt `2026-10-22T05:48:44Z`（台北 2026-10-22 13:48:44）、merge commit `797575db`、headRefOid `3c7c53ea`。標題是 `docs(decisions): 2026-10-22 pilaster B1 and #314 boundary answers (locked)`。祖先檢查結束碼 0。本輪沒有重讀決策正文。
+- **[#329](https://github.com/ZhiQiYang/geometry-axiom/pull/329)** state=MERGED、isDraft=false、base=`main`、mergedAt `2026-10-22T06:47:17Z`（台北 2026-10-22 14:47:17）、merge commit `a7783f6c`、headRefOid `2472300a`。標題是 `docs(decisions): timber end faces fix only to timber; no hanging cap (locked)`。祖先檢查結束碼 0。本輪沒有重讀決策正文。
+- **[#330](https://github.com/ZhiQiYang/geometry-axiom/pull/330)** state=MERGED、isDraft=false、base=`main`、mergedAt `2026-10-22T06:54:09Z`（台北 2026-10-22 14:54:09）、merge commit `f6a15891`、headRefOid `144d7cf1`。標題是 `docs(decisions): user confirms column-on-wall and thin-step layouts (locked)`。祖先檢查結束碼 0。本輪沒有重讀決策正文。
+- **[#332](https://github.com/ZhiQiYang/geometry-axiom/pull/332)** state=MERGED、isDraft=false、base=`main`、mergedAt `2026-10-22T08:37:53Z`（台北 2026-10-22 16:37:53）、merge commit `20329738`、headRefOid `f77d4893`。標題是 `docs(decisions): #288 final validation on cloud Codex (trial, locked)`。祖先檢查結束碼 0。正文寫：#288 最終驗收改在雲端 Codex 環境試行；判準仍是同一可解析最終 SHA、7 項加專項、逐項封存；雲端裝不起 Chrome 時，網頁 job 不得標為通過；只新增決策佇列一節。這是決策紀錄的合併。驗收進度見下一節。
+- **[#327](https://github.com/ZhiQiYang/geometry-axiom/pull/327)** state=MERGED、isDraft=false、base=`main`、mergedAt `2026-10-22T08:51:52Z`（台北 2026-10-22 16:51:52）、merge commit `4ccced59`、headRefOid `ab027702`。標題是 `fix(framing-oracle): #251 審查 6332818768、#318、#319`。這顆 merge commit 與本輪 GitHub `main` 相同。祖先檢查結束碼 0。同輪 `gh issue view`：[#318](https://github.com/ZhiQiYang/geometry-axiom/issues/318) state=OPEN、updatedAt `2026-10-23T05:22:51Z`（台北 2026-10-23 13:22:51）；[#319](https://github.com/ZhiQiYang/geometry-axiom/issues/319) state=OPEN、updatedAt `2026-10-19T16:24:56Z`（台北 2026-10-20 00:24:56）。標題點到這兩張，它們自己仍是 OPEN。本輪沒有重跑 #327 的測試。
+
+### 同號段尚未合併
+
+- **[#331](https://github.com/ZhiQiYang/geometry-axiom/pull/331)** state=OPEN、isDraft=true、mergedAt=null、mergeCommit=null、base=`main`、head=`grok/axiom-layering-draft-20261022`、headRefOid `16801ae6983589bc1fac95db732e6b719619c6d1`、updatedAt `2026-10-23T04:53:56Z`（台北 2026-10-23 12:53:56）。標題是 `草稿：公理層逐條分核心、木工、混合`。它在 #326 到 #332 的編號之間，本輪沒有合併紀錄。
+
+### 雲端驗收（#288）仍開著
+
+- **[#288](https://github.com/ZhiQiYang/geometry-axiom/pull/288)** `gh pr view 288`：state=OPEN、isDraft=true、mergedAt=null、mergeCommit=null、base=`main`、head=`architecture/geo261-integration-20261016`、headRefOid `2fe87ac4209d2847c5032d9535c963404bc39a42`、mergeable=`MERGEABLE`、mergeStateStatus=`UNSTABLE`。updatedAt `2026-10-23T05:53:21Z`（台北 2026-10-23 13:53:21）。`MERGEABLE` 不是已合併。
+- 該 head 的 commit API：committer date `2026-10-23T05:53:18Z`（台北 2026-10-23 13:53:18），訊息 `Publish GEO-261 native acceptance evidence`，parent `f65fa58954e1730ea4624e6f41a03a942b3647a8`。本輪沒有重讀 parent 的訊息，也沒有讀 evidence 目錄。
+- issue comments 共 72 則。最新一則仍是 [2026-10-22T22:34:48Z 的 ChatGPT 審查](https://github.com/ZhiQiYang/geometry-axiom/pull/288#issuecomment-6352799614)，對象 head `4b665fa`。結論是阻擋合併。該則寫當時 base `adbaebf9`、mergeable false，F2 綠燈不能外推到解衝突後的樹，正文過期。它不涵蓋其後的 parent `f65fa589` 與目前 head `2fe87ac`。該則記錄段寫某套 F2 的 17 項與額外 phase 符合門檻；那是審查留言，本輪沒有讀那些 PROGRESS、沒有重跑，不記成目前 head 的驗收通過。
+- 上一節記的 head 是 `7dae5f21`。那是 12:45 的快照，留在上一節。
+
+## 2026-10-22 帳本續補（接 #315 之後）
+
+- 本節只新增。上一節「2026-10-19 帳本續補」、各工單舊文，以及既有鎖定行，都沒改。沒有重跑測試，也沒有把未合併的 PR 記成完成。
+- 查詢在台北 2026-10-22 12:45 這一輪，用 `gh pr view`、`gh issue view`、issue comments、timeline 與 compare API。各筆時間以該筆 GitHub 時間戳為準，下面另換算成 Asia/Taipei。不知道的寫未確認。
+- 當時本機 `origin/main` 是 `adbaebf9`，與 [#307](https://github.com/ZhiQiYang/geometry-axiom/pull/307) 的 merge commit 相同。上一節是 [#315](https://github.com/ZhiQiYang/geometry-axiom/pull/315) 進 main 的快照：state=MERGED，mergedAt `2026-10-18T20:16:17Z`（台北 2026-10-19 04:16:17），merge commit `c1abedf6`。
+
+### 已合併
+
+- **[#307](https://github.com/ZhiQiYang/geometry-axiom/pull/307)** 已合併進 main。`gh pr view 307`：state=MERGED、isDraft=false、base=`main`、mergedAt `2026-10-19T17:06:57Z`（台北 2026-10-20 01:06:57）、merge commit `adbaebf9`、headRefOid `f5d58098`。標題是 `train/framing-20261018: #251 + #254 + #297`。上一節記的是 2026-10-19 當下仍為 OPEN draft；那句留在上一節，不改寫。
+- #307 正文寫：從當時 `origin/main` `e980cb0d` 開分支，依序用 `--no-ff` 合進 #251、#254、#297。正文裡的分支 head 寫的是 `da0d0437`。本輪 API 的 headRefOid 是 `f5d58098`。兩筆並陳，不把正文的 head 改記成 merge commit。正文裡的測試本輪沒有重跑。
+- **[#251](https://github.com/ZhiQiYang/geometry-axiom/pull/251)** 自己的 `gh pr view`：state=MERGED、base=`main`、mergedAt `2026-10-19T17:06:59Z`（台北 2026-10-20 01:06:59）、merge commit `f5d58098`。這顆與 #307 的 headRefOid 相同。
+- **[#254](https://github.com/ZhiQiYang/geometry-axiom/pull/254)**：state=CLOSED、isDraft=true、mergedAt=null、mergeCommit=null、base=`feat/framing-oracle-20261015`、headRefOid `c6d171df`、closedAt `2026-10-19T17:07:40Z`（台北 2026-10-20 01:07:40）。不給它合併日或 merge commit。
+- **[#297](https://github.com/ZhiQiYang/geometry-axiom/pull/297)**：state=CLOSED、isDraft=true、mergedAt=null、mergeCommit=null、base=`train/framing-20261017`、closedAt `2026-10-19T17:06:59Z`（台北 2026-10-20 01:06:59）。本輪 headRefOid 是 `bc3fb622`；#307 正文點名的 head 是 `708fb455`。兩筆並陳。不給它合併日或 merge commit。
+- **[#321](https://github.com/ZhiQiYang/geometry-axiom/pull/321)** 已合併進 GEO-261 整合分支，不是 main。`gh pr view 321`：state=MERGED、isDraft=true、base=`architecture/geo261-integration-20261016`、head=`codex/geo261-source-index-20261020`、headRefOid `9f21280d`、mergedAt `2026-10-20T11:22:15Z`（台北 2026-10-20 19:22:15）、merge commit `96ade86b`。標題是 `perf(kernel): index GEO-261 source graph nodes and edges (P-189)`。
+- compare API 以 #307 的 merge commit `adbaebf9` 為 base、#321 的 merge commit `96ade86b` 為 head：status=`ahead`、ahead_by=384、behind_by=0。當時 main 仍是 `adbaebf9`，這顆提交還在它前面 384 個提交。另一筆以 `96ade86b` 為 base、#288 目前 head `7dae5f21` 為 head：status=`ahead`、ahead_by=4、behind_by=0。所以 `96ade86b` 是 [#288](https://github.com/ZhiQiYang/geometry-axiom/pull/288) 目前 head 的祖先。其後 4 個提交的主旨依序是：`ec1238cd62` audit: refresh the product architecture manifest, scan, report and receipt at 96ade86b；`a8931316ef` docs(kernel): record the 14-test source index controls evidence；`546e2eb214` Merge remote-tracking branch 'origin/architecture/geo261-integration-20261016' into architecture/geo261-integration-20261016；`7dae5f21c7` geo261: regenerate the whole mutation ledger on 5f02fb0b (WSL)。這 4 個提交不把 #288 記成已完成，見下一節。
+
+### GEO-261（#288）收尾：尚未合併
+
+- `gh pr view 288`：state=OPEN、isDraft=true、mergedAt=null、mergeCommit=null、base=`main`、head=`architecture/geo261-integration-20261016`、headRefOid `7dae5f21`、mergeable=`MERGEABLE`、mergeStateStatus=`UNSTABLE`、reviewDecision 空字串、`reviews` 空陣列。updatedAt `2026-10-20T14:42:46Z`（台北 2026-10-20 22:42:46）。`MERGEABLE` 不是已合併。
+- issue comments API 取滿 63 則。最新一則是 [2026-10-20T14:42:46Z 的 ChatGPT 審查](https://github.com/ZhiQiYang/geometry-axiom/pull/288#issuecomment-6293543707)，對象 head `7dae5f2`。結論是阻擋合併。結構是 2 項阻擋、1 項須改：變異帳本的受驗來源不可稽核；最終整合驗收仍未完成，正文仍列 full `run_all --build`、native、6 browser、Q38、整卡突變、replay、final-head P-189 未跑；正文仍稱 current head `96ade86`，實際 head 已是 `7dae5f2`。同則記錄寫帳本內容已補成 78 筆且沒有 survived、stale、invalid，但來源錨點不可解析，證據鏈未關閉。本帳本沒有重跑 `mutate.py`，也不把這則記錄記成驗收通過。
+- 同則寫 `7dae5f2` 的唯一 Actions run 是零步驟 failure，不能補足證據。本輪另讀 [run 39425351072](https://github.com/ZhiQiYang/geometry-axiom/actions/runs/39425351072)：conclusion=`failure`，native job `118636408440` 的 steps 長度是 0（`2026-10-20T12:49:59Z` 到 `2026-10-20T12:50:02Z`）。不把這次 CI 寫成已綠，也不寫成產品測試失敗。零步驟以外的失敗原因文字，未確認。
+- **[#279](https://github.com/ZhiQiYang/geometry-axiom/pull/279)**：state=CLOSED、isDraft=true、mergedAt=null、mergeCommit=null、closedAt `2026-10-18T20:24:38Z`（台北 2026-10-19 04:24:38）、headRefOid `6c3dc6f4`。不把它記成已合併。它的提交是否已在 `7dae5f21` 裡，本輪沒有做祖先比對，未確認。
+
+### #323 進行中
+
+- **[#323](https://github.com/ZhiQiYang/geometry-axiom/pull/323)**：state=OPEN、isDraft=true、mergedAt=null、mergeCommit=null、base=`architecture/geo261-integration-20261016`、head=`codex/geo261-load-residual-20261020`、headRefOid `f3ea9c52`、mergeable=`MERGEABLE`、mergeStateStatus=`UNSTABLE`、`reviews` 空陣列。updatedAt `2026-10-20T14:42:48Z`（台北 2026-10-20 22:42:48）。尚未合併。
+- 最新審查是 [2026-10-20T14:42:47Z](https://github.com/ZhiQiYang/geometry-axiom/pull/323#issuecomment-6293544155)，對象 head `f3ea9c5`。結論是阻擋合併。2 項阻擋、1 項須改：完整 suite 在 current product 上仍是紅燈，且 head 尚未納入當時 base `7dae5f2`；三個快取命中點沒有分開突變；正文仍稱 full run 執行中，該則寫實際已完成且 exit 1。這是審查留言裡的結果，本帳本沒有重跑。native job `118688660400` 的 steps 長度是 0、conclusion=`failure`（`2026-10-20T14:34:34Z` 到 `2026-10-20T14:34:37Z`）。不把這次 CI 寫成已綠或產品測試失敗。零步驟以外的原因，未確認。
+
+### 仍開著的 issue
+
+| 編號 | `gh issue view` | 現況（本輪） |
+|---|---|---|
+| [#322](https://github.com/ZhiQiYang/geometry-axiom/issues/322) | OPEN；updatedAt `2026-10-20T11:18:55Z`（台北 2026-10-20 19:18:55）；comments 這輪 `per_page=20` 沒有項目 | 未完成。時間軸交叉引用到仍開著的 #288 與 #324。#324 見下。 |
+| [#318](https://github.com/ZhiQiYang/geometry-axiom/issues/318) | OPEN；updatedAt `2026-10-19T14:57:00Z`（台北 2026-10-19 22:57:00） | 未完成。最新留言是 [範圍更正](https://github.com/ZhiQiYang/geometry-axiom/issues/318#issuecomment-6270251452)，不是修正落地。時間軸上的 PR 交叉引用只有已合併的 #251。沒有另一張已合併的修正 PR。是否另有未交叉引用的分支，未確認。 |
+| [#319](https://github.com/ZhiQiYang/geometry-axiom/issues/319) | OPEN；updatedAt `2026-10-19T16:24:56Z`（台北 2026-10-20 00:24:56）；comments 這輪 `per_page=20` 沒有項目 | 未完成。時間軸上的 PR 交叉引用只有 #251。沒有把 #251 的合併記成這張 issue 已修完。是否另有未交叉引用的分支，未確認。 |
+| [#314](https://github.com/ZhiQiYang/geometry-axiom/issues/314) | OPEN；updatedAt `2026-10-22T04:37:01Z`（台北 2026-10-22 12:37:01） | 未完成，GEO-267 仍未開始實作合併。最新留言是 [設計審查](https://github.com/ZhiQiYang/geometry-axiom/issues/314#issuecomment-6332819200)，對象是 `handoff/codex-takeover-20261021` 的 `59796b1a`；留言寫明未編譯、未實跑，不把補丁可套用當成驗收。時間軸交叉引用到 #315 與 #260。#260 本輪是 CLOSED、mergedAt=null、mergeCommit=null（closedAt `2026-10-18T20:42:16Z`，台北 2026-10-19 04:42:16），不記成已合併。#309 與 #312 已有 mergedAt，#310 自己的 mergedAt 仍是 null，見下方。#288 仍未進 main，GEO-267 的實作還沒進 main。 |
+| [#300](https://github.com/ZhiQiYang/geometry-axiom/issues/300) | OPEN；updatedAt `2026-10-20T09:27:09Z`（台北 2026-10-20 17:27:09） | 未完成。容量 64→512 沒有合併進 main。最新留言 [issuecomment-6287833218](https://github.com/ZhiQiYang/geometry-axiom/issues/300#issuecomment-6287833218) 主張先處理載入剩餘超線性，並提到 #321。那些倍數本帳本沒有重測，未確認；這則也不是使用者拍板。#321 只在整合分支。#323 標題寫它是 #300 的前置，仍未合併。 |
+| [#299](https://github.com/ZhiQiYang/geometry-axiom/issues/299) | OPEN；updatedAt `2026-10-18T01:55:17Z`（台北 2026-10-18 09:55:17）；comments 這輪 `per_page=20` 沒有項目 | 未完成，GEO-264 仍未開始。#288 仍未進 main。時間軸另見已合併的 #295 與 #298，見下；不把它們記成這張診斷已修完。 |
+| [#316](https://github.com/ZhiQiYang/geometry-axiom/issues/316) | OPEN；updatedAt `2026-10-19T04:44:39Z`（台北 2026-10-19 12:44:39）；comments 這輪 `per_page=20` 沒有項目 | 未完成。時間軸交叉引用到仍開著的 #288，以及 issue #314（不是 PR）。沒有已合併的修正 PR。是否另有未交叉引用的分支，未確認。 |
+
+- **[#324](https://github.com/ZhiQiYang/geometry-axiom/pull/324)** 是 #322 時間軸上的 draft，不是完成。`gh pr view 324`：state=OPEN、isDraft=true、mergedAt=null、base=`architecture/geo261-integration-20261016`、head=`grok/geo261-faces-keyerror-322`、headRefOid `718f5138`、mergeable=`MERGEABLE`、mergeStateStatus=`UNSTABLE`、`reviews` 空陣列、updatedAt `2026-10-22T04:39:42Z`（台北 2026-10-22 12:39:42）。`closingIssuesReferences` 是空陣列，不把這張記成已關閉 #322。#322 自己仍是 OPEN。
+- #324 最新審查是 [2026-10-22T04:39:42Z](https://github.com/ZhiQiYang/geometry-axiom/pull/324#issuecomment-6332854005)，對象 head `718f513`。結論寫「改完 2 項可合併」；須改那節寫「無」。PR 仍是 OPEN、mergedAt=null，所以不記成已可合併或已完成。native job `119636737059` 的 steps 長度是 0、conclusion=`failure`（`2026-10-22T04:20:15Z` 到 `2026-10-22T04:20:17Z`）。不把這次 CI 寫成已綠或產品測試失敗。零步驟以外的原因，未確認。
+- **[#295](https://github.com/ZhiQiYang/geometry-axiom/pull/295)**：state=MERGED、base=`main`、mergedAt `2026-10-18T20:41:34Z`（台北 2026-10-19 04:41:34）、merge commit `0368b6aa`。上一節 GEO-264 寫 2026-10-19 它仍是 OPEN；那句不改。它釘的是前綴測試，不是 #299 的完整診斷。
+- **[#298](https://github.com/ZhiQiYang/geometry-axiom/pull/298)**：state=MERGED、base=`main`、mergedAt `2026-10-18T20:41:34Z`（台北 2026-10-19 04:41:34）、merge commit `025b4689`。這裡只記 #299 時間軸上查到的這張列車。列車裡其他來源 PR 本輪沒有逐張重查，未確認。
+- **[#312](https://github.com/ZhiQiYang/geometry-axiom/pull/312)**：state=MERGED、isDraft=false、base=`main`、mergedAt `2026-10-18T20:41:32Z`（台北 2026-10-19 04:41:32）、merge commit `4b975a3d`。標題是 `train/20261018-geo262-axiom260: #298 + #309 + #310`。上一節寫 2026-10-19 它仍是 OPEN；那句不改。本輪沒有重讀正文，也不把標題裡的 #310 記成 #310 自己有 merge commit。
+- **[#309](https://github.com/ZhiQiYang/geometry-axiom/pull/309)**：state=MERGED、isDraft=true、base=`main`、mergedAt `2026-10-18T20:41:34Z`（台北 2026-10-19 04:41:34）、merge commit `8c3da210f323`。標題是 `axiom: adopt #260 A/B - one-axis grid stagger and I5/R18 wording`。
+- **[#310](https://github.com/ZhiQiYang/geometry-axiom/pull/310)**：state=CLOSED、isDraft=true、mergedAt=null、mergeCommit=null、base=`axiom/adopt-260-stagger-wording-20261018`、headRefOid `8c3da210f323`、closedAt `2026-10-18T20:42:12Z`（台北 2026-10-19 04:42:12）。這顆 head 與 #309 的 merge commit 相同。不給 #310 合併日或 merge commit。
+
+工單條目只在 GEO-261、GEO-264、GEO-265、GEO-267 各追加一則 2026-10-22 註記，指回本節。#322、#318、#319、#316 這輪沒有新的 GEO 編號。
 
 ## 2026-10-19 帳本續補（本輪 GitHub 來源快照）
 
@@ -286,7 +586,7 @@
 | GEO-248 | #59 不在採納範圍的驗收項 | 未開始；關 #59 後追蹤 | 決策 J |
 | GEO-249 | #60 不在採納範圍／未見證據的驗收項 | 未開始；關 #60 後追蹤 | 決策 J |
 | GEO-250 | 實機驗收清單（只有使用者能做） | 待使用者 | 決策 B、G；各工單的 A24／SR24 尾巴 |
-| GEO-251 | #47 F4b 裁切／餘料／採購＋料單去重 | K1 條文 #185 已合併（2026-10-13，6542a21e）；#199 澄清隨 #219（e9543787）；K1-a/b 完整產品驗收未完成 | 決策 K-1 |
+| GEO-251 | #47 F4b 裁切／餘料／採購＋料單去重。#550 第 4 線（V533 7–10）：移除角材分頁內重複的靜態「角材」標題，改由同一位置開啟裁切與採購，沿用原料單範圍。兩種 CSV 各以產物命名。 | K1 條文 #185 已合併（2026-10-13，6542a21e）；#199 澄清隨 #219（e9543787）；K1-a/b 完整產品驗收未完成 | 決策 K-1 |
 | GEO-252 | 組合擴充（#45／#25／#87／非空專案匯入 ID 碰撞） | K2a／K2b 條文隨 #219（2026-10-13，e9543787）；K2a-A #201 隨 #234（2026-10-14，f9ada220）落地；其他切片另列 | 決策 K-2；決策佇列「2026-10-11 K2a 寫入公理層」「2026-10-11 K2b 寫入公理層」 |
 | GEO-253 | 識別與追溯擴充（#44／#48） | K3 條文 #200 隨 #228（2026-10-14，d93ab7ba）；K3-L → K3-48 → K3-44 待實作；K3-L 加 P-117 兩項必要驗收 | 決策 K-3；決策佇列「2026-10-11 K3 寫入公理層」 |
 | GEO-254 | 介面擴充（#116 其餘） | K4 PR-a #186 隨 #218（2026-10-13，3191c169）落地；後續游標／介面擴充未完成 | 決策 K-4 |
@@ -375,7 +675,9 @@
 - **現況（已合併）**：F4a 原生角材料單與雙向定位（PR #56／#65／#70／#96；契約見 geometry-web/docs/MODEL-SNAPSHOT-SCHEDULE.md）。F4a 明示不做 F4b 加工／裁切／餘料／採購、跨表示去重與 durable incarnation（後者歸 GEO-253）；目前「同尺寸不同 placement 保留各件；不以 UUID／範本／尺寸／World hash 捏造實物去重」（GEO-241）。
 - **提案須含**：① F4b 的物理／施工理由（例如餘料取決於定尺料長與切點；無實體基準的數值屬紅燈，由使用者給，不由 agent 猜）；② 「同一實物」在 live World／保存模型／assembly-owned 之間的判定依據（不得以 UUID／範本／尺寸／hash 猜）；③ 對現有 F4a 輸出 bytes 的相容性；④ 若觸及公理 §四〈明確不在本層〉，逐條公理差異。提案先經獨立對抗審查，再集中交使用者審。
 - **驗收**：以 #185、同批必帶的 #199 與上游定版後條文為準；承襲 #47 issue 驗收與突變測試要求（拿掉實作必須轉紅，失敗訊息指得出病因）。目前沒有完整驗收結論，條文採納與功能實作分開記錄。
-- **入口合併紀錄（GEO-219，2026-10-29 補記；2026-11-02 核實措辭）**：裁切入口復用料單原有的 `timberScheduleOrder` 選單，將標籤由「排序」改為「料單檢視」，保留「構件身分／完成長度」兩個選項並加入「裁切與採購」；沒有另增料單工具列按鈕。這是排序與裁切入口共用同一選單，沒有刪除既有控制。裁切對話框新增一塊常駐操作說明，沒有移除舊說明；不能把「只有一塊」算成說明減量。實際內容見 `geometry-web/app.js`、`geometry-web/cutting-workspace.js`、`geometry-web/docs/CUTTING-PLAN.md` 與 P89；此入口合併是否滿足 GEO-219 的減項要求仍待審查判定，不冒稱已刪除控制或常駐內容。
+- **GEO-219 入口與減項紀錄（2026-10-29，11-02 核實）**。原「排序」選單改名為「料單檢視」，保留「構件身分」與「完成長度」，並加入「裁切與採購…」。當時沿用既有選單，裁切對話框新增一塊常駐操作說明。
+- **第 4 線 V533 第 7 項（#555，L2）**。在「構件 → 角材」分頁，放置表單上方的「裁切與採購…」按鈕取代重複的靜態「角材」標題。料單內的原選單入口也可用，兩處共用同一份料單範圍及同一裁切對話框。這次移除一個標題，新增一個按鈕，常駐操作說明數量未變。這項替換是否符合 GEO-219 的減項要求，仍待審查。[V533 第五節第 7 項](https://github.com/ZhiQiYang/geometry-axiom/issues/508#issuecomment-7325565877)
+- **合入 main 後重走需求帳操作路徑**。R05 從「裁切與採購…」求出方案後點「匯出採購裁切表（精確 mm CSV）」，D16 從角材料單點「匯出角材料單（精確 mm CSV）」。下載並核對各自的 CSV 後，再將實測按鈕名稱與證據記回需求帳。
 
 ### GEO-252 — 組合擴充（2026-10-15，條文與 K2a-A 已落地；其他切片另列；決策 K-2）
 
@@ -496,6 +798,8 @@ PF-6 依現行 D45／R45 包含固定外環邊材、邊界主支與板縫主副�
 
 > **2026-10-19 狀態更新**：採納 PR [#266](https://github.com/ZhiQiYang/geometry-axiom/pull/266) 已合併（2026-10-17，`c76737ec`）。整合分支仍在 [#288](https://github.com/ZhiQiYang/geometry-axiom/pull/288)。2026-10-19 `gh pr view 288` 回 state=OPEN、isDraft=true、mergedAt=null，還沒進 main。[#289](https://github.com/ZhiQiYang/geometry-axiom/pull/289)（2026-10-18，`00428c5b`）已合併進 GEO-261 整合分支(#288 的 head 分支，也就是 #289 的 base),尚未進 main；它的正文寫明仍依賴 [#279](https://github.com/ZhiQiYang/geometry-axiom/pull/279) 的完整原生覆蓋與 #288 的最終整合，實際 C→Python 與舊包重放通過前不要發布。
 
+> **2026-10-22 狀態更新**：尚未合併。同日 `gh pr view 288`：state=OPEN、isDraft=true、mergedAt=null，head `7dae5f21`。最新審查 [issuecomment-6293543707](https://github.com/ZhiQiYang/geometry-axiom/pull/288#issuecomment-6293543707) 結論仍是阻擋合併。出處見本檔首節「2026-10-22 帳本續補」。
+
 - **狀態**：2026-10-16 使用者於原對話回答「批准此版本的逐條提案」與「批准此更名缺陷修正」（原話見決策佇列），綁定 `17a25e92`；同日 23:23:52 再回答「批准此追加分層提案」，綁定 `c8ce964` 的 204→207 與 K＝D64／I74、H＝R60。正式公理已依批准採納，同步白話／唯一閱讀器及版本相容；保留第 17 班列車 main `a898ad6e` 的完整上游契約。實際指紋、A/B 版本及驗收界線見 [採納收據](geometry-core/domain-decoupling/ADOPTION-RECEIPT.md)。獨立更名修正及 C／Python 接線各按其切片驗收；**核心解耦尚未完成，原生舊包重建與最終整合裁判仍待執行**。追蹤 [issue #248](https://github.com/ZhiQiYang/geometry-axiom/issues/248)；[提案入口](geometry-core/domain-decoupling/PROPOSAL.md)。
 - **本次委任**：使用者在本地對話要求從最新 main 完成 GEO-261，工程切片與架構由 Astra 負責，Claude 做最終品質審查及列車合併；[Claude 已於 #248 記錄接手](https://github.com/ZhiQiYang/geometry-axiom/issues/248#issuecomment-6199027870)。這項委任不取代逐條公理差異批准。下列原排程的提案責任改由 Astra，其他規範不變。
 - **本次切片**：P0 提案／完整條文差異／提案契約測試；批准後 P1 採納與 C 核心，P2 木工／Python／相容轉接，P3 前端與第二模板，P4 主線整合／全量突變／交付。必要時細分，每片 draft PR。只有 Claude 審查無品質阻擋、只差排列車，才能稱完成。
@@ -518,7 +822,7 @@ PF-6 依現行 D45／R45 包含固定外環邊材、邊界主支與板縫主副�
 
 ### GEO-262 — 網格系統直接引用整張參數卡（卡片級引用，2026-10-15）
 
-> **2026-11-16 R01 整組解除 UI 切片**：L2（[PR #420](https://github.com/ZhiQiYang/geometry-axiom/pull/420)，未合流、待驗收）。承接需求帳仍缺的解除入口，沿用 D64／I74／R60 與既有 `unbind-grid-card-reference`。從既有網格「長度來源」明選轉逐欄引用或當下直接值；原生預覽、取消、確認與單步復原／重做。尚有原始草稿時先處理草稿，不混入這筆解除。此片不改公理、核心、專案格式，也不實作「解除＋改軸模式」的混合候選。
+> **2026-11-16 R01 整組解除 UI 切片**：L2（[PR #420](https://github.com/ZhiQiYang/geometry-axiom/pull/420)，未合流、待驗收）。承接需求帳仍缺的解除入口，沿用 D64／I74／R60 與既有 `unbind-grid-card-reference`。從既有網格「長度來源」明選轉逐欄引用或當下直接值；原生預覽、取消、確認與單步復原／重做。尚有原始草稿時先處理草稿，不混入這筆解除（2026-12-05 R01 補丁，未合流：此守門與 D56「草稿不阻擋 World 的修改」衝突，改為有草稿也能解除；解除仍只送一筆原生操作，不提交、改寫或刪除草稿，草稿依 D57 轉為過期；不新增入口、按鈕或常駐說明）。決策包第 8 題（使用者 2026-12-05 核可）一併放行同檔配置的「解除套用」：只放行 D57 配置草稿，邊界頂點與承載面選擇照舊先處理（第 11 題）；確認後重開同一份草稿。兩句提示「請先處理原始草稿，再由「解除整組引用」…」縮成「請由「解除整組引用」明選轉換方式。」；不新增入口、按鈕或常駐說明。2026-12-06 同型守門補丁（分支 `claude/r01-guards-1796521292`，未合流）：同檔「預覽套用」與「預覽邊界變更」也不再被 D57 配置草稿擋下（D56 `公理層.md:1087`，第 8 題同型）；按下時先存進同一份草稿，確認後重開同一份（R54）。**拿掉**的是這兩處守門裡「配置草稿」這一條；承載面選擇與邊界頂點編輯互擋照舊（第 11 題）。草稿份數已滿、存不進去時，只在畫面確有配置變更時拒絕（舊守門本來就擋的範圍）；只差空白時照常預覽，「解除套用」一併（D56 `:1087`），拒絕範圍不大於 main。不新增入口、按鈕、常駐說明或提示文字。此片不改公理、核心、專案格式，也不實作「解除＋改軸模式」的混合候選。
 > **拿掉／合併（GEO-219）**：已有整卡來源時，停用「長度來源 → 逐軸設定」這個只會被拒絕的切換入口，改由同區收合的「解除整組引用」兩種明確動作取代；移除舊「解除尚未提供」提示。沿用既有影響對話框與一段來源說明，不增加常駐說明區。
 
 > **2026-10-19 狀態更新**：整卡條文 [#256](https://github.com/ZhiQiYang/geometry-axiom/pull/256) 已隨第 17 班 [#262](https://github.com/ZhiQiYang/geometry-axiom/pull/262) 進 main（2026-10-16，列車 merge `a898ad6e`，#256 的 merge `bbc59d40`）。後續誠實性與 #260 的措辭是否落地，隨 [#312](https://github.com/ZhiQiYang/geometry-axiom/pull/312) 而定。2026-10-19 `gh pr view 312 --json state,mergedAt` 回 state=OPEN、mergedAt=null，還沒進 main，所以 #253、#293、#294、#295、#309、#310、#260 仍列在本檔首節的「列車內的非 merged PR 與仍待落地項」。
@@ -540,6 +844,7 @@ PF-6 依現行 D45／R45 包含固定外環邊材、邊界主支與板縫主副�
 - **狀態**：未開始。
 - **來源**：[issue #299](https://github.com/ZhiQiYang/geometry-axiom/issues/299)（2026-10-19 查為 OPEN）。正文寫：I22 的 W 段要求違反時拒絕，訊息要指名料件、定位邊與超出的區間；核心 `timber_end_face_check` 目前的訊息沒有指名是哪條定位邊、超出的區間是多少。#295 的 p8、p8b 只驗訊息前綴。
 - **排程依賴**（照 issue 正文）：等 GEO-261（#288）合入 main 之後再修。GEO-261 改了核心放置程式的結構，現在改 `current_geometry.c`，整合時還得再移植一次。#295 只釘前綴，並在正文註明這個依賴。2026-10-19 #288 與 #295 都仍是 OPEN、mergedAt=null。
+- **2026-10-22**：[issue #299](https://github.com/ZhiQiYang/geometry-axiom/issues/299) 仍是 OPEN，這張診斷還沒開始。#288 仍未進 main。#295 已合併，但是前綴測試，不把 #299 記成完成。出處見本檔首節。
 - **要做**（照 issue 正文）：訊息補上定位邊與實際超出的區間（mm）；p8（低端）、p8b（高端）各自驗完整的必要欄位；拿掉任一欄位，對應場景要轉紅。
 - **拿掉／合併（GEO-219）**：無新增可見 UI。
 
@@ -548,6 +853,7 @@ PF-6 依現行 D45／R45 包含固定外環邊材、邊界主支與板縫主副�
 - **狀態**：未開始。
 - **來源**：[issue #300](https://github.com/ZhiQiYang/geometry-axiom/issues/300)（2026-10-19 查為 OPEN）。正文寫：一個 World 最多 64 支角材（`WORLD_MAX_TIMBERS`）。#297 探針實跑時，F1 客廳要 108–116 支，第 65 支起被拒；五房整套要 266–310 支。條文沒有規定這個數字（I33 只規定容量不足要回 CAPACITY）。
 - **排程依賴**（照 issue 正文）：只在 GEO-261 合入後的 main 上做一次，避免和檔案搬移衝突。2026-10-19 #288 仍是 OPEN，這個條件還沒成立。
+- **2026-10-22**：[issue #300](https://github.com/ZhiQiYang/geometry-axiom/issues/300) 仍是 OPEN。容量 64→512 沒有進 main。#321 只在整合分支，#323 仍未合併。出處見本檔首節。
 - **issue 裡已經寫出的做法**：正文標成 Claude 代決、可以推翻。放大到 512。GEO-261 整合分支有五處各自寫死 64，要收斂成單一來源，以模板的 `WOOD_MEMBER_CAPACITY` 為準，並加上 `_Static_assert`。一併修 `print_cut_list` 隨 N 平方成長的堆疊陣列，補第 N 支接受、第 N+1 支拒絕的邊界測試與突變，重跑突變帳本，放大後重跑 #297。參考線上限、空間上限與載入時間另開單。這段是 issue 裡的代決，不是本帳本新記的使用者拍板。
 - **拿掉／合併（GEO-219）**：無新增可見 UI。
 
@@ -563,6 +869,7 @@ PF-6 依現行 D45／R45 包含固定外環邊材、邊界主支與板縫主副�
 - **狀態**：未開始。
 - **來源**：[issue #314](https://github.com/ZhiQiYang/geometry-axiom/issues/314)（2026-10-19 查為 OPEN）。
 - **排程依賴**（照 issue 正文）：等 GEO-261（#288）合入 main 之後再做。GEO-261 改了原生核心的提交結構，現在做的話，整合時還得再移植一次。2026-10-19 #288 仍是 OPEN、mergedAt=null。
+- **2026-10-22**：[issue #314](https://github.com/ZhiQiYang/geometry-axiom/issues/314) 仍是 OPEN，原生提交檢查還沒進 main。#288 仍未進 main。同日有一則設計審查留言，不是驗收通過。出處見本檔首節。
 - **要做**（照 issue 正文，以採納後的公理層為準）：新提交若讓網格的兩軸都有相位差，就拒絕，診斷指名條號。已經兩軸都錯開的舊網格，若提交後仍是兩軸、而且相位差數值有變，也拒絕；要改，須在同一筆先移除一軸。開檔、載入、恢復不檢查，舊的兩軸檔案照樣可以開。提交路徑包括 #298／#312 新增的 R60 整卡提交路徑。驗收是每條路徑的正例與反例、拿掉檢查要紅的突變、舊兩軸 fixture 仍可開，以及 WSL 七項。
 - **帳本限制**：issue 正文寫 #309 已採納 #260 的 A／B 條文，也寫目前 main 和列車 #312 只改了條文與 Python 執行器的版本宣告。2026-10-19 的 `gh pr view` 裡，#309、#310、#312 都是 OPEN、mergedAt=null。本工單不把那句話記成條文已經進 main。已進 main 的是決策佇列裡的拍板紀錄（#296、#304、#305、#306、#311、#313），見本檔首節。
 - **拿掉／合併（GEO-219）**：無新增可見 UI。
@@ -5027,3 +5334,25 @@ UI 減項（GEO-219）：規則線資訊併入既有 GridEditor 的來源／局�
 - 基底 `c788e9cb10592bb9ce7daf6c9f7e2c6a7bd8e728`。沿原生完成面／鋪排／派生宿主來源鏈，把來源面既有料單接到正式角材；每列保留實際宿主與 typed id。裁切只用現行 `cutting-plan/1`，不依賴 #472 研究去重或未落檔條文。
 - **拿掉／合併（GEO-219）**：來源面與派生宿主範圍合併到既有料單範圍選單；定位合併到既有列按鈕、專案三視圖與唯讀屬性，裁切沿既有料單檢視選單。不新增永久按鈕、頂層頁面或常駐教學區；派生列不沿用來源面編輯／刪除控制。
 - E2E-2 前半及 E2E-3 是此片驗收目標；來源面全面骨架疊圖、派生宿主面內入口（U3）、保存 3D 模型骨架（U2）及 E2E-1 仍分開處理。T／P 與原始驗證交 issue #47；待套用、正式 CI／證據採入，不升需求帳層級。
+
+## #116 R11 T1：面內鍵盤選單與同空間直接 RC 重用（2026-12-02，H5 整合交付）
+
+- 來源 PR #485 head `d02b97941778d2a341cf27ba607be3f9df1283f2`，H5 基底 `1f0716dfaa74ca86ad607e08e6e6a1016c7284cf`。面內鍵盤選單保留明選角材；空間直接 RC 複製／貼上共用既有定義、位置表單、新身分與單步歷史。取消不寫入，過期來源要重新複製。
+- **拿掉／合併（GEO-219）**：頂層「重複」併入「重用柱樑」子選單；複製、貼上與重複共用既有 RC 表單，鍵盤沿用同一面內選單，沒有新增常駐工具列或說明區。
+- H5 已承接 P485-1～6、J10／J14 的來源補正；本地 Node／OS／VM 診斷與真 Chromium 分開。新 suite／P1163 保持待量測，正式 census／cost、Mutation／Architecture、完整 CI 與 L4 均未驗，未提升需求帳層級。細節見 [R11 T1 契約](geometry-web/docs/R11-T1-KEYBOARD-CLIPBOARD.md)。
+
+## #205 H3／18-1：骨架面內、3D 呈現與派生面唯讀（2026-12-02，待套用）
+
+- 基底 `16f64b652bf9100c8db1d563dbba5b1c7f42a459`。面內以原生讀模型呈現正式角材，派生承載面沿既有入口唯讀瀏覽；原生資料缺失或失敗時清除舊疊圖，不猜測幾何。
+- **拿掉／合併（GEO-219）**：以原卡片「進入」與雙擊啟用唯讀面內，取代派生卡的停用死路；清單併入既有詳細資料，單支資訊併入原面內屬性區。不新增頂層工作區、永久工具列或常駐說明區。展開狀態以專案及卡片識別保存，選取拒絕時不改骨架選取。
+- 3D 沿既有模型更新與角材勾選入口，位置、長度、斷面與 mesh 由原生提供；保留 D63，舊模型不自動補入現行角材，明確採用來源並整筆確認後才更新同一筆模型。反射、復原／重做、ZIP 冷重開與工作區切換均有真原生／Node 裁判；兩種寬度的正式 S9 與 Chromium 測試另附待跑入口。這些是交付狀態，不是實機驗收通過。
+- T／P 與本輪原始輸出交 issue #205；真 Chromium、正式登錄量測與證據採入仍由套用端執行，不以作者 Node／原生測試升級需求帳層級。
+
+## 決策包第 10 題：H3-6 回到 R29 共用網格、H3-3 唯讀改寫成範圍說明（2026-12-05，待套用）
+
+- 基底 PR #563 head `d74334e2f557b25bf6314b0ccc8e63df476e0e38`（base `codex/line4-h3-witness-base-2642119c`）。
+- **H3-6**：`space_panel_fill` 模型匯出不再讓 BoxDef／SourceBoxDef 各自 `build_grid([geometry])`，改回同一請求共用的切分網格（R29 `公理層.md` 2412、2413、2416；`geometry-core/MODELING-CONTRACT.md` 109–110、`MODELING-RUNTIME.md` 49）。拿掉 `native_box_mesh` 旗標（`evaluate.py`、`model_runtime.py`、`modeling/engine.py` 回到 main 的形狀）。被別支切到的角材不再固定 8 頂點／12 三角形；形狀、體積、根與分量不變。
+- **H3-3**：派生承載面頁維持只看。這是這一版的**範圍限制**，不是條文規定：R41 2597 允許在派生承載面上用既有 D7 放置，D45 921 確認後的是一般 D7 角材。維持只看的原因是頁面的 `oc.edit.bid` 是來源面 id（`app.js` `openDerivedHost`／`enterFocus`），直接開放會寫錯面。之後要開放，需先讓派生頁有自己的寫入目標。
+- **拿掉／合併（GEO-219）**：只換文字，沒有新增入口、按鈕或常駐說明。拿掉「派生承載面為唯讀；請返回來源面修改」（5 處）、「請回來源面修改」、「不能作為普通角材修改或重用」（與 D45 921 字面相反）這類寫成規則的拒絕句，改成「這一版還沒開放……；此頁僅供查看」。
+- 待套用；未升需求帳層級。Chromium 走查（`h3_walk_flow.cjs`、P5353）與正式登錄量測由套用端執行。
+- **後續（驗證後的非阻擋項）**：派生頁狀態標籤的 tooltip「由來源推得；請返回來源面修改。」掛在整頁，會被讀成角材也要回來源面改，改成「輪廓由來源推得，不可直接編輯；這一版還沒開放在派生承載面上編輯角材或參考資料，此頁僅供查看。」（輪廓：D4 `公理層.md` 127）。`DOM-CONTRACT.md` 該節補註「唯讀是本版範圍限制」。R29「切成矩形片」的行號引用由 2414 更正為 2415。拿掉／合併：只換文字，沒有新增入口、按鈕或常駐說明。

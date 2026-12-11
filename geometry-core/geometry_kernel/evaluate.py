@@ -273,6 +273,8 @@ def evaluate(program, request, *, limits=Limits(), validation_only=False):
                 raise state.interior_problem.contextualized(path=(*operation_path, *state.interior_problem.path))
             invalid("TARGET_TYPE", "A boundary without a determined interior cannot be exported as a solid")
         volume_known = False if root.view == ExportView.BOUNDARY else None
+        # R29: every root, the saved-space producer's native boxes included,
+        # uses the one cut grid of this request's selected closure.
         mesh_records = geo.mesh_objects(geometry, grids[geometry.domain], volume_known=volume_known, max_cells=limits.max_cells)
         return [GeometryRecord(key, root.output_tag, member_path, geometry.domain, mesh) for mesh in mesh_records]
 

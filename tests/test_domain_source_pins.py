@@ -49,6 +49,8 @@ RULES = tuple("geometry-core/rule_cases/" + name
               for name in ("runtime.py", "definition.py", "catalog.py"))
 WEB = tuple("geometry-web/" + name
             for name in ("model_update.py", "scenario_verify.py", "space_modeling.py", "web_bridge.c"))
+SCENARIO_PINS = tuple("geometry-web/" + name for name in
+                      ("model_carrier_store.py", "model_carrier_edit.py", "source_reassociation.py"))
 
 
 def sha(path):
@@ -60,7 +62,8 @@ class DomainSourcePins(unittest.TestCase):
         self.stack = ExitStack()
         self.addCleanup(self.stack.close)
         self.root = Path(self.stack.enter_context(tempfile.TemporaryDirectory(prefix="domain-source-pins-")))
-        for name in (*DOMAINS, *NATIVE, *RULES, *WEB, "tests/binaries.py", "公理層.md", "root.h", "root.inc"):
+        for name in (*DOMAINS, *NATIVE, *RULES, *WEB, *SCENARIO_PINS,
+                     "tests/binaries.py", "公理層.md", "root.h", "root.inc"):
             path = self.root / name
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(b"version = 'a'\n")
@@ -158,11 +161,13 @@ class DomainSourcePins(unittest.TestCase):
         data = {"record": record, "current_scene": "", "selection": {"placement_id": 1, "boundary_id": 1,
                 "edges": [0], "obstacles": [], "timbers": [], "profile_runs": [], "projection": None}}
         before = canonical_bytes(data)
-        base = {"base_scene": "", "placements": [{"id": 1, "boundary_id": 1}]}
+        base = {"base_scene": "", "placements": [{"id": 1, "boundary_id": 1}], "solids": []}
         def changed(*args, **kwargs):
             self.change_same_stat(DOMAINS[2])
             return deepcopy(result)
-        with mock.patch.object(update, "load_base", return_value=base), \
+        # H3 (c275b90de) routes prepare_update through load_space_base, the D63
+        # space-base admission; stub that entry point, not the plain loader.
+        with mock.patch.object(update, "load_space_base", return_value=base), \
                 mock.patch.object(update.space_modeling, "replay_stored", return_value=deepcopy(result)), \
                 mock.patch.object(update.space_modeling, "preview", side_effect=changed), \
                 mock.patch.object(update, "_graph", return_value={}), \
@@ -190,15 +195,16 @@ class DomainSourcePins(unittest.TestCase):
                     self.reloaded_sources()
 
     def test_scenario_keeps_relative_path_lf_pair_digest(self):
-        names = sorted((*DOMAINS, *NATIVE, WEB[0], WEB[1], WEB[2], "tests/binaries.py"))
+        names = sorted((*DOMAINS, *NATIVE, WEB[0], WEB[1], WEB[2], *SCENARIO_PINS, "tests/binaries.py"))
         expected = hashlib.sha256(canonical_bytes([[name, sha(self.root / name)] for name in names])).hexdigest()
         self.assertEqual(expected, verifier._validator_pins()["validator_sha256"])
-        original = self.change_same_stat(WEB[0])
-        try:
-            self.assertNotEqual(expected, verifier._validator_pins()["validator_sha256"],
-                                "scenario replay must pin its shared model identity validator")
-        finally:
-            self.restore(WEB[0], original)
+        for name in (WEB[0], *SCENARIO_PINS):
+            original = self.change_same_stat(name)
+            try:
+                self.assertNotEqual(expected, verifier._validator_pins()["validator_sha256"],
+                                    "scenario replay must pin its shared model identity validator and carrier sources: " + name)
+            finally:
+                self.restore(name, original)
         for name in names:
             path = self.root / name
             path.write_bytes(path.read_bytes().replace(b"\n", b"\r\n"))

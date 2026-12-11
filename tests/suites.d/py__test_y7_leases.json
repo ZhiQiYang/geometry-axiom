@@ -1,0 +1,26 @@
+{
+  "execution": {
+    "cmd": [
+      "{python}",
+      "{root}/tests/_unittest_runner.py",
+      "{root}/tests/test_y7_leases.py"
+    ],
+    "extra_env": {},
+    "kind": "unittest",
+    "label": "tests/test_y7_leases.py",
+    "needs": [
+      "bridge"
+    ],
+    "needs_node": true,
+    "timeout": 90
+  },
+  "expected": {
+    "mode": "pending-ci-census"
+  },
+  "files": [
+    "tests/test_y7_leases.py"
+  ],
+  "name": "py:test_y7_leases",
+  "order": "new/py__test_y7_leases",
+  "schema": "geometry-native-suite/1"
+}

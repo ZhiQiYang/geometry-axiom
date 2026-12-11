@@ -37,7 +37,7 @@ function structuralCurrent(base){
 }
 function addModule(current,id,count){
   assert.ok(!Object.hasOwn(current.golden.sections,id),'L4_FIXTURE_FRESH_ID');
-  const row={id,assertions:count,unit:2,execution:{kind:'module'}};
+  const row={id,assertions:count,unit:2,order:{after:[],before:[]},execution:{kind:'module'}}; // order 照 cdp_sections.d schema（H5 的 r16 檢查會讀）
   current.extensions.push(row);current.fragments.push(clone(row));current.plan.shards[1].sections.splice(-1,0,id);
   current.golden.sections[id]=count;current.golden.total+=count;
 }
@@ -48,11 +48,28 @@ function freshIds(current,count){
   }
   return ids;
 }
-function callbacks(relative,current,base){
+// The original r16 module with exactly one layer withheld: the H5 frozen
+// legacy-count assertion. Every other assertion and computation is the real
+// module's. Withheld mismatches are recorded so the caller can prove that
+// layer was reached and was the only one bypassed.
+function r16WithoutH5LegacyCount(){
+  const filename=require.resolve('./diagnostics/r16_canvas_extension.cjs'),actual=createRequire(filename),strict=require('node:assert/strict'),withheld=[];
+  const equal=(value,expected,message)=>{
+    if(typeof message==='string'&&message.startsWith('H5_HISTORY_LEGACY_COUNT:')){if(value!==expected)withheld.push(message);return;}
+    return strict.equal(value,expected,message);
+  };
+  const guarded=new Proxy(strict,{get:(target,key)=>key==='equal'?equal:target[key]});
+  const module={exports:{}};
+  vm.runInThisContext('(function(require,module,exports,__filename,__dirname){'+fs.readFileSync(filename,'utf8')+'\n})',{filename})(
+    name=>name==='node:assert/strict'?guarded:actual(name),module,module.exports,filename,path.dirname(filename));
+  return {module:module.exports,withheld};
+}
+function callbacks(relative,current,base,{r16Module=null}={}){
   const filename=path.join(root,relative),actual=createRequire(filename),captured=[];
   const register=(title,fn)=>captured.push({title,fn});register.test=register;
   const req=name=>{
     if(name==='node:test')return register;
+    if(r16Module&&name==='./diagnostics/r16_canvas_extension.cjs')return r16Module;
     if(name==='../geometry-web/canvas_registry.js')return {...registry,load:()=>clone(current),
       legacyView:(_root,options)=>{assert.ok(!options?.allowCandidates,'L4_HISTORY_STRICT_LOADER_REQUIRED');return registry.legacyView(base);}};
     if(name==='../geometry-web/canvas_shards.js')return {...actual(name),loadGolden:()=>clone(current.golden),loadPlan:()=>clone(current.plan)};
@@ -83,8 +100,16 @@ test('L4_R03_HISTORICAL_IDS_AND_COUNTS_EXACT_WITH_UNRELATED_ADDITIONS',()=>{
 test('L4_R205D_HISTORICAL_COUNT_DRIFT_STILL_REJECTED',()=>{
   withLegacyRepo(base=>{
     const current=structuralCurrent(base),id=current.baseline.ids[0];current.golden.sections[id]++;current.golden.total++;
+    // Two independent layers must each reject the drift. H5 (#561) in r16
+    // rejects it first on the real path; with only that assertion withheld,
+    // the original R205D oracle must still reject it by its own name.
     assert.throws(()=>callbacks('tests/test_derived_host_presentation.js',current,base).one(derivedTitle)(),
+      /H5_HISTORY_LEGACY_COUNT:/,'L4_H5_FROZEN_COUNT_REJECTED');
+    const isolated=r16WithoutH5LegacyCount();
+    assert.throws(()=>callbacks('tests/test_derived_host_presentation.js',current,base,{r16Module:isolated.module}).one(derivedTitle)(),
       /R205D_HISTORY_EXACT_LEGACY_COUNTS/,'L4_R205D_FROZEN_COUNT_REJECTED');
+    assert.ok(isolated.withheld.length>0&&isolated.withheld.every(message=>message==='H5_HISTORY_LEGACY_COUNT:'+id),
+      'L4_R205D_ONLY_H5_LEGACY_COUNT_WITHHELD');
   });
 });
 test('L4_R205D_HISTORICAL_REMOVAL_STILL_REJECTED',()=>{

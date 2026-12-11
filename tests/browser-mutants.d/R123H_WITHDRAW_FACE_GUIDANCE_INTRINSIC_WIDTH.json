@@ -1,0 +1,19 @@
+{
+  "id": "R123H_WITHDRAW_FACE_GUIDANCE_INTRINSIC_WIDTH",
+  "case": "P1231",
+  "assertions": [
+    "R123H_CONTROLS"
+  ],
+  "meaning": "Restore the 29px guidance button at 390px; its overflowing text intercepts the pan tool's unchanged right-hand hit point.",
+  "changes": [
+    {
+      "file": "geometry-web/workspace-height.css",
+      "before": "/* R123H_FACE_GUIDANCE_WIDTH_BEGIN: these original buttons have full text,\n * not icons. The global 29/34px .tool-button width lets their text hit area\n * overflow onto the preceding pan tool. Keep intrinsic width in this nav.\n */\n#faceWorkspaceTools > .guidance-help { width: auto; min-width: 44px; }\n/* R123H_FACE_GUIDANCE_WIDTH_END */",
+      "after": "/* Original icon-sized .tool-button width applies to the full guidance label. */"
+    }
+  ],
+  "beforeBytes": 20026,
+  "beforeSha256": "c51777b3531dd13090640315ed2e09649dd20cefee32ff90638406e96404b1fd",
+  "afterBytes": 19769,
+  "afterSha256": "f2783ba2df536797772e8d33b3967bef5eabb717cb57edf1ce6f3f255df7ce2d"
+}

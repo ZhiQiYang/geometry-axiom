@@ -1,0 +1,21 @@
+{
+  "schema": "geometry-mutation-record-plan/2",
+  "head": "499d0c6af98f4998a04889106cf4bcef1d8a18fd",
+  "integrity_ok": true,
+  "strict_exit": 1,
+  "counts": {
+    "blocked": 0,
+    "crashed": 1,
+    "equivalent": 4,
+    "invalid": 0,
+    "killed": 66,
+    "retired": 3,
+    "stale": 78,
+    "survived": 0,
+    "unrun": 0
+  },
+  "blocking_ids": [],
+  "binary_bytes_reverified": false,
+  "rerun_id_count": 78,
+  "candidate_count": 1500
+}

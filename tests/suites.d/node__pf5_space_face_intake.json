@@ -1,0 +1,26 @@
+{
+  "execution": {
+    "cmd": [
+      "--test",
+      "--test-reporter=spec",
+      "tests/test_pf5_space_face_intake.js"
+    ],
+    "extra_env": {},
+    "kind": "node-test",
+    "label": "tests/test_pf5_space_face_intake.js",
+    "needs": [],
+    "needs_node": true,
+    "timeout": 300
+  },
+  "expected": {
+    "count": 1,
+    "mode": "count",
+    "unit": "node test"
+  },
+  "files": [
+    "tests/test_pf5_space_face_intake.js"
+  ],
+  "name": "node:pf5_space_face_intake",
+  "order": "new/node__pf5_space_face_intake",
+  "schema": "geometry-native-suite/1"
+}

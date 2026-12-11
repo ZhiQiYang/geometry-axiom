@@ -337,6 +337,17 @@ body #fbRoot > #fbButton:not([hidden]) {
     scroll-padding: 0;
     border-block: 0;
   }
+  /* A multiline query notice cannot fit in the fixed 48px controls row.
+   * Show it below the header without resizing the native query viewport. */
+  #faceCanvasDock > .fe-rule-density.is-multiline {
+    position: fixed;
+    inset: calc(var(--r123h-header) + 8px) 8px auto;
+    max-height: 40dvh;
+    overflow-y: auto;
+    padding: 8px 12px;
+    box-shadow: var(--shadow-md);
+    pointer-events: auto;
+  }
   #faceCanvasDock :is(button, label, select) { scroll-margin-block: 0; }
   #faceCanvasDock #feSelectionSummary { max-height: none; overflow: visible; }
   #faceCanvasDock :is(#feSelectionSummary, #faceCoordinateReadout, #faceCanvasHint) { pointer-events: auto; }
@@ -348,6 +359,12 @@ body #fbRoot > #fbButton:not([hidden]) {
     justify-self: stretch;
     overflow-x: auto;
     scrollbar-width: none;
+  }
+  /* 原檔案／保存群排在同一捲動列前端，避免首次呈現就落在回報鈕下。
+     歷史及面板控制仍沿原橫向捲動列可達，不新增入口或縮小命中範圍。 */
+  #objectWorkspace:has(#faceWorkspaceLayout:not([hidden])) #workspaceProjectActions {
+    order: -1;
+    flex-shrink: 0;
   }
   #objectWorkspace:has(#faceWorkspaceLayout:not([hidden])) .workspace-history-tools { position: static; }
   #objectWorkspace:has(#faceWorkspaceLayout:not([hidden])) .workspace-tools-row {

@@ -124,6 +124,8 @@
     const owned=ReferenceWorkspace.readGridDrafts().drafts.find(d=>d.draftId===s.draftId);
     for(const ref of owned?.inputRefs||[])if(ref.lost && s.inputPins.has(pinKey(ref)))s.inputPins.get(pinKey(ref)).lost=true;
     const form=rawForm(s),hasDraft=!!owned;
+    // 決策包第 6 題第 5 項：回 main 16f64b652。D56（公理層.md:1089）原始輸入「可為空」，
+    // R54（:2737）對新建沒有「首次輸入才建立」；只有已提交目標的未改編輯不建草稿。
     if(!hasDraft&&!s.ruleDraft&&JSON.stringify(form)===s.initialRaw&&!!(s.mode==='source'?s.source:s.binding))return;
     const full=draftCapacityError(ReferenceWorkspace.readGridDrafts().drafts.length,hasDraft,F.MAX_GRID_DRAFTS);if(full)throw Error(full);
     const value=rawValue(s);ReferenceWorkspace.setGridDraft(s.draftId,value,s.contextToken);s.rawError=null;return value;
@@ -333,8 +335,8 @@
     return !s || !(draftState(s).boundary||draftState(s).application) || window.confirm('邊界頂點或承載面套用尚未確認。返回會捨棄這些設定；來源／配置原始輸入仍保留。確定返回？');
   }
   function requireOnlyDraft(s, allowed) {
-    const draft = draftState(s), labels = {source:'來源',rule:'來源規則',binding:'配置',boundary:'邊界頂點',application:'承載面套用'};
-    const remaining = Object.keys(labels).filter(key => key !== allowed && draft[key]);
+    const draft = draftState(s), labels = {source:'來源',rule:'來源規則',binding:'配置',boundary:'邊界頂點',application:'承載面套用'}, kept = [].concat(allowed);
+    const remaining = Object.keys(labels).filter(key => !kept.includes(key) && draft[key]);
     if (remaining.length) throw Error(`另有未套用的${remaining.map(key => labels[key]).join('、')}草稿。請先完成或還原該設定，再預覽這項操作。`);
   }
   const projectName = () => document.querySelector('#projectBar [data-project-name]')?.textContent || '目前專案';
@@ -455,7 +457,7 @@
     // The project bar is shared DOM; return it before rebuilding this workspace.
     WorkspaceShell.detach(dialog);
     const source = s.source || {name: '無限網格', mainAlong: null, uDefinition: {source: 'repeat', phase: 0, step: 600}, vDefinition: {source: 'repeat', phase: 0, step: 400}};
-    dialog.innerHTML = `<header class="ig-header"><button id="igClose" type="button" class="btn ig-back">${icon('arrowLeft')} 返回畫布</button><span class="ig-sep" aria-hidden="true"></span><nav class="ig-crumb" aria-label="目前位置"><span class="ig-crumb-lead ig-crumb-project" data-project-name>${esc(projectName())}</span><span class="ig-crumb-lead" aria-hidden="true">/</span><span class="ig-crumb-lead">無限網格</span><span class="ig-crumb-lead" aria-hidden="true">/</span><h1 id="igTitle">${s.mode === 'binding' ? s.binding ? `網格配置 ${s.binding.id}` : '建立網格配置' : s.source ? esc(s.source.name) : '建立無限網格'}</h1></nav></header><div class="ig-layout"><main class="ig-main"><p id="igWorkspaceLesson" class="studio-first-lesson" hidden></p><div class="ig-canvas"><svg id="igGridView" viewBox="0 0 ${W} ${H}" role="img" aria-label="可平移縮放的無限網格，點選 cell"></svg><p id="igViewNote" class="ig-hint">拖曳平移 · 滾輪縮放 · 點格子選取；點定義圖的尺寸或卡片標題可定位欄位。</p><div class="ig-zoombar"><button id="igZoomOut" type="button" class="btn" aria-label="縮小網格">${icon('minus')}</button><span id="igZoom" class="ig-zoom"></span><button id="igZoomIn" type="button" class="btn" aria-label="放大網格">${icon('plus')}</button><span class="ig-zoom-sep"></span><button id="igFit" type="button" class="btn">回到基準</button></div></div><p id="igDensity" class="ig-density" role="status" hidden></p><section id="igBoundarySection"${s.mode === 'binding' ? '' : ' hidden'}><h2>邊界實際頂點 <small>u →　v ↓</small></h2><p>點圓點選擇外環或孔環頂點；橙色圓點是目前的對齊頂點。</p><svg id="igBoundaryView" viewBox="0 0 ${W} 360" role="img" aria-label="邊界外環及孔環的實際頂點"></svg></section><section id="igResultSection"${s.binding ? '' : ' hidden'}><h2>目前已保存的配置結果</h2><p id="igResultNote"></p><svg id="igResultView" viewBox="0 0 ${W} 360" role="img" aria-label="邊界內實際裁切的配置格線"></svg></section></main><aside class="ig-inspector"><div class="ig-settings"><section id="igSourceForm"${s.mode === 'binding' ? ' hidden' : ''}><div class="ig-src-head"><span id="igSourcePill" class="ig-pill" data-tone="idle"></span><span class="ig-src-kind">無限網格 · 來源</span></div><label class="ig-name">名稱<input id="igName" value="${esc(source.name)}" autocomplete="off" aria-describedby="igNameErr"><span class="ig-pf-err" id="igNameErr"></span></label><div class="ig-card-ref" id="igCardRef"><label class="ig-card-pick"><span>長度來源</span><select id="igCard" aria-describedby="igCardNote">${cardOptions(source.cardReference?.parameterId)}</select></label><div class="ig-card-map" id="igCardMap" hidden><label><span>u 長度</span><select id="igCardU"></select></label><button type="button" class="btn ig-card-swap" id="igCardSwap">對調 u ↔ v</button><label><span>v 長度</span><select id="igCardV"></select></label></div><p class="ig-card-note" id="igCardNote" role="status"></p></div><div id="paramGridLessonSlot"></div><div id="igDefinition" class="ig-def" role="group" aria-label="網格定義圖"><div id="igDefStage" class="ig-def-stage"></div></div><div class="ig-axes">${axes.map(a => axisForm(a, source[a + 'Definition'])).join('')}</div><div class="ig-field"><span class="ig-field-title" id="igMainAlongTitle">主支方向</span><div id="igMainAlong" class="ig-segment" role="radiogroup" aria-labelledby="igMainAlongTitle">${[['none','不設定'],['u','沿 u'],['v','沿 v']].map(([v, l]) => `<label><input type="radio" name="igMainAlong" value="${v}"${(source.mainAlong || 'none') === v ? ' checked' : ''}><span>${l}</span></label>`).join('')}</div><p id="igMainNote" class="ig-note"></p></div><button id="igSaveSource" class="primary-button" type="button">${s.source ? '預覽來源變更' : '預覽並建立'}</button>${s.source ? `<button id="igNewBinding" class="btn" type="button">＋ 選邊界建立配置</button><section class="ig-related"><h3>使用此來源的配置</h3>${s.bindings.filter(b => b.system === s.source.id).map(b => `<button type="button" class="btn" data-ig-open-binding="${b.id}">配置 ${b.id} · 面 ${b.boundary}</button>`).join('') || '<p>尚未配置，可以先保存來源。</p>'}</section>` : ''}</section><section id="igBindingForm"${s.mode !== 'binding' ? ' hidden' : ''}><h2>對齊邊界與 cell</h2><label>來源<select id="igSystem" style="min-height:44px"><option value="">明選目前來源</option>${(s.sources||[]).map(row=>`<option value="${row.id}"${String(row.id)===s.systemRaw?' selected':''}>${esc(row.name)} · ${row.id}</option>`).join('')}</select></label><button type="button" id="igEditSource" class="grid-text-button">編輯來源</button><label>1 · 邊界<select id="igBoundary"><option value="">選擇已有邊界（可尚未放置）</option>${s.boundaries.map(b => `<option value="${b.id}"${s.binding?.boundary === b.id ? ' selected' : ''}>面 ${b.id}${b.placed ? ' · 已放置' : ' · 尚未放置'}</option>`).join('')}</select></label><p id="igVertexSummary">2 · 點選右側邊界的實際頂點。</p><label>頂點<select id="igVertex"><option value="">先選邊界</option></select></label><p>3 · 點選網格的一格，或填入精確索引。</p><div class="ig-pair"><label>cell i<input id="igCellI" type="text" inputmode="numeric" value="${esc(s.binding?.cell?.[0] ?? '0')}"></label><label>cell j<input id="igCellJ" type="text" inputmode="numeric" value="${esc(s.binding?.cell?.[1] ?? '0')}"></label></div><button id="igLocateCell" class="btn" type="button">定位這一格</button><p>4 · 格子裡的對齊位置</p><div class="ig-anchor" role="group" aria-label="格子內的對齊位置">${GridAnchorPositions.positions.map(({name:t,u,v})=>`<button type="button" data-ig-anchor="${u},${v}" aria-pressed="false">${t}</button>`).join('')}</div><details class="ig-rational"><summary>其他精確比例</summary><div class="ig-pair"><label>u 分子<input id="igAnchorUN" type="text" inputmode="numeric" maxlength="4096" value="0"></label><label>u 分母<input id="igAnchorUD" type="text" inputmode="numeric" maxlength="4096" value="1"></label><label>v 分子<input id="igAnchorVN" type="text" inputmode="numeric" maxlength="4096" value="0"></label><label>v 分母<input id="igAnchorVD" type="text" inputmode="numeric" maxlength="4096" value="1"></label></div></details><p id="igAlignmentSummary" class="ig-summary"></p><button id="igSaveBinding" class="primary-button" type="button">${s.binding ? '預覽配置變更' : '預覽並建立配置'}</button><section id="igApplicationSection"${s.binding ? '' : ' hidden'}><h3>套用到承載面</h3><label>承載面（僅列同一邊界）<select id="igSurface"></select></label><p id="igApplyNote"></p><button id="igApplyBinding" type="button" class="btn">預覽套用</button><div id="igApplications"></div></section><details id="igKeyedEditor"${s.binding ? '' : ' hidden'}><summary>以頂點身分修改邊界</summary><p>保留每個頂點的身分。修改會重新檢查此邊界的所有配置與構件。</p><div id="igKeyedVertices"></div><div class="ig-pair">${['Left','Right','Top','Bottom'].map((a,k)=>`<label>向${['左','右','上','下'][k]}擴大 mm<input id="igGrow${a}" type="number" step="1" min="0" value="0"></label>`).join('')}</div><button id="igGrowBoundary" type="button" class="btn">將四側擴大填入頂點草稿</button><button id="igSaveBoundary" type="button" class="primary-button">預覽邊界變更</button></details>${s.binding ? `<button id="igDeleteBinding" class="btn danger" type="button">刪除此配置</button>` : ''}</section><section id="igInfo" class="ig-info" aria-live="off"><div class="ig-info-head"><h3 id="igInfoTitle">格資訊</h3><span id="igInfoCell"></span></div><div id="igInfoRows"></div></section></div><footer class="ig-footer"><p id="igStatus" role="status" aria-live="polite">所有變更先預覽，確認後才保存到目前場景。</p></footer></aside></div>`;
+    dialog.innerHTML = `<header class="ig-header"><button id="igClose" type="button" class="btn ig-back">${icon('arrowLeft')} 返回畫布</button><span class="ig-sep" aria-hidden="true"></span><nav class="ig-crumb" aria-label="目前位置"><span class="ig-crumb-lead ig-crumb-project" data-project-name>${esc(projectName())}</span><span class="ig-crumb-lead" aria-hidden="true">/</span><span class="ig-crumb-lead">無限網格</span><span class="ig-crumb-lead" aria-hidden="true">/</span><h1 id="igTitle">${s.mode === 'binding' ? s.binding ? `網格配置 ${s.binding.id}` : '建立網格配置' : s.source ? esc(s.source.name) : '建立無限網格'}</h1></nav></header><div class="ig-layout"><main class="ig-main"><p id="igWorkspaceLesson" class="studio-first-lesson" hidden></p><div class="ig-canvas"><svg id="igGridView" viewBox="0 0 ${W} ${H}" role="img" aria-label="可平移縮放的無限網格，點選 cell"></svg><p id="igViewNote" class="ig-hint">拖曳平移 · 滾輪縮放 · 點格子選取；點定義圖的尺寸或卡片標題可定位欄位。</p><div class="ig-zoombar"><button id="igZoomOut" type="button" class="btn" aria-label="縮小網格">${icon('minus')}</button><span id="igZoom" class="ig-zoom"></span><button id="igZoomIn" type="button" class="btn" aria-label="放大網格">${icon('plus')}</button><span class="ig-zoom-sep"></span><button id="igFit" type="button" class="btn">回到基準</button></div></div><p id="igDensity" class="ig-density" role="status" hidden></p><section id="igBoundarySection"${s.mode === 'binding' ? '' : ' hidden'}><h2>邊界實際頂點 <small>u →　v ↓</small></h2><p>點圓點選擇外環或孔環頂點；橙色圓點是目前的對齊頂點。</p><svg id="igBoundaryView" viewBox="0 0 ${W} 360" role="img" aria-label="邊界外環及孔環的實際頂點"></svg></section><section id="igResultSection"${s.binding ? '' : ' hidden'}><h2>目前已保存的配置結果</h2><p id="igResultNote"></p><svg id="igResultView" viewBox="0 0 ${W} 360" role="img" aria-label="邊界內實際裁切的配置格線"></svg></section></main><aside class="ig-inspector"><div class="ig-settings"><section id="igSourceForm"${s.mode === 'binding' ? ' hidden' : ''}><div class="ig-src-head"><span id="igSourcePill" class="ig-pill" data-tone="idle"></span><span class="ig-src-kind">無限網格 · 來源</span></div><label class="ig-name">名稱<input id="igName" value="${esc(source.name)}" autocomplete="off" aria-describedby="igNameErr"><span class="ig-pf-err" id="igNameErr"></span></label><div class="ig-card-ref" id="igCardRef"><label class="ig-card-pick"><span>長度來源</span><select id="igCard" aria-describedby="igCardNote">${cardOptions(source.cardReference?.parameterId)}</select></label><div class="ig-card-map" id="igCardMap" hidden><label><span>u 長度</span><select id="igCardU"></select></label><button type="button" class="btn ig-card-swap" id="igCardSwap">對調 u ↔ v</button><label><span>v 長度</span><select id="igCardV"></select></label></div><p class="ig-card-note" id="igCardNote" role="status"></p></div><div id="paramGridLessonSlot"></div><div id="igDefinition" class="ig-def" role="group" aria-label="網格定義圖"><div id="igDefStage" class="ig-def-stage"></div></div><div class="ig-axes">${axes.map(a => axisForm(a, source[a + 'Definition'])).join('')}</div><div class="ig-field"><span class="ig-field-title" id="igMainAlongTitle">主支方向</span><div id="igMainAlong" class="ig-segment" role="radiogroup" aria-labelledby="igMainAlongTitle">${[['none','不設定'],['u','沿 u'],['v','沿 v']].map(([v, l]) => `<label><input type="radio" name="igMainAlong" value="${v}"${(source.mainAlong || 'none') === v ? ' checked' : ''}><span>${l}</span></label>`).join('')}</div><p id="igMainNote" class="ig-note"></p></div><button id="igSaveSource" class="primary-button" type="button">${s.source ? '預覽來源變更' : '預覽並建立'}</button>${s.source ? `<button id="igNewBinding" class="btn" type="button">＋ 選邊界建立配置</button><section class="ig-related"><h3>使用此來源的配置</h3>${s.bindings.filter(b => b.system === s.source.id).map(b => `<button type="button" class="btn" data-ig-open-binding="${b.id}">配置 ${b.id} · 面 ${b.boundary}</button>`).join('') || '<p>尚未配置，可以先保存來源。</p>'}</section>` : ''}</section><section id="igBindingForm"${s.mode !== 'binding' ? ' hidden' : ''}><h2>對齊邊界與 cell</h2><label>來源<select id="igSystem" style="min-height:44px"><option value="">明選目前來源</option>${(s.sources||[]).map(row=>`<option value="${row.id}"${String(row.id)===s.systemRaw?' selected':''}>${esc(row.name)} · ${row.id}</option>`).join('')}</select></label><button type="button" id="igEditSource" class="grid-text-button">編輯來源</button><label>1 · 邊界<select id="igBoundary"><option value="">選擇已有邊界（可尚未放置）</option>${s.boundaries.map(b => `<option value="${b.id}"${s.binding?.boundary === b.id ? ' selected' : ''}>面 ${b.id}${b.placed ? ' · 已放置' : ' · 尚未放置'}</option>`).join('')}</select></label><p id="igVertexSummary">2 · 點選右側邊界的實際頂點。</p><label>頂點<select id="igVertex"><option value="">先選邊界</option></select></label><p>3 · 點選網格的一格，或填入精確索引。</p><div class="ig-pair"><label>cell i<input id="igCellI" type="text" inputmode="numeric" value="${esc(s.binding?.cell?.[0] ?? '0')}"></label><label>cell j<input id="igCellJ" type="text" inputmode="numeric" value="${esc(s.binding?.cell?.[1] ?? '0')}"></label></div><button id="igLocateCell" class="btn" type="button">定位這一格</button><p>4 · 格子裡的對齊位置</p><div class="ig-anchor" role="group" aria-label="格子內的對齊位置">${GridAnchorPositions.positions.map(({name:t,u,v})=>`<button type="button" data-ig-anchor="${u},${v}" aria-pressed="false">${t}</button>`).join('')}</div><details class="ig-rational"><summary>其他精確比例</summary><div class="ig-pair"><label>u 分子<input id="igAnchorUN" type="text" inputmode="numeric" maxlength="4096" value="0"></label><label>u 分母<input id="igAnchorUD" type="text" inputmode="numeric" maxlength="4096" value="1"></label><label>v 分子<input id="igAnchorVN" type="text" inputmode="numeric" maxlength="4096" value="0"></label><label>v 分母<input id="igAnchorVD" type="text" inputmode="numeric" maxlength="4096" value="1"></label></div></details><p id="igAlignmentSummary" class="ig-summary"></p><button id="igSaveBinding" class="primary-button" type="button">${s.binding ? '預覽配置變更' : '預覽並建立配置'}</button><section id="igApplicationSection"${s.binding ? '' : ' hidden'}><h3>套用到承載面</h3><label>承載面（僅列同一邊界）<select id="igSurface"></select></label><p id="igApplyNote"></p><button id="igApplyBinding" type="button" class="btn">預覽套用已提交配置</button><div id="igApplications"></div></section><details id="igKeyedEditor"${s.binding ? '' : ' hidden'}><summary>以頂點身分修改邊界</summary><p>保留每個頂點的身分。修改會重新檢查此邊界的所有配置與構件。</p><div id="igKeyedVertices"></div><div class="ig-pair">${['Left','Right','Top','Bottom'].map((a,k)=>`<label>向${['左','右','上','下'][k]}擴大 mm<input id="igGrow${a}" type="number" step="1" min="0" value="0"></label>`).join('')}</div><button id="igGrowBoundary" type="button" class="btn">將四側擴大填入頂點草稿</button><button id="igSaveBoundary" type="button" class="primary-button">預覽邊界變更</button></details>${s.binding ? `<button id="igDeleteBinding" class="btn danger" type="button">刪除此配置</button>` : ''}</section><section id="igInfo" class="ig-info" aria-live="off"><div class="ig-info-head"><h3 id="igInfoTitle">格資訊</h3><span id="igInfoCell"></span></div><div id="igInfoRows"></div></section></div><footer class="ig-footer"><p id="igStatus" role="status" aria-live="polite">所有變更先預覽，確認後才保存到目前場景。</p></footer></aside></div>`;
     $('igVertexSummary').after($('igBoundarySection'));
     // R123H_GRID_DOCK: keep the real drawing viewport clear without dismissing
     // first-use guidance or cloning controls and their eventual handlers.
@@ -472,7 +474,7 @@
       unbind.innerHTML='<summary>解除整組引用</summary><div class="ig-rule-actions"><button id="igCardUnbindParameter" class="btn" type="button">改為逐欄引用</button><button id="igCardUnbindDirect" class="btn" type="button">改為當下直接值</button></div>';
       $('igCardRef').append(unbind);
       for(const [id,mode] of [['igCardUnbindParameter','parameter'],['igCardUnbindDirect','direct']])
-        $(id).onclick=()=>operation(s,()=>unbindCard(s,mode));
+        $(id).onclick=()=>{let unsaved=null;try{flush(s);}catch(error){unsaved=error.message;}operation(s,()=>unbindCard(s,mode,unsaved));};
     }
     placeStudioLesson(dialog.querySelector('#igWorkspaceLesson'), 'grid:infinite-first', '這裡定無限格線；要套到邊界時再建立配置。');
     const footer = dialog.querySelector('.ig-footer'), notes = document.createElement('div'), actions = document.createElement('div');
@@ -568,14 +570,19 @@
     $('igLocateCell').onclick = () => { try { locate(s); } catch(e) { status(e.message,true); } };
     $('igSaveBinding').onclick = () => operation(s, () => saveBinding(s));
     $('igSurface').onchange = () => applicationState(s);
-    $('igApplyBinding').onclick = () => operation(s, () => applyBinding(s));
+    // 決策包第 8 題／D56 公理層.md:1087：同解除套用，按下時先把畫面原始輸入存進同一份 D57 草稿。
+    $('igApplyBinding').onclick = () => { const unsaved = flushOrReason(s); operation(s, () => applyBinding(s, unsaved)); };
     $('igDeleteBinding')?.addEventListener('click', () => operation(s, async () => { if (await commit(s, `delete grid-binding ${s.binding.id}`, `刪除配置 ${s.binding.id}`)) { await renderObjects(); close(true); } }));
     $('igGrowBoundary').onclick = () => { try { growBoundary(s); } catch(e) { status(e.message, true); } };
-    $('igSaveBoundary').onclick = () => operation(s, () => saveBoundary(s));
+    $('igSaveBoundary').onclick = () => { const unsaved = flushOrReason(s); operation(s, () => saveBoundary(s, unsaved)); };
     $('igZoomIn').onclick = () => zoom(s, .7); $('igZoomOut').onclick = () => zoom(s, 1/.7);
     $('igFit').onclick = () => { s.base = [0n,0n]; s.camera = homeCamera(s); drawGrid(s); };
     if(s.mode==='source')s.trial=GridTrial.mount($('igSourceForm'),{
-      view:$('igGridView'),current:()=>current(s),query:apiRequest,
+      view:$('igGridView'),current:()=>current(s),
+      // Read-only trial query (R32), not a formal preview: draft pins and
+      // source sameness gate preview/confirm only, never this query.
+      query:(command,owns)=>owns&&!owns()?Promise.resolve({ok:false,error:'試擺已取消。'}):apiRequest(command),
+      recover:async()=>{if(!current(s))return false;if(connection.phase!=='ready')await recoverConnection();return current(s)&&connection.phase==='ready';},
       redraw:()=>drawGrid(s),point:e=>cameraPoint(s,e),inPlot,
       fit:r=>{s.base=[0n,0n];const pad=Math.max(r[2]-r[0],r[3]-r[1])*.12+40;s.camera=[r[0]-pad,r[1]-pad,r[2]+pad,r[3]+pad];drawGrid(s);$('igGridView').scrollIntoView({block:'center'});}
     });
@@ -667,7 +674,7 @@
       else if (!dimension(fu) || !dimension(fv)) { text = '只有尺寸欄位能當長度。'; tone = 'error'; }
       else if (!cardLength('u') || !cardLength('v')) { text = '所選欄位不是整數，不能當長度。'; tone = 'error'; }
       else text = `兩軸長度由「${card.name}」（#${card.id}）提供：u = ${fu.name}（#${fu.id}，${fieldText(fu)}）、v = ${fv.name}（#${fv.id}，${fieldText(fv)}）。第 0 線、縫寬、面材起點與相鄰格錯開仍逐軸設定。`;
-    } else if (s?.source?.cardReference) { text = '這個網格仍引用整張參數卡；請先處理原始草稿，再由「解除整組引用」明選轉換方式。'; tone = 'error'; }
+    } else if (s?.source?.cardReference) { text = '這個網格仍引用整張參數卡；請由「解除整組引用」明選轉換方式。'; tone = 'error'; }
     note.textContent = text; note.dataset.tone = tone;
   }
   const cardKey = id => `parameter-field:${$('igCard').value}:${$(id).value}`;
@@ -875,7 +882,7 @@
     const result = {name, mainAlong, hex: Array.from(bytes, b => b.toString(16).padStart(2,'0')).join('')};
     const card = cardOn() ? {parameterId:Number($('igCard').value), uFieldId:Number($('igCardU').value), vFieldId:Number($('igCardV').value)} : null;
     if (card && ![card.parameterId, card.uFieldId, card.vFieldId].every(n => Number.isSafeInteger(n) && n >= 0 && n <= 4294967295)) throw Error('請重新選取整張參數卡與兩軸欄位。');
-    if (!card && s.source?.cardReference) throw Error('這個網格仍引用整張參數卡；請先處理原始草稿，再由「解除整組引用」明選轉換方式。');
+    if (!card && s.source?.cardReference) throw Error('這個網格仍引用整張參數卡；請由「解除整組引用」明選轉換方式。');
     if (card && ($('igCardU').value === '' || $('igCardV').value === '')) throw Error('請分別選 u 與 v 各用卡片上的哪一個尺寸欄位。');
     if (card && (!cardField('u') || !cardField('v'))) throw Error('所選參數卡或欄位已不存在，請重新選取。');
     if (card && (!dimension(cardField('u')) || !dimension(cardField('v')))) throw Error('只有尺寸欄位能當長度。');
@@ -947,6 +954,14 @@
   }
   function cameraPoint(s, event) { const view=$('igGridView'),k=1/fitCamera(s,box(view)),p=gridViewPoint(event),c=s.camera;return [c[0]+(p.x-RL)*k, c[1]+(p.y-RT)*k]; }
   function inPlot(event) { const p=gridViewPoint(event);return p.x>=RL&&p.y>=RT; }
+  function syncFooterLane() {
+    const layout=dialog.querySelector('.ig-layout'),footer=dialog.querySelector('.ig-footer');
+    // A classic scrollbar occupies part of the mobile right-hand lane.
+    // Measure it; preserve the lane's left edge and reserve the real footer height.
+    const gutter=Math.max(0,layout.offsetWidth-layout.clientWidth);
+    dialog.style.setProperty('--r16-grid-scrollbar',gutter+'px');
+    dialog.style.setProperty('--r123h-grid-footer-height',footer.getBoundingClientRect().height+'px');
+  }
   function bindCamera(s) {
     const view=$('igGridView');let drag=null;
     view.addEventListener('pointerdown',e=>{if(!canEdit(s)||e.button!==0&&e.button!==1)return;fitCamera(s,box(view));s.hover=null;drag={x:e.clientX,y:e.clientY,point:gridViewPoint(e),c:s.camera.slice(),scale:(s.camera[2]-s.camera[0])/box(view).pw,moved:false,id:e.pointerId};view.setPointerCapture(e.pointerId);});
@@ -961,10 +976,10 @@
       resizeWatch=new ResizeObserver(()=>{
         // The mobile primary remains first-screen in the right-hand lane.
         // Reserve its actual height for scrolling; never cover the canvas.
-        dialog.style.setProperty('--r123h-grid-footer-height',footer.getBoundingClientRect().height+'px');
+        syncFooterLane();
         drawGrid(s);
       });
-      resizeWatch.observe(view);resizeWatch.observe(footer);
+      resizeWatch.observe(view);resizeWatch.observe(footer);resizeWatch.observe(dialog.querySelector('.ig-layout'));
     }
     view.addEventListener('wheel',e=>{e.preventDefault();zoom(s,e.deltaY<0?.8:1.25,cameraPoint(s,e));},{passive:false});
   }
@@ -1132,37 +1147,55 @@
     status('已更新邊界頂點草稿；孔環保持原座標。請預覽確認後套用。');
     syncDraftState(s);
   }
-  async function saveBoundary(s) {
-    requireOnlyDraft(s, 'boundary');
+  // 決策包第 8 題／D56 公理層.md:1087：D57 配置草稿不阻擋 World 的修改（此處為修改面頂點、
+  // 套用到承載面）。承載面選擇與邊界頂點編輯不隨專案保存，第 11 題定案前照舊互擋。
+  async function saveBoundary(s, unsaved = null) {
+    requireOnlyDraft(s, ['boundary','binding']);
+    if (unsaved) throw Error(unsaved);
     if (growthDraftChanged()) throw Error('請先按「將四側擴大填入頂點草稿」，再預覽邊界變更。');
     if(!s.boundary||!s.vertices.every(v=>v.key!=null))throw Error('需要已保存的頂點身分。');
     let line=`boundary-keyed ${s.boundaryId} geometry-hash ${s.boundary.geometryFingerprint}`;
     for(let li=0;li<s.boundary.loops.length;li++) {const loop=s.boundary.loops[li],verts=s.vertices.filter(v=>v.loop===li-1);line+=(li===0?' outline ':' hole ')+verts.map(v=>`${v.key}:${int('igKey'+v.key+'U','頂點 u')},${int('igKey'+v.key+'V','頂點 v')}`).join(' ');if(li===0&&s.boundary.kind&&s.boundary.kind!=='unspecified')line+=' kind '+s.boundary.kind;line+=' fixity '+loop.fixity.map(f=>f?'F':'X').join(' ');}
-    if(await commit(s,line,`修改面 ${s.boundaryId} 的具名頂點；連動全部配置`))await reopen(s);
+    if(await commit(s,line,`修改面 ${s.boundaryId} 的具名頂點；連動全部配置`))await reopenSameDraft(s);
   }
   function applications(s) {
     if(!s.binding)return;
     const surfaces=s.surfaces.filter(p=>p.boundary===s.binding.boundary);
     $('igSurface').innerHTML='<option value="">'+(surfaces.length?'選擇承載面':'此邊界尚未放置')+'</option>'+surfaces.map(p=>`<option value="${p.id}">承載面 ${p.id}</option>`).join('');
     $('igApplications').innerHTML=(s.binding.applications||[]).map(a=>`<p>主網格 ${a.grid} · 承載面 ${a.surface} <button type="button" class="btn danger" data-ig-detach="${a.grid}">解除套用</button></p>`).join('');
-    for(const b of dialog.querySelectorAll('[data-ig-detach]'))b.onclick=()=>operation(s,async()=>{requireOnlyDraft(s, null);await stillSame(s);const refs=await apiRequest('references');if(!refs.ok||!refs.grids.some(g=>g.id===Number(b.dataset.igDetach)&&g.bindingId===s.binding.id))throw Error('這次套用已改變，請重新開啟配置。');if(await commit(s,`delete grid ${b.dataset.igDetach}`,`解除主網格 ${b.dataset.igDetach} 的套用`))await reopen(s);});
+    for(const b of dialog.querySelectorAll('[data-ig-detach]'))b.onclick=()=>{const unsaved=flushOrReason(s);operation(s,()=>detachGrid(s,Number(b.dataset.igDetach),unsaved));};
     applicationState(s);
+  }
+  // 決策包第 8 題／D56：配置原始草稿（D57）不阻擋解除套用。按下時已先把畫面原始輸入
+  // 存進同一份草稿；存不進去才拒絕。邊界頂點與承載面選擇不隨專案保存，第 11 題定案前照舊先處理。
+  async function detachGrid(s,grid,unsaved=null) {
+    requireOnlyDraft(s,'binding');
+    if(unsaved)throw Error(unsaved);
+    await stillSame(s);
+    const refs=await apiRequest('references');
+    if(!refs.ok||!refs.grids.some(g=>g.id===grid&&g.bindingId===s.binding.id))throw Error('這次套用已改變，請重新開啟配置。');
+    if(!await commit(s,`delete grid ${grid}`,`解除主網格 ${grid} 的套用`))return;
+    // R54：重開同一份草稿，不為同一目標開第二份；不提交、改寫或刪除草稿，狀態由 D57 判定。
+    const draft=ReferenceWorkspace.readGridDrafts().drafts.find(d=>d.draftId===s.draftId);
+    if(!draft){await reopen(s);return;}
+    await renderObjects();await open({draft,binding:s.binding.id},true);
   }
   function applicationState(s) {
     const id=$('igSurface').value,existing=id===''?null:s.references.grids?.find(g=>g.surface===Number(id)&&g.kind!=='subgrid');
     $('igApplyBinding').disabled=!id||!!existing;
-    $('igApplyNote').textContent=existing ? existing.bindingId===s.binding?.id?`此面已使用配置 ${s.binding.id}（主網格 ${existing.id}）。`:`此面已有主網格 ${existing.id}。請先處理原網格及其依賴，再建立新的配置套用。` : !id ? '配置可先保存。需要沿格線放角材時，再明確套用到已放置的面。' : '建立引用此配置的主網格。';
+    $('igApplyNote').textContent=existing ? existing.bindingId===s.binding?.id?`此面已使用配置 ${s.binding.id}（主網格 ${existing.id}）。`:`此面已有主網格 ${existing.id}。請先處理原網格及其依賴，再建立新的配置套用。` : !id ? '配置可先保存。需要沿格線放角材時，再明確套用到已放置的面。' : '建立引用此配置的主網格。本次不含尚未提交的配置輸入。';
     syncDraftState(s);
   }
-  async function applyBinding(s) {
-    requireOnlyDraft(s, 'application');
+  async function applyBinding(s, unsaved = null) {
+    requireOnlyDraft(s, ['application','binding']);
+    if (unsaved) throw Error(unsaved);
     if(!s.binding||!$('igSurface').value)throw Error('請選擇引用同一邊界的承載面。');
     await stillSame(s);
     const surface=Number($('igSurface').value),refs=await apiRequest('references');
     if(!refs.ok)throw Error(refs.error||'無法核對目前網格。');
     if(refs.grids.some(g=>g.surface===surface&&g.kind!=='subgrid'))throw Error('此面已有主網格，請先處理原有套用。');
     const ids=await apiRequest('newid');if(!ids.ok||ids.grid==null)throw Error('無法取得主網格編號。');
-    if(await commit(s,`grid ${ids.grid} on ${surface} from-binding ${s.binding.id}`,`將配置 ${s.binding.id} 套用到承載面 ${surface}`,['grids',ids.grid]))await reopen(s);
+    if(await commit(s,`grid ${ids.grid} on ${surface} from-binding ${s.binding.id}`,`將已提交的配置 ${s.binding.id} 套用到承載面 ${surface}（本次不含尚未提交的配置輸入）`,['grids',ids.grid]))await reopenSameDraft(s);
   }
   function sourceCommand(d,id) {
     if(!axes.every(a=>['none','repeat','repeat-panel'].includes(d[a+'Definition'].source)))throw Error('請明確重新選取排格方式。');
@@ -1170,12 +1203,13 @@
     const card=d.cardReference?` card-reference ${d.cardReference.parameterId} ${d.cardReference.uFieldId} ${d.cardReference.vFieldId}`:'';
     return `grid-system ${id} name-hex ${d.hex} main-along ${d.mainAlong}${card} ${parts.join(' ')}`;
   }
-  async function unbindCard(s,mode) {
+  async function unbindCard(s,mode,unsaved=null) {
     if(s.mode!=='source'||!s.source?.cardReference||!['parameter','direct'].includes(mode))throw Error('請重新開啟已引用整張參數卡的網格。');
     ReferenceWorkspace.assertEditable();
-    requireOnlyDraft(s,null);
-    if(s.orphaned||s.rawError||ReferenceWorkspace.readGridDrafts().drafts.some(d=>d.draftId===s.draftId)||JSON.stringify(rawForm(s))!==s.initialRaw)
-      throw Error('請先預覽並確認來源變更，或捨棄原始草稿，再解除整組引用。');
+    // D56: a draft never blocks a World change. The click flushed the visible
+    // raw input before this operation locked writes, so reopen loads the same
+    // draft (R54). Only input that could not be saved stops here, never a draft.
+    if(unsaved)throw Error(unsaved);
     const read=await apiRequest('engineering-read');
     if(!current(s))return;
     if(!read.ok)throw Error(read.error||'無法讀取目前來源。');
@@ -1191,7 +1225,11 @@
     const done=await confirmGridCardUnbindImpact(preview,{mode,gridSystemId:s.source.id,isCurrent:()=>current(s)&&!s.nativeChanged});
     if(!current(s))return;
     if(!done.ok)throw Error(done.error||'未套用');
-    await reopen(s);
+    // R54: reopen the same draft, never a second one for this target. D57 now
+    // judges it stale; it is not committed, rewritten or deleted here.
+    const draft=ReferenceWorkspace.readGridDrafts().drafts.find(d=>d.draftId===s.draftId);
+    if(!draft){await reopen(s);return;}
+    await renderObjects();await open({draft,system:s.source.id},true);
   }
   async function saveSource(s) {
     if(s.orphaned)throw Error(ruleUnsupported(s));
@@ -1204,7 +1242,8 @@
   }
   async function saveBinding(s) {
     requireOnlyDraft(s, 'binding');
-    if(!s.source||!s.boundary||!s.vertex)throw Error('請選擇邊界，並點選一個實際頂點。');
+    if(!s.source)throw Error('請重新明選網格來源。');
+    if(!s.boundary||!s.vertex)throw Error('請選擇邊界，並點選一個實際頂點。');
     if(!def(s.source.uDefinition)||!def(s.source.vDefinition))throw Error('配置 cell 需要兩軸皆有定義。');
     const i=signed('igCellI','cell i'),j=signed('igCellJ','cell j'),a=anchor();await stillSame(s);
     await validateDraftPins(s);
@@ -1228,7 +1267,7 @@
     // Cancellation is unscoped in native. An old editor must not cancel a
     // newer context's candidate after its delayed preview response arrives.
     if(!current(s))return false;
-    if(!result.preview)throw Error(result.error||'無法取得預覽。');
+    if(!result.preview)throw Error(window.GeometryRefusalMessages?.text(result.error,{command:line})||result.error||'無法取得預覽。');
     if(expectNew&&result.preview[expectNew[0]]?.some(row=>row.id===expectNew[1]&&row.before!=null)){await apiRequest('line cancel-preview');throw Error('新編號已被其他操作使用，請重新預覽建立。');}
     try{if(clearDraft&&result.preview.valid){await validateDraftPins(s);await stillSame(s);
       const draft=ReferenceWorkspace.readGridDrafts().drafts.find(d=>d.draftId===s.draftId);
@@ -1262,7 +1301,28 @@
       applicationState(s);syncDraftState(s);status('已確認操作結果；未發布的原始草稿仍保留。');}}
     catch(error){if(current(s))status(error.message,true);}finally{s.releasing=false;}
   }
-  async function reopen(s) { await renderObjects();await open({system:s.source?.id,binding:s.binding?.id,mode:s.mode}, true);status('變更已套用目前場景，可復原或重做；頂列保存完整專案。'); }
+  // 存不進同一份草稿（例如份數已滿）時回傳原因；確認後的重開不得悄悄丟掉這份輸入。
+  // 只在畫面確有配置變更（draftState.binding，比對去頭尾空白）時才拒絕：只差空白時舊守門本來放行，
+  // 這時若因既有草稿已滿而拒絕，就是草稿擋下 World 的修改或刪除（D56 公理層.md:1087；I68 :2013 的上限只管草稿寫入）。
+  function flushOrReason(s) { try { flush(s); return null; } catch (error) { return draftState(s).binding ? error.message : null; } }
+  // R54 公理層.md:2736：確認後重開同一份草稿，不為同一目標開第二份；不提交、改寫或刪除它，狀態由 D57 判定。
+  // 已有配置（已提交目標）時交給 reopen()，它照 :2736 選同一份。只剩新建配置時的「預覽邊界變更」走到下面：
+  // 新建草稿不是 :2736 的已提交目標，這裡沿用 R01 分支原本的做法（開同一份新建草稿）；該怎麼開條文推不出（見 :2737）。
+  async function reopenSameDraft(s) {
+    const draft = s.binding ? null : ReferenceWorkspace.readGridDrafts().drafts.find(d => d.draftId === s.draftId);
+    if (!draft) { await reopen(s); return; }
+    await renderObjects(); await open({draft, binding:s.binding?.id}, true);
+  }
+  async function reopen(s) {
+    await renderObjects();
+    // R54: the target's existing non-orphan draft reopens as the same draft,
+    // never a fresh draftId beside it. Its own note stays visible, so a stale
+    // draft shows its reason (D57) instead of the generic applied message.
+    const target={system:s.source?.id,binding:s.binding?.id,mode:s.mode},c=ReferenceWorkspace.readGridDrafts();
+    const live=c.drafts.filter(d=>d.intent==='edit'&&!c.orphans.includes(d.draftId)&&matchesDraft(d,target));
+    const draft=live.find(d=>d.draftId===s.draftId)||live[0];
+    await open(draft?{...target,draft}:target, true);if(!draft)status('變更已套用目前場景，可復原或重做；頂列保存完整專案。');
+  }
   function reveal(kind,id) { pressObjectGroup(kind==='grid-binding'?'bindings':'sources');oc.search='';$('searchInput').value='';selectObject(kind,id);centerOnNode(kind,id); }
   async function open(options={}, committed=false) {
     if (!window.GridTrial?.mount) {

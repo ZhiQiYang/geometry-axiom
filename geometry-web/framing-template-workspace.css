@@ -4,3 +4,4 @@
 .ft-results polygon{fill:none;stroke:#333;stroke-width:2;vector-effect:non-scaling-stroke}.ft-workspace [data-ft-status=unknown],.ft-workspace [data-ft-status=rejected],.ft-workspace [data-ft-status=stale]{border-color:#b46116;background:#fff3e6;color:#62380a}
 .ft-workspace .ft-recipe-actions{display:flex;flex-wrap:wrap;gap:.4rem}.ft-workspace .ft-source-note{font-size:.8rem;overflow-wrap:anywhere}.ft-workspace [data-ft-action=confirm]:not(:disabled){background:#245f42;color:white}
 .ft-results rect[data-ft-beam]{fill:#a6601226;stroke:#8d5010;stroke-dasharray:6 4;stroke-width:2;pointer-events:none}.ft-results rect[data-ft-beam-mode="clear"]{fill:none;stroke:#8d5010}.ft-results [data-ft-beam-result]{font-size:.85rem;line-height:1.5}
+.ft-workspace .ft-results [data-ft-length]{white-space:nowrap;overflow-wrap:normal;word-break:normal}

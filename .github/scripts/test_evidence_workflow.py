@@ -1,7 +1,9 @@
 """Contract tests for the evidence entry points, without launching CI jobs."""
+import os
 from pathlib import Path
 import re
 import subprocess
+import sys
 import tempfile
 import unittest
 
@@ -15,6 +17,74 @@ def job(text, name):
         return ""
     following = re.search(r"(?m)^  [a-z][a-z0-9-]*:\n", text[match.end():])
     return text[match.start():match.end() + following.start()] if following else text[match.start():]
+
+
+EVIDENCE_STEP = "Verify evidence self-tests and checkout freshness"
+SELF_TESTS = ("test_evidence_records.py", "test_evidence_candidates.py", "test_evidence_train.py",
+              "test_evidence_candidate_monotonic.py", "test_evidence_architecture.py",
+              "test_evidence_workflow.py")
+FRESHNESS = ("evidence_records.py", "evidence_architecture.py")
+STUB = """import os, pathlib, sys
+name = pathlib.Path(__file__).name
+(pathlib.Path(os.environ["STUB_RAN"]) / name).write_text(" ".join(sys.argv[1:]))
+print("STUB-OUTPUT " + name)
+sys.exit(7 if name in os.environ["STUB_FAIL"].split(",") else 0)
+"""
+
+
+def step_script(text, name=EVIDENCE_STEP):
+    """The literal `run: |` body of one step, as GitHub's bash receives it."""
+    lines = text.splitlines()
+    start = lines.index("      - name: " + name)
+    run = next(index for index in range(start + 1, len(lines)) if lines[index].strip() == "run: |")
+    body = []
+    for line in lines[run + 1:]:
+        if line.strip() and not line.startswith(" " * 10):
+            break
+        body.append(line[10:])
+    return "\n".join(body) + "\n"
+
+
+def run_step(script, failing=()):
+    """Run the step body against stub checks; return (exit code, output, stubs that ran)."""
+    with tempfile.TemporaryDirectory(prefix="evidence-step-") as temporary:
+        root = Path(temporary)
+        scripts = root / ".github/scripts"
+        scripts.mkdir(parents=True)
+        for name in SELF_TESTS + FRESHNESS:
+            (scripts / name).write_text(STUB, encoding="utf-8")
+        (root / "ran").mkdir()
+        (root / "runner-temp").mkdir()
+        bin_dir = root / "bin"
+        bin_dir.mkdir()
+        (bin_dir / "python3").symlink_to(sys.executable)
+        environment = dict(os.environ, RUNNER_TEMP=str(root / "runner-temp"), STUB_RAN=str(root / "ran"),
+                           STUB_FAIL=",".join(failing), PATH=str(bin_dir) + os.pathsep + os.environ["PATH"])
+        # GitHub's default `shell: bash` is `bash --noprofile --norc -eo pipefail {0}`.
+        process = subprocess.run(["bash", "--noprofile", "--norc", "-eo", "pipefail", "-c", script],
+                                 cwd=root, env=environment, capture_output=True, text=True, timeout=120)
+        ran = sorted(path.name for path in (root / "ran").iterdir())
+    return process.returncode, process.stdout + process.stderr, ran
+
+
+def step_problems(script):
+    """Every check must run, every output must be shown, and any failing exit must fail the step."""
+    code, output, ran = run_step(script)
+    if code != 0:
+        return [f"EVIDENCE_STEP_FAILS_WHEN_ALL_PASS: exit={code}"]
+    missing = sorted(set(SELF_TESTS + FRESHNESS) - set(ran))
+    if missing:
+        return ["EVIDENCE_STEP_CHECK_NOT_RUN: " + ", ".join(missing)]
+    hidden = [name for name in SELF_TESTS + FRESHNESS if "STUB-OUTPUT " + name not in output]
+    if hidden:
+        return ["EVIDENCE_STEP_OUTPUT_HIDDEN: " + ", ".join(hidden)]
+    for name in SELF_TESTS + FRESHNESS:
+        code, output, _ = run_step(script, failing=(name,))
+        if code == 0:
+            return ["EVIDENCE_STEP_EXIT_SWALLOWED: " + name]
+        if "STUB-OUTPUT " + name not in output:
+            return ["EVIDENCE_STEP_FAILURE_OUTPUT_HIDDEN: " + name]
+    return []
 
 
 class EvidenceWorkflowTests(unittest.TestCase):
@@ -54,7 +124,11 @@ class EvidenceWorkflowTests(unittest.TestCase):
                       "run_all pins tests/mutants_results.json; it must read the checked repo store view")
         self.assertLess(native.index(command), native.index("python3 tests/run_all.py --build"))
         self.assertIn("timeout-minutes: 35", native)
-        self.assertIn("shard: [1, 2, 3, 4, 5, 6]", native)
+        # NSN: the matrix follows the single CI_SHARD_COUNT in tests/native_shards.py.
+        count = re.search(r"(?m)^CI_SHARD_COUNT = ([1-9][0-9]*)$",
+                          (ROOT / "tests/native_shards.py").read_text(encoding="utf-8"))
+        self.assertIsNotNone(count, "NSN_CI_SHARD_COUNT_SINGLE_SOURCE")
+        self.assertIn("shard: [" + ", ".join(str(i) for i in range(1, int(count[1]) + 1)) + "]", native)
         self.assertNotIn("MUTATE_RESULTS", native)
         self.assertIn("timeout-minutes: 5", job(text, "native-complete"))
 
@@ -78,6 +152,37 @@ class EvidenceWorkflowTests(unittest.TestCase):
         self.assertIn("python3 -B .github/scripts/evidence_records.py check", evidence)
         self.assertIn("python3 -B .github/scripts/evidence_architecture.py check", evidence)
         self.assertIn("timeout-minutes: 5", evidence)
+
+    def test_evidence_step_runs_every_check_and_fails_on_any_exit(self):
+        # Executes the real step body with stub checks: all eight run, every
+        # log is printed, and each single failing check fails the whole step.
+        self.assertEqual(step_problems(step_script(self.read("integration-tests.yml"))), [])
+
+    def test_evidence_step_guard_detects_a_dropped_check(self):
+        script = step_script(self.read("integration-tests.yml"))
+        for name in SELF_TESTS + FRESHNESS:
+            with self.subTest(dropped=name):
+                lines = [line for line in script.split("\n")
+                         if not re.search(r"\.github/scripts/" + re.escape(name) + r"\b", line)]
+                mutant = "\n".join(lines)
+                self.assertNotEqual(mutant, script, "mutation did not apply: " + name)
+                problems = step_problems(mutant)
+                self.assertTrue(problems and problems[0].startswith("EVIDENCE_STEP_CHECK_NOT_RUN: ")
+                                and name in problems[0], problems)
+
+    def test_evidence_step_guard_detects_a_swallowed_exit_code(self):
+        script = step_script(self.read("integration-tests.yml"))
+        mutations = {
+            "wait result ignored": ('wait "${pids[$index]}" || rc=$?', 'wait "${pids[$index]}" || true'),
+            "failure not recorded": ('failed+=("$name=$rc")', ':'),
+            "final status ignored": ("(( ${#failed[@]} == 0 ))", "true"),
+            "freshness chain without errexit": ("freshness() (\n  set -e\n", "freshness() (\n  set +e\n"),
+        }
+        for label, (old, new) in mutations.items():
+            with self.subTest(mutation=label):
+                self.assertEqual(script.count(old), 1, "mutation anchor moved: " + label)
+                problems = step_problems(script.replace(old, new))
+                self.assertTrue(problems and problems[0].startswith("EVIDENCE_STEP_EXIT_SWALLOWED: "), problems)
 
     def test_evidence_bytes_survive_an_autocrlf_checkout(self):
         paths = (

@@ -1,0 +1,223 @@
+{
+  "schema": "r15-formal-original-references/1",
+  "purpose": "Reference adopted text receipts containing original ZIP base64; no binary ZIP duplicated in this evidence directory",
+  "native_archives": [
+    {
+      "suite": "py:test_r15_second_template_direction",
+      "run_id": 48031438572,
+      "receipt_path": "tests/registry-evidence/native/a37eba91b1aec900f2343af54420d82b38db6bbb2800c32db2ec0a909c40f85c.json",
+      "receipt_sha256": "a37eba91b1aec900f2343af54420d82b38db6bbb2800c32db2ec0a909c40f85c",
+      "archive_field": "archive_base64",
+      "archive_bytes": 2248,
+      "archive_sha256": "d36f0ad9d61a9d6b5c6a52e2586116de11c62c964f459527a054efa8761cbad9",
+      "archive_exactly_matches_download": true,
+      "api_originals": {
+        "run": {
+          "bytes": 12841,
+          "sha256": "bc99e4e996ebd4869ca6b80710d428aaa6a6883e61fbb5d6771ba2001f95227c",
+          "same_original_bytes": true
+        },
+        "job": {
+          "bytes": 2660,
+          "sha256": "f4c5f898760b7cd88664b6be708c5c6ced09b346a73390b75df1e9039b506fac",
+          "same_original_bytes": true
+        },
+        "artifact": {
+          "bytes": 731,
+          "sha256": "ecb6d3e9751387136c8dee134c24dffc5293b2c53168e83ac6288dd2de395d22",
+          "same_original_bytes": true
+        },
+        "checkout": {
+          "bytes": 1221,
+          "sha256": "587f34ea67c6977c977d79d9738132e4b4831c197dc789833df0ec392cd96e59",
+          "same_original_bytes": true
+        }
+      },
+      "members": [
+        {
+          "name": "logs/py_test_r15_second_template_direction.log",
+          "bytes": 6710,
+          "sha256": "00eb70dd8beba3c772cded542cdc3b28ad40afa67b7e76d59c9106d748bc4fe7",
+          "same_unpacked_bytes": true
+        },
+        {
+          "name": "logs/py_test_r15_second_template_direction.unittest.log",
+          "bytes": 106,
+          "sha256": "f43f777b37cc291bf71377fe00cb2047e5fbdc5c682893424fbe5354f58d87e0",
+          "same_unpacked_bytes": true
+        },
+        {
+          "name": "logs/py_test_r15_second_template_direction.json",
+          "bytes": 361,
+          "sha256": "750534db5ca0dfbe3a8e23bc9b155836bf5f105e1a06fc153bb5197d8914f0b2",
+          "same_unpacked_bytes": true
+        },
+        {
+          "name": "report.json",
+          "bytes": 1537,
+          "sha256": "f97550f625e01e259bd17833c0b75d475784233f5ed0023027d49afa4115c5e1",
+          "same_unpacked_bytes": true
+        }
+      ]
+    },
+    {
+      "suite": "py:test_r15_suspended_ceiling_native",
+      "run_id": 48031570251,
+      "receipt_path": "tests/registry-evidence/native/d93df851017d8718bac71b9d6c586e234b670265c59ac6cdcabd8f1c1fffa233.json",
+      "receipt_sha256": "d93df851017d8718bac71b9d6c586e234b670265c59ac6cdcabd8f1c1fffa233",
+      "archive_field": "archive_base64",
+      "archive_bytes": 1576,
+      "archive_sha256": "182323b7ead014e913ffb05729a6e692d3c7b54ee1f727cf306a68390baaa63a",
+      "archive_exactly_matches_download": true,
+      "api_originals": {
+        "run": {
+          "bytes": 12841,
+          "sha256": "ac7a48803fcdbe8e90119bba29981a78ac71bbea9196c89567f7f9ff52928fb3",
+          "same_original_bytes": true
+        },
+        "job": {
+          "bytes": 2660,
+          "sha256": "17116322f1c42abde9838d9bc5943d7f2d0206087a31a79c30cde10279f1d83b",
+          "same_original_bytes": true
+        },
+        "artifact": {
+          "bytes": 731,
+          "sha256": "8d0cc2fcaac17e7ff551f481fe7ea3677977893daa72ebd3e66014c7cbf5fd96",
+          "same_original_bytes": true
+        },
+        "checkout": {
+          "bytes": 1221,
+          "sha256": "587f34ea67c6977c977d79d9738132e4b4831c197dc789833df0ec392cd96e59",
+          "same_original_bytes": true
+        }
+      },
+      "members": [
+        {
+          "name": "logs/py_test_r15_suspended_ceiling_native.json",
+          "bytes": 363,
+          "sha256": "b30b33c8e262584b75d9f3ca4680ec8b98ab337a0e0e35c983301d4cfa6bfc0e",
+          "same_unpacked_bytes": true
+        },
+        {
+          "name": "logs/py_test_r15_suspended_ceiling_native.log",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "same_unpacked_bytes": true
+        },
+        {
+          "name": "logs/py_test_r15_suspended_ceiling_native.unittest.log",
+          "bytes": 117,
+          "sha256": "f859f979fec122c0f031de3a77eb5f07cc8fd98b1c1f2be281907546653834b7",
+          "same_unpacked_bytes": true
+        },
+        {
+          "name": "report.json",
+          "bytes": 1536,
+          "sha256": "a3d4b043ff5ac8fb887e5d41bf32e27c4ed9b0881657e5382d6ada8ad813c44b",
+          "same_unpacked_bytes": true
+        }
+      ]
+    }
+  ],
+  "architecture_run_id": 48031133910,
+  "architecture_original_check_exit_code": 0,
+  "external_repository_files": [
+    {
+      "path": "tests/native-costs.d/py__test_r15_second_template_direction.json",
+      "bytes": 232,
+      "sha256": "ed26c3b2cd3594310305003b492f90e1e93a7f6056e366c88b578505fc6433ca",
+      "kind": "adopted native importer output"
+    },
+    {
+      "path": "tests/registry-evidence/native/a37eba91b1aec900f2343af54420d82b38db6bbb2800c32db2ec0a909c40f85c.json",
+      "bytes": 43975,
+      "sha256": "a37eba91b1aec900f2343af54420d82b38db6bbb2800c32db2ec0a909c40f85c",
+      "kind": "adopted native importer output"
+    },
+    {
+      "path": "tests/suites.d/py__test_r15_second_template_direction.json",
+      "bytes": 623,
+      "sha256": "6e402d984cf873b040a22a566b7e23fb5f9b99647243fc9a6b4b2b7543312c53",
+      "kind": "adopted native importer output"
+    },
+    {
+      "path": "tests/native-costs.d/py__test_r15_suspended_ceiling_native.json",
+      "bytes": 230,
+      "sha256": "fd92d177c9c1e3108b420b9a00797f30abf3f91fc4ec39f313ff634e1281cf66",
+      "kind": "adopted native importer output"
+    },
+    {
+      "path": "tests/registry-evidence/native/d93df851017d8718bac71b9d6c586e234b670265c59ac6cdcabd8f1c1fffa233.json",
+      "bytes": 43078,
+      "sha256": "d93df851017d8718bac71b9d6c586e234b670265c59ac6cdcabd8f1c1fffa233",
+      "kind": "adopted native importer output"
+    },
+    {
+      "path": "tests/suites.d/py__test_r15_suspended_ceiling_native.json",
+      "bytes": 619,
+      "sha256": "a7cf0f31e07cef463a392c7efe3aaef74ee171190a6c2a4cd0fb38b93c2d1022",
+      "kind": "adopted native importer output"
+    },
+    {
+      "path": ".github/evidence/architecture/b7aeecc57c1de29c260e2f4afff80cc1a7fc8db51b4a3e3dd276a119db643aff/8ff5edadbaef877c1ad29f7eeb57f0da68dab3a4027a994c4685168ed1920195/PRODUCT-ARCHITECTURE.md",
+      "bytes": 811,
+      "sha256": "da4fbfbf32b49d7a1a59c465db30c12b8fe493bd5cfcabc882cbe98384875976",
+      "kind": "original adopted architecture bundle file"
+    },
+    {
+      "path": ".github/evidence/architecture/b7aeecc57c1de29c260e2f4afff80cc1a7fc8db51b4a3e3dd276a119db643aff/8ff5edadbaef877c1ad29f7eeb57f0da68dab3a4027a994c4685168ed1920195/architecture-cli.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "kind": "original adopted architecture bundle file"
+    },
+    {
+      "path": ".github/evidence/architecture/b7aeecc57c1de29c260e2f4afff80cc1a7fc8db51b4a3e3dd276a119db643aff/8ff5edadbaef877c1ad29f7eeb57f0da68dab3a4027a994c4685168ed1920195/architecture-cli.stdout",
+      "bytes": 143853,
+      "sha256": "9dcea69c50a2a5a5b36e4f94dfaceeec7d0f9cf6f44df6c7267baa1ba2a9b2c8",
+      "kind": "original adopted architecture bundle file"
+    },
+    {
+      "path": ".github/evidence/architecture/b7aeecc57c1de29c260e2f4afff80cc1a7fc8db51b4a3e3dd276a119db643aff/8ff5edadbaef877c1ad29f7eeb57f0da68dab3a4027a994c4685168ed1920195/architecture-product.stderr",
+      "bytes": 117,
+      "sha256": "b00b7b3a9a317bc8b1712c76d27c27a648542f3b8b62feb8ee610ea226778533",
+      "kind": "original adopted architecture bundle file"
+    },
+    {
+      "path": ".github/evidence/architecture/b7aeecc57c1de29c260e2f4afff80cc1a7fc8db51b4a3e3dd276a119db643aff/8ff5edadbaef877c1ad29f7eeb57f0da68dab3a4027a994c4685168ed1920195/architecture-product.stdout",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "kind": "original adopted architecture bundle file"
+    },
+    {
+      "path": ".github/evidence/architecture/b7aeecc57c1de29c260e2f4afff80cc1a7fc8db51b4a3e3dd276a119db643aff/8ff5edadbaef877c1ad29f7eeb57f0da68dab3a4027a994c4685168ed1920195/architecture-unit.stderr",
+      "bytes": 29577,
+      "sha256": "cfc934836d2d23c6af3fd04941abe9ef32acc2aea04d4e042f6a01f20eed90dd",
+      "kind": "original adopted architecture bundle file"
+    },
+    {
+      "path": ".github/evidence/architecture/b7aeecc57c1de29c260e2f4afff80cc1a7fc8db51b4a3e3dd276a119db643aff/8ff5edadbaef877c1ad29f7eeb57f0da68dab3a4027a994c4685168ed1920195/architecture-unit.stdout",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "kind": "original adopted architecture bundle file"
+    },
+    {
+      "path": ".github/evidence/architecture/b7aeecc57c1de29c260e2f4afff80cc1a7fc8db51b4a3e3dd276a119db643aff/8ff5edadbaef877c1ad29f7eeb57f0da68dab3a4027a994c4685168ed1920195/bundle.json",
+      "bytes": 122646,
+      "sha256": "88ec437731877b452aa6b8b52b86e3979a649e994157f1cc6f2e5178ca0c331f",
+      "kind": "original adopted architecture bundle file"
+    },
+    {
+      "path": ".github/evidence/architecture/b7aeecc57c1de29c260e2f4afff80cc1a7fc8db51b4a3e3dd276a119db643aff/8ff5edadbaef877c1ad29f7eeb57f0da68dab3a4027a994c4685168ed1920195/product-architecture-receipt.json",
+      "bytes": 117259,
+      "sha256": "8ff5edadbaef877c1ad29f7eeb57f0da68dab3a4027a994c4685168ed1920195",
+      "kind": "original adopted architecture bundle file"
+    },
+    {
+      "path": ".github/evidence/architecture/b7aeecc57c1de29c260e2f4afff80cc1a7fc8db51b4a3e3dd276a119db643aff/8ff5edadbaef877c1ad29f7eeb57f0da68dab3a4027a994c4685168ed1920195/product-architecture-scan.json",
+      "bytes": 143853,
+      "sha256": "9dcea69c50a2a5a5b36e4f94dfaceeec7d0f9cf6f44df6c7267baa1ba2a9b2c8",
+      "kind": "original adopted architecture bundle file"
+    }
+  ],
+  "all_original_byte_checks_passed": true
+}

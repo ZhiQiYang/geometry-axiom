@@ -1,0 +1,19 @@
+{
+  "id": "R123H_RESTORE_GRID_340PX",
+  "case": "P1231",
+  "assertions": [
+    "R123H_HEIGHT"
+  ],
+  "meaning": "Restore the pre-slice mobile grid drawing height; retain the real flex-item resize stimulus.",
+  "changes": [
+    {
+      "file": "geometry-web/workspace-height-dialogs.css",
+      "before": "  flex: 1 0 calc(var(--r123h-layout-height, 100vh) - var(--r123h-dialog-header));",
+      "after": "  flex: 0 0 340px;"
+    }
+  ],
+  "beforeBytes": 7925,
+  "beforeSha256": "1e7eb6652a02ae8be5d238f9e9102fb51ce8954ca191dd7bce445ae25951291b",
+  "afterBytes": 7862,
+  "afterSha256": "ff59e105ffe334a9c88a820245ab603aade478d661ae83f7a7800857f6efdce8"
+}

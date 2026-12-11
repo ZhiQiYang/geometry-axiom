@@ -13,20 +13,36 @@
   const panelHome=document.createComment('#116 existing operation panel home');
   panel.before(panelHome);document.body.append(menu);
   const clamp = (n, lo, hi) => Math.max(lo, Math.min(n, Math.max(lo, hi)));
+  // 範圍限制（決策包第 10 題 H3-3），不是條文規定：D45 921 確認後的是一般 D7 角材，R41 2597 允許在派生承載面上放置。
+  function readonlyReason() {
+    if (oc.edit?.readonly) return '這一版還沒開放在派生承載面上編輯角材；此頁僅供查看。';
+    if (fe.sel?.kind === 'skeleton') return '這一版還沒開放從骨架疊圖編輯這支角材；疊圖僅供查看。';
+    return '';
+  }
   function stamp() {
+    const p=ReferenceWorkspace.getProjectState(),h=ReferenceWorkspace.history;
     return {edit:oc.edit, focus:oc.focus, context:ReferenceWorkspace.context(),
-      frame:ReferenceWorkspace.history.frame, session:connection.session,
+      projectId:p.id, contextToken:p.contextToken, revision:p.revision,
+      nativeRevision:ReferenceWorkspace.getEvidenceState().nativeRevision,
+      frame:h.frame, undo:h.undo.at(-1), redo:h.redo.at(-1), group:h.group,
+      session:connection.session, phase:connection.phase, navigation:oc.navigationSequence,
       loops:JSON.stringify(oc.bmap[oc.edit?.bid]), selection:JSON.stringify(fe.sel),
-      timbers:[...fe.timberSelection].sort().join(','), tool:fe.tool};
+      timbers:[...fe.timberSelection].sort().join(','), tool:fe.tool, readonly:readonlyReason()};
   }
   function current(s) {
+    const p=ReferenceWorkspace.getProjectState(),h=ReferenceWorkspace.history;
     return !!s && s.edit === oc.edit && s.focus === oc.focus &&
-      s.context === ReferenceWorkspace.context() && s.frame === ReferenceWorkspace.history.frame &&
-      s.session === connection.session && s.loops === JSON.stringify(oc.bmap[oc.edit?.bid]) &&
+      s.context === ReferenceWorkspace.context() && s.frame === h.frame &&
+      s.projectId === p.id && s.contextToken === p.contextToken && s.revision === p.revision &&
+      s.nativeRevision === ReferenceWorkspace.getEvidenceState().nativeRevision &&
+      s.undo === h.undo.at(-1) && s.redo === h.redo.at(-1) && s.group === h.group &&
+      s.session === connection.session && s.phase === connection.phase && s.navigation === oc.navigationSequence &&
+      s.loops === JSON.stringify(oc.bmap[oc.edit?.bid]) &&
       s.selection === JSON.stringify(fe.sel) && s.timbers === [...fe.timberSelection].sort().join(',') &&
-      s.tool === fe.tool && oc.focus?.t === 'face';
+      s.tool === fe.tool && s.readonly === readonlyReason() && oc.focus?.t === 'face';
   }
   function writable() {
+    if (readonlyReason()) return readonlyReason();
     if (oc.busy || connection.phase !== 'ready') return '正在等待目前操作完成';
     try { ReferenceWorkspace.assertEditable?.(); ReferenceWorkspace.assertAssemblyIdle(); }
     catch (error) { return error.message; }
@@ -36,14 +52,23 @@
   }
   // View-level items (zoom / grid / snap / open the right panel) never change the world, so the
   // shell exempts them from the write guard; every other item is world-level (DP-33).
-  const VIEW_ACTS = ['fit','z100','grid','snap','props','reuse','timber-copy'];
+  const READONLY_ACTS = ['view','fit','z100','grid','snap','props'];
+  const VIEW_ACTS = [...READONLY_ACTS,'reuse','timber-copy'];
   const item = (act, label, iconName, reason = '', extra = {}) => ({act,label,iconName,reason,...(VIEW_ACTS.includes(act)?{level:'view'}:{}),...extra});
   const guidePrerequisite = () => !feSid(oc.edit?.bid) ? '游離面不能放參考線（先在檢視器「放置」）' : '';
   function model(target) {
+    const views = [item('fit','顯示全部','fit'),item('z100','回到 100%',null),item('grid','顯示格點','grid','',{checked:$('faceGridToggle').checked}),item('snap','吸附格點',null,'',{checked:$('faceSnapToggle').checked})];
+    if (readonlyReason()) {
+      const skeleton = fe.sel?.kind === 'skeleton';
+      return {title:skeleton ? `骨架角材 ${fe.sel.id}` : '派生承載面',meta:'唯讀 · 尺寸請於右欄查看',chip:'',typeIcon:skeleton?'timber':'inspect',
+        tiles:[item('fit','顯示全部','fit'),item('props','在右欄查看','inspect')],
+        groups:[[item('view','檢視','fit','',{sub:true})]],submenus:{view:views}};
+    }
     const sel = fe.sel, loops = feCurLoops();
     const blocked = writable();
-    const guideBlocked = blocked || guidePrerequisite();
-    let title = '畫布', meta = `面外 · u ${target.point.x} · v ${target.point.y}`, chip = '', typeIcon = 'fit';
+    const anchorReason = target.point ? '' : '請先在面內指定位置';
+    const guideBlocked = blocked || guidePrerequisite() || anchorReason;
+    let title = '畫布', meta = target.point ? `面外 · u ${target.point.x} · v ${target.point.y}` : '鍵盤選單 · 尚未指定位置', chip = '', typeIcon = 'fit';
     let tiles = [], groups = [];
     const acts = feActionsFor(sel).map(a => item(a.act, a.label, a.iconName, blocked));
     const reuseState = window.TimberEdit?.menuItems() || {copy:'角材服務尚未載入',paste:'角材服務尚未載入',repeat:'角材服務尚未載入',batch:'角材服務尚未載入'};
@@ -97,12 +122,13 @@
     }
     const creations = [item('guide-u','u 線（水平）','guide',guideBlocked),item('guide-v','v 線（垂直）','guide',guideBlocked),
       item('op:hole','在此開口…','hole',blocked || (sel?.kind === 'point'?'':'開口要點在面內'))];
-    const views = [item('fit','顯示全部','fit'),item('z100','回到 100%',null),item('grid','顯示格點','grid','',{checked:$('faceGridToggle').checked}),item('snap','吸附格點',null,'',{checked:$('faceSnapToggle').checked})];
     return {title,meta,chip,typeIcon,tiles,groups,submenus:{create:creations,view:views,reuse}};
   }
   // The effect of one item. The shell has already re-checked that the menu is still current,
   // applied the level guard and the guide prerequisite before calling this.
   async function execute(a, node, state) {
+    const reason = readonlyReason();
+    if (reason && !READONLY_ACTS.includes(a.act)) {shell.hide();toast(reason);return;}
     if (a.act.startsWith('op:')) {
       const t = a.act.slice(3); if (!FE_OPS[t] || !feActionsFor(fe.sel).some(x=>x.act===a.act)) return;
       feStartOp(t,FE_OPS[t].target,fe.sel.kind==='point'?[fe.sel.x,fe.sel.y]:fe.sel.i);
@@ -179,17 +205,71 @@
     prerequisite:a=>['guide-u','guide-v'].includes(a.act) && guidePrerequisite(),
     isOn:a=>!!fe.op && a.act === 'op:'+fe.op.type,
     begin(x,y,target){
-      if(!oc.edit || fe.tool!=='select' || oc.busy || fe.drag || connection.phase!=='ready')return null;
-      openPoint=feSnap(fePoint({clientX:x,clientY:y}));
-      return {x,y,point:{x:Math.round(openPoint.x),y:Math.round(openPoint.y)},...target};
+      if(!oc.edit || oc.focus?.t!=='face' || fe.tool!=='select' || oc.busy || fe.drag || connection.phase!=='ready')return null;
+      // A keyboard menu has a screen position, not a new geometric anchor.
+      // Only the already selected point may authorize a position-dependent action.
+      openPoint=target?.invocation==='keyboard'
+        ? (fe.sel?.kind==='point' ? {x:fe.sel.x,y:fe.sel.y} : null)
+        : feSnap(fePoint({clientX:x,clientY:y}));
+      return {x,y,...target,point:openPoint ? {x:Math.round(openPoint.x),y:Math.round(openPoint.y)} : null};
     },
-    beforeShow(){document.body.append(panel);vp.classList.add('fcm-active');},
-    afterShow(){const p=cxFeSceneToVp(openPoint.x,openPoint.y);anchor.style.left=p.x+'px';anchor.style.top=p.y+'px';anchor.style.display='block';window.TimberEdit?.prepareMenu();},
+    beforeShow(){if(readonlyReason() && fe.op)feCancelOp();document.body.append(panel);vp.classList.add('fcm-active');},
+    afterShow(){if(openPoint){const p=cxFeSceneToVp(openPoint.x,openPoint.y);anchor.style.left=p.x+'px';anchor.style.top=p.y+'px';anchor.style.display='block';}if(!readonlyReason())window.TimberEdit?.prepareMenu();},
     onSync(){if(menu.hidden && !fe.op)menu.hidden=false;decoratePanel();},
     onEscape(){if(fe.op){cancelForm();return true;}return false;},
     related:node=>panel.contains(node),
     layout, onHide, execute, onError:error=>toast(error.message),
   });
+  // Capture keyboard-origin contextmenu before app.js's pointer-only bubble
+  // listener. Button/coordinates alone do not prove a pointer invocation.
+  let keyboardEntry=null, pointerEntry=null, composing=false;
+  const textOrControl=node=>!!node?.isContentEditable || !!node?.closest?.(
+    'input,textarea,select,button,a,[contenteditable],[role="textbox"],#feGuidePick,#feActionBar,#feOpPanel,#feCtxMenu');
+  const menuKey=event=>event.key==='ContextMenu' ||
+    (event.key==='F10' && event.shiftKey && !event.altKey && !event.ctrlKey && !event.metaKey);
+  function openKeyboard() {
+    const r=vp.getBoundingClientRect();
+    return shell.open(r.left+r.width/2,r.top+r.height/2,{invocation:'keyboard'});
+  }
+  function takePointer(event) {
+    const pending=pointerEntry;pointerEntry=null;
+    return !!pending && pending.target===event.target && current(pending.stamp);
+  }
+  vp.addEventListener('compositionstart',()=>{pointerEntry=null;composing=true;keyboardEntry=null;});
+  vp.addEventListener('compositionend',()=>{composing=false;});
+  vp.addEventListener('keydown',event=>{
+    if(!menuKey(event) || textOrControl(event.target))return;
+    event.preventDefault();event.stopImmediatePropagation();
+    pointerEntry=null;
+    keyboardEntry={key:event.key};
+    if(composing || event.isComposing || event.keyCode===229 || event.repeat)return;
+    openKeyboard();
+  },true);
+  vp.addEventListener('pointerdown',event=>{
+    pointerEntry=null;
+    if(event.button!==2 || composing || textOrControl(event.target))return;
+    keyboardEntry=null;
+    const pending=pointerEntry={target:event.target,stamp:stamp()};
+    // One native right-button sequence owns at most one menu, for one second.
+    // Never reuse a prior click after keyboard input, blur or a context change.
+    setTimeout(()=>{if(pointerEntry===pending)pointerEntry=null;},1000);
+  },true);
+  vp.addEventListener('contextmenu',event=>{
+    const pointerOwned=takePointer(event);
+    if(textOrControl(event.target))return;
+    if(composing || event.isComposing || event.keyCode===229){
+      event.preventDefault();event.stopImmediatePropagation();return;
+    }
+    if(pointerOwned && !keyboardEntry)return;
+    event.preventDefault();event.stopImmediatePropagation();
+    if(!keyboardEntry)openKeyboard();
+  },true);
+  document.addEventListener('keyup',event=>{
+    if(!keyboardEntry || event.key!==keyboardEntry.key)return;
+    const pending=keyboardEntry;
+    setTimeout(()=>{if(keyboardEntry===pending)keyboardEntry=null;},0);
+  });
+  window.addEventListener('blur',()=>{pointerEntry=null;keyboardEntry=null;composing=false;shell.hide();});
   function refreshEligibility() {
     if (!shell.state || !current(shell.state.stamp)) {shell.sync();return;}
     if(shell.state.composing){menu.querySelector('input')?.addEventListener('compositionend',refreshEligibility,{once:true});return;}

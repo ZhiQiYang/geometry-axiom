@@ -12,6 +12,7 @@ function candidate(){return {ok:true,ownerKey:'e'.repeat(64),preview:{schema:'fr
 async function ready(options={}){
   const state={revision:0,attachment:null,lease:null,token:null,commands:[],calls:[]};
   const host={getProjectState:()=>({contextToken:'project',revision:state.revision}),getEvidenceState:()=>({session:'browser-session'}),assertEditable(){},readFeatureAttachment:()=>state.attachment,setFeatureAttachment:(key,value)=>{state.attachment=clone(value);state.revision++;},beginTimberPreview:()=>{assert.equal(state.lease,null);return state.lease={owner:'host'};},bindTimberPreview:(lease,token)=>{assert.equal(lease,state.lease);state.token=token;},assertTimberPreview:(lease,token)=>{assert.equal(lease,state.lease);assert.equal(token,state.token);},finishTimberPreview:lease=>{assert.equal(lease,state.lease);state.lease=null;state.token=null;}};
+  host.prepareExternalPreview=async({kind,owner=null})=>{assert.equal(kind,'framing-template');assert.equal(owner,null);assert.equal(state.lease,null);};
   const transport={post:async(path,body)=>{state.calls.push([path,clone(body)]);return path.endsWith('/read')?clone(options.read||sourceRead()):clone(options.candidate||candidate());},command:async command=>{state.commands.push(command);return {ok:true,history_changed:command.startsWith('framing-template-confirm ')};}};
   const s=new Session({host,transport,boundaryId:1,template:TEMPLATE});
   await s.open();
@@ -106,14 +107,15 @@ test('W7_H10 dispatch is an explicit (id, version) table: unknown pairs are refu
 test('W7_H11 a bare legacy version keeps naming its shipped template when another id reuses the number',()=>{
   // 預審 7252042851 必修 1：#478 的 flat-ceiling-rbutt/1 加入後，裸數字 1 不得因「版本號不再唯一」而拒絕既有 flat-ceiling/1。
   assert.equal(typeof F.resolveTemplate,'function','W7_LEGACY_VERSION_TABLE: recipes must expose the explicit resolver');
-  const rbutt=Object.freeze({id:'flat-ceiling-rbutt',version:1,policyFingerprint:'a'.repeat(64)}),table=[...F.TEMPLATES,rbutt];
+  // H2 已正式登錄 R-butt/1；假資料使用測試專用身分，維持「另一 id 重用 1」與未列入表時拒絕的原斷言。
+  const rbutt=Object.freeze({id:'test-unregistered-rbutt',version:1,policyFingerprint:'a'.repeat(64)}),table=[...F.TEMPLATES,rbutt];
   for(const [bare,shipped] of [[1,F.TEMPLATE],[2,F.POLICY_A_TEMPLATE],[7,F.TEMPLATE_V7]]){
     assert.equal(F.resolveTemplate(bare,table),shipped,'W7_LEGACY_VERSION_TABLE '+bare);
     assert.equal(F.resolveTemplate(bare),shipped,'W7_LEGACY_VERSION_TABLE default '+bare);
   }
-  assert.equal(F.resolveTemplate({id:'flat-ceiling-rbutt',version:1},table),rbutt,'W7_EXPLICIT_PAIR_SELECTS_NEW_TEMPLATE');
+  assert.equal(F.resolveTemplate({id:'test-unregistered-rbutt',version:1},table),rbutt,'W7_EXPLICIT_PAIR_SELECTS_NEW_TEMPLATE');
   assert.equal(F.resolveTemplate({id:'flat-ceiling',version:1},table),F.TEMPLATE,'W7_EXPLICIT_PAIR_SELECTS_SHIPPED_TEMPLATE');
-  for(const unknown of [3,0,'1',null,{id:'flat-ceiling',version:3},{id:'flat-ceiling-rbutt',version:1}])
+  for(const unknown of [3,0,'1',null,{id:'flat-ceiling',version:999},{id:'test-unregistered-rbutt',version:1}])
     assert.equal(F.resolveTemplate(unknown,unknown===3?table:undefined),null,'W7_UNLISTED_TEMPLATE_IS_NOT_GUESSED '+JSON.stringify(unknown));
   const bytes=v=>JSON.stringify(v);
   assert.equal(bytes(F.create('r','n')),bytes(F.create('r','n',undefined,undefined,1)),'W7_LEGACY_CREATE_BYTES');

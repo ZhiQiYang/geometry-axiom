@@ -15,6 +15,7 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 from unittest import mock
@@ -85,6 +86,81 @@ def module():
     value = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(value)
     return value
+
+
+def hash_bound_records(judge, bridge, count=3):
+    """Probe records bound to the current real source, closure and judge hashes (no execution receipt)."""
+    mt = judge.mt
+    src = mt.Sources(judge.root)
+    bridge_mutants = [m for m in mt.MUTANTS if m.get("binary") == "bridge"][:count]
+    core = [m for m in mt.MUTANTS if m.get("binary") != "bridge"
+            and not m.get("equivalent") and not m.get("retired")][:2]
+    records = {m["id"]: mt.make_record(m, src, "killed", "hash probe", "", bridge.oracle_hash(m, judge.root),
+                                       killed_by=["probe"]) for m in bridge_mutants}
+    records.update({m["id"]: mt.make_record(m, src, "killed", "hash probe", "", mt.oracle_hash(),
+                                            killed_by=["probe"]) for m in core})
+    return records, bridge_mutants
+
+
+JUDGE_PROBE = r"""
+import importlib.util, json, sys
+from pathlib import Path
+tool, root, scenario, helper = sys.argv[1:]
+spec = importlib.util.spec_from_file_location("probe_evidence_records", tool)
+value = importlib.util.module_from_spec(spec); spec.loader.exec_module(value)
+spec = importlib.util.spec_from_file_location("probe_helpers", helper)
+helpers = importlib.util.module_from_spec(spec); spec.loader.exec_module(helpers)
+judge = value.OriginalJudge(Path(root))
+sys.path.insert(0, str(Path(root) / "tests"))
+import mutation_bridge
+records, bridge_mutants = helpers.hash_bound_records(judge, mutation_bridge)
+target = Path(root) / "tests" / "test_evidence_scope_probe.py"
+def why(table):
+    return json.dumps({k: (v or {}).get("stale_why") for k, v in sorted(table.items()) if k in records},
+                      ensure_ascii=False, sort_keys=True)
+result = {}
+try:
+    if scenario == "between":
+        result["first"] = why(judge.evaluate(records)["table"])
+        target.write_text("# changed between two evaluate() calls of one judge\n")
+        result["second"] = why(judge.evaluate(records)["table"])
+    else:
+        with judge.reuse_hashes():
+            result["first"] = why(judge.evaluate(records)["table"])
+            target.write_text("# changed between two batches of one reuse scope\n")
+            result["second"] = why(judge.evaluate(records)["table"])
+except ValueError as exc:
+    result["error"] = str(exc)
+print(json.dumps(result, ensure_ascii=False))
+"""
+
+
+def judge_probe(scenario):
+    """Run one judge in a child process over a private copy of the judge's checkout inputs."""
+    with tempfile.TemporaryDirectory(prefix="evidence-judge-scope-") as temporary:
+        root = Path(temporary) / "root"
+        root.mkdir()
+        for path in ROOT.iterdir():
+            if path.is_file():
+                shutil.copy2(path, root / path.name)
+        (root / "tests").mkdir()
+        for path in (ROOT / "tests").iterdir():
+            if path.is_file():
+                shutil.copy2(path, root / "tests" / path.name)
+        for relative in ("tests/fixtures", "tests/mutants.d", "geometry-core", "geometry-app", "geometry-templates"):
+            if (ROOT / relative).is_dir():
+                shutil.copytree(ROOT / relative, root / relative)
+        (root / "geometry-web").mkdir()
+        for path in (ROOT / "geometry-web").iterdir():
+            if path.is_file():
+                shutil.copy2(path, root / "geometry-web" / path.name)
+        environment = dict(os.environ, MUTATE_CACHE=str(Path(temporary) / "no-binaries"))
+        process = subprocess.run([os.sys.executable, "-B", "-c", JUDGE_PROBE, str(TOOL), str(root), scenario,
+                                  str(Path(__file__).resolve())], cwd=temporary, env=environment,
+                                 capture_output=True, text=True, timeout=300)
+        if process.returncode != 0:
+            raise AssertionError(process.stdout + process.stderr)
+        return json.loads(process.stdout.strip().splitlines()[-1])
 
 
 class EvidenceRecordsTests(unittest.TestCase):
@@ -465,6 +541,65 @@ class OriginalJudgeRoundTrip(unittest.TestCase):
             process = subprocess.run([os.sys.executable, "-B", "tests/mutate.py", "--check"],
                                      cwd=ROOT, env=environment, capture_output=True, text=True, timeout=120)
             self.assertEqual(process.returncode, 0, process.stdout + process.stderr)
+
+    def test_batches_reuse_unchanged_whole_checkout_hashes_without_changing_the_table(self):
+        """Inside one reuse scope each distinct original hash is computed once; the table is unchanged.
+
+        Before this reuse, every batch reread the whole tests/ closure once per bridge
+        candidate; with the repository's candidate depth that alone exceeded the
+        five-minute freshness job. Records carry the real current source, closure and
+        judge hashes, so a wrong reused hash changes their stale reason and the table.
+        """
+        value = module()
+        judge = value.OriginalJudge(ROOT)
+        old_path = sys.path[:]
+        try:
+            sys.path.insert(0, str(ROOT / "tests"))
+            import mutation_bridge
+            records, bridge_mutants = hash_bound_records(judge, mutation_bridge)
+            original_bridge, original_tool = mutation_bridge.oracle_hash, judge.mt.tool_hash
+            calls = []
+
+            def counted(m, root):
+                calls.append(m["id"])
+                return original_bridge(m, root)
+            with mock.patch.object(mutation_bridge, "oracle_hash", counted):
+                with judge.reuse_hashes():
+                    first = judge.evaluate(records)["table"]
+                    second = judge.evaluate(records)["table"]
+                scoped_calls = len(calls) - len({json.dumps(m["tests"]) for m in bridge_mutants})
+                del calls[:]
+                judge.evaluate(records)
+                judge.evaluate(records)
+                unscoped_calls = len(calls)
+                self.assertIs(mutation_bridge.oracle_hash, counted, "judge must restore the bridge module")
+                uncached = judge.mt.evaluate_table(judge.mt.MUTANTS, records, judge.mt.Sources(ROOT), "",
+                                                   judge.mt.oracle_hash(), require_execution=True)
+        finally:
+            sys.path[:] = old_path
+        distinct = len({json.dumps(m["tests"]) for m in bridge_mutants})
+        self.assertIs(judge.mt.tool_hash, original_tool, "judge must restore the original mutate module")
+        self.assertEqual(first, uncached, "reused hashes must give the unchanged evaluator's table")
+        self.assertEqual(second, uncached)
+        self.assertTrue(any("execution" in str(row.get("stale_why")) for row in uncached.values() if row),
+                        "hash-bound probe records must reach the execution check")
+        self.assertEqual(scoped_calls, distinct,
+                         "EVIDENCE_JUDGE_HASH_REUSE: one original bridge oracle hash per distinct test list "
+                         "inside one scope (plus the scope-end recomputation), not one per candidate and batch")
+        # Each evaluate() is its own scope: computed once and recomputed once at its end.
+        self.assertEqual(unscoped_calls, 2 * (2 * distinct),
+                         "EVIDENCE_JUDGE_HASH_SCOPE: two separate evaluate() calls must share no hash")
+
+    def test_same_judge_second_evaluate_sees_a_checkout_change(self):
+        result = judge_probe("between")
+        self.assertNotEqual(result["first"], result["second"],
+                            "EVIDENCE_JUDGE_HASH_SCOPE: a reused hash hid a changed tests/*.py: " + str(result))
+        self.assertIn("裁判已變", result["second"], result)
+        self.assertNotIn("裁判已變", result["first"], result)
+
+    def test_reuse_scope_refuses_a_checkout_change_between_batches(self):
+        result = judge_probe("scope")
+        self.assertIn("EVIDENCE_JUDGE_HASH_CHANGED", result["error"], result)
 
     def test_existing_cache_tamper_is_not_hidden_by_adapter(self):
         value = module()

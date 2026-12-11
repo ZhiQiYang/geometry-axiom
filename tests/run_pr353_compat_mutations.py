@@ -22,6 +22,7 @@ INPUTS = [
     "geometry-web/framing-recipes.js",
     "geometry-app/application.js", "geometry-templates/woodworking/frontend.js",
     "geometry-templates/woodworking/cutting.js", "geometry-core/interval-allocation.js",
+    "geometry-core/reconstruction-values.js", "geometry-web/reconstruction-data.js",
     "geometry-web/reference-display.js", "geometry-web/scenario-snapshots.js",
     "geometry-web/reference-workspace.js", "geometry-web/grid-system-workspace.js",
     "geometry-web/vendor/fflate/umd/index.js",
