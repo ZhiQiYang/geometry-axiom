@@ -48,7 +48,18 @@ module.exports=async helpers=>{
       if(controlWithinClip(p))break;
       if(!p.exists||!p.rect?.width||!p.rect?.height)break;
       const delta=Math.max(-220,Math.min(220,p.rect.top-(state.top+12)));
-      await gestureAt(state.origin,Math.abs(delta)<18?(p.rect.top<state.top?-40:40):delta,initialDock&&attempt===0);
+      let origin=state.origin;
+      // When only a sliver of settings has entered the viewport, keep
+      // using the reserved column between the dock and the settings.
+      // Probe that lane afresh, and still verify the actual offset start.
+      if(origin.owner==='settings'&&origin.room<32&&state.dock&&state.settings){
+        const top=Math.max(state.top,state.dock.bottom)+8,bottom=Math.min(state.bottom,state.settings.top)-8;
+        if(bottom-top>=32){
+          const center=await call(pointProbe,(state.dock.left+state.dock.right)/2,(top+bottom)/2);
+          origin={...center,owner:'reserved-column',room:bottom-top};
+        }
+      }
+      await gestureAt(origin,Math.abs(delta)<18?(p.rect.top<state.top?-40:40):delta,initialDock&&attempt===0);
     }
     check('W2_MOBILE_VERTICAL_CHAIN '+tag+' '+label,controlWithinClip(p),p);return p;
   };
