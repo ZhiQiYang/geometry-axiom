@@ -10,7 +10,15 @@ module.exports = async helpers => {
   let width=1400;
   const check=(id,pass,evidence)=>checked(id+'_'+width,pass,evidence);
   const read=async expression=>{const value=await eval_(expression);if(value?.__err)throw Error(value.__err);return value;};
-  const wait=expression=>waitForUI(expression,15000);
+  const wait=async expression=>{
+    try{return await waitForUI(expression,15000);}
+    catch(error){
+      const status=await read(`(()=>{const e=document.querySelector('#muDialog[open] #muStatus');
+        return e&&{kind:e.dataset.kind,text:e.textContent,update:window.ModelUpdateApp?.snapshot()};})()`);
+      if(status)console.log('H3_UPDATE_STATUS',JSON.stringify(status));
+      throw error;
+    }
+  };
   const frame=()=>read('new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve(true))))');
   const idle=()=>wait('!oc.busy&&!ReferenceWorkspace.busy');
   const visible=selector=>read('(()=>{const r=document.querySelector('+JSON.stringify(selector)+')?.getBoundingClientRect();return !!r&&r.width>0&&r.height>0;})()');
