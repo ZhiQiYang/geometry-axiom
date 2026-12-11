@@ -1,5 +1,20 @@
 # BACKLOG — current_geometry.c 工單庫
 
+## 2026-12-11 H4-9 依 D41a 重做：第一片（原生候選＋伺服器轉接；App 入口仍不渲染）
+
+- 依據（整疊 `公理層.md` LF 行號）：D41a :865–877、D9 附加段 :294、D63 附加段 :1287、I52a :1887–1893、R41a :2728–2732；決定：`決策佇列.md` :681–683（決策包第 10 題）。分支 `claude/space-finish-copy-1797026372`，從整疊 `87842a961` 開。
+- 對照下方 12-05 差異清單：
+  - 867 能力與來源：新原生交易 `saved-space-finish-copy-transaction/1`（`space-finish-copy-preview|confirm|cancel`，`geometry-web/space_finish_copy_bridge.inc`）。來源值只由伺服器轉接 `geometry-web/space_finish_copy_transport.py` 取得：先重播保存紀錄（`replay_stored`，D63／I31），再驗包取面（`saved_hosts`）。具型別鍵 `{kind:"generated-face",placementId}`；只收 plan 模型、用途 boundary 的生成面，計算封口拒絕。`serve.py` 的 `/api` 拒收客戶端直接送 preview 檔案路徑。
+  - 871 明選：名稱、分類（room_plan／wall_elevation／unspecified）、外環與每個孔環逐邊 fixity、結構側 s、退縮 d 都必填。d 未填、null、負、非整數、文字一律拒絕，不預設 0，不產生可確認候選。
+  - 873 同一候選：原生在候選內配發同時空閒的 surface id 與完成面 id，建 D3＋普通 D4＋D41（D41 經 W 的 put-finish-surface 路徑），兩面同一 O_t=O_s−d·n；U／V／N 與環座標不變。確認是一筆原生歷史，一步 undo／redo。
+  - 877 取值說明：預覽與確認回覆帶 `saved-space-finish-provenance/1`（模型 id、輸入／結果指紋、面鍵、來源值指紋、O_s、s、d、O_t、三個目標的具型別 id 與定義指紋）。**尚未**存成專案附件，也還沒和確認放在同一歷史步驟（下一片）。
+- 指紋：轉接比對讀取時的輸入、結果、來源值指紋，不符拒絕；原生再由收到的來源值重算 `saved-space-finish-source/1` 指紋，不符拒絕。
+- 能力：`saved-space-finish-copy/1` 未宣告（`space-finish-copy-read` 回 `capability:null`、`declared:false`）。I52a 要求另行宣告；附件與 App 流程完成前不宣告，留到最後一片的最後一個 commit。
+- **拿掉／合併**：沒有新增可見入口、按鈕或常駐說明。`SPACE_FACE_COPY_ENABLED=false` 與 `H4_9_*` 守門不動，面清單仍無入口。
+- 剩下：(1) 專案附件 `saved-space-finish-provenance/1`、讀檔能力（未知格式拒絕載入）、與確認同一歷史步驟（JS 歷史 observe 要認 `space-finish-copy-confirm`，附件不另推本地步驟）；(2) serve 路由 `/space-finish-copy/read`、`/space-finish-copy/preview`；(3) 重寫 `panel-fill-space-face.js`，恢復既有「完成面與鋪排…」入口位置，表單明選名稱、分類、逐邊 fixity、s、d、現行 World 障礙，預覽並列來源面與新面框架、退縮方向與距離；改寫 `H4_9_*` 守門與 562-2 閉包測試；(4) 確認回覆遺失時沿同一操作識別查回（I52a）；(5) 真 Chromium PDF→3D→頂面→完成面 1400／390 走查；(6) 宣告能力；(7) `geometry-web/docs/PF5-SPATIAL.md` 入口段改寫成新流程。
+- 測試：`tests/test_saved_space_finish_copy_native.py` 10 項（官方 `--init-suite` 登錄，pending-ci-census）。架構 manifest 加兩個 H 來源；`serve.py` 變動使 scenario 嵌入路由的 `routerSha256` 照實重算（只加 `/api` 拒收段，未動 urlsplit／query 選擇）。
+- 層級：L2（分支未合併）。
+
 ## 2026-12-10 NSN：native 分片六片改十二片（時間預算；疊在列車三上）
 
 - 依據：`決策佇列.md` 🔒 2026-11-02「native job 拆成並行、不放寬時限」：每個 job 仍 35 分鐘，片數屬實作細節。
@@ -128,6 +143,7 @@
 ## 2026-12-05 H4-9 待 D41a 落地後重做（決策包第 10 題）
 
 - 使用者 2026-12-05 對決策包回「都照你的建議，推」。第 10 題：H4-9「從保存空間模型的 boundary 面複製為獨立面並開啟鋪排」與 562-2「模型 frame 預填進完成面草稿」條文推不出（D63:1186「不回寫 World」、:1190；D41:853「沒有高度預設」）。#540 的候選 D41a（head `b3b21eb8`，`公理層.md:865–877`）正是這條的條文，等它合併後照 D41a 重做。
+- 2026-12-11：依 D41a 重做的第一片（原生候選＋伺服器轉接）見上方同名條目；入口仍停用。
 - 現況：`space-workspace.js` 的 `SPACE_FACE_COPY_ENABLED=false`。面清單上既有的「完成面與鋪排…」入口改為停用狀態，文字「完成面與鋪排（這一版未開放）」，title 寫範圍說明。兩個 click handler 都不再進到複製控制器，所以 `openFinishFaceCopy` → `PanelFillWorkspace.open(…,{spaceFace})` 與返回書籤帶 `spaceFace` 的預填都走不到。`panel-fill-space-face.js` 與工作區內的 `spaceFace` 程式碼保留未刪，重做時依下列差異改寫，不是直接打開開關。
 - **拿掉／合併**：沒有新增入口、按鈕或常駐說明；既有入口改成停用，選面後的來源說明窗格因此不再出現。
 - **2026-12-10 列車四（段三）再拿掉（GEO-219）**：停用的「完成面與鋪排（這一版未開放）」按鈕整個不渲染。依據：決策佇列 2026-12-10 委由雲端判斷表與任務要求「沒有入口、沒有呈現」；停用按鈕仍是可見控制，UI 減重 🔒 不留沒作用的按鈕。面清單只剩面名、編號、朝向與用途。守門：`node:pf5_space_face` 的 `H4_9_NO_SPACE_FACE_ENTRY`（不得有 `data-sm-finish-face`、按鈕或入口文字）與 `H4_9_SPACE_FACE_COPY_UNREACHABLE_UNTIL_D41A`（開關關閉、強制點擊到不了複製）；`tests/pf5_space_face_withdrawals.py` 第一項改為撤回本守門，本機 0/1/0。
