@@ -378,10 +378,11 @@ static void model_source_faces(const ModelSourceItem *item)
         printf("%s{\"axis\":%u,\"side\":%u,\"legacyFeature\":",f?",":"",axis,side);model_string(stdout,name);
         fputs(",\"featureKeyBase64\":",stdout);model_source_base64(key,strlen(key));putchar('}');}putchar(']');
 }
-static void model_sources_write(ModelSources *state,const char *candidate)
+static void model_sources_write(ModelSources *state,const char *candidate,bool compact)
 {
     GeoEvalContext *ctx=state->reference.sources;
-    fputs("{\"schema\":\"geometry-neutral-sources/1\",\"candidate\":{\"id\":",stdout);model_string(stdout,candidate);
+    fputs(compact?"{\"schema\":\"geometry-neutral-sources/2\",\"candidate\":{\"id\":"
+                 :"{\"schema\":\"geometry-neutral-sources/1\",\"candidate\":{\"id\":",stdout);model_string(stdout,candidate);
     fputs(",\"baseRevision\":0},\"coverage\":{\"complete\":true,\"rootsComplete\":true,\"missingGroups\":[]},\"providers\":[",stdout);
     for(size_t i=0;i<geo_eval_provider_count(ctx);++i){const GeoSourceProvider *p=geo_eval_provider_at(ctx,i);if(i)putchar(',');fputs("{\"namespace\":",stdout);model_string(stdout,p->name_space);fputs(",\"implementationFingerprint\":",stdout);model_string(stdout,p->implementation_fingerprint);putchar('}');}
     fputs("],\"nodes\":[",stdout);
@@ -393,7 +394,11 @@ static void model_sources_write(ModelSources *state,const char *candidate)
         fputs(",\"unit\":",stdout);model_string(stdout,node.descriptor.unit==GEO_UNIT_LENGTH?"length":"scalar");fputs(",\"context\":",stdout);model_source_context(node.descriptor.context,item);
         fputs("},\"status\":",stdout);model_string(stdout,node.state==GEO_NODE_NEW?"unevaluated":status[node.status]);fputs(",\"value\":",stdout);if(node.value)model_source_value(node.value,item,node.value->kind==GEO_SOURCE_QUANTITY?model_source_quantity_type(state,&node.source,node.value):NULL);else fputs("null",stdout);putchar('}');}
     fputs("],\"edges\":[",stdout);static const char *const relation[]={"value-required","definition-required","evaluate-before"};
-    for(size_t i=0;i<geo_eval_edge_count(ctx);++i){GeoSourceEdge edge;GeoSourceNodeView a,b;geo_eval_edge_at(ctx,i,&edge);geo_eval_node_at(ctx,edge.consumer,&a);geo_eval_node_at(ctx,edge.source,&b);
+    for(size_t i=0;i<geo_eval_edge_count(ctx);++i){GeoSourceEdge edge;GeoSourceNodeView a,b;geo_eval_edge_at(ctx,i,&edge);
+        /* /2 transports the same complete ordered graph using node-table
+         * indices. No dependency is omitted or inferred by the receiver. */
+        if(compact){if(i)putchar(',');printf("[%zu,%zu,%u]",edge.consumer,edge.source,(unsigned)edge.kind);continue;}
+        geo_eval_node_at(ctx,edge.consumer,&a);geo_eval_node_at(ctx,edge.source,&b);
         if(i)putchar(',');fputs("{\"consumer\":",stdout);model_source_ref(ctx,a.source);fputs(",\"source\":",stdout);model_source_ref(ctx,b.source);fputs(",\"kind\":",stdout);model_string(stdout,relation[edge.kind]);putchar('}');}
     fputs("],\"roots\":[",stdout);
     for(size_t i=0;i<state->count;++i){ModelSourceItem *item=state->items[i];if(i)putchar(',');fputs("{\"kind\":",stdout);model_string(stdout,item->kind);printf(",\"id\":%u,\"slot\":",item->id);model_string(stdout,item->slot);

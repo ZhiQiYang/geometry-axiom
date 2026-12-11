@@ -1,0 +1,26 @@
+{
+  "execution": {
+    "cmd": [
+      "{python}",
+      "{root}/tests/_unittest_runner.py",
+      "{root}/tests/test_refusal_inventory.py"
+    ],
+    "extra_env": {},
+    "kind": "unittest",
+    "label": "tests/test_refusal_inventory.py",
+    "needs": [],
+    "needs_node": false,
+    "timeout": 1200
+  },
+  "expected": {
+    "count": 16,
+    "mode": "count",
+    "unit": "test"
+  },
+  "files": [
+    "tests/test_refusal_inventory.py"
+  ],
+  "name": "py:test_refusal_inventory",
+  "order": "new/py__test_refusal_inventory",
+  "schema": "geometry-native-suite/1"
+}

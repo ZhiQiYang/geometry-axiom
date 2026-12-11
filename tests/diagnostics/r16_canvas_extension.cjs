@@ -88,6 +88,49 @@ function registeredView(current, retained = [SECTION]) {
     assert.ok(Number.isSafeInteger(row.assertions) && row.assertions >= 0, 'R16_REGISTERED_COUNT');
     assert.equal(current.golden.sections[row.id], row.assertions, 'R16_REGISTERED_COUNT:' + row.id);
   }
+  // Check the complete program before any later fragment leaves this view.
+  // Frozen counts/order/handoff do not depend on the set of arriving PRs.
+  const legacySet = new Set(legacyIds), baseline = current.baseline;
+  assert.deepEqual(current.plan.shards.map(row=>row.index), baseline.plan.shards.map(row=>row.index),
+    'H5_HISTORY_LEGACY_OWNERS');
+  // A frozen legacy count may differ from the archive only by a separately
+  // reviewed named amendment (R550 P420). projectHistoricalCounts rejects any
+  // amendment inventory other than that exact contract before it is used here.
+  const registry = require('../../geometry-web/canvas_registry.js');
+  registry.projectHistoricalCounts(current, current.golden);
+  const amendments = current.countAmendments || {};
+  for (const id of legacyIds)
+    assert.equal(current.golden.sections[id], amendments[id] ? amendments[id].after : baseline.golden.sections[id],
+      'H5_HISTORY_LEGACY_COUNT:' + id);
+  for (const shard of current.plan.shards) {
+    const old = baseline.plan.shards.find(row=>row.index===shard.index);
+    assert.deepEqual(shard.sections.filter(id=>legacySet.has(id)), old.sections, 'H5_HISTORY_LEGACY_ORDER');
+  }
+  const observedBoundary = clone(current.plan.boundaries);
+  assert.equal(observedBoundary[0].after, current.plan.shards[0].sections.at(-1), 'H5_HISTORY_HANDOFF_TAIL');
+  observedBoundary[0].after = baseline.plan.boundaries[0].after;
+  assert.deepEqual(observedBoundary, baseline.plan.boundaries, 'H5_HISTORY_HANDOFF');
+  const fullOrder = current.plan.shards.flatMap(row=>row.sections);
+  for (const row of extensions) {
+    const shard = current.plan.shards.find(part=>part.sections.includes(row.id));
+    const owner = row.unit === 'auto' ? current.assignment[row.id] : row.unit;
+    assert.equal(shard.index, owner, 'H5_HISTORY_REGISTERED_OWNER:' + row.id);
+    const at = shard.sections.indexOf(row.id);
+    if (row.execution.kind === 'module') {
+      const old = baseline.plan.shards.find(part=>part.index===owner).sections;
+      const anchor = owner === 1 ? old.at(-1) : old.at(-2);
+      assert.ok(at > shard.sections.indexOf(anchor) &&
+        (owner === 1 || at < shard.sections.indexOf('P359')), 'H5_HISTORY_REGISTERED_SLOT:' + row.id);
+      for (const after of row.order.after || [])
+        assert.ok(fullOrder.indexOf(after) < fullOrder.indexOf(row.id), 'H5_HISTORY_REGISTERED_ORDER:' + row.id);
+      for (const before of row.order.before || [])
+        assert.ok(fullOrder.indexOf(row.id) < fullOrder.indexOf(before), 'H5_HISTORY_REGISTERED_ORDER:' + row.id);
+    } else {
+      const anchor = row.order.anchor;
+      assert.ok(shard.sections.indexOf(anchor.after) < at && at < shard.sections.indexOf(anchor.before),
+        'H5_HISTORY_REGISTERED_DRIVER:' + row.id);
+    }
+  }
   const other = new Set(extensions.filter(row=>!retained.includes(row.id)).map(row=>row.id));
   const plan = clone(current.plan), golden = clone(current.golden);
   for (const shard of plan.shards) shard.sections = shard.sections.filter(id=>!other.has(id));
@@ -96,7 +139,9 @@ function registeredView(current, retained = [SECTION]) {
   plan.boundaries[0].after = current.baseline.plan.boundaries[0].after;
   delete plan.registryCandidate; delete plan.registryPlanning;
   for (const id of other) { golden.total -= golden.sections[id]; delete golden.sections[id]; }
-  return {plan, golden};
+  // Full-union validation above uses the current exact counts. Only this
+  // historical R16 input receives the separately reviewed P420 count amendment.
+  return {plan, golden:require('../../geometry-web/canvas_registry.js').projectHistoricalCounts(current, golden)};
 }
 // Check the exact shared tail while both modules are present. Remove only
 // P1231 for R433's original judge; preserve P2052, handoff and every other row.
@@ -164,6 +209,10 @@ function fromRegisteredFullResult(baseRaw, basePlan, current, result) {
   scoped.sections = Object.fromEntries(Object.entries(result.sections).filter(([id])=>keep.has(id)));
   scoped.sectionOrder = result.sectionOrder.filter(id=>keep.has(id));
   scoped.passedAssertions = Object.values(scoped.sections).reduce((a,b)=>a+b,0);
+  const historical = require('../../geometry-web/canvas_registry.js').projectHistoricalCounts(current,
+    {schema:'geometry-cdp-sections/1',mode:'full',sections:scoped.sections,total:scoped.passedAssertions});
+  scoped.sections = historical.sections;
+  scoped.passedAssertions = historical.total;
   return fromFullResult(baseRaw, basePlan, view.plan, scoped);
 }
 module.exports = {SECTION, BASE_SHA, BASE_GOLDEN_SHA256, REGISTRY_BASE_SHA,

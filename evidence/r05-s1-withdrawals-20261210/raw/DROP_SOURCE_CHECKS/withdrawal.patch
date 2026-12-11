@@ -1,0 +1,11 @@
+--- a/geometry-web/source-inspector.js
++++ b/geometry-web/source-inspector.js
+@@ -208,7 +208,7 @@
+       supportSourceFingerprint:refs.timberSupports.sourceFingerprint,modelId:record.id,modelName:record.name,contextId:result.context?.id||'',
+       identityContinuity:continuity.token,identityContinuityText:continuity.text,identityContinuityListed:continuity.listed,
+       freshness:freshness(baseline,result.graph,modelRoots(record)),liveSourceFingerprint:result.graph.data.sourceFingerprint,
+-      sourceChecks:modelSourceChecks(record,baseline,result.graph,rows)};
++      sourceChecksOmitted:modelSourceChecks(record,baseline,result.graph,rows)};
+   }
+   function modelScheduleCSV(snapshot,timberSchedule,order='id',unit='mm'){
+     if(snapshot?.scope!=='saved-model-snapshot'||!['mm','cm'].includes(unit)||!['id','length'].includes(order))throw Error('快照料單範圍或顯示單位無效。');

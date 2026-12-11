@@ -11,7 +11,7 @@ from pathlib import Path
 import secrets
 
 from .common import (ModelError, canonical_bytes, digest, strict_json_loads,
-                     ENGINEERING_CAPABILITY, PARAMETER_CAPABILITY, GRID_CARD_CAPABILITY, SECTION_PROFILE_CAPABILITY,
+                     ENGINEERING_CAPABILITY, PARAMETER_CAPABILITY, GRID_CARD_CAPABILITY, SECTION_PROFILE_CAPABILITY, PANEL_FILL_CAPABILITY,
                      scene_required_capabilities)
 
 # The source commit contains the adopted axiom bytes identified by this digest.
@@ -192,6 +192,7 @@ INFINITE_GRID_AXIOM_VERSIONS = frozenset({
 SCHEMA = "geometry-model-package/1"
 PROFILE = "orthogonal-model/1"
 GENERATOR = {"name": "geometry-axiom-reference", "version": "1.4.0"}
+SPACE_GENERATOR = {"name": "geometry-axiom-space-panel-fill", "version": "1.0.0"}
 CAPABILITIES = ("extrusion/1", "shell/1", "composite-space/1",
                 "solid-composition/1", "model-export/1", ENGINEERING_CAPABILITY, PARAMETER_CAPABILITY,
                 SECTION_PROFILE_CAPABILITY, GRID_CARD_CAPABILITY)
@@ -256,7 +257,7 @@ def _scene_uses_stagger(scene):
 
 
 def build_package(definitions, request, *, capabilities=None, max_cells=200000,
-                  base_executable=None, presentation=None):
+                  base_executable=None, presentation=None, space_panel_fill=False):
     """Validate and evaluate sources; return a complete, empty or explicit partial package.
 
     Invalid or unsupported input, and incomplete requests without allow_partial,
@@ -267,18 +268,21 @@ def build_package(definitions, request, *, capabilities=None, max_cells=200000,
     canonical_bytes(request)
     if type(max_cells) is not int or max_cells < 1:
         raise ModelError("INVALID", "CONFIG", "I33", "max_cells must be a positive integer")
-    available = list(CAPABILITIES) if capabilities is None else capabilities
+    if type(space_panel_fill) is not bool:
+        raise ModelError("INVALID", "CONFIG", "I32", "Saved-space source admission must be explicit")
+    catalog = (*CAPABILITIES, PANEL_FILL_CAPABILITY) if space_panel_fill else CAPABILITIES
+    available = list(catalog) if capabilities is None else capabilities
     result = evaluate(copy.deepcopy(definitions), copy.deepcopy(request),
                       capabilities=available, max_cells=max_cells,
-                      base_executable=base_executable)
+                      base_executable=base_executable, space_panel_fill=space_panel_fill)
     # evaluate checks known definition contradictions before capability errors.
-    active = [c for c in CAPABILITIES if c in available and
-              (c not in (ENGINEERING_CAPABILITY, PARAMETER_CAPABILITY, GRID_CARD_CAPABILITY, SECTION_PROFILE_CAPABILITY) or c in result["required_capabilities"])]
+    active = [c for c in catalog if c in available and
+              (c not in (ENGINEERING_CAPABILITY, PARAMETER_CAPABILITY, GRID_CARD_CAPABILITY, SECTION_PROFILE_CAPABILITY, PANEL_FILL_CAPABILITY) or c in result["required_capabilities"])]
     package = {
         "manifest": {"schema": SCHEMA, "profile": PROFILE,
                      "axiom_revision": AXIOM_REVISION,
                      "axiom_sha256": _axiom_hash(),
-                     "generator": dict(GENERATOR), "capabilities": active,
+                     "generator": dict(SPACE_GENERATOR if space_panel_fill else GENERATOR), "capabilities": active,
                      "units": "mm",
                      "coordinate_system": {"handedness": "right", "up": "+Z"},
                      "source_sha256": digest(result["definitions"]),
@@ -315,7 +319,7 @@ def _pre_card_reference_versions(current_version):
     return _accepted_axiom_versions(current_version) - {current_version} - CARD_REFERENCE_AXIOM_VERSIONS
 
 
-def verify_package(package, *, max_cells=200000, base_executable=None):
+def verify_package(package, *, max_cells=200000, base_executable=None, space_panel_fill=None):
     """Rebuild from definitions and reject any altered or incompatible snapshot."""
     canonical_bytes(package)
     keys = {"manifest", "definitions", "request", "derived", "diagnostics"}
@@ -369,12 +373,19 @@ def verify_package(package, *, max_cells=200000, base_executable=None):
         raise ModelError("INVALID", "COORDINATE_SYSTEM", "D25", "An explicit adapter is required for other units or axes")
     if type(manifest["capabilities"]) is not list:
         raise ModelError("INVALID", "PACKAGE_SCHEMA", "D25", "Manifest capabilities must be an ordered array")
+    expected_space_producer = space_panel_fill
+    space_panel_fill = manifest["generator"] == SPACE_GENERATOR
+    if expected_space_producer is not None and expected_space_producer is not space_panel_fill:
+        raise ModelError("UNSUPPORTED", "CAPABILITY", "I32", "Saved-space producer does not match the supplied package")
+    if PANEL_FILL_CAPABILITY in manifest["capabilities"] and (
+            not space_panel_fill or supplied_version != current_version):
+        raise ModelError("UNSUPPORTED", "CAPABILITY", "I32", "Panel-fill saved models require their explicit producer and adopted source revision")
     if manifest["source_sha256"] != digest(package["definitions"]) or manifest["geometry_sha256"] != digest(package["derived"]):
         raise ModelError("INVALID", "HASH_MISMATCH", "I31", "Package definitions or geometry digest differs")
     rebuilt = build_package(package["definitions"], package["request"],
                             capabilities=manifest["capabilities"], max_cells=max_cells,
                             base_executable=base_executable,
-                            presentation=package.get("presentation"))
+                            presentation=package.get("presentation"), space_panel_fill=space_panel_fill)
     for key in ("definitions", "request", "derived"):
         if canonical_bytes(rebuilt[key]) != canonical_bytes(package[key]):
             raise ModelError("INVALID", "SNAPSHOT_MISMATCH", "I31", "Rebuilt package differs in " + key, path=[key])

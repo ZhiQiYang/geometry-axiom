@@ -115,7 +115,7 @@ module.exports=async({send,eval_:evaluate,sleep,click,dblclick,waitForUI,expectN
   check('UI03_D44_SOURCE_8 真來源草稿預填8mm且沒有隱式寫入',await read(`document.querySelector('[data-param-field] [data-input]').value==='8'&&document.querySelector('[data-param-field] [data-type]').value==='dimension'`)&&same(await snapshot(),sourceBefore)&&await history.unchanged(sourceHistory));
   await ctl('#paramDiscard');await wait(phase('editing'));
   check('UI05_D44_SOURCE_CANCEL 捨棄來源草稿返回原面零變更',same(await snapshot(),sourceBefore)&&await history.unchanged(sourceHistory)&&await read(`oc.focus?.id===8&&document.querySelector('[data-pf-action="confirm"]').disabled`));
-  await ctl(field('fill'));await ctl(action('propose-threshold'));await wait(`!!document.querySelector('#paramReturnToPanelFill')`);
+  if(!await read(`document.querySelector('[data-pf-field="fill"]').checked`))await ctl(field('fill'));await ctl(action('propose-threshold'));await wait(`!!document.querySelector('#paramReturnToPanelFill')`);
   await ctl('#paramPreview');await wait(`!document.querySelector('#paramConfirm').disabled`);
   check('UI03_D44_PREVIEW_ZERO 原生來源試算仍不寫入',same(await snapshot(),sourceBefore)&&await history.unchanged(sourceHistory));
   await ctl('#paramConfirm');await wait(`!ParameterUI.pending&&!!document.querySelector('#paramReturnToPanelFill')`);
@@ -151,7 +151,9 @@ module.exports=async({send,eval_:evaluate,sleep,click,dblclick,waitForUI,expectN
     check('UI04_D44_INSUFFICIENT_SAVABLE 不足標紅仍可確認合法試排',await read(`!document.querySelector('[data-pf-action="confirm"]').disabled`));
   }
   await checkSupportPicture(fillResult);
-  check('UI14 分片能力不改全域complete',(await official()).complete===false&&same(candidate.uiContract.supportedActions,['read','edit-definitions','read-layout','read-support','create-from-fill-grid'])&&await read(`document.querySelector('.pf-source-preparation').textContent.includes('PF-6')&&document.querySelector('.pf-source-preparation').textContent.includes('PF-4')&&document.querySelector('.pf-source-preparation').textContent.includes('PF-5')&&!document.querySelector('[data-pf-action="suggest-timbers"],[data-pf-action="export-grid-snapshot"]')`));
+  // Named UI14 contract migration: the five ordered actions remain intact and
+  // PF-6 is the sixth. This remains one check; a pending parent disables entry.
+  check('UI14 分片能力不改全域complete',(await official()).complete===false&&same(candidate.uiContract.supportedActions,['read','edit-definitions','read-layout','read-support','create-from-fill-grid','suggest-timbers'])&&await read(`document.querySelector('.pf-source-preparation').textContent.includes('PF-6')&&document.querySelector('.pf-source-preparation').textContent.includes('PF-4')&&document.querySelector('.pf-source-preparation').textContent.includes('PF-5')&&document.querySelectorAll('[data-pf-action="suggest-timbers"]').length===1&&document.querySelector('[data-pf-action="suggest-timbers"]').disabled&&document.querySelector('[data-pf-action="suggest-timbers"]').dataset.pfFillId==='1'&&!document.querySelector('[data-pf6-open],[data-pf-action="export-grid-snapshot"]')`));
   const first=await commit({drop:true});
   const currentPlacementIds=await read(`apiRequest('surfaces').then(r=>r.surfaces.map(s=>s.id).sort((a,b)=>a-b))`);
   check('UI02 未放置D3真建立PF-H且不暗建D4原放置',first.state.finishSurfaces.length===1&&first.state.derivedPlacements.length===1&&

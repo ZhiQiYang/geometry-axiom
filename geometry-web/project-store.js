@@ -12,6 +12,8 @@
   const CARD_FORMAT = "geometry-canvas/18", CARD_CAPABILITY = "grid-card-reference/1";
   const ROOM_CANDIDATE_FORMAT = "geometry-canvas/19";
   const PROFILE_RUN_FORMAT = "geometry-canvas/20";
+  const RECONSTRUCTION_FORMAT = "geometry-canvas/21", RECONSTRUCTION_CAPABILITY = Features.Reconstruction.CAPABILITY;
+  const MODEL_CARRIER_CAPABILITIES = Object.freeze(["model-carrier-edit/1", "source-reassociation/1"]);
   // Shared /19 envelope; each owner still validates its own data and capability.
   const BAY_REPEAT_FORMAT = ROOM_CANDIDATE_FORMAT, BAY_REPEAT_CAPABILITY = "assembly-bay-repeat/1";
   const PANEL_FILL_FORMAT = ROOM_CANDIDATE_FORMAT, PANEL_FILL_CAPABILITY = "panel-fill/1";
@@ -36,7 +38,7 @@
   const FORMAT_POLICIES=Object.freeze(Object.fromEntries([
     [FORMAT,policy(false)],[MODEL_FORMAT,policy(false)],[PROJECTION_FORMAT,policy(true)],[TIMBER_FORMAT,policy(true)],
     ...[ENGINEERING_FORMAT,PARAMETER_FORMAT,ASSEMBLY_FORMAT,GENERATION_FORMAT,OUTLINE_FORMAT,FEATURE_FORMAT].map(format=>[format,policy(true,true)]),
-    ...[SUBDIVISION_FORMAT,EVIDENCE_FORMAT,GRID_RULE_FORMAT,SCENARIO_FORMAT,CASE_FORMAT, SECTION_FORMAT, GRID_DRAFTS_FORMAT, CARD_FORMAT, ROOM_CANDIDATE_FORMAT, PROFILE_RUN_FORMAT].map(format=>[format,policy(true,true,true)])
+    ...[SUBDIVISION_FORMAT,EVIDENCE_FORMAT,GRID_RULE_FORMAT,SCENARIO_FORMAT,CASE_FORMAT, SECTION_FORMAT, GRID_DRAFTS_FORMAT, CARD_FORMAT, ROOM_CANDIDATE_FORMAT, PROFILE_RUN_FORMAT, RECONSTRUCTION_FORMAT].map(format=>[format,policy(true,true,true)])
   ]));
   const supportedFormats=Object.freeze(Object.keys(FORMAT_POLICIES));
   function formatPolicy(format){
@@ -308,15 +310,29 @@
   const modelHasProfileRuns = model => Object.hasOwn(model.input || {}, "profile_runs") || model.result?.schema === "geometry-space-preview/3";
   const hasProfileRunModels = manifest => !!manifest.models?.some(modelHasProfileRuns) ||
     !!manifest.scenarioCatalog?.scenarios.some(scenario => hasProfileRunModels(scenario.snapshot.projectManifest));
+  const hasReconstructionData = manifest => !!manifest.featureAttachments?.records.some(record=>record.kind===Features.Reconstruction.KIND) ||
+    !!manifest.scenarioCatalog?.scenarios.some(scenario=>hasReconstructionData(scenario.snapshot.projectManifest));
   // Choosing a format asks for the same manifest's capabilities once per format test, and the capability
   // computation asks again for every catalog scenario in six separate tests; each answer re-validates every
   // feature attachment. One outermost synchronous call therefore keeps what it has already computed, keyed by
   // manifest object and scene text. Nothing is kept once that call returns or throws.
+  const hasCarrierModels = manifest => !!manifest.models?.some(record => record.schema === "geometry-saved-space-model/1") ||
+    !!manifest.scenarioCatalog?.scenarios.some(scenario => hasCarrierModels(scenario.snapshot.projectManifest));
+  function modelCarriers() {
+    if (typeof GeometryModelCarrierStore !== "undefined") return GeometryModelCarrierStore;
+    if (typeof module === "object" && module.exports) return require("./model-carrier-store.js");
+    fail("永久載體保存能力尚未載入。");
+  }
+  function carrierReaderCapabilities() {
+    return typeof GeometryModelCarrierStore !== "undefined" || typeof module === "object" && module.exports
+      ? [...modelCarriers().CAPABILITIES] : [];
+  }
   let capabilityScope = null;
   function scopedCapabilities(compute) { capabilityScope = new Map(); try { return compute(); } finally { capabilityScope = null; } }
   function projectFormat(manifest, scene = "") {
     if (!capabilityScope) return scopedCapabilities(() => projectFormat(manifest, scene));
-    if (hasProfileRunModels(manifest)) return PROFILE_RUN_FORMAT;
+    if (hasReconstructionData(manifest)) return RECONSTRUCTION_FORMAT;
+    if (hasProfileRunModels(manifest) || hasCarrierModels(manifest)) return PROFILE_RUN_FORMAT;
     if(projectCapabilities(manifest,scene).includes(Features.Framing.CAPABILITY)) return ROOM_CANDIDATE_FORMAT;
     if(projectCapabilities(manifest,scene).includes(BOUNDARY_PAIR_CAPABILITY)) return BOUNDARY_PAIR_FORMAT;
     if(projectCapabilities(manifest,scene).includes(BAY_REPEAT_CAPABILITY)) return BAY_REPEAT_FORMAT;
@@ -460,7 +476,7 @@
   }
   // Editor capabilities are checked by this reader, never advertised as native
   // scene or model-producer capabilities.
-  const manifestCapabilities = [...new Set([...SCENE_CAPABILITIES, Features.Framing.CAPABILITY, Features.GRID_SCHEMA, Features.GRID_RULE_SCHEMA, Features.GRID_CARD_CAPABILITY, ...format17Capabilities, Features.ROOM_CAPABILITY, Features.ROOM_HISTORY_CAPABILITY, Features.ROOM_DISPLAY_CAPABILITY, Features.ROOM_CANDIDATE_CAPABILITY, EVIDENCE_CAPABILITY, EVIDENCE_V2_CAPABILITY, SCENARIO_CAPABILITY, CASE_CAPABILITY])];
+  const manifestCapabilities = [...new Set([...SCENE_CAPABILITIES, ...MODEL_CARRIER_CAPABILITIES, Features.Framing.CAPABILITY, Features.GRID_SCHEMA, Features.GRID_RULE_SCHEMA, Features.GRID_CARD_CAPABILITY, ...format17Capabilities, Features.ROOM_CAPABILITY, Features.ROOM_HISTORY_CAPABILITY, Features.ROOM_DISPLAY_CAPABILITY, Features.ROOM_CANDIDATE_CAPABILITY, EVIDENCE_CAPABILITY, EVIDENCE_V2_CAPABILITY, SCENARIO_CAPABILITY, CASE_CAPABILITY, RECONSTRUCTION_CAPABILITY])];
   function validateManifestCapabilities(capabilities) {
     // /1 and /2 share one active grid-draft kind; capacity follows the finite registry.
     if (!Array.isArray(capabilities) || capabilities.length > manifestCapabilities.length || new Set(capabilities).size !== capabilities.length ||
@@ -501,12 +517,12 @@
          !Array.isArray(boundaryPairNative.supported)||!['scene-package','joint-evaluation','preview-confirm-cancel','group-delete','dump-load-undo-redo','host-app-literal-entry'].every(kind=>boundaryPairNative.supported.includes(kind))||
          !Array.isArray(boundaryPairNative.unsupported)||!['engineering-dimension-source','parameter-dimension-source'].every(kind=>boundaryPairNative.unsupported.includes(kind)))
         fail('互頂組的有限原生閱讀能力不相容。');
-      if(typeof scene==='string'&&[BOUNDARY_PAIR_FORMAT,PROFILE_RUN_FORMAT].includes(manifest?.format)&&boundaryPairRecords(scene).length)
+      if(typeof scene==='string'&&[BOUNDARY_PAIR_FORMAT,PROFILE_RUN_FORMAT, RECONSTRUCTION_FORMAT].includes(manifest?.format)&&boundaryPairRecords(scene).length)
         supported.push(BOUNDARY_PAIR_CAPABILITY);
     }
     // A repeat archive must still prove R06's finite native host profile. The
     // standalone PF definition-reader credential cannot replace that proof.
-    const repeatHost=[BAY_REPEAT_FORMAT,PROFILE_RUN_FORMAT].includes(manifest?.format)&&typeof scene==='string'&&hasRepeatDefinitions(manifest,scene);
+    const repeatHost=[BAY_REPEAT_FORMAT,PROFILE_RUN_FORMAT, RECONSTRUCTION_FORMAT].includes(manifest?.format)&&typeof scene==='string'&&hasRepeatDefinitions(manifest,scene);
     if(panelFillReader!==null && !repeatHost && [ENGINEERING_CAPABILITY,PARAMETER_CAPABILITY].every(c=>supported.includes(c)))
       supported.push(PANEL_FILL_CAPABILITY);
     if(!Array.isArray(nativeProfiles)||nativeProfiles.length>43||new Set(nativeProfiles).size!==nativeProfiles.length||nativeProfiles.some(c=>!str(c,100)||!c.length))fail('服務原生子能力清單不合法。');
@@ -520,7 +536,7 @@
        ['finish-surface','panel-fill','derived-placement'].every(record=>recordProfile.supportedRecords.includes(record))&&
        [ENGINEERING_CAPABILITY,PARAMETER_CAPABILITY].every(c=>supported.includes(c))&&!supported.includes(PANEL_FILL_CAPABILITY))
       supported.push(PANEL_FILL_CAPABILITY);
-    return [...supported, Features.Framing.CAPABILITY, Features.GRID_SCHEMA, Features.GRID_RULE_SCHEMA, Features.GRID_CARD_CAPABILITY, ...shared, Features.ROOM_CAPABILITY, Features.ROOM_HISTORY_CAPABILITY, Features.ROOM_DISPLAY_CAPABILITY, Features.ROOM_CANDIDATE_CAPABILITY, EVIDENCE_CAPABILITY, EVIDENCE_V2_CAPABILITY, SCENARIO_CAPABILITY, CASE_CAPABILITY];
+    return [...supported, Features.Framing.CAPABILITY, Features.GRID_SCHEMA, Features.GRID_RULE_SCHEMA, Features.GRID_CARD_CAPABILITY, ...shared, Features.ROOM_CAPABILITY, Features.ROOM_HISTORY_CAPABILITY, Features.ROOM_DISPLAY_CAPABILITY, Features.ROOM_CANDIDATE_CAPABILITY, EVIDENCE_CAPABILITY, EVIDENCE_V2_CAPABILITY, SCENARIO_CAPABILITY, CASE_CAPABILITY, RECONSTRUCTION_CAPABILITY, ...carrierReaderCapabilities()];
   }
   function projectCapabilities(manifest, scene) {
     if (!capabilityScope) return scopedCapabilities(() => projectCapabilities(manifest, scene));
@@ -531,7 +547,9 @@
   function requiredCapabilities(manifest, scene) {
     const required = new Set([...(manifest.requiredCapabilities || []), ...sceneCapabilities(scene)]);
     if (hasProfileRunModels(manifest)) required.add(SECTION_CAPABILITY);
+    if (hasCarrierModels(manifest)) for (const capability of MODEL_CARRIER_CAPABILITIES) required.add(capability);
     if (manifest.scenarioCatalog) required.add(SCENARIO_CAPABILITY);
+    if (hasReconstructionData(manifest)) required.add(RECONSTRUCTION_CAPABILITY);
     if(manifest.scenarioCatalog?.scenarios.some(s=>projectCapabilities(s.snapshot.projectManifest,s.snapshot.worldScene).includes(Features.Framing.CAPABILITY)))required.add(Features.Framing.CAPABILITY);
     if (manifest.scenarioCatalog?.scenarios.some(s => projectCapabilities(s.snapshot.projectManifest, s.snapshot.worldScene).includes(PANEL_FILL_CAPABILITY)))
       for (const capability of [PANEL_FILL_CAPABILITY, ENGINEERING_CAPABILITY, PARAMETER_CAPABILITY]) required.add(capability);
@@ -556,57 +574,66 @@
     return [...required].sort();
   }
   function validateEngineeringScene(manifest, scene) {
-    const profileModels = hasProfileRunModels(manifest);
-    if (profileModels && (manifest.format !== PROFILE_RUN_FORMAT || !manifest.requiredCapabilities?.includes(SECTION_CAPABILITY)) ||
-        manifest.format === PROFILE_RUN_FORMAT && !profileModels)
+    // I63c（公理層.md:1949、:1961）：房間高度、RC 柱、RC 樑同屬一份附件與一項同名能力。
+    const reconstruction = hasReconstructionData(manifest);
+    if (reconstruction !== !!manifest.requiredCapabilities?.includes(RECONSTRUCTION_CAPABILITY) ||
+        reconstruction && manifest.format !== RECONSTRUCTION_FORMAT ||
+        manifest.format === RECONSTRUCTION_FORMAT && !reconstruction)
+      fail("補資料使用第 21 版並保留補資料能力。");
+    const profileModels = hasProfileRunModels(manifest), carrierModels = hasCarrierModels(manifest);
+    if (carrierModels && ![PROFILE_RUN_FORMAT, RECONSTRUCTION_FORMAT].includes(manifest.format) ||
+        MODEL_CARRIER_CAPABILITIES.some(capability => !!manifest.requiredCapabilities?.includes(capability) !== carrierModels))
+      fail("永久載體資料須使用第 20 或 21 版格式並保留兩項專案能力。");
+    if (profileModels && (![PROFILE_RUN_FORMAT, RECONSTRUCTION_FORMAT].includes(manifest.format) || !manifest.requiredCapabilities?.includes(SECTION_CAPABILITY)) ||
+        manifest.format === PROFILE_RUN_FORMAT && !profileModels && !carrierModels)
       fail("含拉伸件的空間模型須使用第 20 版格式並保留 section-profile/1 能力。");
-    if ((hasCaseData(manifest) || manifest.requiredCapabilities?.includes(CASE_CAPABILITY)) && (![CASE_FORMAT,SECTION_FORMAT, GRID_DRAFTS_FORMAT, CARD_FORMAT, ROOM_CANDIDATE_FORMAT, PROFILE_RUN_FORMAT].includes(manifest.format) || !hasCaseData(manifest) || !manifest.requiredCapabilities?.includes(CASE_CAPABILITY)) || manifest.format===CASE_FORMAT && !hasCaseData(manifest))
+    if ((hasCaseData(manifest) || manifest.requiredCapabilities?.includes(CASE_CAPABILITY)) && (![CASE_FORMAT,SECTION_FORMAT, GRID_DRAFTS_FORMAT, CARD_FORMAT, ROOM_CANDIDATE_FORMAT, PROFILE_RUN_FORMAT, RECONSTRUCTION_FORMAT].includes(manifest.format) || !hasCaseData(manifest) || !manifest.requiredCapabilities?.includes(CASE_CAPABILITY)) || manifest.format===CASE_FORMAT && !hasCaseData(manifest))
       fail("規則案例須使用第 15 版格式並保留對應附件與能力。");
     if (manifest.format===SCENARIO_FORMAT && (!manifest.scenarioCatalog || !manifest.requiredCapabilities?.includes(SCENARIO_CAPABILITY)) ||
-        (manifest.scenarioCatalog || manifest.requiredCapabilities?.includes(SCENARIO_CAPABILITY)) && ![SCENARIO_FORMAT,CASE_FORMAT, SECTION_FORMAT, GRID_DRAFTS_FORMAT, CARD_FORMAT, ROOM_CANDIDATE_FORMAT, PROFILE_RUN_FORMAT].includes(manifest.format))
+        (manifest.scenarioCatalog || manifest.requiredCapabilities?.includes(SCENARIO_CAPABILITY)) && ![SCENARIO_FORMAT,CASE_FORMAT, SECTION_FORMAT, GRID_DRAFTS_FORMAT, CARD_FORMAT, ROOM_CANDIDATE_FORMAT, PROFILE_RUN_FORMAT, RECONSTRUCTION_FORMAT].includes(manifest.format))
       fail("候選方案須使用第 14 版格式並保留完整目錄與能力。");
     const evidence = manifest.featureAttachments && Features.evidenceLinks(manifest.featureAttachments);
     const evidenceDeclared = !!(manifest.requiredCapabilities?.includes(EVIDENCE_CAPABILITY) || manifest.requiredCapabilities?.includes(EVIDENCE_V2_CAPABILITY));
     if (manifest.format === EVIDENCE_FORMAT && (!evidence || !evidenceDeclared) ||
-        (evidence || evidenceDeclared) && ![EVIDENCE_FORMAT, GRID_RULE_FORMAT, SCENARIO_FORMAT, CASE_FORMAT, SECTION_FORMAT, GRID_DRAFTS_FORMAT, CARD_FORMAT, ROOM_CANDIDATE_FORMAT, PROFILE_RUN_FORMAT].includes(manifest.format))
+        (evidence || evidenceDeclared) && ![EVIDENCE_FORMAT, GRID_RULE_FORMAT, SCENARIO_FORMAT, CASE_FORMAT, SECTION_FORMAT, GRID_DRAFTS_FORMAT, CARD_FORMAT, ROOM_CANDIDATE_FORMAT, PROFILE_RUN_FORMAT, RECONSTRUCTION_FORMAT].includes(manifest.format))
       fail("證據連結須使用第 12 版格式並保留對應附件與能力。");
     const needed = projectCapabilities({...manifest, requiredCapabilities: []}, scene ?? "");
     if(needed.includes(Features.GRID_CARD_CAPABILITY)!==!!manifest.requiredCapabilities?.includes(Features.GRID_CARD_CAPABILITY))fail("整卡原始草稿與 grid-card-draft/1 能力宣告不一致。");
     const card = scene === null ? manifest.requiredCapabilities?.includes(CARD_CAPABILITY) : needed.includes(CARD_CAPABILITY);
-    if(card && (![CARD_FORMAT, ROOM_CANDIDATE_FORMAT, PROFILE_RUN_FORMAT].includes(manifest.format) || !manifest.requiredCapabilities?.includes(CARD_CAPABILITY)) || manifest.format === CARD_FORMAT && !card) fail("整卡資料須使用第 18 版格式並保留 grid-card-reference/1 能力。");
+    if(card && (![CARD_FORMAT, ROOM_CANDIDATE_FORMAT, PROFILE_RUN_FORMAT, RECONSTRUCTION_FORMAT].includes(manifest.format) || !manifest.requiredCapabilities?.includes(CARD_CAPABILITY)) || manifest.format === CARD_FORMAT && !card) fail("整卡資料須使用第 18 版格式並保留 grid-card-reference/1 能力。");
     const repeat = needed.includes(BAY_REPEAT_CAPABILITY) || scene===null && manifest.requiredCapabilities?.includes(BAY_REPEAT_CAPABILITY);
     if((repeat || manifest.requiredCapabilities?.includes(BAY_REPEAT_CAPABILITY)) &&
-      (!repeat || ![BAY_REPEAT_FORMAT, PROFILE_RUN_FORMAT].includes(manifest.format) || !manifest.requiredCapabilities?.includes(BAY_REPEAT_CAPABILITY) || !manifest.requiredCapabilities?.includes(GENERATION_CAPABILITY)))
+      (!repeat || ![BAY_REPEAT_FORMAT, PROFILE_RUN_FORMAT, RECONSTRUCTION_FORMAT].includes(manifest.format) || !manifest.requiredCapabilities?.includes(BAY_REPEAT_CAPABILITY) || !manifest.requiredCapabilities?.includes(GENERATION_CAPABILITY)))
       fail("重複開間須使用第 19 版格式並保留 assembly-bay-repeat/1 與 assembly-timber-generation/1 能力。");
     const hasRoomCandidate = !!manifest.featureAttachments?.records?.some(record => record.kind === Features.ROOM_CANDIDATE_KIND);
     const declaresRoomCandidate = !!manifest.requiredCapabilities?.includes(Features.ROOM_CANDIDATE_CAPABILITY);
-    if (hasRoomCandidate !== declaresRoomCandidate || hasRoomCandidate && ![ROOM_CANDIDATE_FORMAT, PROFILE_RUN_FORMAT].includes(manifest.format))
+    if (hasRoomCandidate !== declaresRoomCandidate || hasRoomCandidate && ![ROOM_CANDIDATE_FORMAT, PROFILE_RUN_FORMAT, RECONSTRUCTION_FORMAT].includes(manifest.format))
       fail("房間候選草稿須使用第 19 版格式並保留 room-candidate-drafts/1 能力。");
     const hasFraming = !!manifest.featureAttachments?.records?.some(record=>record.kind===Features.Framing.KIND)||
       !!manifest.scenarioCatalog?.scenarios.some(s=>projectCapabilities(s.snapshot.projectManifest,s.snapshot.worldScene).includes(Features.Framing.CAPABILITY));
-    if(hasFraming!==!!manifest.requiredCapabilities?.includes(Features.Framing.CAPABILITY)||hasFraming&&![ROOM_CANDIDATE_FORMAT,PROFILE_RUN_FORMAT].includes(manifest.format))
+    if(hasFraming!==!!manifest.requiredCapabilities?.includes(Features.Framing.CAPABILITY)||hasFraming&&![ROOM_CANDIDATE_FORMAT,PROFILE_RUN_FORMAT, RECONSTRUCTION_FORMAT].includes(manifest.format))
       fail('模板配方須使用第 19 版格式並保留 framing-template-recipes/1 能力。');
     const panelFill=scene===null?manifest.requiredCapabilities?.includes(PANEL_FILL_CAPABILITY):needed.includes(PANEL_FILL_CAPABILITY);
     const boundaryPair=scene===null?manifest.requiredCapabilities?.includes(BOUNDARY_PAIR_CAPABILITY):needed.includes(BOUNDARY_PAIR_CAPABILITY);
     if((boundaryPair||manifest.requiredCapabilities?.includes(BOUNDARY_PAIR_CAPABILITY))&&
-       (!boundaryPair||![BOUNDARY_PAIR_FORMAT,PROFILE_RUN_FORMAT].includes(manifest.format)||!manifest.requiredCapabilities?.includes(BOUNDARY_PAIR_CAPABILITY)||scene!==null&&!boundaryPairRecords(scene).length))
+       (!boundaryPair||![BOUNDARY_PAIR_FORMAT,PROFILE_RUN_FORMAT, RECONSTRUCTION_FORMAT].includes(manifest.format)||!manifest.requiredCapabilities?.includes(BOUNDARY_PAIR_CAPABILITY)||scene!==null&&!boundaryPairRecords(scene).length))
       fail('互頂組須使用第 19 版格式並保留完整組定義及 boundary-pair/1 能力。');
     if(manifest.format===BAY_REPEAT_FORMAT&&!repeat&&!hasRoomCandidate&&!panelFill&&!hasFraming)
       if(!boundaryPair)fail("第 19 版格式缺少重複開間、房間候選草稿、完成面鋪排或互頂組的對應資料及能力。");
     if((panelFill||manifest.requiredCapabilities?.includes(PANEL_FILL_CAPABILITY))&&
-       (!panelFill||![PANEL_FILL_FORMAT, PROFILE_RUN_FORMAT].includes(manifest.format)||
+       (!panelFill||![PANEL_FILL_FORMAT, PROFILE_RUN_FORMAT, RECONSTRUCTION_FORMAT].includes(manifest.format)||
         scene!==null&&(!hasPanelFillDefinitions(manifest,scene)||repeat&&!hasRepeatDefinitions(manifest,scene))||
         ![PANEL_FILL_CAPABILITY,ENGINEERING_CAPABILITY,PARAMETER_CAPABILITY].every(c=>manifest.requiredCapabilities?.includes(c))))
       fail("衍生承載面須使用第 19 版格式並保留定義與完整來源能力；宣告重複開間時仍須保留其來源或草稿。");
     if ((needed.includes(Features.GRID_DRAFTS_SCHEMA) || manifest.requiredCapabilities?.includes(Features.GRID_DRAFTS_SCHEMA)) &&
         (!needed.includes(Features.GRID_DRAFTS_SCHEMA) || !manifest.requiredCapabilities?.includes(Features.GRID_DRAFTS_SCHEMA))) fail("草稿集合須使用第 17 版格式並保留集合附件及能力。");
-    if((needed.some(capability=>format17Capabilities.includes(capability))||manifest.requiredCapabilities?.some(capability=>format17Capabilities.includes(capability)))&&![GRID_DRAFTS_FORMAT,CARD_FORMAT, ROOM_CANDIDATE_FORMAT, PROFILE_RUN_FORMAT].includes(manifest.format))fail("第 17 版附件不可降版。");
+    if((needed.some(capability=>format17Capabilities.includes(capability))||manifest.requiredCapabilities?.some(capability=>format17Capabilities.includes(capability)))&&![GRID_DRAFTS_FORMAT,CARD_FORMAT, ROOM_CANDIDATE_FORMAT, PROFILE_RUN_FORMAT, RECONSTRUCTION_FORMAT].includes(manifest.format))fail("第 17 版附件不可降版。");
     if(manifest.format===GRID_DRAFTS_FORMAT&&!needed.some(capability=>format17Capabilities.includes(capability)))fail("第 17 版格式缺少對應附件及能力。");
     for(const capability of format17Capabilities)if(needed.includes(capability)!==!!manifest.requiredCapabilities?.includes(capability))fail("第 17 版附件與功能能力不一致。");
     const sections = scene === null ? manifest.requiredCapabilities?.includes(SECTION_CAPABILITY) : needed.includes(SECTION_CAPABILITY);
-    if ((sections || manifest.requiredCapabilities?.includes(SECTION_CAPABILITY)) && ![SECTION_FORMAT, GRID_DRAFTS_FORMAT, CARD_FORMAT, ROOM_CANDIDATE_FORMAT, PROFILE_RUN_FORMAT].includes(manifest.format) || manifest.format === SECTION_FORMAT && (!sections || !manifest.requiredCapabilities?.includes(SECTION_CAPABILITY))) fail("斷面資料須使用第 16 版格式並保留 section-profile/1 能力。");
+    if ((sections || manifest.requiredCapabilities?.includes(SECTION_CAPABILITY)) && ![SECTION_FORMAT, GRID_DRAFTS_FORMAT, CARD_FORMAT, ROOM_CANDIDATE_FORMAT, PROFILE_RUN_FORMAT, RECONSTRUCTION_FORMAT].includes(manifest.format) || manifest.format === SECTION_FORMAT && (!sections || !manifest.requiredCapabilities?.includes(SECTION_CAPABILITY))) fail("斷面資料須使用第 16 版格式並保留 section-profile/1 能力。");
     if (manifest.format === GRID_RULE_FORMAT && (!needed.includes(Features.GRID_RULE_SCHEMA) || !manifest.requiredCapabilities?.includes(Features.GRID_RULE_SCHEMA)) ||
-        (needed.includes(Features.GRID_RULE_SCHEMA) || manifest.requiredCapabilities?.includes(Features.GRID_RULE_SCHEMA)) && ![GRID_RULE_FORMAT,SCENARIO_FORMAT,CASE_FORMAT, SECTION_FORMAT, GRID_DRAFTS_FORMAT, CARD_FORMAT, ROOM_CANDIDATE_FORMAT, PROFILE_RUN_FORMAT].includes(manifest.format))
+        (needed.includes(Features.GRID_RULE_SCHEMA) || manifest.requiredCapabilities?.includes(Features.GRID_RULE_SCHEMA)) && ![GRID_RULE_FORMAT,SCENARIO_FORMAT,CASE_FORMAT, SECTION_FORMAT, GRID_DRAFTS_FORMAT, CARD_FORMAT, ROOM_CANDIDATE_FORMAT, PROFILE_RUN_FORMAT, RECONSTRUCTION_FORMAT].includes(manifest.format))
       fail("來源規則原始草稿須使用第 13 版格式並保留對應附件與能力。");
     if (manifest.requiredCapabilities?.includes(Features.GRID_RULE_SCHEMA) && !needed.includes(Features.GRID_RULE_SCHEMA))
       fail("來源規則草稿能力缺少對應附件。");
@@ -617,16 +644,16 @@
     if (manifest.requiredCapabilities?.includes(Features.ROOM_DISPLAY_CAPABILITY) && !needed.includes(Features.ROOM_DISPLAY_CAPABILITY)) fail("逐房顯示能力缺少對應附件。");
     if(manifest.format===GENERATION_FORMAT&&!manifest.requiredCapabilities?.includes(GENERATION_CAPABILITY))fail("第 8 版專案缺少組構生成能力。");
     if (manifest.format === SUBDIVISION_FORMAT && !manifest.requiredCapabilities?.some(isSubdivisionCapability)) fail("第 11 版專案缺少來源子規則能力。");
-    if ((needed.some(isSubdivisionCapability) || manifest.requiredCapabilities?.some(isSubdivisionCapability)) && ![SUBDIVISION_FORMAT, EVIDENCE_FORMAT, GRID_RULE_FORMAT, SCENARIO_FORMAT, CASE_FORMAT, SECTION_FORMAT, GRID_DRAFTS_FORMAT, CARD_FORMAT, ROOM_CANDIDATE_FORMAT, PROFILE_RUN_FORMAT].includes(manifest.format))
+    if ((needed.some(isSubdivisionCapability) || manifest.requiredCapabilities?.some(isSubdivisionCapability)) && ![SUBDIVISION_FORMAT, EVIDENCE_FORMAT, GRID_RULE_FORMAT, SCENARIO_FORMAT, CASE_FORMAT, SECTION_FORMAT, GRID_DRAFTS_FORMAT, CARD_FORMAT, ROOM_CANDIDATE_FORMAT, PROFILE_RUN_FORMAT, RECONSTRUCTION_FORMAT].includes(manifest.format))
       fail("來源子規則須使用第 11 版格式並保留所需能力。");
     // Identity is declared by the complete scene, including legacy containers.
     // Manifest engineering capabilities still govern every engineering feature.
     if (needed.some(c => c !== IDENTITY_CAPABILITY && !manifest.requiredCapabilities?.includes(c)) ||
-        (needed.some(capability => [Features.GRID_SCHEMA, Features.GRID_RULE_SCHEMA, Features.GRID_DRAFTS_SCHEMA, Features.ROOM_CAPABILITY, Features.ROOM_HISTORY_CAPABILITY, Features.ROOM_DISPLAY_CAPABILITY, Features.ROOM_CANDIDATE_CAPABILITY, EVIDENCE_CAPABILITY, EVIDENCE_V2_CAPABILITY, SCENARIO_CAPABILITY, CASE_CAPABILITY].includes(capability)) && ![FEATURE_FORMAT, SUBDIVISION_FORMAT, EVIDENCE_FORMAT, GRID_RULE_FORMAT, SCENARIO_FORMAT, CASE_FORMAT, SECTION_FORMAT, GRID_DRAFTS_FORMAT, CARD_FORMAT, ROOM_CANDIDATE_FORMAT, PROFILE_RUN_FORMAT].includes(manifest.format)) ||
-        (needed.includes(PARAMETER_CAPABILITY) && ![PARAMETER_FORMAT, ASSEMBLY_FORMAT, GENERATION_FORMAT, OUTLINE_FORMAT, FEATURE_FORMAT, SUBDIVISION_FORMAT, EVIDENCE_FORMAT, GRID_RULE_FORMAT, SCENARIO_FORMAT, CASE_FORMAT, SECTION_FORMAT, GRID_DRAFTS_FORMAT, CARD_FORMAT, ROOM_CANDIDATE_FORMAT, PROFILE_RUN_FORMAT].includes(manifest.format)) ||
-        (needed.includes(ASSEMBLY_CAPABILITY) && ![ASSEMBLY_FORMAT, GENERATION_FORMAT, OUTLINE_FORMAT, FEATURE_FORMAT, SUBDIVISION_FORMAT, EVIDENCE_FORMAT, GRID_RULE_FORMAT, SCENARIO_FORMAT, CASE_FORMAT, SECTION_FORMAT, GRID_DRAFTS_FORMAT, CARD_FORMAT, ROOM_CANDIDATE_FORMAT, PROFILE_RUN_FORMAT].includes(manifest.format)) ||
-        (needed.includes(GENERATION_CAPABILITY) && ![GENERATION_FORMAT, OUTLINE_FORMAT, FEATURE_FORMAT, SUBDIVISION_FORMAT, EVIDENCE_FORMAT, GRID_RULE_FORMAT, SCENARIO_FORMAT, CASE_FORMAT, SECTION_FORMAT, GRID_DRAFTS_FORMAT, CARD_FORMAT, ROOM_CANDIDATE_FORMAT, PROFILE_RUN_FORMAT].includes(manifest.format)) ||
-        (needed.some(c => c !== IDENTITY_CAPABILITY) && ![ENGINEERING_FORMAT, PARAMETER_FORMAT, ASSEMBLY_FORMAT, GENERATION_FORMAT, OUTLINE_FORMAT, FEATURE_FORMAT, SUBDIVISION_FORMAT, EVIDENCE_FORMAT, GRID_RULE_FORMAT, SCENARIO_FORMAT, CASE_FORMAT, SECTION_FORMAT, GRID_DRAFTS_FORMAT, CARD_FORMAT, ROOM_CANDIDATE_FORMAT, PROFILE_RUN_FORMAT].includes(manifest.format)))
+        (needed.some(capability => [Features.GRID_SCHEMA, Features.GRID_RULE_SCHEMA, Features.GRID_DRAFTS_SCHEMA, Features.ROOM_CAPABILITY, Features.ROOM_HISTORY_CAPABILITY, Features.ROOM_DISPLAY_CAPABILITY, Features.ROOM_CANDIDATE_CAPABILITY, EVIDENCE_CAPABILITY, EVIDENCE_V2_CAPABILITY, SCENARIO_CAPABILITY, CASE_CAPABILITY].includes(capability)) && ![FEATURE_FORMAT, SUBDIVISION_FORMAT, EVIDENCE_FORMAT, GRID_RULE_FORMAT, SCENARIO_FORMAT, CASE_FORMAT, SECTION_FORMAT, GRID_DRAFTS_FORMAT, CARD_FORMAT, ROOM_CANDIDATE_FORMAT, PROFILE_RUN_FORMAT, RECONSTRUCTION_FORMAT].includes(manifest.format)) ||
+        (needed.includes(PARAMETER_CAPABILITY) && ![PARAMETER_FORMAT, ASSEMBLY_FORMAT, GENERATION_FORMAT, OUTLINE_FORMAT, FEATURE_FORMAT, SUBDIVISION_FORMAT, EVIDENCE_FORMAT, GRID_RULE_FORMAT, SCENARIO_FORMAT, CASE_FORMAT, SECTION_FORMAT, GRID_DRAFTS_FORMAT, CARD_FORMAT, ROOM_CANDIDATE_FORMAT, PROFILE_RUN_FORMAT, RECONSTRUCTION_FORMAT].includes(manifest.format)) ||
+        (needed.includes(ASSEMBLY_CAPABILITY) && ![ASSEMBLY_FORMAT, GENERATION_FORMAT, OUTLINE_FORMAT, FEATURE_FORMAT, SUBDIVISION_FORMAT, EVIDENCE_FORMAT, GRID_RULE_FORMAT, SCENARIO_FORMAT, CASE_FORMAT, SECTION_FORMAT, GRID_DRAFTS_FORMAT, CARD_FORMAT, ROOM_CANDIDATE_FORMAT, PROFILE_RUN_FORMAT, RECONSTRUCTION_FORMAT].includes(manifest.format)) ||
+        (needed.includes(GENERATION_CAPABILITY) && ![GENERATION_FORMAT, OUTLINE_FORMAT, FEATURE_FORMAT, SUBDIVISION_FORMAT, EVIDENCE_FORMAT, GRID_RULE_FORMAT, SCENARIO_FORMAT, CASE_FORMAT, SECTION_FORMAT, GRID_DRAFTS_FORMAT, CARD_FORMAT, ROOM_CANDIDATE_FORMAT, PROFILE_RUN_FORMAT, RECONSTRUCTION_FORMAT].includes(manifest.format)) ||
+        (needed.some(c => c !== IDENTITY_CAPABILITY) && ![ENGINEERING_FORMAT, PARAMETER_FORMAT, ASSEMBLY_FORMAT, GENERATION_FORMAT, OUTLINE_FORMAT, FEATURE_FORMAT, SUBDIVISION_FORMAT, EVIDENCE_FORMAT, GRID_RULE_FORMAT, SCENARIO_FORMAT, CASE_FORMAT, SECTION_FORMAT, GRID_DRAFTS_FORMAT, CARD_FORMAT, ROOM_CANDIDATE_FORMAT, PROFILE_RUN_FORMAT, RECONSTRUCTION_FORMAT].includes(manifest.format)))
       fail("含參數的專案必須使用第 6 版，含工程來源須使用第 5 版以上，並保留所需能力。");
   }
   // Bound and reject non-JSON values before cloning: JSON.stringify otherwise hides NaN.
@@ -779,6 +806,66 @@
         result.summary.profile_overlap_checked !== false)
       fail("拉伸件清單、構件數、材料量或未扣重疊註記不一致。");
   }
+  function timberSnapshotHosts(input, source, pkg) {
+    if (!/^\s*derived-placement\s/m.test(input.base_scene)) return null;
+    if (pkg.manifest.generator.name !== "geometry-axiom-space-panel-fill" ||
+        !pkg.manifest.capabilities.includes(PANEL_FILL_CAPABILITY))
+      fail("派生宿主的角材須使用明確支援此來源的產製器。");
+    assertPanelFillDefinitions(input.base_scene, pkg.definitions.base_scene);
+    // Read only typed declaration links, not UV coordinates or box geometry.
+    // Native verify/replay remains responsible for every derived value. These
+    // maps live within one validation call, so changed content cannot be stale.
+    function links(scene) {
+      const hosts=new Map(), fills=new Map(), finishes=new Map(), placed=new Map(), timbers=new Map();
+      function put(map,id,value,replace=false) {
+        if (!uint(id) || (!replace && map.has(id))) fail("角材來源定義重複或編號不合法。");
+        map.set(id,value);
+      }
+      for (const raw of scene.replace(/\r\n/g,"\n").split("\n")) {
+        const line=raw.split("#",1)[0].trim().replace(/\s+/g," ");
+        let match=line.match(/^(derived-placement|panel-fill) (\d+) definition-hex ([0-9a-fA-F]+)$/);
+        if (match) {
+          let value;
+          try {
+            if (match[3].length % 2) throw new Error("hex");
+            value=JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(
+              Uint8Array.from(match[3].match(/../g),byte=>parseInt(byte,16))));
+          } catch (_) { fail("派生宿主或鋪排的來源定義無法讀取。"); }
+          const field=match[1]==="derived-placement"?"fillId":"finishSurfaceId";
+          if (!object(value) || value.id !== +match[2] || !uint(value[field]))
+            fail("派生宿主與鋪排的來源編號不一致。");
+          put(match[1]==="derived-placement"?hosts:fills,+match[2],value[field]);
+          continue;
+        }
+        match=line.match(/^finish-surface (\d+) on boundary (\d+)(?: |$)/);
+        if (match) {put(finishes,+match[1],+match[2]);continue;}
+        match=line.match(/^place (\d+) on (\d+)(?: |$)/);
+        if (match) {put(placed,+match[1],{host:+match[2],line},true);continue;}
+        match=line.match(/^timber (\d+)(?: |$)/);
+        if (match) put(timbers,+match[1],line,true);
+      }
+      return {hosts,fills,finishes,placed,timbers,ordinary:sceneProjectionRefs(scene).placements};
+    }
+    const before=links(input.base_scene),after=links(pkg.definitions.base_scene),result=new Map();
+    for (const ref of input.timbers) {
+      const a=before.placed.get(ref.id),b=after.placed.get(ref.id);
+      // Native replay owns complete definitions and their canonical spelling;
+      // this read-only link check preserves the selected timber's actual host.
+      if (!a || !b || a.host!==b.host || !before.timbers.has(ref.id) || !after.timbers.has(ref.id))
+        fail("角材宿主或來源定義與模型快照不一致。");
+      if (a.host===input.placement_id && !before.hosts.has(a.host)) {
+        result.set(ref.id,{placement:a.host,boundary:source.boundary_id});
+        continue;
+      }
+      const fill=before.hosts.get(a.host),finish=before.fills.get(fill),boundary=before.finishes.get(finish);
+      if (before.ordinary.has(a.host) || !before.hosts.has(a.host) || !before.fills.has(fill) ||
+          !before.finishes.has(finish) || boundary!==source.boundary_id ||
+          before.ordinary.get(input.placement_id)?.bid!==boundary)
+        fail("角材派生宿主未沿鋪排與完成面連到所選來源邊界。");
+      result.set(ref.id,{placement:a.host,boundary:null});
+    }
+    return result;
+  }
   function validateTimberModel(record) {
     const {input, source, result} = record, pkg = result.timbers, refs = input.timbers;
     if (input.mode !== "plan" || !Array.isArray(refs) || !refs.length || refs.length > 512 ||
@@ -795,6 +882,7 @@
     // These are original-scene timber roots, not generated walls or shell members.
     validateFaceProjectionRefs([{bid:source.boundary_id,placement_id:input.placement_id}], input.base_scene);
     validateFaceProjectionRefs([{bid:source.boundary_id,placement_id:input.placement_id}], pkg.definitions.base_scene);
+    const snapshotHosts=timberSnapshotHosts(input,source,pkg);
     const present = new Set();
     let volume = 0n;
     for (const mesh of pkg.derived.objects) {
@@ -802,10 +890,11 @@
           mesh.role !== "geometry" || mesh.status !== "COMPLETE" || mesh.closure !== "closed" || !mesh.triangles.length ||
           mesh.volume_mm3 === null || BigInt(mesh.volume_mm3) <= 0n) fail("角材套件缺少完整實體，或含有未選取的角材。");
       present.add(mesh.root.id); volume += BigInt(mesh.volume_mm3);
+      const host=snapshotHosts?.get(mesh.root.id) || {placement:input.placement_id,boundary:source.boundary_id};
       for (const face of mesh.face_sources) {
         if (!face.length || face.some(ref => !keys(ref, ["origin", "feature", "placement_id", "boundary_id", "loop_index", "edge_index", "operation_path", "role", "normal_sign"]) ||
             !keys(ref.origin, ["kind", "id"]) || ref.origin.kind !== "timber" || ref.origin.id !== mesh.root.id ||
-            ref.placement_id !== input.placement_id || ref.boundary_id !== source.boundary_id || !str(ref.feature, 100) || !ref.feature ||
+            ref.placement_id !== host.placement || ref.boundary_id !== host.boundary || !str(ref.feature, 100) || !ref.feature ||
             ref.loop_index !== -1 || ref.edge_index !== -1 || !Array.isArray(ref.operation_path) || ref.operation_path.length ||
             ref.role !== "boundary" || ![1, -1].includes(ref.normal_sign))) fail("角材網格來源與所選角材或放置面不一致。");
       }
@@ -820,6 +909,7 @@
   }
   function validateSpaceModel(record) {
     jsonData(record);
+    if (Object.hasOwn(record, "schema")) return modelCarriers().validate(record, validateSpaceModel);
     if (!keys(record, ["id", "name", "created_at", "source", "input", "result"], ["sourceIdentity"]) || !id(record.id) || !str(record.name, 200) || !record.name.trim() ||
         !str(record.created_at, 100) || !Number.isFinite(Date.parse(record.created_at))) fail("空間模型紀錄不合法。");
     const s = record.source, i = record.input, r = record.result;
@@ -880,6 +970,9 @@
     return Array.from(new Uint8Array(await globalThis.crypto.subtle.digest("SHA-256", bytes)), b => b.toString(16).padStart(2, "0")).join("");
   }
   function normalizedManifest(manifest, scene = "", sceneHash = "0".repeat(64), reserveNative = false) {
+    if (Object.hasOwn(manifest, "format") && [PROFILE_RUN_FORMAT, RECONSTRUCTION_FORMAT].includes(manifest.format) && hasCarrierModels(manifest) &&
+        MODEL_CARRIER_CAPABILITIES.some(capability => !manifest.requiredCapabilities?.includes(capability)))
+      fail("明示永久載體格式缺少必要能力，不可正規化補回。");
     const grid=manifest.featureAttachments?.records.find(r=>r.kind===Features.GRID_KIND&&r.schema===Features.GRID_DRAFTS_SCHEMA);
     if(grid){
       const value=Features.gridDraftValue(grid.value.drafts,grid.value.orphans,true,true);
@@ -887,7 +980,7 @@
         featureAttachments:{...manifest.featureAttachments,records:manifest.featureAttachments.records.map(r=>r===grid?Features.record(Features.GRID_KIND,value,true):r)}};
     }
     const m = {...manifest,format:projectFormat(manifest,scene),sceneHash};
-    if ([ENGINEERING_FORMAT,PARAMETER_FORMAT,ASSEMBLY_FORMAT,GENERATION_FORMAT,OUTLINE_FORMAT,FEATURE_FORMAT,SUBDIVISION_FORMAT,EVIDENCE_FORMAT, GRID_RULE_FORMAT, SCENARIO_FORMAT, CASE_FORMAT, SECTION_FORMAT, GRID_DRAFTS_FORMAT, CARD_FORMAT, ROOM_CANDIDATE_FORMAT, PROFILE_RUN_FORMAT].includes(m.format)) {
+    if ([ENGINEERING_FORMAT,PARAMETER_FORMAT,ASSEMBLY_FORMAT,GENERATION_FORMAT,OUTLINE_FORMAT,FEATURE_FORMAT,SUBDIVISION_FORMAT,EVIDENCE_FORMAT, GRID_RULE_FORMAT, SCENARIO_FORMAT, CASE_FORMAT, SECTION_FORMAT, GRID_DRAFTS_FORMAT, CARD_FORMAT, ROOM_CANDIDATE_FORMAT, PROFILE_RUN_FORMAT, RECONSTRUCTION_FORMAT].includes(m.format)) {
       m.requiredCapabilities = projectCapabilities(manifest,scene);
       if (reserveNative) m.requiredCapabilities = [...new Set([...m.requiredCapabilities,ENGINEERING_CAPABILITY,PARAMETER_CAPABILITY,ASSEMBLY_CAPABILITY,GENERATION_CAPABILITY])].sort();
       if (!m.assemblyDrafts?.records.length) delete m.assemblyDrafts;
@@ -895,7 +988,7 @@
     } else {delete m.requiredCapabilities;delete m.engineeringDrafts;delete m.assemblyDrafts;}
     if (!m.featureAttachments?.records.length) delete m.featureAttachments;
     if (m.format === FORMAT) delete m.models;
-    if ([PROJECTION_FORMAT,TIMBER_FORMAT,ENGINEERING_FORMAT,PARAMETER_FORMAT,ASSEMBLY_FORMAT,GENERATION_FORMAT,OUTLINE_FORMAT,FEATURE_FORMAT,SUBDIVISION_FORMAT,EVIDENCE_FORMAT, GRID_RULE_FORMAT, SCENARIO_FORMAT, CASE_FORMAT, SECTION_FORMAT, GRID_DRAFTS_FORMAT, CARD_FORMAT, ROOM_CANDIDATE_FORMAT, PROFILE_RUN_FORMAT].includes(m.format)) {m.models ||= [];m.faceProjections ||= [];}
+    if ([PROJECTION_FORMAT,TIMBER_FORMAT,ENGINEERING_FORMAT,PARAMETER_FORMAT,ASSEMBLY_FORMAT,GENERATION_FORMAT,OUTLINE_FORMAT,FEATURE_FORMAT,SUBDIVISION_FORMAT,EVIDENCE_FORMAT, GRID_RULE_FORMAT, SCENARIO_FORMAT, CASE_FORMAT, SECTION_FORMAT, GRID_DRAFTS_FORMAT, CARD_FORMAT, ROOM_CANDIDATE_FORMAT, PROFILE_RUN_FORMAT, RECONSTRUCTION_FORMAT].includes(m.format)) {m.models ||= [];m.faceProjections ||= [];}
     else delete m.faceProjections;
     return m;
   }
@@ -928,11 +1021,11 @@
     return manifest;
   }
   function validate(m) {
-    if (!m || ![FORMAT, MODEL_FORMAT, PROJECTION_FORMAT, TIMBER_FORMAT, ENGINEERING_FORMAT, PARAMETER_FORMAT, ASSEMBLY_FORMAT, GENERATION_FORMAT, OUTLINE_FORMAT, FEATURE_FORMAT, SUBDIVISION_FORMAT, EVIDENCE_FORMAT, GRID_RULE_FORMAT, SCENARIO_FORMAT, CASE_FORMAT, SECTION_FORMAT, GRID_DRAFTS_FORMAT, CARD_FORMAT, ROOM_CANDIDATE_FORMAT, PROFILE_RUN_FORMAT].includes(m.format)) fail("專案版本不支援，請使用相容版本開啟。");
-    if (Object.hasOwn(m, "featureAttachments") && ![FEATURE_FORMAT, SUBDIVISION_FORMAT, EVIDENCE_FORMAT, GRID_RULE_FORMAT, SCENARIO_FORMAT, CASE_FORMAT, SECTION_FORMAT, GRID_DRAFTS_FORMAT, CARD_FORMAT, ROOM_CANDIDATE_FORMAT, PROFILE_RUN_FORMAT].includes(m.format)) fail("功能附件須使用第 10 版格式。");
+    if (!m || ![FORMAT, MODEL_FORMAT, PROJECTION_FORMAT, TIMBER_FORMAT, ENGINEERING_FORMAT, PARAMETER_FORMAT, ASSEMBLY_FORMAT, GENERATION_FORMAT, OUTLINE_FORMAT, FEATURE_FORMAT, SUBDIVISION_FORMAT, EVIDENCE_FORMAT, GRID_RULE_FORMAT, SCENARIO_FORMAT, CASE_FORMAT, SECTION_FORMAT, GRID_DRAFTS_FORMAT, CARD_FORMAT, ROOM_CANDIDATE_FORMAT, PROFILE_RUN_FORMAT, RECONSTRUCTION_FORMAT].includes(m.format)) fail("專案版本不支援，請使用相容版本開啟。");
+    if (Object.hasOwn(m, "featureAttachments") && ![FEATURE_FORMAT, SUBDIVISION_FORMAT, EVIDENCE_FORMAT, GRID_RULE_FORMAT, SCENARIO_FORMAT, CASE_FORMAT, SECTION_FORMAT, GRID_DRAFTS_FORMAT, CARD_FORMAT, ROOM_CANDIDATE_FORMAT, PROFILE_RUN_FORMAT, RECONSTRUCTION_FORMAT].includes(m.format)) fail("功能附件須使用第 10 版格式。");
     assertManifestCapacity(m,"",true);
-    if ([ENGINEERING_FORMAT, PARAMETER_FORMAT, ASSEMBLY_FORMAT, GENERATION_FORMAT, OUTLINE_FORMAT, FEATURE_FORMAT, SUBDIVISION_FORMAT, EVIDENCE_FORMAT, GRID_RULE_FORMAT, SCENARIO_FORMAT, CASE_FORMAT, SECTION_FORMAT, GRID_DRAFTS_FORMAT, CARD_FORMAT, ROOM_CANDIDATE_FORMAT, PROFILE_RUN_FORMAT].includes(m.format)) {
-      if (!keys(m, ["format", "projectId", "name", "sceneHash", "sources", "faces", "models", "faceProjections", "requiredCapabilities"], ["reconstructionReviews", "engineeringDrafts", ...([ASSEMBLY_FORMAT, GENERATION_FORMAT, OUTLINE_FORMAT, FEATURE_FORMAT, SUBDIVISION_FORMAT, EVIDENCE_FORMAT, GRID_RULE_FORMAT, SCENARIO_FORMAT, CASE_FORMAT, SECTION_FORMAT, GRID_DRAFTS_FORMAT, CARD_FORMAT, ROOM_CANDIDATE_FORMAT, PROFILE_RUN_FORMAT].includes(m.format) ? ["assemblyDrafts"] : []), ...([FEATURE_FORMAT, SUBDIVISION_FORMAT, EVIDENCE_FORMAT, GRID_RULE_FORMAT, SCENARIO_FORMAT, CASE_FORMAT, SECTION_FORMAT, GRID_DRAFTS_FORMAT, CARD_FORMAT, ROOM_CANDIDATE_FORMAT, PROFILE_RUN_FORMAT].includes(m.format) ? ["featureAttachments"] : []), ...([SCENARIO_FORMAT,CASE_FORMAT, SECTION_FORMAT, GRID_DRAFTS_FORMAT, CARD_FORMAT, ROOM_CANDIDATE_FORMAT, PROFILE_RUN_FORMAT].includes(m.format)?["scenarioCatalog"]:[])]))
+    if ([ENGINEERING_FORMAT, PARAMETER_FORMAT, ASSEMBLY_FORMAT, GENERATION_FORMAT, OUTLINE_FORMAT, FEATURE_FORMAT, SUBDIVISION_FORMAT, EVIDENCE_FORMAT, GRID_RULE_FORMAT, SCENARIO_FORMAT, CASE_FORMAT, SECTION_FORMAT, GRID_DRAFTS_FORMAT, CARD_FORMAT, ROOM_CANDIDATE_FORMAT, PROFILE_RUN_FORMAT, RECONSTRUCTION_FORMAT].includes(m.format)) {
+      if (!keys(m, ["format", "projectId", "name", "sceneHash", "sources", "faces", "models", "faceProjections", "requiredCapabilities"], ["reconstructionReviews", "engineeringDrafts", ...([ASSEMBLY_FORMAT, GENERATION_FORMAT, OUTLINE_FORMAT, FEATURE_FORMAT, SUBDIVISION_FORMAT, EVIDENCE_FORMAT, GRID_RULE_FORMAT, SCENARIO_FORMAT, CASE_FORMAT, SECTION_FORMAT, GRID_DRAFTS_FORMAT, CARD_FORMAT, ROOM_CANDIDATE_FORMAT, PROFILE_RUN_FORMAT, RECONSTRUCTION_FORMAT].includes(m.format) ? ["assemblyDrafts"] : []), ...([FEATURE_FORMAT, SUBDIVISION_FORMAT, EVIDENCE_FORMAT, GRID_RULE_FORMAT, SCENARIO_FORMAT, CASE_FORMAT, SECTION_FORMAT, GRID_DRAFTS_FORMAT, CARD_FORMAT, ROOM_CANDIDATE_FORMAT, PROFILE_RUN_FORMAT, RECONSTRUCTION_FORMAT].includes(m.format) ? ["featureAttachments"] : []), ...([SCENARIO_FORMAT,CASE_FORMAT, SECTION_FORMAT, GRID_DRAFTS_FORMAT, CARD_FORMAT, ROOM_CANDIDATE_FORMAT, PROFILE_RUN_FORMAT, RECONSTRUCTION_FORMAT].includes(m.format)?["scenarioCatalog"]:[])]))
         fail("第 5 版工程專案的欄位不完整或含未知定義。");
       validateManifestCapabilities(m.requiredCapabilities);
       if (Object.hasOwn(m, "featureAttachments")) Features.validate(m.featureAttachments,true);
@@ -942,18 +1035,20 @@
       fail("工程能力與草稿必須使用第 5 版格式。");
     if (m.format === FORMAT && Object.hasOwn(m, "models") && (!Array.isArray(m.models) || m.models.length)) fail("含空間模型的專案必須使用第 2 版格式。");
     if (m.format === MODEL_FORMAT && (!Array.isArray(m.models) || m.models.length > MAX_MODELS)) fail("空間模型清單不合法。");
-    if ([PROJECTION_FORMAT, TIMBER_FORMAT, ENGINEERING_FORMAT, PARAMETER_FORMAT, ASSEMBLY_FORMAT, GENERATION_FORMAT, OUTLINE_FORMAT, FEATURE_FORMAT, SUBDIVISION_FORMAT, EVIDENCE_FORMAT, GRID_RULE_FORMAT, SCENARIO_FORMAT, CASE_FORMAT, SECTION_FORMAT, GRID_DRAFTS_FORMAT, CARD_FORMAT, ROOM_CANDIDATE_FORMAT, PROFILE_RUN_FORMAT].includes(m.format) && (!Array.isArray(m.models) || m.models.length > MAX_MODELS || !Array.isArray(m.faceProjections))) fail("平面投影專案清單不合法。");
+    if ([PROJECTION_FORMAT, TIMBER_FORMAT, ENGINEERING_FORMAT, PARAMETER_FORMAT, ASSEMBLY_FORMAT, GENERATION_FORMAT, OUTLINE_FORMAT, FEATURE_FORMAT, SUBDIVISION_FORMAT, EVIDENCE_FORMAT, GRID_RULE_FORMAT, SCENARIO_FORMAT, CASE_FORMAT, SECTION_FORMAT, GRID_DRAFTS_FORMAT, CARD_FORMAT, ROOM_CANDIDATE_FORMAT, PROFILE_RUN_FORMAT, RECONSTRUCTION_FORMAT].includes(m.format) && (!Array.isArray(m.models) || m.models.length > MAX_MODELS || !Array.isArray(m.faceProjections))) fail("平面投影專案清單不合法。");
     if (Object.hasOwn(m, "faceProjections")) validateFaceProjectionList(m.faceProjections);
-    if (![PROJECTION_FORMAT, TIMBER_FORMAT, ENGINEERING_FORMAT, PARAMETER_FORMAT, ASSEMBLY_FORMAT, GENERATION_FORMAT, OUTLINE_FORMAT, FEATURE_FORMAT, SUBDIVISION_FORMAT, EVIDENCE_FORMAT, GRID_RULE_FORMAT, SCENARIO_FORMAT, CASE_FORMAT, SECTION_FORMAT, GRID_DRAFTS_FORMAT, CARD_FORMAT, ROOM_CANDIDATE_FORMAT, PROFILE_RUN_FORMAT].includes(m.format) && (m.faceProjections?.length || m.models?.some(model => Object.hasOwn(model.source || {}, "projection")))) fail("含平面投影定義的專案必須使用第 3 版格式。");
-    if (![TIMBER_FORMAT, ENGINEERING_FORMAT, PARAMETER_FORMAT, ASSEMBLY_FORMAT, GENERATION_FORMAT, OUTLINE_FORMAT, FEATURE_FORMAT, SUBDIVISION_FORMAT, EVIDENCE_FORMAT, GRID_RULE_FORMAT, SCENARIO_FORMAT, CASE_FORMAT, SECTION_FORMAT, GRID_DRAFTS_FORMAT, CARD_FORMAT, ROOM_CANDIDATE_FORMAT, PROFILE_RUN_FORMAT].includes(m.format) && m.models?.some(model => Object.hasOwn(model.input || {}, "timbers") || model.result?.schema === "geometry-space-preview/2")) fail("含角材模型的專案必須使用第 4 版格式。");
+    if (![PROJECTION_FORMAT, TIMBER_FORMAT, ENGINEERING_FORMAT, PARAMETER_FORMAT, ASSEMBLY_FORMAT, GENERATION_FORMAT, OUTLINE_FORMAT, FEATURE_FORMAT, SUBDIVISION_FORMAT, EVIDENCE_FORMAT, GRID_RULE_FORMAT, SCENARIO_FORMAT, CASE_FORMAT, SECTION_FORMAT, GRID_DRAFTS_FORMAT, CARD_FORMAT, ROOM_CANDIDATE_FORMAT, PROFILE_RUN_FORMAT, RECONSTRUCTION_FORMAT].includes(m.format) && (m.faceProjections?.length || m.models?.some(model => Object.hasOwn(model.source || {}, "projection")))) fail("含平面投影定義的專案必須使用第 3 版格式。");
+    if (![TIMBER_FORMAT, ENGINEERING_FORMAT, PARAMETER_FORMAT, ASSEMBLY_FORMAT, GENERATION_FORMAT, OUTLINE_FORMAT, FEATURE_FORMAT, SUBDIVISION_FORMAT, EVIDENCE_FORMAT, GRID_RULE_FORMAT, SCENARIO_FORMAT, CASE_FORMAT, SECTION_FORMAT, GRID_DRAFTS_FORMAT, CARD_FORMAT, ROOM_CANDIDATE_FORMAT, PROFILE_RUN_FORMAT, RECONSTRUCTION_FORMAT].includes(m.format) && m.models?.some(model => Object.hasOwn(model.input || {}, "timbers") || model.result?.schema === "geometry-space-preview/2")) fail("含角材模型的專案必須使用第 4 版格式。");
     if (Object.hasOwn(m, "reconstructionReviews")) {
-      if (![OUTLINE_FORMAT, FEATURE_FORMAT, SUBDIVISION_FORMAT, EVIDENCE_FORMAT, GRID_RULE_FORMAT, SCENARIO_FORMAT, CASE_FORMAT, SECTION_FORMAT, GRID_DRAFTS_FORMAT, CARD_FORMAT, ROOM_CANDIDATE_FORMAT, PROFILE_RUN_FORMAT].includes(m.format)) fail("輪廓核對收據須使用第 9 版格式。");
+      if (![OUTLINE_FORMAT, FEATURE_FORMAT, SUBDIVISION_FORMAT, EVIDENCE_FORMAT, GRID_RULE_FORMAT, SCENARIO_FORMAT, CASE_FORMAT, SECTION_FORMAT, GRID_DRAFTS_FORMAT, CARD_FORMAT, ROOM_CANDIDATE_FORMAT, PROFILE_RUN_FORMAT, RECONSTRUCTION_FORMAT].includes(m.format)) fail("輪廓核對收據須使用第 9 版格式。");
       validateReconstructionReviews(m.reconstructionReviews, m.faces);
     }
     validateEngineeringScene(m, null);
     const modelIds = new Set();
     for (const model of m.models || []) {
       validateSpaceModel(model);
+      if (model.schema === "geometry-saved-space-model/1" && model.sourceIdentity.projectId !== m.projectId)
+        fail("正式載體模型不能跨專案移入。");
       if (modelIds.has(model.id)) fail("空間模型 ID 重複。");
       modelIds.add(model.id);
     }
@@ -1023,6 +1118,8 @@
     for(const scenario of manifest.scenarioCatalog?.scenarios||[])await validateCaseHashes(scenario.snapshot.projectManifest);
   }
   async function validateProfileRunHashes(manifest) {
+    for (const record of manifest.models || []) if (record.schema === "geometry-saved-space-model/1")
+      await modelCarriers().verifyHashes(record, sha);
     for (const record of manifest.models || []) if (modelHasProfileRuns(record)) {
       const pkg=record.result.profile_runs, encode=value=>new TextEncoder().encode(ScenarioCatalog.canonical(value));
       const snapshot=record.result.source_snapshot;
@@ -1039,6 +1136,45 @@
     await validateProfileRunHashes({models:[record]});
     return record;
   }
+  // The caller passes an isolated manifest. First prove every archived closure;
+  // missing-record marking may then rebuild only that same retained fork chain.
+  async function validateReconstructionModelReviews(manifest) {
+    const catalog=manifest.scenarioCatalog;
+    if (catalog) {ScenarioCatalog.validate(catalog);await validateScenarioHashes(manifest);}
+    for (const record of manifest.featureAttachments?.records || []) if (record.kind === Features.Reconstruction.KIND)
+      record.value=await Features.Reconstruction.verifyReviews(record.value,manifest.models || []);
+    if (catalog) {
+      const table=new Map(catalog.scenarios.map(scenario=>[scenario.scenarioId,scenario])),completed=new Set();
+      async function normalize(scenario) {
+        if (completed.has(scenario.scenarioId)) return;
+        const before=JSON.stringify(scenario),oldBasisHash=scenario.basis?.snapshotHash;
+        const base=scenario.basis ? table.get(scenario.basis.scenarioId) : null;
+        if (base) await normalize(base);
+        await validateReconstructionModelReviews(scenario.snapshot.projectManifest);
+        if (base && base.closureHash!==oldBasisHash) {
+          scenario.basis.snapshotHash=base.closureHash;
+          for (const pair of scenario.originMapping) {
+            // Types, IDs, versions and ordering stay exactly as admitted above.
+            if (pair.snapshotHash!==oldBasisHash) fail("方案原始來源指紋已變更，未補標缺失紀錄。");
+            pair.snapshotHash=base.closureHash;
+          }
+        }
+        if (JSON.stringify(scenario)!==before) {
+          const {closureHash,...content}=scenario;
+          scenario.closureHash=await sha(new TextEncoder().encode(ScenarioCatalog.canonical(content)));
+        }
+        completed.add(scenario.scenarioId);
+      }
+      for (const scenario of catalog.scenarios) await normalize(scenario);
+      ScenarioCatalog.validate(catalog);await validateScenarioHashes(manifest);
+    }
+    assertManifestCapacity(manifest,"",true);
+    return manifest;
+  }
+  function spaceModelGeometryRecord(record) {
+    validateSpaceModel(record);
+    return record.schema === "geometry-saved-space-model/1" ? modelCarriers().geometryRecord(record) : copy(record);
+  }
   function reviewBasis(p) {
     return JSON.stringify([p.sourceId,p.id,p.page,p.imgW,p.imgH,p.crop,p.mmPerPx,p.x,p.y,p.rot,p.calibration]);
   }
@@ -1051,6 +1187,13 @@
     return Object.fromEntries(keys.map(k => [k, copy(p[k])]));
   }
   async function pack(scene, manifest, sources, zip) {
+    // An explicit version must be readable before normalization can select an
+    // output format. Inspect the descriptor without invoking an input getter.
+    const declaredFormat = Object.getOwnPropertyDescriptor(manifest, "format");
+    if (declaredFormat) {
+      if (!Object.hasOwn(declaredFormat, "value")) fail("專案資料欄位不合法。");
+      formatPolicy(declaredFormat.value);
+    }
     const sceneBytes = new TextEncoder().encode(scene);
     assertManifestCapacity(manifest,scene,true);
     for (const model of manifest.models || []) validateSpaceModel(model);
@@ -1077,6 +1220,7 @@
     await validateScenarioHashes(m);
     await validateCaseHashes(m);
     await validateProfileRunHashes(m);
+    await validateReconstructionModelReviews(m);
     const manifestBytes = new TextEncoder().encode(JSON.stringify(m));
     assertManifestCapacity(m,scene,true);
     const entries = { "world.scene": sceneBytes, "manifest.json": manifestBytes };
@@ -1145,6 +1289,7 @@
     await validateScenarioHashes(m);
     await validateCaseHashes(m);
     await validateProfileRunHashes(m);
+    await validateReconstructionModelReviews(m);
     // Top-level scene references are resolved from the native import candidate,
     // after all reset/delete/redeclaration commands, before its atomic commit.
     return { manifest: m, scene, sources };
@@ -1160,6 +1305,7 @@
       this.makeContext = makeContext; this.limit = limit; this.undo = []; this.redo = []; this.group = null;
       this.blockCoreRedo = false;
       this.cuttingHighwater = new WeakMap();
+      this.reconstructionHighwater = new WeakMap();
       this.frame = { context: makeContext(), ids: new Map() };
     }
     snapshot() {
@@ -1183,6 +1329,18 @@
       let highwater=this.cuttingHighwater.get(frame.context);
       for(const observed of [frame.context===previousContext?previousCutting:null,restoredCutting])if(observed)highwater=Features.Cutting.preserveHighwater(highwater,observed);
       if(highwater){this.cuttingHighwater.set(frame.context,highwater);if(cutting||highwater.nextStockKey!==1||highwater.nextRemnantKey!==1)cutting=Features.Cutting.preserveHighwater(cutting,highwater);}
+      const reconstructionKind = Features.Reconstruction.KIND;
+      const previousReconstruction = previousContext.featureAttachments?.find(r=>r.kind===reconstructionKind)?.value;
+      const restoredReconstruction = frame.featureAttachments?.find(r=>r.kind===reconstructionKind)?.value;
+      const rememberReconstruction = (owner,value) => {
+        if (!value) return this.reconstructionHighwater.get(owner);
+        const next=Features.Reconstruction.preserveHighwater(value,this.reconstructionHighwater.get(owner));
+        const water={nextId:next.nextId,nextRevision:next.nextRevision};
+        this.reconstructionHighwater.set(owner,water);return water;
+      };
+      rememberReconstruction(previousContext,previousReconstruction);
+      const reconstructionHighwater=rememberReconstruction(frame.context,restoredReconstruction);
+      const reconstruction=Features.Reconstruction.preserveHighwater(restoredReconstruction,reconstructionHighwater);
       this.boundaryPreview = null;
       // Rolling back the currently open group restores its data while its
       // owner still holds the same frame lease. Undo/redo create a fresh frame.
@@ -1195,6 +1353,8 @@
       this.frame.context.featureAttachments = copy(frame.featureAttachments || []);
       this.frame.context.featureAttachments=this.frame.context.featureAttachments.filter(r=>r.kind!==Features.Cutting.KIND);
       if(cutting)this.frame.context.featureAttachments.push(Features.record(Features.Cutting.KIND,copy(cutting)));
+      this.frame.context.featureAttachments=this.frame.context.featureAttachments.filter(r=>r.kind!==reconstructionKind);
+      if(reconstruction)this.frame.context.featureAttachments.push(Features.record(reconstructionKind,reconstruction));
       this.frame.context.scenarioCatalog = copy(frame.scenarioCatalog || null);
       if (frame.models) this.frame.context.models = copy(frame.models);
       if (frame.faceProjections) this.frame.context.faceProjections = new Map([...frame.faceProjections].map(([key, value]) => [key, copy(value)]));
@@ -1210,12 +1370,14 @@
       // so the browser must refuse any leftover bridge redo beyond its own timeline.
       this.blockCoreRedo = kind === "local";
     }
-    changeModels(models) {
+    changeModels(models, featureAttachments) {
       if (this.group) fail("請先完成目前的操作再變更空間模型。");
       // Admit the new value before touching history: a rejected write leaves none.
-      const next = copy(models);
+      const nextModels = copy(models), nextFeatures = featureAttachments === undefined ? undefined : copy(featureAttachments);
+      if (nextFeatures !== undefined) Features.validate({schema:Features.SCHEMA,records:nextFeatures},true);
       this.push(this.snapshot(), "local");
-      this.frame.context.models = next;
+      this.frame.context.models = nextModels;
+      if (nextFeatures !== undefined) this.frame.context.featureAttachments = nextFeatures;
     }
     changeFaceProjections(projections) {
       if (this.group) fail("請先完成目前的操作再變更平面投影定義。");
@@ -1289,7 +1451,7 @@
         this.pruneFaceProjections((bid, pid) => result.surfaces.some(s => s.id === pid && s.boundary === bid && s.u?.[2] === 0 && s.v?.[2] === 0));
         return;
       }
-      if (!/^(boundary-pair|framing-template)-confirm /.test(command))
+      if (!/^(boundary-pair|framing-template|pf6)-confirm /.test(command))
         if (!/^(line |drag |reset$|default$|loadfile |engineering-confirm |assembly-confirm |section-profile-confirm |panel-fill-confirm |definition-import-confirm |timber-edit-confirm )/.test(command)) return;
       const op = command.startsWith("line ") ? command.slice(5).trim().split(/\s+/)[0] : command.split(/\s+/)[0];
       if (result.preview) {
@@ -1385,8 +1547,8 @@
         (changedPlacement && pid === +changedPlacement[1] && (placed?.bid !== bid || !placed.horizontal))));
     }
   }
-  return { Features, PROFILE_RUN_FORMAT, validateProfileRunModel, BOUNDARY_PAIR_FORMAT, BOUNDARY_PAIR_CAPABILITY, assertBoundaryPairDefinitions, readerCapabilitiesWithBoundaryPair, PANEL_FILL_FORMAT, PANEL_FILL_CAPABILITY, assertPanelFillDefinitions, CUTTING_FORMAT, CUTTING_CAPABILITY, CARD_FORMAT, CARD_CAPABILITY, ROOM_CANDIDATE_FORMAT, BAY_REPEAT_FORMAT, BAY_REPEAT_CAPABILITY, validateBayRepeatDraftData, GRID_DRAFTS_FORMAT, ScenarioCatalog, SECTION_FORMAT, SECTION_CAPABILITY, CASE_FORMAT, CASE_CAPABILITY, validateCaseHashes, SCENARIO_FORMAT, SCENARIO_CAPABILITY, formatPolicy, GRID_RULE_FORMAT, EVIDENCE_FORMAT, EVIDENCE_CAPABILITY, SUBDIVISION_FORMAT, SUBDIVISION_CAPABILITY, SUBDIVISION_V2_CAPABILITY, FEATURE_FORMAT, readerCapabilities, validateManifestCapabilities, OUTLINE_FORMAT, reviewBasis, outlineFingerprint, validateReconstructionReviews, GENERATION_FORMAT, GENERATION_CAPABILITY, ASSEMBLY_FORMAT, ASSEMBLY_CAPABILITY, ASSEMBLY_DRAFT_SCHEMA, validateAssemblyDraft, validateAssemblyDrafts, PARAMETER_FORMAT, PARAMETER_CAPABILITY, FORMAT, MODEL_FORMAT, PROJECTION_FORMAT, TIMBER_FORMAT, ENGINEERING_FORMAT, ENGINEERING_CAPABILITY, DRAFT_SCHEMA, MAX_ENGINEERING_DRAFTS,
-    MAX_SOURCE, MAX_PACKAGE, MAX_MODELS, TYPES, sha, validate, validateSpaceModel, validateSpaceModelHashes, validateModelPackage, assertManifestCapacity,
+  return { Features, RECONSTRUCTION_FORMAT, RECONSTRUCTION_CAPABILITY, validateReconstructionModelReviews, PROFILE_RUN_FORMAT, validateProfileRunModel, BOUNDARY_PAIR_FORMAT, BOUNDARY_PAIR_CAPABILITY, assertBoundaryPairDefinitions, readerCapabilitiesWithBoundaryPair, PANEL_FILL_FORMAT, PANEL_FILL_CAPABILITY, assertPanelFillDefinitions, CUTTING_FORMAT, CUTTING_CAPABILITY, CARD_FORMAT, CARD_CAPABILITY, ROOM_CANDIDATE_FORMAT, BAY_REPEAT_FORMAT, BAY_REPEAT_CAPABILITY, validateBayRepeatDraftData, GRID_DRAFTS_FORMAT, ScenarioCatalog, SECTION_FORMAT, SECTION_CAPABILITY, CASE_FORMAT, CASE_CAPABILITY, validateCaseHashes, SCENARIO_FORMAT, SCENARIO_CAPABILITY, formatPolicy, GRID_RULE_FORMAT, EVIDENCE_FORMAT, EVIDENCE_CAPABILITY, SUBDIVISION_FORMAT, SUBDIVISION_CAPABILITY, SUBDIVISION_V2_CAPABILITY, FEATURE_FORMAT, readerCapabilities, validateManifestCapabilities, OUTLINE_FORMAT, reviewBasis, outlineFingerprint, validateReconstructionReviews, GENERATION_FORMAT, GENERATION_CAPABILITY, ASSEMBLY_FORMAT, ASSEMBLY_CAPABILITY, ASSEMBLY_DRAFT_SCHEMA, validateAssemblyDraft, validateAssemblyDrafts, PARAMETER_FORMAT, PARAMETER_CAPABILITY, FORMAT, MODEL_FORMAT, PROJECTION_FORMAT, TIMBER_FORMAT, ENGINEERING_FORMAT, ENGINEERING_CAPABILITY, DRAFT_SCHEMA, MAX_ENGINEERING_DRAFTS,
+    MODEL_CARRIER_CAPABILITIES, MAX_SOURCE, MAX_PACKAGE, MAX_MODELS, TYPES, sha, validate, validateSpaceModel, validateSpaceModelHashes, spaceModelGeometryRecord, validateModelPackage, assertManifestCapacity,
     validateEngineeringDraft, validateEngineeringDrafts, validateProjectCapabilities, nativeReaderCapabilities, assertProjectCapabilities, sceneCapabilities, stripIdentityLedger, restoreAfterProbe,
     validateFaceProjection, validateFaceProjectionRefs, validateProjectObjectRefs, validateEvidenceTargets, supportedFormats, projectFormat, reference, pack, unpack, readForImport, ContextHistory };
 });

@@ -1,0 +1,581 @@
+﻿2026-12-08T11:31:05.7275075Z Current runner version: '2.338.2'
+2026-12-08T11:31:05.7296411Z ##[group]Runner Image Provisioner
+2026-12-08T11:31:05.7297109Z Hosted Compute Agent
+2026-12-08T11:31:05.7297580Z Version: 20261111.635
+2026-12-08T11:31:05.7298187Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-08T11:31:05.7298783Z Build Date: 2026-11-11T01:49:01Z
+2026-12-08T11:31:05.7299409Z Worker ID: {f49f791c-cae1-4e17-854a-3832a0213477}
+2026-12-08T11:31:05.7300006Z Region: westus3
+2026-12-08T11:31:05.7300435Z Cloud: Azure
+2026-12-08T11:31:05.7300961Z ##[endgroup]
+2026-12-08T11:31:05.7302439Z ##[group]Operating System
+2026-12-08T11:31:05.7303015Z Ubuntu
+2026-12-08T11:31:05.7303457Z 26.04.1
+2026-12-08T11:31:05.7303883Z LTS
+2026-12-08T11:31:05.7304378Z ##[endgroup]
+2026-12-08T11:31:05.7304832Z ##[group]Runner Image
+2026-12-08T11:31:05.7305384Z Image: ubuntu-26.04
+2026-12-08T11:31:05.7305859Z Version: 20261129.15.1
+2026-12-08T11:31:05.7306933Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md
+2026-12-08T11:31:05.7308123Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15
+2026-12-08T11:31:05.7308945Z ##[endgroup]
+2026-12-08T11:31:05.7309817Z ##[group]GITHUB_TOKEN Permissions
+2026-12-08T11:31:05.7311873Z Contents: read
+2026-12-08T11:31:05.7312399Z Metadata: read
+2026-12-08T11:31:05.7312861Z ##[endgroup]
+2026-12-08T11:31:05.7314681Z Secret source: Actions
+2026-12-08T11:31:05.7315490Z Cache mode: write
+2026-12-08T11:31:05.7316306Z Prepare workflow directory
+2026-12-08T11:31:05.7778910Z Prepare all required actions
+2026-12-08T11:31:05.7818908Z Getting action download info
+2026-12-08T11:31:06.0903358Z Download action repository 'actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683' (SHA:11bd71901bbe5b1630ceea73d27597364c9af683)
+2026-12-08T11:31:06.1757327Z Download action repository 'actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020' (SHA:49933ea5288caeca8642d1e84afbd3f7d6820020)
+2026-12-08T11:31:06.2946868Z Download action repository 'actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+2026-12-08T11:31:06.5139654Z Complete job name: Browser fixes / focus
+2026-12-08T11:31:06.5807004Z ##[group]Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+2026-12-08T11:31:06.5807872Z with:
+2026-12-08T11:31:06.5808220Z   persist-credentials: false
+2026-12-08T11:31:06.5808663Z   ref: c0e92f55fe1a616d5aae8a25ccaddfc10ac544b3
+2026-12-08T11:31:06.5809143Z   sparse-checkout-cone-mode: false
+2026-12-08T11:31:06.5809586Z   sparse-checkout: /*
+!/evidence/
+
+2026-12-08T11:31:06.5810014Z   repository: ZhiQiYang/geometry-axiom
+2026-12-08T11:31:06.5813441Z   token: ***
+2026-12-08T11:31:06.5813796Z   ssh-strict: true
+2026-12-08T11:31:06.5814145Z   ssh-user: git
+2026-12-08T11:31:06.5814480Z   clean: true
+2026-12-08T11:31:06.5814809Z   fetch-depth: 1
+2026-12-08T11:31:06.5815144Z   fetch-tags: false
+2026-12-08T11:31:06.5815495Z   show-progress: true
+2026-12-08T11:31:06.5815843Z   lfs: false
+2026-12-08T11:31:06.5816190Z   submodules: false
+2026-12-08T11:31:06.5816548Z   set-safe-directory: true
+2026-12-08T11:31:06.5817067Z env:
+2026-12-08T11:31:06.5817385Z   LC_ALL: C.UTF-8
+2026-12-08T11:31:06.5817748Z   LANG: C.UTF-8
+2026-12-08T11:31:06.5818109Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-08T11:31:06.5818518Z   GEOMETRY_CHROME: /usr/bin/google-chrome
+2026-12-08T11:31:06.5818991Z   CHROMIUM_EXECUTABLE: /usr/bin/google-chrome
+2026-12-08T11:31:06.5819478Z   GEOMETRY_CHROME_FLAGS: --no-sandbox
+2026-12-08T11:31:06.5819989Z   BROWSER_FIXES_OUT: /tmp/geometry-browser-test-fixes/focus
+2026-12-08T11:31:06.5820506Z ##[endgroup]
+2026-12-08T11:31:06.8509524Z Syncing repository: ZhiQiYang/geometry-axiom
+2026-12-08T11:31:06.8512083Z ##[group]Getting Git version info
+2026-12-08T11:31:06.8513036Z Working directory is '/home/runner/work/geometry-axiom/geometry-axiom'
+2026-12-08T11:31:06.8514391Z [command]/usr/bin/git version
+2026-12-08T11:31:06.8518343Z git version 2.56.1
+2026-12-08T11:31:06.8534292Z ##[endgroup]
+2026-12-08T11:31:06.8547766Z Temporarily overriding HOME='/home/runner/work/_temp/ab3d91bf-b4a0-430d-80d2-81cfe8a8d23a' before making global git config changes
+2026-12-08T11:31:06.8549572Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-08T11:31:06.8552754Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/geometry-axiom/geometry-axiom
+2026-12-08T11:31:06.8613328Z Deleting the contents of '/home/runner/work/geometry-axiom/geometry-axiom'
+2026-12-08T11:31:06.8616455Z ##[group]Initializing the repository
+2026-12-08T11:31:06.8620311Z [command]/usr/bin/git init /home/runner/work/geometry-axiom/geometry-axiom
+2026-12-08T11:31:06.8723570Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-08T11:31:06.8724653Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-08T11:31:06.8725405Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-08T11:31:06.8726036Z hint: call:
+2026-12-08T11:31:06.8726358Z hint:
+2026-12-08T11:31:06.8726786Z hint: 	git config --global init.defaultBranch <name>
+2026-12-08T11:31:06.8727273Z hint:
+2026-12-08T11:31:06.8727747Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-08T11:31:06.8728485Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-08T11:31:06.8729051Z hint:
+2026-12-08T11:31:06.8729391Z hint: 	git branch -m <name>
+2026-12-08T11:31:06.8729760Z hint:
+2026-12-08T11:31:06.8730246Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-08T11:31:06.8733750Z Initialized empty Git repository in /home/runner/work/geometry-axiom/geometry-axiom/.git/
+2026-12-08T11:31:06.8744263Z [command]/usr/bin/git remote add origin https://github.com/ZhiQiYang/geometry-axiom
+2026-12-08T11:31:06.8829799Z ##[endgroup]
+2026-12-08T11:31:06.8830879Z ##[group]Disabling automatic garbage collection
+2026-12-08T11:31:06.8833889Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-08T11:31:06.8867481Z ##[endgroup]
+2026-12-08T11:31:06.8874364Z ##[group]Setting up auth
+2026-12-08T11:31:06.8875323Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-08T11:31:06.8913034Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-08T11:31:06.9345501Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-08T11:31:06.9376592Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-08T11:31:06.9612755Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-08T11:31:06.9697973Z ##[endgroup]
+2026-12-08T11:31:06.9699016Z ##[group]Fetching the repository
+2026-12-08T11:31:06.9706787Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --filter=blob:none --depth=1 origin c0e92f55fe1a616d5aae8a25ccaddfc10ac544b3
+2026-12-08T11:31:07.8518191Z From https://github.com/ZhiQiYang/geometry-axiom
+2026-12-08T11:31:07.8519388Z  * branch            c0e92f55fe1a616d5aae8a25ccaddfc10ac544b3 -> FETCH_HEAD
+2026-12-08T11:31:07.8522062Z ##[endgroup]
+2026-12-08T11:31:07.8523003Z ##[group]Determining the checkout info
+2026-12-08T11:31:07.8524036Z ##[endgroup]
+2026-12-08T11:31:07.8525267Z ##[group]Setting up sparse checkout
+2026-12-08T11:31:07.8532300Z [command]/usr/bin/git config core.sparseCheckout true
+2026-12-08T11:31:07.8563868Z [command]/usr/bin/git rev-parse --git-path info/sparse-checkout
+2026-12-08T11:31:07.8584696Z .git/info/sparse-checkout
+2026-12-08T11:31:07.8592407Z ##[endgroup]
+2026-12-08T11:31:07.8593838Z ##[group]Checking out the ref
+2026-12-08T11:31:07.8596843Z [command]/usr/bin/git checkout --progress --force c0e92f55fe1a616d5aae8a25ccaddfc10ac544b3
+2026-12-08T11:31:27.5832400Z Updating files:   0% (1/30029)
+2026-12-08T11:31:27.6028897Z Updating files:   1% (301/30029)
+2026-12-08T11:31:27.6193271Z Updating files:   2% (601/30029)
+2026-12-08T11:31:27.6349941Z Updating files:   3% (901/30029)
+2026-12-08T11:31:27.6507790Z Updating files:   4% (1202/30029)
+2026-12-08T11:31:27.6667788Z Updating files:   5% (1502/30029)
+2026-12-08T11:31:27.7017303Z Updating files:   6% (1802/30029)
+2026-12-08T11:31:27.9639026Z Updating files:   7% (2103/30029)
+2026-12-08T11:31:28.1172029Z Updating files:   7% (2134/30029)
+2026-12-08T11:31:28.1604487Z Updating files:   8% (2403/30029)
+2026-12-08T11:31:28.1969496Z Updating files:   9% (2703/30029)
+2026-12-08T11:31:28.2303623Z Updating files:  10% (3003/30029)
+2026-12-08T11:31:28.2653052Z Updating files:  11% (3304/30029)
+2026-12-08T11:31:28.2994853Z Updating files:  12% (3604/30029)
+2026-12-08T11:31:28.3333783Z Updating files:  13% (3904/30029)
+2026-12-08T11:31:28.3693805Z Updating files:  14% (4205/30029)
+2026-12-08T11:31:28.4010446Z Updating files:  15% (4505/30029)
+2026-12-08T11:31:28.4321627Z Updating files:  16% (4805/30029)
+2026-12-08T11:31:28.4652943Z Updating files:  17% (5105/30029)
+2026-12-08T11:31:28.4979498Z Updating files:  18% (5406/30029)
+2026-12-08T11:31:28.5291636Z Updating files:  19% (5706/30029)
+2026-12-08T11:31:28.5605685Z Updating files:  20% (6006/30029)
+2026-12-08T11:31:28.5924711Z Updating files:  21% (6307/30029)
+2026-12-08T11:31:28.6090039Z Updating files:  22% (6607/30029)
+2026-12-08T11:31:28.6373783Z Updating files:  23% (6907/30029)
+2026-12-08T11:31:28.6556597Z Updating files:  24% (7207/30029)
+2026-12-08T11:31:28.6801948Z Updating files:  25% (7508/30029)
+2026-12-08T11:31:28.6899413Z Updating files:  26% (7808/30029)
+2026-12-08T11:31:28.6998866Z Updating files:  27% (8108/30029)
+2026-12-08T11:31:28.7077379Z Updating files:  28% (8409/30029)
+2026-12-08T11:31:28.7248009Z Updating files:  29% (8709/30029)
+2026-12-08T11:31:28.7673102Z Updating files:  30% (9009/30029)
+2026-12-08T11:31:28.7927254Z Updating files:  31% (9309/30029)
+2026-12-08T11:31:28.8308762Z Updating files:  32% (9610/30029)
+2026-12-08T11:31:28.9233327Z Updating files:  33% (9910/30029)
+2026-12-08T11:31:28.9565864Z Updating files:  34% (10210/30029)
+2026-12-08T11:31:28.9802660Z Updating files:  34% (10421/30029)
+2026-12-08T11:31:29.0453788Z Updating files:  35% (10511/30029)
+2026-12-08T11:31:29.0732350Z Updating files:  36% (10811/30029)
+2026-12-08T11:31:29.1404422Z Updating files:  37% (11111/30029)
+2026-12-08T11:31:29.1609534Z Updating files:  38% (11412/30029)
+2026-12-08T11:31:29.2038510Z Updating files:  39% (11712/30029)
+2026-12-08T11:31:29.2355920Z Updating files:  40% (12012/30029)
+2026-12-08T11:31:29.2638568Z Updating files:  41% (12312/30029)
+2026-12-08T11:31:29.2926945Z Updating files:  42% (12613/30029)
+2026-12-08T11:31:29.3221439Z Updating files:  43% (12913/30029)
+2026-12-08T11:31:29.3731396Z Updating files:  44% (13213/30029)
+2026-12-08T11:31:29.3829931Z Updating files:  45% (13514/30029)
+2026-12-08T11:31:29.3992051Z Updating files:  46% (13814/30029)
+2026-12-08T11:31:29.4294814Z Updating files:  47% (14114/30029)
+2026-12-08T11:31:29.5609974Z Updating files:  48% (14414/30029)
+2026-12-08T11:31:29.5854401Z Updating files:  49% (14715/30029)
+2026-12-08T11:31:29.6143401Z Updating files:  50% (15015/30029)
+2026-12-08T11:31:29.6525114Z Updating files:  51% (15315/30029)
+2026-12-08T11:31:29.6824479Z Updating files:  52% (15616/30029)
+2026-12-08T11:31:29.7598531Z Updating files:  53% (15916/30029)
+2026-12-08T11:31:29.7866181Z Updating files:  54% (16216/30029)
+2026-12-08T11:31:29.8196776Z Updating files:  55% (16516/30029)
+2026-12-08T11:31:29.8989164Z Updating files:  56% (16817/30029)
+2026-12-08T11:31:29.9524818Z Updating files:  57% (17117/30029)
+2026-12-08T11:31:29.9563672Z Updating files:  58% (17417/30029)
+2026-12-08T11:31:29.9993377Z Updating files:  58% (17461/30029)
+2026-12-08T11:31:30.0411333Z Updating files:  59% (17718/30029)
+2026-12-08T11:31:30.1097719Z Updating files:  60% (18018/30029)
+2026-12-08T11:31:30.1356850Z Updating files:  61% (18318/30029)
+2026-12-08T11:31:30.1516397Z Updating files:  62% (18618/30029)
+2026-12-08T11:31:30.1716580Z Updating files:  63% (18919/30029)
+2026-12-08T11:31:30.2168434Z Updating files:  64% (19219/30029)
+2026-12-08T11:31:30.2559848Z Updating files:  65% (19519/30029)
+2026-12-08T11:31:30.2811361Z Updating files:  66% (19820/30029)
+2026-12-08T11:31:30.2977447Z Updating files:  67% (20120/30029)
+2026-12-08T11:31:30.3132636Z Updating files:  68% (20420/30029)
+2026-12-08T11:31:30.3238563Z Updating files:  69% (20721/30029)
+2026-12-08T11:31:30.3314484Z Updating files:  70% (21021/30029)
+2026-12-08T11:31:30.4197829Z Updating files:  71% (21321/30029)
+2026-12-08T11:31:30.6091355Z Updating files:  72% (21621/30029)
+2026-12-08T11:31:30.6202751Z Updating files:  73% (21922/30029)
+2026-12-08T11:31:30.6325980Z Updating files:  74% (22222/30029)
+2026-12-08T11:31:30.7423965Z Updating files:  75% (22522/30029)
+2026-12-08T11:31:30.7600766Z Updating files:  76% (22823/30029)
+2026-12-08T11:31:30.7725696Z Updating files:  77% (23123/30029)
+2026-12-08T11:31:30.8541469Z Updating files:  78% (23423/30029)
+2026-12-08T11:31:30.8805279Z Updating files:  79% (23723/30029)
+2026-12-08T11:31:30.9074910Z Updating files:  80% (24024/30029)
+2026-12-08T11:31:30.9582379Z Updating files:  81% (24324/30029)
+2026-12-08T11:31:30.9627854Z Updating files:  81% (24590/30029)
+2026-12-08T11:31:30.9818347Z Updating files:  82% (24624/30029)
+2026-12-08T11:31:30.9954365Z Updating files:  83% (24925/30029)
+2026-12-08T11:31:31.0446579Z Updating files:  84% (25225/30029)
+2026-12-08T11:31:31.0525179Z Updating files:  85% (25525/30029)
+2026-12-08T11:31:31.0899081Z Updating files:  86% (25825/30029)
+2026-12-08T11:31:31.1115241Z Updating files:  87% (26126/30029)
+2026-12-08T11:31:31.1407047Z Updating files:  88% (26426/30029)
+2026-12-08T11:31:31.1672445Z Updating files:  89% (26726/30029)
+2026-12-08T11:31:31.1894143Z Updating files:  90% (27027/30029)
+2026-12-08T11:31:31.2078918Z Updating files:  91% (27327/30029)
+2026-12-08T11:31:31.2568175Z Updating files:  92% (27627/30029)
+2026-12-08T11:31:31.2858692Z Updating files:  93% (27927/30029)
+2026-12-08T11:31:31.4047197Z Updating files:  94% (28228/30029)
+2026-12-08T11:31:31.4168615Z Updating files:  95% (28528/30029)
+2026-12-08T11:31:31.4271295Z Updating files:  96% (28828/30029)
+2026-12-08T11:31:31.4367301Z Updating files:  97% (29129/30029)
+2026-12-08T11:31:31.4511009Z Updating files:  98% (29429/30029)
+2026-12-08T11:31:31.4774310Z Updating files:  99% (29729/30029)
+2026-12-08T11:31:31.4774590Z Updating files: 100% (30029/30029)
+2026-12-08T11:31:31.4774817Z Updating files: 100% (30029/30029), done.
+2026-12-08T11:31:31.5551636Z Note: switching to 'c0e92f55fe1a616d5aae8a25ccaddfc10ac544b3'.
+2026-12-08T11:31:31.5551899Z 
+2026-12-08T11:31:31.5552068Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-08T11:31:31.5552439Z changes and commit them, and you can discard any commits you make in this
+2026-12-08T11:31:31.5552925Z state without impacting any branches by switching back to a branch.
+2026-12-08T11:31:31.5553140Z 
+2026-12-08T11:31:31.5553314Z If you want to create a new branch to retain commits you create, you may
+2026-12-08T11:31:31.5553663Z do so (now or later) by using -c with the switch command. Example:
+2026-12-08T11:31:31.5553853Z 
+2026-12-08T11:31:31.5553947Z   git switch -c <new-branch-name>
+2026-12-08T11:31:31.5554078Z 
+2026-12-08T11:31:31.5554167Z Or undo this operation with:
+2026-12-08T11:31:31.5554297Z 
+2026-12-08T11:31:31.5554369Z   git switch -
+2026-12-08T11:31:31.5554470Z 
+2026-12-08T11:31:31.5554628Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-08T11:31:31.5554865Z 
+2026-12-08T11:31:31.5555083Z HEAD is now at c0e92f55 ci(browser): run all four regressions and preserve original architecture evidence
+2026-12-08T11:31:31.5789574Z ##[endgroup]
+2026-12-08T11:31:31.5837889Z [command]/usr/bin/git log -1 --format=%H
+2026-12-08T11:31:31.5857910Z c0e92f55fe1a616d5aae8a25ccaddfc10ac544b3
+2026-12-08T11:31:31.5868139Z ##[group]Removing auth
+2026-12-08T11:31:31.5869491Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-08T11:31:31.5900863Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-08T11:31:31.6225136Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-08T11:31:31.6249258Z http.https://github.com/.extraheader
+2026-12-08T11:31:31.6257358Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-08T11:31:31.6355898Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-08T11:31:31.6680216Z ##[endgroup]
+2026-12-08T11:31:31.7064831Z ##[group]Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+2026-12-08T11:31:31.7065142Z with:
+2026-12-08T11:31:31.7065313Z   node-version: 24
+2026-12-08T11:31:31.7065491Z   always-auth: false
+2026-12-08T11:31:31.7065662Z   check-latest: false
+2026-12-08T11:31:31.7067869Z   token: ***
+2026-12-08T11:31:31.7068034Z env:
+2026-12-08T11:31:31.7068188Z   LC_ALL: C.UTF-8
+2026-12-08T11:31:31.7068351Z   LANG: C.UTF-8
+2026-12-08T11:31:31.7068530Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-08T11:31:31.7068742Z   GEOMETRY_CHROME: /usr/bin/google-chrome
+2026-12-08T11:31:31.7068984Z   CHROMIUM_EXECUTABLE: /usr/bin/google-chrome
+2026-12-08T11:31:31.7069229Z   GEOMETRY_CHROME_FLAGS: --no-sandbox
+2026-12-08T11:31:31.7069499Z   BROWSER_FIXES_OUT: /tmp/geometry-browser-test-fixes/focus
+2026-12-08T11:31:31.7069763Z ##[endgroup]
+2026-12-08T11:31:31.8251927Z Found in cache @ /opt/hostedtoolcache/node/24.22.3/x64
+2026-12-08T11:31:31.8255644Z (node:2244) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-08T11:31:31.8256338Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-08T11:31:31.8257420Z ##[group]Environment details
+2026-12-08T11:31:32.2140016Z node: v24.22.3
+2026-12-08T11:31:32.2140378Z npm: 11.19.1
+2026-12-08T11:31:32.2140608Z yarn: 1.22.22
+2026-12-08T11:31:32.2142086Z ##[endgroup]
+2026-12-08T11:31:32.2356313Z ##[group]Run npm ci --prefix .github/browser-diagnostics --ignore-scripts --no-audit --no-fund
+2026-12-08T11:31:32.2356913Z [36;1mnpm ci --prefix .github/browser-diagnostics --ignore-scripts --no-audit --no-fund[0m
+2026-12-08T11:31:32.2357410Z [36;1mecho "NODE_PATH=$PWD/.github/browser-diagnostics/node_modules" >> "$GITHUB_ENV"[0m
+2026-12-08T11:31:32.2357753Z [36;1mmkdir -p "$BROWSER_FIXES_OUT"[0m
+2026-12-08T11:31:32.2357974Z [36;1mgoogle-chrome --version[0m
+2026-12-08T11:31:32.2405992Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-08T11:31:32.2406282Z env:
+2026-12-08T11:31:32.2406447Z   LC_ALL: C.UTF-8
+2026-12-08T11:31:32.2406643Z   LANG: C.UTF-8
+2026-12-08T11:31:32.2406822Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-08T11:31:32.2407048Z   GEOMETRY_CHROME: /usr/bin/google-chrome
+2026-12-08T11:31:32.2407289Z   CHROMIUM_EXECUTABLE: /usr/bin/google-chrome
+2026-12-08T11:31:32.2407526Z   GEOMETRY_CHROME_FLAGS: --no-sandbox
+2026-12-08T11:31:32.2407851Z   BROWSER_FIXES_OUT: /tmp/geometry-browser-test-fixes/focus
+2026-12-08T11:31:32.2408115Z ##[endgroup]
+2026-12-08T11:31:33.1636686Z 
+2026-12-08T11:31:33.1643610Z added 2 packages in 831ms
+2026-12-08T11:31:34.7859894Z Google Chrome 158.0.8127.88 
+2026-12-08T11:31:34.8731980Z Prepare all required actions
+2026-12-08T11:31:34.8732496Z Getting action download info
+2026-12-08T11:31:35.0022692Z Download action repository 'actions/cache@5a3ec84eff668545956fd18022155c47e93e2684' (SHA:5a3ec84eff668545956fd18022155c47e93e2684)
+2026-12-08T11:31:35.2047793Z ##[group]Run ./.github/actions/install-cjk-fonts
+2026-12-08T11:31:35.2048040Z env:
+2026-12-08T11:31:35.2048202Z   LC_ALL: C.UTF-8
+2026-12-08T11:31:35.2048556Z   LANG: C.UTF-8
+2026-12-08T11:31:35.2048734Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-08T11:31:35.2048946Z   GEOMETRY_CHROME: /usr/bin/google-chrome
+2026-12-08T11:31:35.2049188Z   CHROMIUM_EXECUTABLE: /usr/bin/google-chrome
+2026-12-08T11:31:35.2049427Z   GEOMETRY_CHROME_FLAGS: --no-sandbox
+2026-12-08T11:31:35.2049696Z   BROWSER_FIXES_OUT: /tmp/geometry-browser-test-fixes/focus
+2026-12-08T11:31:35.2050109Z   NODE_PATH: /home/runner/work/geometry-axiom/geometry-axiom/.github/browser-diagnostics/node_modules
+2026-12-08T11:31:35.2050467Z ##[endgroup]
+2026-12-08T11:31:35.2096678Z ##[start-action display=Restore cached CJK font package;id=__self.__actions_cache]
+2026-12-08T11:31:35.2158211Z ##[group]Run actions/cache@5a3ec84eff668545956fd18022155c47e93e2684
+2026-12-08T11:31:35.2158497Z with:
+2026-12-08T11:31:35.2158683Z   path: /home/runner/work/_temp/cjk-font-debs
+2026-12-08T11:31:35.2158941Z   key: fonts-noto-cjk-noble-1:20230817+repack1-3
+2026-12-08T11:31:35.2159191Z   enableCrossOsArchive: false
+2026-12-08T11:31:35.2159405Z   fail-on-cache-miss: false
+2026-12-08T11:31:35.2159593Z   lookup-only: false
+2026-12-08T11:31:35.2159767Z   save-always: false
+2026-12-08T11:31:35.2159928Z env:
+2026-12-08T11:31:35.2160077Z   LC_ALL: C.UTF-8
+2026-12-08T11:31:35.2160235Z   LANG: C.UTF-8
+2026-12-08T11:31:35.2160416Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-08T11:31:35.2160630Z   GEOMETRY_CHROME: /usr/bin/google-chrome
+2026-12-08T11:31:35.2160865Z   CHROMIUM_EXECUTABLE: /usr/bin/google-chrome
+2026-12-08T11:31:35.2161213Z   GEOMETRY_CHROME_FLAGS: --no-sandbox
+2026-12-08T11:31:35.2161498Z   BROWSER_FIXES_OUT: /tmp/geometry-browser-test-fixes/focus
+2026-12-08T11:31:35.2161919Z   NODE_PATH: /home/runner/work/geometry-axiom/geometry-axiom/.github/browser-diagnostics/node_modules
+2026-12-08T11:31:35.2162283Z ##[endgroup]
+2026-12-08T11:31:35.3004430Z (node:2299) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-08T11:31:35.3005067Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-08T11:31:35.5534767Z Cache hit for: fonts-noto-cjk-noble-1:20230817+repack1-3
+2026-12-08T11:31:35.5666491Z (node:2299) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-08T11:31:36.8240179Z Received 25165824 of 61224111 (41.1%), 24.0 MBs/sec
+2026-12-08T11:31:37.0712319Z Received 61224111 of 61224111 (100.0%), 46.8 MBs/sec
+2026-12-08T11:31:37.0714888Z Cache Size: ~58 MB (61224111 B)
+2026-12-08T11:31:37.0769489Z [command]/usr/bin/tar -xf /home/runner/work/_temp/11b655ee-f34f-4b17-8bf3-42027878baf5/cache.tzst -P -C /home/runner/work/geometry-axiom/geometry-axiom --use-compress-program unzstd
+2026-12-08T11:31:37.1458755Z Cache restored successfully
+2026-12-08T11:31:37.1851405Z Cache restored from key: fonts-noto-cjk-noble-1:20230817+repack1-3
+2026-12-08T11:31:37.1982488Z ##[end-action id=__self.__actions_cache;outcome=success;conclusion=success;duration_ms=1988]
+2026-12-08T11:31:37.1985240Z ##[start-action display=Install Chinese fonts;id=__self.__run]
+2026-12-08T11:31:37.2090604Z ##[group]Run set -euo pipefail
+2026-12-08T11:31:37.2090883Z [36;1mset -euo pipefail[0m
+2026-12-08T11:31:37.2091357Z [36;1mcache_dir="/home/runner/work/_temp/cjk-font-debs"[0m
+2026-12-08T11:31:37.2091653Z [36;1mmkdir -p "$cache_dir"[0m
+2026-12-08T11:31:37.2091864Z [36;1mshopt -s nullglob[0m
+2026-12-08T11:31:37.2092086Z [36;1mdebs=("$cache_dir"/fonts-noto-cjk*.deb)[0m
+2026-12-08T11:31:37.2092561Z [36;1mecho "CJK_CACHE_DIR=$cache_dir"[0m
+2026-12-08T11:31:37.2092803Z [36;1mecho "CJK_DEB_COUNT=${#debs[@]}"[0m
+2026-12-08T11:31:37.2093043Z [36;1mif [ "${#debs[@]}" -gt 0 ]; then[0m
+2026-12-08T11:31:37.2093265Z [36;1m  ls -la "${debs[@]}"[0m
+2026-12-08T11:31:37.2093469Z [36;1m  for deb in "${debs[@]}"; do[0m
+2026-12-08T11:31:37.2093743Z [36;1m    echo "CJK_DEB=$(basename "$deb") bytes=$(wc -c <"$deb")"[0m
+2026-12-08T11:31:37.2094143Z [36;1m  done[0m
+2026-12-08T11:31:37.2094333Z [36;1m  echo "CJK_INSTALL_BRANCH=cached-deb"[0m
+2026-12-08T11:31:37.2094678Z [36;1m  # Install only the local archives; dependency/configuration errors must fail.[0m
+2026-12-08T11:31:37.2095106Z [36;1m  # Keep the mirror guard, without an apt repair/fallback on a cache hit.[0m
+2026-12-08T11:31:37.2095409Z [36;1m  log="$(mktemp)"[0m
+2026-12-08T11:31:37.2095631Z [36;1m  sudo dpkg -i "${debs[@]}" 2>&1 | tee "$log"[0m
+2026-12-08T11:31:37.2096012Z [36;1m  if grep -E "https?://azure\.archive\.ubuntu\.com|Need to get .* of archives" "$log"; then[0m
+2026-12-08T11:31:37.2096377Z [36;1m    echo "CJK_CACHE_HIT_STILL_MIRRORED=1" >&2[0m
+2026-12-08T11:31:37.2096684Z [36;1m    echo "cache-hit path contacted apt mirror; see log above" >&2[0m
+2026-12-08T11:31:37.2096961Z [36;1m    exit 1[0m
+2026-12-08T11:31:37.2097135Z [36;1m  fi[0m
+2026-12-08T11:31:37.2097325Z [36;1m  echo "CJK_CACHE_HIT_STILL_MIRRORED=0"[0m
+2026-12-08T11:31:37.2097562Z [36;1melse[0m
+2026-12-08T11:31:37.2097743Z [36;1m  echo "CJK_INSTALL_BRANCH=apt-miss"[0m
+2026-12-08T11:31:37.2098141Z [36;1m  sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 update[0m
+2026-12-08T11:31:37.2098755Z [36;1m  sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 install -y --no-install-recommends fonts-noto-cjk[0m
+2026-12-08T11:31:37.2099289Z [36;1m  cp /var/cache/apt/archives/fonts-noto-cjk*.deb "$cache_dir/"[0m
+2026-12-08T11:31:37.2099661Z [36;1m  ls -la "$cache_dir"/fonts-noto-cjk*.deb || true[0m
+2026-12-08T11:31:37.2099905Z [36;1mfi[0m
+2026-12-08T11:31:37.2100084Z [36;1mdpkg -s fonts-noto-cjk[0m
+2026-12-08T11:31:37.2100404Z [36;1m# Collect stdout before grep -q so a closed pipe cannot mimic missing fonts.[0m
+2026-12-08T11:31:37.2100745Z [36;1mcjk_fonts="$(fc-list :lang=zh)"[0m
+2026-12-08T11:31:37.2100981Z [36;1mif ! grep -q . <<< "$cjk_fonts"; then[0m
+2026-12-08T11:31:37.2101399Z [36;1m  echo "fc-list :lang=zh found no fonts" >&2[0m
+2026-12-08T11:31:37.2101638Z [36;1m  exit 1[0m
+2026-12-08T11:31:37.2101811Z [36;1mfi[0m
+2026-12-08T11:31:37.2131723Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-08T11:31:37.2131991Z env:
+2026-12-08T11:31:37.2132152Z   LC_ALL: C.UTF-8
+2026-12-08T11:31:37.2132330Z   LANG: C.UTF-8
+2026-12-08T11:31:37.2132507Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-08T11:31:37.2132732Z   GEOMETRY_CHROME: /usr/bin/google-chrome
+2026-12-08T11:31:37.2132972Z   CHROMIUM_EXECUTABLE: /usr/bin/google-chrome
+2026-12-08T11:31:37.2133216Z   GEOMETRY_CHROME_FLAGS: --no-sandbox
+2026-12-08T11:31:37.2133494Z   BROWSER_FIXES_OUT: /tmp/geometry-browser-test-fixes/focus
+2026-12-08T11:31:37.2133916Z   NODE_PATH: /home/runner/work/geometry-axiom/geometry-axiom/.github/browser-diagnostics/node_modules
+2026-12-08T11:31:37.2134285Z ##[endgroup]
+2026-12-08T11:31:37.2228434Z CJK_CACHE_DIR=/home/runner/work/_temp/cjk-font-debs
+2026-12-08T11:31:37.2228909Z CJK_DEB_COUNT=1
+2026-12-08T11:31:37.2260167Z -rw-r--r-- 1 runner runner 61229778 Nov  7 00:47 /home/runner/work/_temp/cjk-font-debs/fonts-noto-cjk_1%3a20230817+repack1-3_all.deb
+2026-12-08T11:31:37.2333440Z CJK_DEB=fonts-noto-cjk_1%3a20230817+repack1-3_all.deb bytes=61229778
+2026-12-08T11:31:37.2333864Z CJK_INSTALL_BRANCH=cached-deb
+2026-12-08T11:31:37.3792122Z Selecting previously unselected package fonts-noto-cjk.
+2026-12-08T11:31:38.5904479Z (Reading database ... 214387 files and directories currently installed.)
+2026-12-08T11:31:38.5947684Z Preparing to unpack .../fonts-noto-cjk_1%3a20230817+repack1-3_all.deb ...
+2026-12-08T11:31:38.6665653Z Unpacking fonts-noto-cjk (1:20230817+repack1-3) ...
+2026-12-08T11:31:39.6198538Z Setting up fonts-noto-cjk (1:20230817+repack1-3) ...
+2026-12-08T11:31:39.7076399Z Processing triggers for fontconfig (2.17.1-3ubuntu1) ...
+2026-12-08T11:31:40.0876864Z CJK_CACHE_HIT_STILL_MIRRORED=0
+2026-12-08T11:31:40.0967323Z Package: fonts-noto-cjk
+2026-12-08T11:31:40.0967990Z Status: install ok installed
+2026-12-08T11:31:40.0968282Z Priority: optional
+2026-12-08T11:31:40.0968522Z Section: fonts
+2026-12-08T11:31:40.0968785Z Installed-Size: 90994
+2026-12-08T11:31:40.0969253Z Maintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>
+2026-12-08T11:31:40.0969769Z Architecture: all
+2026-12-08T11:31:40.0970020Z Multi-Arch: foreign
+2026-12-08T11:31:40.0970284Z Version: 1:20230817+repack1-3
+2026-12-08T11:31:40.0970616Z Suggests: fonts-noto-cjk-extra
+2026-12-08T11:31:40.0971326Z Description: "No Tofu" font families with large Unicode coverage (CJK regular and bold)
+2026-12-08T11:31:40.0972004Z  Noto is a collection of font families, each visually harmonized across
+2026-12-08T11:31:40.0972476Z  scripts.
+2026-12-08T11:31:40.0972722Z  .
+2026-12-08T11:31:40.0973112Z  This package contains Noto font families for Traditional Chinese,
+2026-12-08T11:31:40.0973583Z  Simplified Chinese, Japanese and Korean:
+2026-12-08T11:31:40.0973925Z  .
+2026-12-08T11:31:40.0974162Z   * Noto Sans CJK JP
+2026-12-08T11:31:40.0974439Z   * Noto Sans CJK KR
+2026-12-08T11:31:40.0974704Z   * Noto Sans CJK SC
+2026-12-08T11:31:40.0974962Z   * Noto Sans CJK TC
+2026-12-08T11:31:40.0975235Z   * Noto Sans Mono CJK JP
+2026-12-08T11:31:40.0975536Z   * Noto Sans Mono CJK KR
+2026-12-08T11:31:40.0975885Z   * Noto Sans Mono CJK SC
+2026-12-08T11:31:40.0976164Z   * Noto Sans Mono CJK TC
+2026-12-08T11:31:40.0976454Z   * Noto Serif CJK JP
+2026-12-08T11:31:40.0976727Z   * Noto Serif CJK KR
+2026-12-08T11:31:40.0977001Z   * Noto Serif CJK SC
+2026-12-08T11:31:40.0977269Z   * Noto Serif CJK TC
+2026-12-08T11:31:40.0977543Z  .
+2026-12-08T11:31:40.0977931Z  These fonts are derived from the font family Source Han Sans.
+2026-12-08T11:31:40.0978351Z  .
+2026-12-08T11:31:40.0978765Z  The name "Noto" is short for "No Tofu", describing the aim of covering
+2026-12-08T11:31:40.0979227Z  all living Unicode scripts.
+2026-12-08T11:31:40.0979531Z  .
+2026-12-08T11:31:40.0980324Z  Tofu (豆腐) is Japanese jargon for unicode replacement character "�"
+2026-12-08T11:31:40.0980941Z  (U+FFFD) often displayed as replacement for unassigned or unknown
+2026-12-08T11:31:40.0981569Z  characters.
+2026-12-08T11:31:40.0981818Z  .
+2026-12-08T11:31:40.0982134Z  This package contains regular and bold fonts.
+2026-12-08T11:31:40.0982774Z Original-Maintainer: Debian Fonts Team <debian-fonts@lists.debian.org>
+2026-12-08T11:31:40.0983408Z Homepage: https://github.com/notofonts/noto-cjk
+2026-12-08T11:31:40.1085271Z ##[end-action id=__self.__run;outcome=success;conclusion=success;duration_ms=2909]
+2026-12-08T11:31:40.1157942Z ##[group]Run ulimit -s 16384
+2026-12-08T11:31:40.1158207Z [36;1mulimit -s 16384[0m
+2026-12-08T11:31:40.1158553Z [36;1mpython3 geometry-web/start_local.py --build-only --binary-dir /tmp/geometry-tests[0m
+2026-12-08T11:31:40.1188370Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-08T11:31:40.1188654Z env:
+2026-12-08T11:31:40.1188821Z   LC_ALL: C.UTF-8
+2026-12-08T11:31:40.1188993Z   LANG: C.UTF-8
+2026-12-08T11:31:40.1189177Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-08T11:31:40.1189416Z   GEOMETRY_CHROME: /usr/bin/google-chrome
+2026-12-08T11:31:40.1189677Z   CHROMIUM_EXECUTABLE: /usr/bin/google-chrome
+2026-12-08T11:31:40.1189914Z   GEOMETRY_CHROME_FLAGS: --no-sandbox
+2026-12-08T11:31:40.1190189Z   BROWSER_FIXES_OUT: /tmp/geometry-browser-test-fixes/focus
+2026-12-08T11:31:40.1190618Z   NODE_PATH: /home/runner/work/geometry-axiom/geometry-axiom/.github/browser-diagnostics/node_modules
+2026-12-08T11:31:40.1190994Z ##[endgroup]
+2026-12-08T11:32:35.4079726Z   core：建置（找不到 /tmp/geometry-tests/core）…
+2026-12-08T11:32:35.4080353Z   bridge：建置（找不到 /tmp/geometry-tests/bridge）…
+2026-12-08T11:32:35.4080878Z   model-base：建置（找不到 /tmp/geometry-tests/model-base）…
+2026-12-08T11:32:35.4081595Z core: built — 建好 /tmp/geometry-tests/core
+2026-12-08T11:32:35.4082051Z bridge: built — 建好 /tmp/geometry-tests/bridge
+2026-12-08T11:32:35.4082563Z model-base: built — 建好 /tmp/geometry-tests/model-base
+2026-12-08T11:32:35.4704964Z LOCAL_RUNTIME {"root": "/home/runner/work/geometry-axiom/geometry-axiom", "binaryDirectory": "/tmp/geometry-tests", "executables": {"core": "/tmp/geometry-tests/core", "bridge": "/tmp/geometry-tests/bridge", "model-base": "/tmp/geometry-tests/model-base"}, "port": null, "managedPreview": false}
+2026-12-08T11:32:35.4844203Z ##[group]Run python3 -B tests/diagnostics/run_dom_id_audit.py --root . --out "$BROWSER_FIXES_OUT" tests/diagnostics/dom_id_space_place_audit.cjs
+2026-12-08T11:32:35.4844963Z [36;1mpython3 -B tests/diagnostics/run_dom_id_audit.py --root . --out "$BROWSER_FIXES_OUT" tests/diagnostics/dom_id_space_place_audit.cjs[0m
+2026-12-08T11:32:35.4874376Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-08T11:32:35.4874647Z env:
+2026-12-08T11:32:35.4874807Z   LC_ALL: C.UTF-8
+2026-12-08T11:32:35.4874984Z   LANG: C.UTF-8
+2026-12-08T11:32:35.4875168Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-08T11:32:35.4875392Z   GEOMETRY_CHROME: /usr/bin/google-chrome
+2026-12-08T11:32:35.4875636Z   CHROMIUM_EXECUTABLE: /usr/bin/google-chrome
+2026-12-08T11:32:35.4875903Z   GEOMETRY_CHROME_FLAGS: --no-sandbox
+2026-12-08T11:32:35.4876170Z   BROWSER_FIXES_OUT: /tmp/geometry-browser-test-fixes/focus
+2026-12-08T11:32:35.4876631Z   NODE_PATH: /home/runner/work/geometry-axiom/geometry-axiom/.github/browser-diagnostics/node_modules
+2026-12-08T11:32:35.4877011Z   GEOMETRY_DOM_AUDIT_FLOW: placement
+2026-12-08T11:32:35.4877219Z ##[endgroup]
+2026-12-08T11:32:36.2547578Z {"command": ["node", "/home/runner/work/geometry-axiom/geometry-axiom/tests/diagnostics/dom_id_space_place_audit.cjs"], "services": [{"root": "/home/runner/work/geometry-axiom/geometry-axiom", "url": "http://127.0.0.1:43847/", "pid": 2394, "runtime": {"schema": "geometry-runtime/1", "version": "8cba4770e03fb2fceec40680fbccf612136a1aef082e290bc4ad70cf79b4343b", "fresh": true, "root": "/home/runner/work/geometry-axiom/geometry-axiom", "pid": 2394, "session": "6fd7aa7307704c078bb88e09a059c4fe"}, "head": "c0e92f55fe1a616d5aae8a25ccaddfc10ac544b3"}]}
+2026-12-08T11:32:44.3709094Z SCAN 1400 placement-app-empty []
+2026-12-08T11:32:47.3372869Z SCAN 1400 place-before-next [{"id":"placeFlow","scopes":["inspectorContent","faceInspectorContent"],"visible":[false,false]},{"id":"placeOX","scopes":["inspectorContent","faceInspectorContent"],"visible":[false,false]},{"id":"placeOY","scopes":["inspectorContent","faceInspectorContent"],"visible":[false,false]},{"id":"placeOZ","scopes":["inspectorContent","faceInspectorContent"],"visible":[false,false]},{"id":"placeU","scopes":["inspectorContent","faceInspectorContent"],"visible":[false,false]},{"id":"placeV","scopes":["inspectorContent","faceInspectorContent"],"visible":[false,false]},{"id":"placeValid","scopes":["inspectorContent","faceInspectorContent"],"visible":[false,false]},{"id":"placeSubmit","scopes":["inspectorContent","faceInspectorContent"],"visible":[false,false]}]
+2026-12-08T11:32:47.5731664Z SCAN 1400 place-after-next [{"id":"placeFlow","scopes":["inspectorContent","faceInspectorContent"],"visible":[false,true]},{"id":"placeOX","scopes":["inspectorContent","faceInspectorContent"],"visible":[false,true]},{"id":"placeOY","scopes":["inspectorContent","faceInspectorContent"],"visible":[false,true]},{"id":"placeOZ","scopes":["inspectorContent","faceInspectorContent"],"visible":[false,true]},{"id":"placeU","scopes":["inspectorContent","faceInspectorContent"],"visible":[false,true]},{"id":"placeV","scopes":["inspectorContent","faceInspectorContent"],"visible":[false,true]},{"id":"placeValid","scopes":["inspectorContent","faceInspectorContent"],"visible":[false,true]},{"id":"placeSubmit","scopes":["inspectorContent","faceInspectorContent"],"visible":[false,true]}]
+2026-12-08T11:32:47.5745650Z FAIL 1400 PLACE_NEXT_FOCUSES_VISIBLE_FACE_ORIGIN {"id":"referenceNextPlace","tag":"BUTTON","markup":"<button type=\"button\" id=\"referenceNextPlace\">下一步：放置</button>","rect":{"x":978,"y":147.9375,"width":80,"height":23.9375},"scope":null,"visible":true,"firstPane":"inspectorContent","firstVisible":false}
+2026-12-08T11:32:47.5778578Z PASS 1400 PLACE_DUPLICATES_ARE_CROSS_PANE_NOT_SIMULTANEOUS [{"id":"placeFlow","elements":[{"tag":"DIV","scope":"inspectorContent","dialog":"","dialogOpen":null,"value":null,"checked":null,"disabled":false,"visible":false,"modalBlocked":false,"viewport":true,"rect":{"x":1081,"y":56,"width":319,"height":38},"path":"div#placeFlow.place-flow <- div#inspectorContent.inspector-content <- aside.sidebar.sidebar-right <- main.workspace <- div#app.app-shell <- body","domOrder":87},{"tag":"DIV","scope":"faceInspectorContent","dialog":"","dialogOpen":null,"value":null,"checked":null,"disabled":false,"visible":true,"modalBlocked":false,"viewport":false,"rect":{"x":1107,"y":-407.609375,"width":293,"height":38},"path":"div#placeFlow.place-flow <- div.face-placement-flow <- div#faceInspectorContent <- aside.inner-panel.face-inspector-panel <- div#faceWorkspaceLayout.face-workspace-layout <- main#objectWorkspaceContent.object-workspace-content","domOrder":231}]},{"id":"placeOX","elements":[{"tag":"INPUT","scope":"inspectorContent","dialog":"","dialogOpen":null,"value":"0","checked":false,"disabled":false,"visible":false,"modalBlocked":false,"viewport":true,"rect":{"x":1095,"y":547.484375,"width":142,"height":28},"path":"input#placeOX <- label <- div.place-form <- div.inspector-block.place-block <- div#inspectorContent.inspector-content <- aside.sidebar.sidebar-right","domOrder":89},{"tag":"INPUT","scope":"faceInspectorContent","dialog":"","dialogOpen":null,"value":"0","checked":false,"disabled":false,"visible":true,"modalBlocked":false,"viewport":true,"rect":{"x":1121,"y":513.125,"width":129,"height":28},"path":"input#placeOX <- label <- div.place-form <- div.inspector-block.place-block <- div <- div#faceInspectorContent","domOrder":246}]},{"id":"placeOY","elements":[{"tag":"INPUT","scope":"inspectorContent","dialog":"","dialogOpen":null,"value":"0","checked":false,"disabled":false,"visible":false,"modalBlocked":false,"viewport":true,"rect":{"x":1244,"y":547.484375,"width":142,"height":28},"path":"input#placeOY <- label <- div.place-form <- div.inspector-block.place-block <- div#inspectorContent.inspector-content <- aside.sidebar.sidebar-right","domOrder":90},{"tag":"INPUT","scope":"faceInspectorContent","dialog":"","dialogOpen":null,"value":"0","checked":false,"disabled":false,"visible":true,"modalBlocked":false,"viewport":true,"rect":{"x":1257,"y":513.125,"width":129,"height":28},"path":"input#placeOY <- label <- div.place-form <- div.inspector-block.place-block <- div <- div#faceInspectorContent","domOrder":247}]},{"id":"placeOZ","elements":[{"tag":"INPUT","scope":"inspectorContent","dialog":"","dialogOpen":null,"value":"0","checked":false,"disabled":false,"visible":false,"modalBlocked":false,"viewport":true,"rect":{"x":1095,"y":601.421875,"width":142,"height":28},"path":"input#placeOZ <- label <- div.place-form <- div.inspector-block.place-block <- div#inspectorContent.inspector-content <- aside.sidebar.sidebar-right","domOrder":91},{"tag":"INPUT","scope":"faceInspectorContent","dialog":"","dialogOpen":null,"value":"0","checked":false,"disabled":false,"visible":true,"modalBlocked":false,"viewport":true,"rect":{"x":1121,"y":567.0625,"width":129,"height":28},"path":"input#placeOZ <- label <- div.place-form <- div.inspector-block.place-block <- div <- div#faceInspectorContent","domOrder":248}]},{"id":"placeU","elements":[{"tag":"SELECT","scope":"inspectorContent","dialog":"","dialogOpen":null,"value":"+x","checked":null,"disabled":false,"visible":false,"modalBlocked":false,"viewport":true,"rect":{"x":1244,"y":601.421875,"width":142,"height":28},"path":"select#placeU <- label <- div.place-form <- div.inspector-block.place-block <- div#inspectorContent.inspector-content <- aside.sidebar.sidebar-right","domOrder":92},{"tag":"SELECT","scope":"faceInspectorContent","dialog":"","dialogOpen":null,"value":"+x","checked":null,"disabled":false,"visible":true,"modalBlocked":false,"viewport":true,"rect":{"x":1257,"y":567.0625,"width":129,"height":28},"path":"select#placeU <- label <- div.place-form <- div.inspector-block.place-block <- div <- div#faceInspectorContent","domOrder":249}]},{"id":"placeV","elements":[{"tag":"SELECT","scope":"inspectorContent","dialog":"","dialogOpen":null,"value":"+y","checked":null,"disabled":false,"visible":false,"modalBlocked":false,"viewport":true,"rect":{"x":1095,"y":655.359375,"width":142,"height":28},"path":"select#placeV <- label <- div.place-form <- div.inspector-block.place-block <- div#inspectorContent.inspector-content <- aside.sidebar.sidebar-right","domOrder":93},{"tag":"SELECT","scope":"faceInspectorContent","dialog":"","dialogOpen":null,"value":"+y","checked":null,"disabled":false,"visible":true,"modalBlocked":false,"viewport":true,"rect":{"x":1121,"y":621,"width":129,"height":28},"path":"select#placeV <- label <- div.place-form <- div.inspector-block.place-block <- div <- div#faceInspectorContent","domOrder":250}]},{"id":"placeValid","elements":[{"tag":"DIV","scope":"inspectorContent","dialog":"","dialogOpen":null,"value":null,"checked":null,"disabled":false,"visible":false,"modalBlocked":false,"viewport":true,"rect":{"x":1095,"y":690.359375,"width":291,"height":27.9375},"path":"div#placeValid.place-valid.ok <- div.inspector-block.place-block <- div#inspectorContent.inspector-content <- aside.sidebar.sidebar-right <- main.workspace <- div#app.app-shell","domOrder":94},{"tag":"DIV","scope":"faceInspectorContent","dialog":"","dialogOpen":null,"value":null,"checked":null,"disabled":false,"visible":true,"modalBlocked":false,"viewport":true,"rect":{"x":1121,"y":656,"width":265,"height":27.9375},"path":"div#placeValid.place-valid.ok <- div.inspector-block.place-block <- div <- div#faceInspectorContent <- aside.inner-panel.face-inspector-panel <- div#faceWorkspaceLayout.face-workspace-layout","domOrder":251}]},{"id":"placeSubmit","elements":[{"tag":"BUTTON","scope":"inspectorContent","dialog":"","dialogOpen":null,"value":"","checked":null,"disabled":false,"visible":false,"modalBlocked":false,"viewport":true,"rect":{"x":1095,"y":734.296875,"width":291,"height":36},"path":"button#placeSubmit.btn <- div.inspector-footer <- div.inspector-block.place-block <- div#inspectorContent.inspector-content <- aside.sidebar.sidebar-right <- main.workspace","domOrder":95},{"tag":"BUTTON","scope":"faceInspectorContent","dialog":"","dialogOpen":null,"value":"","checked":null,"disabled":false,"visible":true,"modalBlocked":false,"viewport":true,"rect":{"x":1121,"y":699.9375,"width":265,"height":36},"path":"button#placeSubmit.btn <- div.inspector-footer <- div.inspector-block.place-block <- div <- div#faceInspectorContent <- aside.inner-panel.face-inspector-panel","domOrder":252}]}]
+2026-12-08T11:32:48.0735941Z SCAN 1400 place-origin-draft [{"id":"placeFlow","scopes":["inspectorContent","faceInspectorContent"],"visible":[false,true]},{"id":"placeOX","scopes":["inspectorContent","faceInspectorContent"],"visible":[false,true]},{"id":"placeOY","scopes":["inspectorContent","faceInspectorContent"],"visible":[false,true]},{"id":"placeOZ","scopes":["inspectorContent","faceInspectorContent"],"visible":[false,true]},{"id":"placeU","scopes":["inspectorContent","faceInspectorContent"],"visible":[false,true]},{"id":"placeV","scopes":["inspectorContent","faceInspectorContent"],"visible":[false,true]},{"id":"placeValid","scopes":["inspectorContent","faceInspectorContent"],"visible":[false,true]},{"id":"placeSubmit","scopes":["inspectorContent","faceInspectorContent"],"visible":[false,true]}]
+2026-12-08T11:32:48.3845448Z PASS 1400 PLACE_ORIGIN_SURVIVES_TAB_SWITCH ["123","456","789"]
+2026-12-08T11:32:48.4584705Z SCAN 1400 place-origin-after-tabs [{"id":"placeFlow","scopes":["inspectorContent","faceInspectorContent"],"visible":[false,true]},{"id":"placeOX","scopes":["inspectorContent","faceInspectorContent"],"visible":[false,true]},{"id":"placeOY","scopes":["inspectorContent","faceInspectorContent"],"visible":[false,true]},{"id":"placeOZ","scopes":["inspectorContent","faceInspectorContent"],"visible":[false,true]},{"id":"placeU","scopes":["inspectorContent","faceInspectorContent"],"visible":[false,true]},{"id":"placeV","scopes":["inspectorContent","faceInspectorContent"],"visible":[false,true]},{"id":"placeValid","scopes":["inspectorContent","faceInspectorContent"],"visible":[false,true]},{"id":"placeSubmit","scopes":["inspectorContent","faceInspectorContent"],"visible":[false,true]}]
+2026-12-08T11:32:48.9527857Z PASS 1400 PLACE_ORIGIN_SURVIVES_INSPECTOR_REBUILD {"rebuilt":true,"values":["123","456","789"]}
+2026-12-08T11:32:49.0259241Z SCAN 1400 place-origin-after-rebuild [{"id":"placeFlow","scopes":["inspectorContent","faceInspectorContent"],"visible":[false,true]},{"id":"placeOX","scopes":["inspectorContent","faceInspectorContent"],"visible":[false,true]},{"id":"placeOY","scopes":["inspectorContent","faceInspectorContent"],"visible":[false,true]},{"id":"placeOZ","scopes":["inspectorContent","faceInspectorContent"],"visible":[false,true]},{"id":"placeU","scopes":["inspectorContent","faceInspectorContent"],"visible":[false,true]},{"id":"placeV","scopes":["inspectorContent","faceInspectorContent"],"visible":[false,true]},{"id":"placeValid","scopes":["inspectorContent","faceInspectorContent"],"visible":[false,true]},{"id":"placeSubmit","scopes":["inspectorContent","faceInspectorContent"],"visible":[false,true]}]
+2026-12-08T11:32:49.2093432Z PASS 1400 PLACE_SUBMISSION_USES_VISIBLE_PANE_VALUES {"id":1,"boundary":1,"origin":[123,456,789],"u":[1,0,0],"v":[0,1,0],"outerEdges":[{"edge":0,"axis":"u"},{"edge":1,"axis":"v"},{"edge":2,"axis":"u"},{"edge":3,"axis":"v"}]}
+2026-12-08T11:32:49.2807620Z SCAN 1400 place-confirmed [{"id":"placeFlow","scopes":["inspectorContent","faceInspectorContent"],"visible":[false,true]},{"id":"placeOX","scopes":["inspectorContent","faceInspectorContent"],"visible":[false,false]},{"id":"placeOY","scopes":["inspectorContent","faceInspectorContent"],"visible":[false,false]},{"id":"placeOZ","scopes":["inspectorContent","faceInspectorContent"],"visible":[false,false]},{"id":"placeU","scopes":["inspectorContent","faceInspectorContent"],"visible":[false,false]},{"id":"placeV","scopes":["inspectorContent","faceInspectorContent"],"visible":[false,false]},{"id":"placeValid","scopes":["inspectorContent","faceInspectorContent"],"visible":[false,false]},{"id":"placeSubmit","scopes":["inspectorContent","faceInspectorContent"],"visible":[false,false]}]
+2026-12-08T11:32:50.3267296Z SCAN 390 placement-app-empty []
+2026-12-08T11:32:53.2108623Z SCAN 390 place-before-next [{"id":"placeFlow","scopes":["inspectorContent","faceInspectorContent"],"visible":[false,false]},{"id":"placeOX","scopes":["inspectorContent","faceInspectorContent"],"visible":[false,false]},{"id":"placeOY","scopes":["inspectorContent","faceInspectorContent"],"visible":[false,false]},{"id":"placeOZ","scopes":["inspectorContent","faceInspectorContent"],"visible":[false,false]},{"id":"placeU","scopes":["inspectorContent","faceInspectorContent"],"visible":[false,false]},{"id":"placeV","scopes":["inspectorContent","faceInspectorContent"],"visible":[false,false]},{"id":"placeValid","scopes":["inspectorContent","faceInspectorContent"],"visible":[false,false]},{"id":"placeSubmit","scopes":["inspectorContent","faceInspectorContent"],"visible":[false,false]}]
+2026-12-08T11:32:53.4151643Z SCAN 390 place-after-next [{"id":"placeFlow","scopes":["inspectorContent","faceInspectorContent"],"visible":[false,true]},{"id":"placeOX","scopes":["inspectorContent","faceInspectorContent"],"visible":[false,true]},{"id":"placeOY","scopes":["inspectorContent","faceInspectorContent"],"visible":[false,true]},{"id":"placeOZ","scopes":["inspectorContent","faceInspectorContent"],"visible":[false,true]},{"id":"placeU","scopes":["inspectorContent","faceInspectorContent"],"visible":[false,true]},{"id":"placeV","scopes":["inspectorContent","faceInspectorContent"],"visible":[false,true]},{"id":"placeValid","scopes":["inspectorContent","faceInspectorContent"],"visible":[false,true]},{"id":"placeSubmit","scopes":["inspectorContent","faceInspectorContent"],"visible":[false,true]}]
+2026-12-08T11:32:53.4168412Z FAIL 390 PLACE_NEXT_FOCUSES_VISIBLE_FACE_ORIGIN {"id":"","tag":"BUTTON","markup":"<button type=\"button\" class=\"drawer-close right-toggle\" data-close-panel=\"right\">關閉 ×</button>","rect":{"x":79,"y":-446,"width":65.921875,"height":44},"scope":null,"visible":true,"firstPane":"inspectorContent","firstVisible":false}
+2026-12-08T11:32:53.4203769Z PASS 390 PLACE_DUPLICATES_ARE_CROSS_PANE_NOT_SIMULTANEOUS [{"id":"placeFlow","elements":[{"tag":"DIV","scope":"inspectorContent","dialog":"","dialogOpen":null,"value":null,"checked":null,"disabled":false,"visible":false,"modalBlocked":false,"viewport":true,"rect":{"x":71,"y":144.84375,"width":319,"height":38},"path":"div#placeFlow.place-flow <- div#inspectorContent.inspector-content <- aside.sidebar.sidebar-right <- main.workspace <- div#app.app-shell <- body.drawer-right-open","domOrder":87},{"tag":"DIV","scope":"faceInspectorContent","dialog":"","dialogOpen":null,"value":null,"checked":null,"disabled":false,"visible":true,"modalBlocked":false,"viewport":false,"rect":{"x":71,"y":-343,"width":319,"height":38},"path":"div#placeFlow.place-flow <- div.face-placement-flow <- div#faceInspectorContent <- aside.inner-panel.face-inspector-panel <- div#faceWorkspaceLayout.face-workspace-layout <- main#objectWorkspaceContent.object-workspace-content","domOrder":231}]},{"id":"placeOX","elements":[{"tag":"INPUT","scope":"inspectorContent","dialog":"","dialogOpen":null,"value":"0","checked":false,"disabled":false,"visible":false,"modalBlocked":false,"viewport":true,"rect":{"x":85,"y":643.484375,"width":142,"height":28},"path":"input#placeOX <- label <- div.place-form <- div.inspector-block.place-block <- div#inspectorContent.inspector-content <- aside.sidebar.sidebar-right","domOrder":89},{"tag":"INPUT","scope":"faceInspectorContent","dialog":"","dialogOpen":null,"value":"0","checked":false,"disabled":false,"visible":true,"modalBlocked":false,"viewport":true,"rect":{"x":85,"y":648.890625,"width":142,"height":44},"path":"input#placeOX <- label <- div.place-form <- div.inspector-block.place-block <- div <- div#faceInspectorContent","domOrder":246}]},{"id":"placeOY","elements":[{"tag":"INPUT","scope":"inspectorContent","dialog":"","dialogOpen":null,"value":"0","checked":false,"disabled":false,"visible":false,"modalBlocked":false,"viewport":true,"rect":{"x":234,"y":643.484375,"width":142,"height":28},"path":"input#placeOY <- label <- div.place-form <- div.inspector-block.place-block <- div#inspectorContent.inspector-content <- aside.sidebar.sidebar-right","domOrder":90},{"tag":"INPUT","scope":"faceInspectorContent","dialog":"","dialogOpen":null,"value":"0","checked":false,"disabled":false,"visible":true,"modalBlocked":false,"viewport":true,"rect":{"x":234,"y":648.890625,"width":142,"height":44},"path":"input#placeOY <- label <- div.place-form <- div.inspector-block.place-block <- div <- div#faceInspectorContent","domOrder":247}]},{"id":"placeOZ","elements":[{"tag":"INPUT","scope":"inspectorContent","dialog":"","dialogOpen":null,"value":"0","checked":false,"disabled":false,"visible":false,"modalBlocked":false,"viewport":true,"rect":{"x":85,"y":697.421875,"width":142,"height":28},"path":"input#placeOZ <- label <- div.place-form <- div.inspector-block.place-block <- div#inspectorContent.inspector-content <- aside.sidebar.sidebar-right","domOrder":91},{"tag":"INPUT","scope":"faceInspectorContent","dialog":"","dialogOpen":null,"value":"0","checked":false,"disabled":false,"visible":true,"modalBlocked":false,"viewport":true,"rect":{"x":85,"y":718.828125,"width":142,"height":44},"path":"input#placeOZ <- label <- div.place-form <- div.inspector-block.place-block <- div <- div#faceInspectorContent","domOrder":248}]},{"id":"placeU","elements":[{"tag":"SELECT","scope":"inspectorContent","dialog":"","dialogOpen":null,"value":"+x","checked":null,"disabled":false,"visible":false,"modalBlocked":false,"viewport":true,"rect":{"x":234,"y":697.421875,"width":142,"height":28},"path":"select#placeU <- label <- div.place-form <- div.inspector-block.place-block <- div#inspectorContent.inspector-content <- aside.sidebar.sidebar-right","domOrder":92},{"tag":"SELECT","scope":"faceInspectorContent","dialog":"","dialogOpen":null,"value":"+x","checked":null,"disabled":false,"visible":true,"modalBlocked":false,"viewport":true,"rect":{"x":234,"y":718.828125,"width":142,"height":44},"path":"select#placeU <- label <- div.place-form <- div.inspector-block.place-block <- div <- div#faceInspectorContent","domOrder":249}]},{"id":"placeV","elements":[{"tag":"SELECT","scope":"inspectorContent","dialog":"","dialogOpen":null,"value":"+y","checked":null,"disabled":false,"visible":false,"modalBlocked":false,"viewport":true,"rect":{"x":85,"y":751.359375,"width":142,"height":28},"path":"select#placeV <- label <- div.place-form <- div.inspector-block.place-block <- div#inspectorContent.inspector-content <- aside.sidebar.sidebar-right","domOrder":93},{"tag":"SELECT","scope":"faceInspectorContent","dialog":"","dialogOpen":null,"value":"+y","checked":null,"disabled":false,"visible":true,"modalBlocked":false,"viewport":true,"rect":{"x":85,"y":788.765625,"width":142,"height":44},"path":"select#placeV <- label <- div.place-form <- div.inspector-block.place-block <- div <- div#faceInspectorContent","domOrder":250}]},{"id":"placeValid","elements":[{"tag":"DIV","scope":"inspectorContent","dialog":"","dialogOpen":null,"value":null,"checked":null,"disabled":false,"visible":false,"modalBlocked":false,"viewport":true,"rect":{"x":85,"y":786.359375,"width":291,"height":27.9375},"path":"div#placeValid.place-valid.ok <- div.inspector-block.place-block <- div#inspectorContent.inspector-content <- aside.sidebar.sidebar-right <- main.workspace <- div#app.app-shell","domOrder":94},{"tag":"DIV","scope":"faceInspectorContent","dialog":"","dialogOpen":null,"value":null,"checked":null,"disabled":false,"visible":true,"modalBlocked":false,"viewport":true,"rect":{"x":85,"y":839.765625,"width":291,"height":27.9375},"path":"div#placeValid.place-valid.ok <- div.inspector-block.place-block <- div <- div#faceInspectorContent <- aside.inner-panel.face-inspector-panel <- div#faceWorkspaceLayout.face-workspace-layout","domOrder":251}]},{"id":"placeSubmit","elements":[{"tag":"BUTTON","scope":"inspectorContent","dialog":"","dialogOpen":null,"value":"","checked":null,"disabled":false,"visible":false,"modalBlocked":false,"viewport":true,"rect":{"x":85,"y":776,"width":291,"height":36},"path":"button#placeSubmit.btn <- div.inspector-footer <- div.inspector-block.place-block <- div#inspectorContent.inspector-content <- aside.sidebar.sidebar-right <- main.workspace","domOrder":95},{"tag":"BUTTON","scope":"faceInspectorContent","dialog":"","dialogOpen":null,"value":"","checked":null,"disabled":false,"visible":true,"modalBlocked":false,"viewport":true,"rect":{"x":85,"y":768,"width":291,"height":44},"path":"button#placeSubmit.btn <- div.inspector-footer <- div.inspector-block.place-block <- div <- div#faceInspectorContent <- aside.inner-panel.face-inspector-panel","domOrder":252}]}]
+2026-12-08T11:32:53.8658311Z SCAN 390 place-origin-draft [{"id":"placeFlow","scopes":["inspectorContent","faceInspectorContent"],"visible":[false,true]},{"id":"placeOX","scopes":["inspectorContent","faceInspectorContent"],"visible":[false,true]},{"id":"placeOY","scopes":["inspectorContent","faceInspectorContent"],"visible":[false,true]},{"id":"placeOZ","scopes":["inspectorContent","faceInspectorContent"],"visible":[false,true]},{"id":"placeU","scopes":["inspectorContent","faceInspectorContent"],"visible":[false,true]},{"id":"placeV","scopes":["inspectorContent","faceInspectorContent"],"visible":[false,true]},{"id":"placeValid","scopes":["inspectorContent","faceInspectorContent"],"visible":[false,true]},{"id":"placeSubmit","scopes":["inspectorContent","faceInspectorContent"],"visible":[false,true]}]
+2026-12-08T11:32:54.1837693Z PASS 390 PLACE_ORIGIN_SURVIVES_TAB_SWITCH ["123","456","789"]
+2026-12-08T11:32:54.2174546Z SCAN 390 place-origin-after-tabs [{"id":"placeFlow","scopes":["inspectorContent","faceInspectorContent"],"visible":[false,true]},{"id":"placeOX","scopes":["inspectorContent","faceInspectorContent"],"visible":[false,true]},{"id":"placeOY","scopes":["inspectorContent","faceInspectorContent"],"visible":[false,true]},{"id":"placeOZ","scopes":["inspectorContent","faceInspectorContent"],"visible":[false,true]},{"id":"placeU","scopes":["inspectorContent","faceInspectorContent"],"visible":[false,true]},{"id":"placeV","scopes":["inspectorContent","faceInspectorContent"],"visible":[false,true]},{"id":"placeValid","scopes":["inspectorContent","faceInspectorContent"],"visible":[false,true]},{"id":"placeSubmit","scopes":["inspectorContent","faceInspectorContent"],"visible":[false,true]}]
+2026-12-08T11:32:54.8649432Z PASS 390 PLACE_ORIGIN_SURVIVES_INSPECTOR_REBUILD {"rebuilt":true,"values":["123","456","789"]}
+2026-12-08T11:32:54.9002733Z SCAN 390 place-origin-after-rebuild [{"id":"placeFlow","scopes":["inspectorContent","faceInspectorContent"],"visible":[false,true]},{"id":"placeOX","scopes":["inspectorContent","faceInspectorContent"],"visible":[false,true]},{"id":"placeOY","scopes":["inspectorContent","faceInspectorContent"],"visible":[false,true]},{"id":"placeOZ","scopes":["inspectorContent","faceInspectorContent"],"visible":[false,true]},{"id":"placeU","scopes":["inspectorContent","faceInspectorContent"],"visible":[false,true]},{"id":"placeV","scopes":["inspectorContent","faceInspectorContent"],"visible":[false,true]},{"id":"placeValid","scopes":["inspectorContent","faceInspectorContent"],"visible":[false,true]},{"id":"placeSubmit","scopes":["inspectorContent","faceInspectorContent"],"visible":[false,true]}]
+2026-12-08T11:32:55.0978195Z PASS 390 PLACE_SUBMISSION_USES_VISIBLE_PANE_VALUES {"id":1,"boundary":1,"origin":[123,456,789],"u":[1,0,0],"v":[0,1,0],"outerEdges":[{"edge":0,"axis":"u"},{"edge":1,"axis":"v"},{"edge":2,"axis":"u"},{"edge":3,"axis":"v"}]}
+2026-12-08T11:32:55.1486344Z SCAN 390 place-confirmed [{"id":"placeFlow","scopes":["inspectorContent","faceInspectorContent"],"visible":[false,true]},{"id":"placeOX","scopes":["inspectorContent","faceInspectorContent"],"visible":[false,false]},{"id":"placeOY","scopes":["inspectorContent","faceInspectorContent"],"visible":[false,false]},{"id":"placeOZ","scopes":["inspectorContent","faceInspectorContent"],"visible":[false,false]},{"id":"placeU","scopes":["inspectorContent","faceInspectorContent"],"visible":[false,false]},{"id":"placeV","scopes":["inspectorContent","faceInspectorContent"],"visible":[false,false]},{"id":"placeValid","scopes":["inspectorContent","faceInspectorContent"],"visible":[false,false]},{"id":"placeSubmit","scopes":["inspectorContent","faceInspectorContent"],"visible":[false,false]}]
+2026-12-08T11:32:55.2594187Z SUMMARY {"scans":14,"pass":8,"fail":2,"flowErrors":0,"pageErrors":0}
+2026-12-08T11:32:55.4094453Z ##[error]Process completed with exit code 1.
+2026-12-08T11:32:55.4149594Z ##[group]Run python3 - "$BROWSER_FIXES_OUT/report.json" <<'PY'
+2026-12-08T11:32:55.4149979Z [36;1mpython3 - "$BROWSER_FIXES_OUT/report.json" <<'PY'[0m
+2026-12-08T11:32:55.4150259Z [36;1mfrom collections import Counter[0m
+2026-12-08T11:32:55.4150491Z [36;1mimport json, sys[0m
+2026-12-08T11:32:55.4150710Z [36;1mfrom pathlib import Path[0m
+2026-12-08T11:32:55.4150979Z [36;1mreport = json.loads(Path(sys.argv[1]).read_bytes())[0m
+2026-12-08T11:32:55.4151402Z [36;1mresults = report.get("results", [])[0m
+2026-12-08T11:32:55.4151756Z [36;1massert len(results) == 10, f"Expected 10 placement assertions, got {len(results)}"[0m
+2026-12-08T11:32:55.4152188Z [36;1massert Counter(row.get("width") for row in results) == {1400: 5, 390: 5}[0m
+2026-12-08T11:32:55.4152606Z [36;1massert all(row.get("ok") is True for row in results), "A placement assertion failed"[0m
+2026-12-08T11:32:55.4152991Z [36;1massert not report.get("failures"), report["failures"][0m
+2026-12-08T11:32:55.4153333Z [36;1massert not report.get("errors"), report["errors"][0m
+2026-12-08T11:32:55.4153714Z [36;1mprint("Verified five placement assertions at each width, no flow or page errors.")[0m
+2026-12-08T11:32:55.4154049Z [36;1mPY[0m
+2026-12-08T11:32:55.4183092Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-08T11:32:55.4183366Z env:
+2026-12-08T11:32:55.4183539Z   LC_ALL: C.UTF-8
+2026-12-08T11:32:55.4183707Z   LANG: C.UTF-8
+2026-12-08T11:32:55.4183888Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-08T11:32:55.4184256Z   GEOMETRY_CHROME: /usr/bin/google-chrome
+2026-12-08T11:32:55.4184507Z   CHROMIUM_EXECUTABLE: /usr/bin/google-chrome
+2026-12-08T11:32:55.4184749Z   GEOMETRY_CHROME_FLAGS: --no-sandbox
+2026-12-08T11:32:55.4185018Z   BROWSER_FIXES_OUT: /tmp/geometry-browser-test-fixes/focus
+2026-12-08T11:32:55.4185442Z   NODE_PATH: /home/runner/work/geometry-axiom/geometry-axiom/.github/browser-diagnostics/node_modules
+2026-12-08T11:32:55.4185820Z ##[endgroup]
+2026-12-08T11:32:55.5069090Z Traceback (most recent call last):
+2026-12-08T11:32:55.5069450Z   File "<stdin>", line 8, in <module>
+2026-12-08T11:32:55.5069766Z AssertionError: A placement assertion failed
+2026-12-08T11:32:55.5200171Z ##[error]Process completed with exit code 1.
+2026-12-08T11:32:55.5247508Z ##[group]Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+2026-12-08T11:32:55.5247833Z with:
+2026-12-08T11:32:55.5248033Z   name: browser-test-fixes-focus-48047982711-1
+2026-12-08T11:32:55.5248529Z   path: /tmp/geometry-browser-test-fixes/focus/
+/tmp/geometry-download-filename-*/
+!/tmp/geometry-download-filename-*/profile/**
+
+2026-12-08T11:32:55.5249004Z   if-no-files-found: error
+2026-12-08T11:32:55.5249202Z   retention-days: 30
+2026-12-08T11:32:55.5249381Z   compression-level: 6
+2026-12-08T11:32:55.5249567Z   overwrite: false
+2026-12-08T11:32:55.5249744Z   include-hidden-files: false
+2026-12-08T11:32:55.5249943Z env:
+2026-12-08T11:32:55.5250097Z   LC_ALL: C.UTF-8
+2026-12-08T11:32:55.5250262Z   LANG: C.UTF-8
+2026-12-08T11:32:55.5250445Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-08T11:32:55.5250658Z   GEOMETRY_CHROME: /usr/bin/google-chrome
+2026-12-08T11:32:55.5250899Z   CHROMIUM_EXECUTABLE: /usr/bin/google-chrome
+2026-12-08T11:32:55.5251349Z   GEOMETRY_CHROME_FLAGS: --no-sandbox
+2026-12-08T11:32:55.5251620Z   BROWSER_FIXES_OUT: /tmp/geometry-browser-test-fixes/focus
+2026-12-08T11:32:55.5252037Z   NODE_PATH: /home/runner/work/geometry-axiom/geometry-axiom/.github/browser-diagnostics/node_modules
+2026-12-08T11:32:55.5252410Z ##[endgroup]
+2026-12-08T11:32:55.6602058Z (node:2971) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-08T11:32:55.6603106Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-08T11:32:55.6702713Z With the provided path, there will be 25 files uploaded
+2026-12-08T11:32:55.6707193Z Artifact name is valid!
+2026-12-08T11:32:55.6707657Z Root directory input is valid!
+2026-12-08T11:32:56.0290695Z Beginning upload of artifact content to blob storage
+2026-12-08T11:32:56.1019656Z (node:2971) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-08T11:32:56.7697226Z Uploaded bytes 1463767
+2026-12-08T11:32:56.8455016Z Finished uploading artifact content to blob storage!
+2026-12-08T11:32:56.8455699Z SHA256 digest of uploaded artifact zip is 396c1cd7cd100436ffbaceb2297069ef5cd80fd023f59340bc87b51de5387e08
+2026-12-08T11:32:56.8456770Z Finalizing artifact upload
+2026-12-08T11:32:57.2338775Z Artifact browser-test-fixes-focus-48047982711-1.zip successfully finalized. Artifact ID 16163108514
+2026-12-08T11:32:57.2339886Z Artifact browser-test-fixes-focus-48047982711-1 has been successfully uploaded! Final size is 1463767 bytes. Artifact ID is 16163108514
+2026-12-08T11:32:57.2344853Z Artifact download URL: https://github.com/ZhiQiYang/geometry-axiom/actions/runs/48047982711/artifacts/16163108514
+2026-12-08T11:32:57.2521800Z Post job cleanup.
+2026-12-08T11:32:57.2524755Z ##[start-action display=Restore cached CJK font package;id=__2a2ce27e-7647-410c-87fc-b55a95d2a0f4.__actions_cache]
+2026-12-08T11:32:57.2527255Z ##[end-action id=__2a2ce27e-7647-410c-87fc-b55a95d2a0f4.__actions_cache;outcome=skipped;conclusion=skipped;duration_ms=0]
+2026-12-08T11:32:57.2579577Z Post job cleanup.
+2026-12-08T11:32:57.3277384Z [command]/usr/bin/git version
+2026-12-08T11:32:57.3313908Z git version 2.56.1
+2026-12-08T11:32:57.3344227Z Temporarily overriding HOME='/home/runner/work/_temp/0d4f564b-9807-4bb9-913b-5b9e965e5b38' before making global git config changes
+2026-12-08T11:32:57.3345452Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-08T11:32:57.3348522Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/geometry-axiom/geometry-axiom
+2026-12-08T11:32:57.3386735Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-08T11:32:57.3422733Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-08T11:32:57.3805657Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-08T11:32:57.3843374Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-08T11:32:57.4335488Z Cleaning up orphan processes
+2026-12-08T11:32:57.4650389Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684, actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683, actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020, actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

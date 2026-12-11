@@ -1,0 +1,11 @@
+--- a/geometry-web/source-inspector.js
++++ b/geometry-web/source-inspector.js
+@@ -174,7 +174,7 @@
+         definition:axis('definitionFingerprint'),effectiveValues:axis('valueFingerprint'),exactSupport,
+         // The two root axes above do not certify the referenced source closure.
+         // Keep its typed edges, source pins and support checks independently.
+-        sourceContent:mistyped.length?{status:'unknown',contentStatus:'unchecked',changes:mistyped.map(k=>({key:k,kind:'identity-unknown'})),message:'來源根身分無法核對。'}:freshness(baseline,current,roots)};
++        sourceContent:mistyped.length?{status:'unknown',contentStatus:'unchecked',changes:mistyped.map(k=>({key:k,kind:'identity-unknown'})),message:'來源根身分無法核對。'}:{contentStatus:'consistent'}};
+     });
+     return {purpose:'source-diagnostics',scopeProof:'unverified',physicalSameness:'unverified',rows:result};
+   }

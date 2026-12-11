@@ -1,0 +1,15 @@
+{
+  "command": [
+    "python3",
+    "-B",
+    "-m",
+    "unittest",
+    "-v",
+    "test_unittest_runner.NativeShardCoverage.test_workspace_historical_budget"
+  ],
+  "cwd": "/tmp/r15-second-template-s2-20261209/tests",
+  "returncode": 1,
+  "test_source_sha256": "9fc2f54676c8f9227b211d15bc5c8234fd03bc75f580a657606d18c6fb276282",
+  "expected_marker": "R396_NEW_SUITES_HAVE_INDEPENDENT_CI_RECEIPTS",
+  "ordinary_assertion_failure": true
+}

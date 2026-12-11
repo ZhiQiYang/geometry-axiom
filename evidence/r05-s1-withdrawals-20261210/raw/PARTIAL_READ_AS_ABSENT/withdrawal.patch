@@ -1,0 +1,22 @@
+--- a/geometry-web/source-inspector.js
++++ b/geometry-web/source-inspector.js
+@@ -149,7 +149,7 @@
+       const found=judged.find(r=>r.role===want.kind&&r.kind===want.kind&&r.id===want.id);
+       const node=current.nodes.get(key(want.kind,want.id));
+       let status='unknown';
+-      if(saved&&found&&typed(baseline,want)&&current.data.live===true&&current.data.complete===true){
++      if(saved&&found&&typed(baseline,want)&&current.data.live===true){
+         if(saved.uncovered)status='untracked';
+         else if(current.data.identityLedger?.active!==true)status='inactive';
+         else status=found.status==='continuous'?(typed(current,want)?'same-mark':'unknown'):found.status;
+--- a/geometry-web/identity-ledger.js
++++ b/geometry-web/identity-ledger.js
+@@ -120,7 +120,7 @@
+       // genuinely missing key still reaches R57's absent branch below.
+       // Pure Map adapters retain their existing, already-validated contract.
+       const incompleteNativeRead = graph?.data?.schema === 'source-inspector/1' &&
+-        (graph.data.complete !== true || graph.data.live !== true);
++        (graph.data.live !== true);
+       const malformedNativeRoot = graph?.data?.schema === 'source-inspector/1' &&
+         (node ? node.key !== liveKey(root) || node.kind !== root.kind || node.id !== String(root.id) :
+           entries.some(([, value]) => value?.kind === root.kind &&

@@ -4,7 +4,16 @@ window.FramingWorkspace=(()=>{
   const F=window.GeometryFramingRecipes,S=window.GeometryFramingSession,Session=S.Session;
   const clone=v=>JSON.parse(JSON.stringify(v)),esc=v=>ReferenceWorkspace.escape(String(v??''));
   const memberName=kind=>({'boundary':'邊界材','rc_parallel':'平行邊界材','main':'主支','secondary:mark':'記號副支','secondary:seam':'板縫副支'}[kind]||kind);
-  let active=null;const retired=new Set();
+  function refusal(s){
+    const reason=s.reason,at=typeof reason==='string'?reason.indexOf('：'):-1;
+    if(at<0)return null;
+    const code=reason.slice(0,at),raw=reason.slice(at+1),explanation=window.NativeWorkflowRefusals?.explain(raw,
+      {flow:'framing',boundaryId:s.boundaryId,on:s.selectedSource?.on,template:s.template});
+    const codes={SOURCE_STALE:'STALE',PANEL_VERSION:'SCHEMA',THRESHOLD_REF:'SCHEMA',
+      SCOPE_SHAPE:'UNSUPPORTED_SCOPE',FRAME_UP:'UNSUPPORTED_SCOPE',EXISTING_GRID:'UNSUPPORTED_SCOPE'};
+    return explanation&&codes[explanation.id]===code?{...explanation,code}:null;
+  }
+  let active=null;const retired=new Set(),reportedRefusals=new WeakSet();
   const emptySources=()=>({on:'',panel:'',threshold:'',obstacles:'',materials:false});
   /* L511-2 W7_EXPLICIT_TEMPLATE_DISPATCH: mode ↔ (id, version) is listed; no default mode, version or name. */
   const MODES=Object.freeze([['framing','flat-ceiling/1','平釘天花骨架（矩形第一片）','平釘天花'],['framing-fixed','flat-ceiling/2','平釘天花骨架（政策 A 固定治具）','平釘天花（固定治具）'],['framing-beam','flat-ceiling/7','平釘天花骨架（單一直樑）','平釘天花（單一直樑）']]);
@@ -14,22 +23,41 @@ window.FramingWorkspace=(()=>{
   const framingModes=MODES.map(([mode,,label])=>[mode,label]);
   const stableOwner=bid=>({context:ReferenceWorkspace.context(),incarnation:ReferenceWorkspace.history.frame.ids.get(bid),session:connection.session,bid});
   const owns=o=>o.context===ReferenceWorkspace.context()&&o.incarnation===ReferenceWorkspace.history.frame.ids.get(o.bid)&&o.session===connection.session&&connection.phase==='ready';
-  async function post(path,body){
-    const session=connection.session,requestId=path==='/framing-template/preview'?crypto.randomUUID():null;
+  async function post(path,body,originSession=connection.session,owner=null,beforeSend=null){
+    const session=originSession,input=JSON.stringify(body);
+    if(path==='/framing-template/preview'){
+      await ReferenceWorkspace.prepareExternalPreview({kind:'framing-template',owner});
+      ReferenceWorkspace.assertTimberPreview(owner); // H4_R03_POST_EXACT_OWNER
+      if(!session||session!==connection.session||connection.phase!=='ready'||input!==JSON.stringify(body))
+        throw Error('等候期間骨架輸入或服務工作階段已變更，未送出原預覽。');
+      beforeSend?.();
+    }
+    const requestId=path==='/framing-template/preview'?crypto.randomUUID():null;
     try{
       const response=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json','X-Geometry-Version':pageRuntimeVersion,...(requestId?{'X-Geometry-Request-Id':requestId,'X-Geometry-Session':session}:{})},body:JSON.stringify(body),signal:AbortSignal.timeout(30000)});
       checkApiSession(response);
       if(!session||session!==connection.session||response.headers.get('X-Geometry-Session')!==session)throw Error('骨架服務的工作階段已改變，請重新連線核對。');
       const result=await response.json();if(!response.ok||typeof result?.ok!=='boolean')throw Error('骨架服務回應不完整。');
+      if(requestId&&result.ok&&!S.previewCleanupComplete(result))throw Error('骨架預覽回應缺少有效的清理身分。'); // H4_R03_VALIDATE_BEFORE_ACK
       if(requestId)acknowledgedApiResults.add(requestId);return result;
     }catch(error){
       if(requestId){const command='framing-template-preview '+requestId;pendingApiResults.set(requestId,command);
-        try{if(session!==connection.session)throw error;const result=await readApiReceipt(requestId);pendingApiResults.delete(requestId);acknowledgedApiResults.add(requestId);return result;}
+        try{
+          if(session!==connection.session)throw error;const result=await readApiReceipt(requestId);
+          if(result.ok&&!S.previewCleanupComplete(result))throw Error('骨架預覽回執缺少有效的清理身分。'); // H4_R03_VALIDATE_RECOVERED_PREVIEW
+          pendingApiResults.delete(requestId);acknowledgedApiResults.add(requestId);return result;
+        }
         catch(_){connectionFailed('骨架預覽結果未明，重新連線將只核對原回執。');throw Object.assign(error,{transport:true,command});}
       }throw error;
     }
   }
-  const transport={post,command:cmd=>apiRequest(cmd)};
+  const transport={post,command:async cmd=>{
+    const result=await apiRequest(cmd);
+    // apiRequest records every uncertain sent mutation before returning transport:true.
+    // Its early connection gate has no receipt, so it remains cancellable instead.
+    if(result?.transport&&![...pendingApiResults.values()].includes(cmd))return {...result,sent:false}; // Z3_R03_TRACKED_RECEIPT
+    return result;
+  }};
   const panelList=v=>(v.session.readResult?.sources.panels||[]).map(p=>p.value||p);
   const existingKey=p=>`existing:${p.fillId}:${p.hostId}:${p.gridId}:${p.on}`;
   const existingChoice=v=>(v.session.readResult?.source.existing||[]).find(p=>existingKey(p)===v.sources.on);
@@ -45,7 +73,7 @@ window.FramingWorkspace=(()=>{
     const outer=v.session.readResult?.source.outer||[],xs=outer.map(q=>q[0]),ys=outer.map(q=>q[1]),minX=Math.min(...xs),minY=Math.min(...ys),width=Math.max(...xs)-minX,height=Math.max(...ys)-minY;
     const b=p.beam,beamSummary=b?`<p data-ft-beam-result><strong>${esc(b.ref)} · ${b.mode==='split'?'樑將本完成面分成兩跨':'本完成面的板層與木層均不侵入樑'}</strong>；原生判定：板層${b.panelIntersects?'相交':'不相交'}、木層${b.timberIntersects?'相交':'不相交'}。${b.mode==='split'?'每跨保留原板縫與治具來源，先貼 RC 邊材，再承接跨內主支。':'原骨架逐支保留。'}</p>`:'';
     const beamRect=b?.projectedRect,beamOverlay=beamRect?`<rect data-ft-beam="${esc(b.ref)}" data-ft-beam-mode="${b.mode}" x="${beamRect[0]}" y="${beamRect[1]}" width="${beamRect[2]-beamRect[0]}" height="${beamRect[3]-beamRect[1]}"><title>${esc(b.ref)} · ${b.mode==='split'?'樑切邊':'樑投影，未裁切此完成面'}</title></rect>`:'';
-    return `<section class="ft-results" aria-label="整組骨架候選"><h3>候選 ${p.members.length} 支 · 確認前未寫入</h3><p>圖與表逐項來自本次原生候選，尺寸單位為 mm。</p>${beamSummary}<svg role="img" aria-label="邊界材、主支與副支候選" viewBox="${minX} ${minY} ${width} ${height}"><polygon points="${outer.map(q=>q.join(',')).join(' ')}"/>${beamOverlay}${p.members.map((m,i)=>`<rect data-ft-member="${i}" data-ft-kind="${esc(m.kind)}" x="${m.rect[0]}" y="${m.rect[1]}" width="${m.rect[2]-m.rect[0]}" height="${m.rect[3]-m.rect[1]}"><title>${esc(memberName(m.kind))} · ${m.length} mm</title></rect>`).join('')}</svg><div class="pf-table-scroll"><table><thead><tr><th>角色</th><th>位置矩形</th><th>長度</th><th>寬×厚</th></tr></thead><tbody>${p.members.map((m,i)=>`<tr data-ft-member-row="${i}"><td>${esc(memberName(m.kind))}</td><td>${m.rect.join(', ')}</td><td>${m.length}</td><td>${m.A} × ${m.B}</td></tr>`).join('')}</tbody></table></div></section>`;
+    return `<section class="ft-results" aria-label="整組骨架候選"><h3>候選 ${p.members.length} 支 · 確認前未寫入</h3><p>圖與表逐項來自本次原生候選，尺寸單位為 mm。</p>${beamSummary}<svg role="img" aria-label="邊界材、主支與副支候選" viewBox="${minX} ${minY} ${width} ${height}"><polygon points="${outer.map(q=>q.join(',')).join(' ')}"/>${beamOverlay}${p.members.map((m,i)=>`<rect data-ft-member="${i}" data-ft-kind="${esc(m.kind)}" x="${m.rect[0]}" y="${m.rect[1]}" width="${m.rect[2]-m.rect[0]}" height="${m.rect[3]-m.rect[1]}"><title>${esc(memberName(m.kind))} · ${m.length} mm</title></rect>`).join('')}</svg><div class="pf-table-scroll"><table><thead><tr><th>角色</th><th>位置矩形</th><th data-ft-length>長度</th><th>寬×厚</th></tr></thead><tbody>${p.members.map((m,i)=>`<tr data-ft-member-row="${i}"><td>${esc(memberName(m.kind))}</td><td>${m.rect.join(', ')}</td><td data-ft-length>${m.length}</td><td>${m.A} × ${m.B}</td></tr>`).join('')}</tbody></table></div></section>`;
   }
   function render(pane,bid,force=false){
     const v=active;if(!v||v.session.boundaryId!==Number(bid))return false;
@@ -53,11 +81,13 @@ window.FramingWorkspace=(()=>{
     const previous=pane.querySelector('[data-ft-workspace]');if(!force&&previous===v.region)return true;
     const focused=previous?.contains(document.activeElement)?document.activeElement:null,focusKey=focused?.dataset.ftField||focused?.dataset.ftAction,focusAction=!!focused?.dataset.ftAction,selection=focused?.tagName==='INPUT'?[focused.selectionStart,focused.selectionEnd]:null;
     const s=v.session,mode=modeFor(s.template),beamMode=S.profile(s.template).beam,r=v.recipe,readonly=!F.availability(r).canGenerate,busy=s.pending,locked=busy||readonly||s.retired,available=!!s.readResult&&!s.retired&&!['stale','unknown'].includes(s.phase);
+    const explanation=readonly?null:refusal(s);
     const numeric=[['panelWidth','板寬 width'],['panelLength','板長 length'],['gap','板縫'],['timberWidth','角材寬 A'],['timberDepth','角材厚 B'],['maxSecondarySpacing',mode==='framing'?'副支最大間距 M':'固定治具步距 M']];
     pane.innerHTML=`<section class="pf-workspace ft-workspace" data-ft-workspace="${bid}" aria-labelledby="ftTitle"><div class="pf-heading"><h2 id="ftTitle" tabindex="-1">平釘天花骨架</h2><button type="button" data-ft-action="close"${['previewing','confirming','cancelling','unknown'].includes(s.phase)?' disabled':''}>返回面設定</button></div>
       <label>面內工作<select data-face-product-mode${busy||v.dirty?' disabled':''}><option value="finish">完成面與鋪排</option>${framingModes.map(([value,label])=>option(value,label,mode)).join('')}</select></label>
       ${mode==='framing-beam'?'<section class="ft-scope" aria-label="單一直樑範圍"><strong>單一直 RC 樑：與牆平行、貫穿無孔矩形。</strong><p>依明選的完成面高度，原生分別檢查板層與木層；樑切分的各跨先有沿 RC 貼料，主支跨內通長。保留原起鋪與固定治具，不自動降高、挪縫或建立樑底／側封；孔柱組合、交叉樑與僅一層相交明確拒絕。</p></section>':mode==='framing-fixed'?'<section class="ft-scope" aria-label="第二片範圍"><strong>政策 A 固定治具：矩形、無孔、無柱樑，邊界明設 RC。</strong><p>副支沿用同一治具的固定 M 步距；不足一格仍沿用治具，末兩步重疊時依既定規則合併或分段。主支整支連續，裁切只在對牆。</p><p>需退縫或貼邊移主支的排法仍明確拒絕；不自動換角、換方向或改舊配方版本。確認前仍須整組通過原生合法性與逐側承接。</p></section>':'<section class="ft-scope" aria-label="第一片範圍"><strong>矩形第一片：無孔、無柱，邊界明設 RC。</strong><p>從起鋪牆整片開始，裁切只在對牆；主支整支連續。副支每條板端縫重新起算，採上界公式。與既有模板規則不相容的尺寸或排法會明確拒絕，不能確認。</p><p>例如既有 3700 mm 案例需要退縫，本片回報規則衝突。現在不搜尋其他角或方向；請自行明選後重新預覽。</p></section>'}
-      <p class="pf-status" data-ft-status="${s.phase}" role="status" aria-live="polite">${esc(readonly?F.availability(r).reason:s.reason)}</p>
+      <p class="pf-status" data-ft-status="${s.phase}" role="status" aria-live="polite">${esc(readonly?F.availability(r).reason:explanation?.text??s.reason)}</p>
+      ${explanation?`<details data-y6-native-diagnostic><summary>原始診斷 · ${esc(explanation.code)}</summary><pre data-y6-native-raw>${esc(explanation.raw)}</pre></details>`:''}
       <fieldset${busy?' disabled':''}><legend>1 · 保存配方意圖（獨立一筆歷史）</legend>${sourceSelect('recipe','專案配方',s.recipes.map(r=>[r.id,r.name+' · '+r.template.id+'/'+r.template.version]),s.currentRecipe?.id||'')}<div class="ft-recipe-actions"><button type="button" data-ft-action="new">新增配方</button><button type="button" data-ft-action="copy"${readonly?' disabled':''}>複製為新配方</button><button type="button" data-ft-action="delete"${!s.currentRecipe?' disabled':''}>刪除所選配方</button></div>
       <fieldset${readonly?' disabled':''}><legend>配方預設</legend><label>配方名稱<input data-ft-field="name" maxlength="160" value="${esc(r.name)}"></label><div class="pf-fields">${numeric.map(([key,label])=>`<label>${label}（mm）<input data-ft-field="defaults.${key}" type="number" step="1" min="${key==='gap'?0:1}" value="${esc(r.defaults[key])}"></label>`).join('')}
       <label>起鋪角<select data-ft-field="corner">${[['min-min','預覽圖左上'],['max-min','預覽圖右上'],['min-max','預覽圖左下'],['max-max','預覽圖右下']].map(([key,label])=>option(key,label,r.preference.corner)).join('')}</select></label><label>板長欄位沿<select data-ft-field="lengthAlong">${[['u','面 u 軸'],['v','面 v 軸']].map(([key,label])=>option(key,label,r.preference.lengthAlong)).join('')}</select></label></div><button type="button" data-ft-action="save">保存配方</button></fieldset><p class="ft-source-note">固定模板 ${esc(r.template.id)}/${r.template.version}；保存配方不生成骨架。保存重開不升版，也不重新搜尋。</p></fieldset>
@@ -80,6 +110,7 @@ window.FramingWorkspace=(()=>{
     if(!F.availability(v.recipe).canGenerate)return;
     if(key.startsWith('defaults.'))v.recipe.defaults[key.slice(9)]=el.value;else if(key==='corner'||key==='lengthAlong')v.recipe.preference[key]=el.value;else v.recipe.name=el.value;
     v.dirty=true;v.session.reason='配方預設尚未保存；先保存配方，再預覽本次骨架。';
+    v.region?.querySelector('[data-y6-native-diagnostic]')?.remove();
     const status=v.region?.querySelector('[data-ft-status]');if(status)status.textContent=v.session.reason;v.region?.querySelector('[data-ft-action="preview"]')?.setAttribute('disabled','');
   }
   async function selectRecipe(v,id){
@@ -120,22 +151,64 @@ window.FramingWorkspace=(()=>{
       if(action==='new'||action==='copy'){s.assertIdle();const r=action==='new'?draft(s.template):validatedRecipe(v);if(action==='copy'){F.assertGeneratable(r);r.id=crypto.randomUUID();r.name+=' 副本';}s.currentRecipe=null;v.recipe=r;v.sources=emptySources();v.dirty=true;display();return;}
       if(action==='delete'){s.remove(s.currentRecipe.id);v.recipe=draft(s.template);v.sources=emptySources();v.dirty=false;display();return;}
       if(action==='save'){v.recipe=s.save(validatedRecipe(v));v.dirty=false;v.sources=emptySources();display();ReferenceWorkspace.present();return;}
-      if(action==='preview'){if(!isSaved(v))throw Error('配方仍有未保存內容。');takeSources(v);const pending=s.preview();display();await pending;}
+      if(action==='preview'){
+        if(!isSaved(v))throw Error('配方仍有未保存內容。');takeSources(v);
+        const intent=JSON.stringify({recipe:v.recipe,sources:v.sources});
+        const isCurrent=()=>active===v&&!v.dirty&&intent===JSON.stringify({recipe:v.recipe,sources:v.sources}); // H4_R03_WORKSPACE_INTENT
+        const pending=s.preview(isCurrent);display();await pending;
+      }
       if(action==='confirm'){const pending=s.confirm();display();const result=await pending;if(result.ok&&s.phase==='committed'){
         const context=ReferenceWorkspace.context(),frame=ReferenceWorkspace.history.frame,session=connection.session;
         const current=()=>active===v&&context===ReferenceWorkspace.context()&&frame===ReferenceWorkspace.history.frame&&session===connection.session;
         await renderObjects({current});if(current())await feAfterChange(current);
       }}
       if(active===v)display();ReferenceWorkspace.present();
-    }catch(error){if(active===v){s.reason=(s.phase==='committed'?'骨架已確認，但畫面重新讀取未完成；請重新讀取來源。':'')+error.message;display();}}
+    }catch(error){if(active===v){s.reason=(s.phase==='committed'?'骨架已確認，但畫面重新讀取未完成；請重新讀取來源。':'')+error.message;display();}}finally{if(s.retired)await finishRetirement(s);}
   }
-  async function open(bid,trigger,mode='framing'){if(active&&!close())return false;const template=templateForMode(mode);if(!template)return false;const s=new Session({host:ReferenceWorkspace,transport,boundaryId:Number(bid),template}),v={session:s,recipe:draft(template),sources:emptySources(),dirty:false,trigger};active=v;display();try{const pending=s.open();display();await pending;if(active!==v||s.retired)return false;const recipes=s.recipes,selected=recipes.find(r=>S.templateKey(r.template)===S.templateKey(template))||(mode==='framing'?recipes.find(r=>!F.availability(r).canGenerate):null);if(selected){v.recipe=s.select(selected.id);}display();return true;}catch(error){if(active===v){s.reason=error.message;display();}return false;}}
+  async function open(bid,trigger,mode='framing'){if(active&&!close())return false;const template=templateForMode(mode);if(!template)return false;const s=new Session({host:ReferenceWorkspace,transport,boundaryId:Number(bid),template}),v={session:s,recipe:draft(template),sources:emptySources(),dirty:false,trigger};active=v;display();try{const pending=s.open();display();await pending;if(active!==v||s.retired)return false;const recipes=s.recipes,selected=recipes.find(r=>S.templateKey(r.template)===S.templateKey(template))||(mode==='framing'?recipes.find(r=>!F.availability(r).canGenerate):null);if(selected){v.recipe=s.select(selected.id);}display();return true;}catch(error){if(active===v){s.reason=error.message;display();}return false;}finally{if(s.retired)await finishRetirement(s);}}
   function close(){const v=active;if(!v)return true;const s=v.session;if(s.pending){s.reason='請先按取消本次生成；結果未明時須先重新連線核對原回執。';display();return false;}active=null;renderFaceInspector();const entry=document.querySelector(`[data-face-settings="${s.boundaryId}"]`);(entry||(v.trigger?.isConnected?v.trigger:null))?.focus({preventScroll:true});ReferenceWorkspace.present();return true;}
   function invalidate(reason){if(active){active.session.invalidate(reason);display();}}
-  function retireContext(){const v=active;if(!v)return;active=null;v.session.retire();if(v.session.pending)retired.add(v.session);}
-  async function settleRecovered(command,result){for(const s of [...(active?[active.session]:[]),...retired]){const handled=command.startsWith('framing-template-preview ')?await s.settlePreviewReceipt(command,result):s.settleRecovered(command,result);if(handled){if(!s.pending)retired.delete(s);display();ReferenceWorkspace.present();return true;}}return false;}
+  function reportRetiredRefusal(s){
+    if(reportedRefusals.has(s))return;
+    reportedRefusals.add(s);toast('骨架退役清理遭拒，候選仍待核對：'+s.cancelRejection.message);
+  }
+  async function cleanRetired(s){
+    if(!retired.has(s)||['reading','previewing','confirming','cancelling','unknown'].includes(s.phase))return;
+    if(s.pending){
+      if(s.candidate&&connection.phase==='error')return;
+      // A refusal is not a disconnected service and retrying the connection is
+      // not permission to resend this cancel. A verified replacement epoch can
+      // still retire the old lease locally via Session.cancel().
+      if(s.cancelRejection&&(!connection.session||s.owner.session===connection.session)){reportRetiredRefusal(s);return;}
+      try{await s.cancel();}catch(error){
+        if(error!==s.cancelRejection)throw error;
+        reportRetiredRefusal(s);
+      } // Z3_R03_RETIRED_EXACT_CANCEL
+    }
+    if(!s.pending)retired.delete(s);ReferenceWorkspace.present();
+  }
+  async function finishRetirement(s){try{await cleanRetired(s);}catch(error){connectionFailed(error.message);}}
+  async function recoverRetired(){for(const s of retired)await cleanRetired(s);}
+  function retireContext(){const v=active;if(!v)return;active=null;v.session.retire();if(v.session.pending){retired.add(v.session);return finishRetirement(v.session);}}
+  async function settleRecovered(command,result){
+    for(const s of [...(active?[active.session]:[]),...retired]){
+      let handled;
+      try{handled=command.startsWith('framing-template-preview ')?await s.settlePreviewReceipt(command,result):s.settleRecovered(command,result);}
+      catch(error){
+        // A recovered preview may reveal a live candidate and immediately
+        // attempt its first cancellation. Preserve the same refusal state.
+        if(!retired.has(s)||error!==s.cancelRejection)throw error;
+        handled=true;
+      }
+      if(handled){
+        if(!s.pending)retired.delete(s);else if(retired.has(s))await cleanRetired(s);
+        display();ReferenceWorkspace.present();return true;
+      }
+    }
+    return false;
+  }
   function isRecoveryCancel(command){return [...(active?[active.session]:[]),...retired].some(s=>s.candidate&&command===`framing-template-cancel ${s.candidate.token} ${s.ownerKey}`);}
   window.addEventListener('geometry-definition-changed',event=>{if(active?.session.pendingCommand===event.detail?.command)return;invalidate('定義來源已變更，舊候選不可確認；請取消並重新讀取來源。');});
   window.addEventListener('space-models-changed',()=>{if(active&&!active.session.current()&&!['confirming','cancelling','unknown'].includes(active.session.phase))invalidate('專案或歷史已改變，請取消並重新讀取來源。');});
-  return {open,close,render,invalidate,retireContext,settleRecovered,isRecoveryCancel,activeFor:bid=>active?.session.boundaryId===Number(bid),get pending(){return !!active&&(active.session.pending||active.dirty)||[...retired].some(s=>s.pending);},get isOpen(){return !!active;}};
+  return {open,close,render,invalidate,retireContext,recoverRetired,settleRecovered,isRecoveryCancel,activeFor:bid=>active?.session.boundaryId===Number(bid),get pending(){return !!active&&(active.session.pending||active.dirty)||[...retired].some(s=>s.pending);},get isOpen(){return !!active;}};
 })();

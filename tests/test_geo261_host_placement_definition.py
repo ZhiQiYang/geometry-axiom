@@ -59,6 +59,34 @@ class HostPlacementDefinition(unittest.TestCase):
     def test_missing_and_snapshot_gates_remain_direct(self): self.case('gates')
     def test_malformed_definition_keeps_output_and_authored_world_unchanged(self): self.case('malformed')
     def test_derived_host_definition_does_not_evaluate_derived_geometry(self): self.case('derived')
+    def test_placement_redeclare_allocation_failure_reports_capacity(self): self.case('redeclare-oom')  # #118 item 4
+    # #528: the outline-free `surface` spelling is the same redeclare through a second public entry.
+    def test_surface_without_outline_redeclare_allocation_failure_reports_capacity(self): self.case('surface-redeclare-oom')
+
+    def scene_case(self, name, scene):
+        """Cases that load a scene file. The impact preview prints to stderr, so only ASSERT lines are a verdict."""
+        path = native().work / (name + '.scene')
+        path.write_bytes(scene)
+        run = subprocess.run([str(self.exe), name, str(path)], capture_output=True, text=True, encoding='utf-8', timeout=120)
+        asserts = [line for line in run.stderr.splitlines() if line.startswith('ASSERT:')]
+        self.assertEqual([], asserts, run.stderr)
+        self.assertEqual(0, run.returncode, 'Crash/setup is not an authority verdict: ' + run.stdout + run.stderr)
+
+    def test_surface_outline_redeclare_allocation_failure_reports_capacity(self):
+        # #528: the combined `surface ... outline` redeclare loses its allocation inside the full revalidation
+        # of a World that holds a boundary pair; the refusal reaches the user as the impact preview issue.
+        self.scene_case('surface-outline-redeclare-oom', (
+            b'boundary 1 outline 0,0 500,0 500,13 1000,13 1000,1000 0,1000\n'
+            b'placement 1 on boundary 1 origin 0 0 2500 u +x v +y\n'
+            b'requires boundary-pair/1\nboundary-pair begin 1 2\n'
+            b'timber 1 27 20 role boundary\ntimber 2 27 20 role boundary\n'
+            b'place 1 on 1 at-face e0 +u +n\nplace 2 on 1 at-face e2 +u +n\nboundary-pair end\n'))
+
+    def test_scene_read_failure_after_any_prefix_reports_read_failure(self):
+        # #528: the stream fails after every prefix of a valid scene; a half-read line must not be diagnosed as text.
+        self.scene_case('scene-read-partial-failure', (
+            b'placement 1 origin 0 0 0 u +x v +y rect 0 0 100 100\n'
+            b'placement 2 origin 0 0 50 u +x v +y rect 0 0 100 100\n'))
 
     def test_two_isolated_controls_fail_precise_h_authority_oracles(self):
         build = native()

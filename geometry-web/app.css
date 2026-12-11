@@ -6,6 +6,7 @@
   --canvas: #f8fafc;
   --ink: #172033;
   --muted: #596679;
+  --form-label-color: var(--muted);
   --faint: #5f6c7f;
   --border: #dfe4eb;
   --border-strong: #cdd4df;
@@ -1155,6 +1156,8 @@ body.oc-busy .face-layer-row { pointer-events: none; }
 .tool-select .face-rule-hit,.tool-grid .face-rule-hit,.tool-timber .face-rule-hit { pointer-events:stroke; cursor:pointer; }
 .fe-rule-label { fill:#572c87; pointer-events:none; }
 .fe-rule-density { position:absolute;top:42px;left:12px;max-width:calc(100% - 24px);padding:6px 10px;background:var(--panel,#fff);border-radius:6px;font-size:12px;pointer-events:none; }
+.fe-rule-density, [data-rule-focus-status] { white-space:pre-wrap;overflow-wrap:anywhere; }
+.pf-status, [data-y6-native-message] > p, #refRoomStatus, #smStatus, #timberScheduleStatus { white-space:pre-wrap;overflow-wrap:anywhere; }
 .grid-rule-focus { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px; }
 .grid-rule-focus label { min-width:0; }
 .grid-rule-focus input, .grid-rule-focus select { width:100%;min-width:0;box-sizing:border-box; }
@@ -1558,6 +1561,9 @@ body.v3-mode .minimap-shell { display: none; }
 .ocard.selected .ocard-frame { filter: drop-shadow(0 0 3px rgba(78,103,232,.3)); }
 .card-enter { cursor: pointer; opacity: 0; }
 .ocard:hover .card-enter, .ocard:focus-within .card-enter { opacity: 1; }
+@media (max-width: 680px) {
+  .ocard.selected .card-enter { opacity: 1; }
+}
 .ocard.compact .card-enter { display: none; }
 #edgeLabelLayer { pointer-events: none; }
 .edge-label-item { opacity: 0; transition: opacity .12s; }

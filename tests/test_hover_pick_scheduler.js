@@ -32,7 +32,7 @@ function harness() {
     setPointerCapture() {}, getAttribute() { return this.bounds; },
     getScreenCTM() { return matrix; }, closest() { return this.hiddenParent; }};
   const env = {
-    requests, calls, svg, cv:svg, overlay:layer(), oc:{busy:false,on:false,focus:null,edit:null},
+    requests, calls, svg, cv:svg, overlay:layer(), oc:{busy:false,on:false,focus:null,edit:null,skeletonListOpen:new Map()},
     fe:{projOpen:true}, connection:{phase:"ready",session:"session"},
     ReferenceWorkspace:{context:() => currentContext, history},
     selected:null, dragging:null, panning:null, layout:{}, zoom:1, panX:0, panY:0,

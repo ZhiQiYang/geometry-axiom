@@ -575,7 +575,7 @@ async function runBrowserFlow(options) {
     check('ZERO_WRITE',cpSame(before,await ui.checkpoint()),{});
     await ui.pick('#timberScheduleOrder','cutting',true);await ui.wait(()=>!!document.querySelector('#cuttingDialog[open]'));
     const scopes=await ui.page.evaluate(()=>[...document.querySelectorAll('#cuttingScopes li')].map(e=>e.textContent));
-    check('CUTTING_SCOPE',scopes.some(t=>t.startsWith('承載面 '+room.chain.hostId+'：')),{scopes});
+    check('CUTTING_SCOPE',scopes.some(t=>t.startsWith('承載面 '+room.chain.hostId+'：')||new RegExp('^面 \\d+ 的鋪排（承載面 '+room.chain.hostId+'）：').test(t)),{scopes});
     if(r.key!=='dining')await ui.click('#cuttingDialog button[aria-label="關閉裁切與採購"]');
   });
   await step('PURCHASE',async check=>{
@@ -594,7 +594,7 @@ async function runBrowserFlow(options) {
     const priorText=await ui.read('#cuttingStatus');await ui.click('#cuttingCalculate');
     await ui.wait(text=>document.getElementById('cuttingStatus')?.textContent!==text,priorText);
     const status=await ui.read('#cuttingStatus'),table=await ui.page.evaluate(()=>[...document.querySelectorAll('#cuttingPlan tr[data-cutting-timber]')].map(e=>({id:Number(e.getAttribute('data-cutting-timber')),values:[...e.querySelectorAll('td')].map(e=>e.textContent)})));
-    check('PLAN_COMPLETE',status.startsWith('COMPLETE')&&await ui.read('#cuttingExport','disabled')===false&&idsEqual(table.map(r=>r.id),nativeMembers.map(t=>t.id))&&table.every(row=>{const t=nativeMembers.find(t=>t.id===row.id);return Number(row.values[1])===t.surface&&Number(row.values[2])===t.L;}),{status,table});
+    check('PLAN_COMPLETE',status.startsWith('COMPLETE')&&await ui.read('#cuttingExport','disabled')===false&&idsEqual(table.map(r=>r.id),nativeMembers.map(t=>t.id))&&table.every(row=>{const t=nativeMembers.find(t=>t.id===row.id);const host=/^面 \d+ 的鋪排（承載面 (\d+)）$/.exec(row.values[1]);return (host?Number(host[1]):Number(row.values[1]))===t.surface&&Number(row.values[2])===t.L;}),{status,table});
     const csvFile=path.join(outputDir,'whole-house.csv'),download=await ui.download('#cuttingExport',csvFile);artifacts.recordFile(csvFile);
     const refs=await ui.query('references'),currentMembers=C.nativeRows(refs),comparison=C.sameMembers(nativeMembers,currentMembers);
     const settingsFingerprint=await ui.page.evaluate(()=>CuttingSettings.fingerprint(ReferenceWorkspace.readFeatureAttachment(CuttingSettings.KIND)));
