@@ -3,15 +3,15 @@
     "hashMode": "lf",
     "path": "geometry-web/canvas_registry.js",
     "reason": "Dedicated CI test driver canvas_registry.js: deterministic canvas section registry and source-closure loader used by cdp_test.js, canvas_shards.js and registry tests; not loaded by product runtime or served application entry points.",
-    "sha256": "3e6144db9613e4fd4a58de6ce08496824c11fab213bf88d837a6db14fc467167"
+    "sha256": "be755d092ffec9349864ff7abaa50e3e9267664d097951e3fcf4b9431fbca3aa"
   },
   "before": {
     "hashMode": "lf",
     "path": "geometry-web/canvas_registry.js",
     "reason": "Dedicated CI test driver canvas_registry.js: deterministic canvas section registry and source-closure loader used by cdp_test.js, canvas_shards.js and registry tests; not loaded by product runtime or served application entry points.",
-    "sha256": "1f01e147e8337b3697f18a250bbe06078ee3bb59b757eaba3c6efae32dab50a5"
+    "sha256": "3e6144db9613e4fd4a58de6ce08496824c11fab213bf88d837a6db14fc467167"
   },
   "path": "geometry-web/canvas_registry.js",
   "schema": "geometry-registry-source-review/1",
-  "sourceLfBytes": 118553
+  "sourceLfBytes": 121543
 }

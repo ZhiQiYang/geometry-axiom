@@ -1,0 +1,26 @@
+{
+  "execution": {
+    "cmd": [
+      "{python}",
+      "{root}/tests/_unittest_runner.py",
+      "{root}/tests/test_j3_native_registry_git.py"
+    ],
+    "extra_env": {},
+    "kind": "unittest",
+    "label": "tests/test_j3_native_registry_git.py",
+    "needs": [],
+    "needs_node": false,
+    "timeout": 1200
+  },
+  "expected": {
+    "count": 14,
+    "mode": "count",
+    "unit": "test"
+  },
+  "files": [
+    "tests/test_j3_native_registry_git.py"
+  ],
+  "name": "py:test_j3_native_registry_git",
+  "order": "new/py__test_j3_native_registry_git",
+  "schema": "geometry-native-suite/1"
+}

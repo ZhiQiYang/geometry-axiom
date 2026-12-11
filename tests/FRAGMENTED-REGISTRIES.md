@@ -275,3 +275,71 @@ apply 先在完整來源副本覆蓋候選並驗原守門，再核來源未變�
 尚未合併的 PR 各適配一次：保留本 PR 真正新增的測試，把 suite/段落/架構路徑轉成其自己的片段；去掉對退休表和共享投影的機械追加，不能丟產品修改、舊斷言、原 CI 證據。缺新格式來源綁定時只補該 suite/module 真量測。之後不同新增項目可直接合流，合併全集仍跑 CI。
 
 這消除登錄表引起的反覆合流，不保證所有產品 PR 免重測。產品來源、執行器、成本或 assertion 真正變動時仍要更新證據；不可變原件重用沿 #214／#418，不能為省突變時間放寬來源適用範圍。
+
+## R550-B：P420 的具名計數遷移
+
+基底 `8764a0d7d54129730332ed3c001a7f5a2dc133d3` 的 R01／R54 測具已擴充
+`unbind_cancel`，原本 23 次成功路徑檢查改為 86 次；同段另外八案的 101 次不變。
+`tests/diagnostics/r420_canvas_extension.cjs` 的 `COUNT_CHANGES` 逐一列出新增的
+69 次與被取代的 6 次呼叫，推得當前期待值 **187**。這是具名來源契約，
+**不是本次 Chromium 實跑、成本或正式計數收據**。
+
+- `load()`／`loadGolden()`／完整分片彙總維持當前 P420 精確 187、P353 精確 355；
+  124、186、188 及把 P353 的一次挪到 P420 都拒絕。沒有範圍比較、跳過或自動追隨實測值。
+- `legacyView()` 從通過當前嚴格核對的片段建立視圖，再依唯一具名修訂將 P420
+  187 投影為歷史 124。R16 的歷史輸入及完整結果適配亦先核當前全聯集，再投影副本。
+  `legacy.*` 封存原件、既有 hash／byte pin、分片次序與 P88／P72 交接均保留。
+- P420 fragment 的舊位元組裁判只替換唯一的 `"assertions": 187` 那一行，接著
+  比對完整原始 Buffer。其他空白、額外 LF 或 CRLF 不能因 JSON 重編碼而消失。
+- 有 META、但 P420 fragment 仍是 124 的既有工作樹，使用下列具名初始化入口。
+  它只在外部暫存目錄產生 P420 fragment，不寫成本、不寫收據，不修改來源樹；
+  輸出明列 `browserExecuted:false` 與 `acceptance:false`。不能用它修復其他計數漂移。
+
+```sh
+node geometry-web/canvas_registry.js stage-p420-count --outdir /tmp/p420-count-stage
+cp /tmp/p420-count-stage/geometry-web/cdp_sections.d/P420.json geometry-web/cdp_sections.d/P420.json
+node tests/diagnostics/r550_p420_contract_check.cjs
+node --test --test-reporter=tap tests/diagnostics/canvas_registry_contract_check.cjs
+```
+
+沒有 META 的首次 `migrate` 仍封存傳入的歷史原始 bytes（P420=124），但當前
+fragment 會直接套用同一個具名修訂為 187，因此產出的 registry 可由當前 `load()`
+讀取。有 META 且當前已為 187 的 `migrate` 路徑則照原樣複製片段。兩條入口都在
+`r550_p420_contract_check.cjs` 使用真封存原件的隔離副本核對，沒有重新製作封存 golden。
+
+### 需要維護方
+
+1. 在最終分支的隔離服務親跑完整 `GEOMETRY_GRID_CARD_ENTRY_ONLY=1 node geometry-web/cdp_test.js`，
+   不加 `GEOMETRY_GRID_CARD_ENTRY_CASE` 篩選，保存完整 stdout、stderr、執行來源與退出碼；
+   核對 43 案完整、P353=355、P420=187、總計 542、零失敗及零未預期例外。
+   這仍是局部瀏覽器執行，不是正式兩片驗收。
+2. 該基底另外有尚無成本的 **P5454**。以現有 `Canvas section measurement`
+   workflow 真量測 P5454，再由 `canvas_registry.js import-cost --id P5454
+   --artifact-id <官方 ID> --artifact <官方原 ZIP>` 採入；不能手寫測得值或成本。
+   P420 是既有 legacy 段，不是這個 module／driver 量測器可派送的新模組。
+3. 採入後，在最終完整來源跑既有 `Geometry integration` 的兩個 canvas 分片與
+   complete coverage，以及受影響的 native／registry 裁判。固定時限與完整覆蓋契約不變。
+   若原證據守門指出其他來源／成本過期，按原工具重跑並採入，不以修改 pin 續綠。
+4. R01 原具名瀏覽器撤回仍需正式實跑；本次 Node 契約撤回不替代產品撤回或實機走查。
+
+本補丁不派 workflow，不宣稱上述真 Chromium／CI 項目已通過。實跑狀態應另附原始輸出；
+未親查證的項目一律標「未查證」。
+
+## O467 / O1 v3 的候選與成本邊界
+
+O1 以原 `native_registry.py --init-suite` 產生三份候選：
+`py:test_mutation_fragments`、`py:test_r03_mutation_coverage`、
+`node:o467_touch_controller`。它們仍是待正式成本的候選，沒有手填可接受計數或
+耗時。原 O1 本機的 13／1／6 計數與定向撤回原件不能冒充正式成本；J3 對
+`test_mutation_fragments` 加上 browser 定義等值測試後為 14 項，仍須正式量測採入才可
+使用原守門。本片不改 `test_unittest_runner.py`，不為這三個名稱新增歷史預算例外。
+
+既有 `test_panel_fill_builder.py`、`test_panel_fill_grid_ui.js`、`test_framing_template.py`、
+`test_framing_template_session.js`、`test_geo261_mutation_migration.py` 的方法數未變，
+但來源內容有變；仍須依原 source binding／amendment 規則審查與真量測，不能沿用
+不再對應來源的成本。所有既有 expected、golden、byte pin 與時限維持原值。
+
+新增的 `tests/mutants.d/`、`tests/node-mutants.d/`、`tests/browser-mutants.d/`
+是分開的來源定義，不是 suite 成本，也不是突變帳本。作者原件固定 LF；其工具只讀
+來源／輸出本機診斷，不手寫任何衍生證據。原生 ME、Node 定向測試與 Chromium 操作
+必須分別記錄實跑範圍，不能把 source preflight 或受控 VM 當成真瀏覽器綠燈。

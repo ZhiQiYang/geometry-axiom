@@ -1,0 +1,52 @@
+{
+  "schema": "geometry-native-measurement/1",
+  "shard": null,
+  "commit_sha": "7de48218d0fa98d49f7f4d4ab7663dde09d9f8f5",
+  "universe": [
+    "py:test_geo261_assembly_sources"
+  ],
+  "selected": [
+    "py:test_geo261_assembly_sources"
+  ],
+  "rows": [
+    {
+      "name": "py:test_geo261_assembly_sources",
+      "counted": true,
+      "total": 8,
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 5.518208026885986,
+      "ran": true,
+      "process_exit_code": 0,
+      "allowed_skips": 0,
+      "env_problem": false,
+      "crashed": false,
+      "expected_problem": ""
+    }
+  ],
+  "exit_code": 0,
+  "seconds": 6.292945980999775,
+  "registry_errors": [],
+  "expected_problems": [],
+  "expected_sha256": "46d7f40fa9ee48c5397e5afcddea7f51339aee7832b4bd7e1ce2d7f604f4e2df",
+  "timings_sha256": null,
+  "acceptance": false,
+  "census_pending": false,
+  "expected_candidate": null,
+  "suite_binding": {
+    "name": "py:test_geo261_assembly_sources",
+    "declaration_sha256": "bef3d7cdc2de3380a3e7ef9802c5229fc7d628ec19ad5848d07e2917a044e12f",
+    "files": {
+      "tests/test_geo261_assembly_sources.py": {
+        "bytes": 8917,
+        "sha256": "ea43303ba11806387e9dbfe250c81a157ec1d97df55cabd42dce6022f5bde060",
+        "lf_sha256": "ea43303ba11806387e9dbfe250c81a157ec1d97df55cabd42dce6022f5bde060"
+      }
+    }
+  },
+  "source_stable": true,
+  "ci_run_id": null,
+  "ci_run_attempt": null,
+  "ci_job": null
+}

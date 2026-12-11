@@ -535,5 +535,8 @@ int main(int argc, char **argv)
     model_legacy_snapshot(&world,canonical);
     if(neutral){fputs(",\"neutralSources\":",stdout);model_sources_write(&sources,candidate);fputs("}\n",stdout);}
     model_sources_free(&sources);free(canonical);
-    return ferror(stdout) || !model_source_write_ok ? 1 : 0;
+    if (fflush(stdout) != 0 || ferror(stdout)) {
+        fputs("模型資料寫出失敗，未完成輸出。\n", stderr);return 1;
+    }
+    return !model_source_write_ok ? 1 : 0;
 }

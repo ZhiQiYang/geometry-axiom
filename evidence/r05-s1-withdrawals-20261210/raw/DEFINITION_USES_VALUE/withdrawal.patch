@@ -1,0 +1,11 @@
+--- a/geometry-web/source-inspector.js
++++ b/geometry-web/source-inspector.js
+@@ -171,7 +171,7 @@
+       const exact=entry=>entry&&entry.start?.status==='exact'&&entry.finish?.status==='exact';
+       const exactSupport=!haveRoots||!complete||!exact(a)||!exact(b)?'unchecked':equal(a,b)?'consistent':'changed';
+       return {timberRoot,placementRoot,localIncarnationComparison:[local(timberRoot),local(placementRoot)],
+-        definition:axis('definitionFingerprint'),effectiveValues:axis('valueFingerprint'),exactSupport,
++        definition:axis('valueFingerprint'),effectiveValues:axis('valueFingerprint'),exactSupport,
+         // The two root axes above do not certify the referenced source closure.
+         // Keep its typed edges, source pins and support checks independently.
+         sourceContent:mistyped.length?{status:'unknown',contentStatus:'unchecked',changes:mistyped.map(k=>({key:k,kind:'identity-unknown'})),message:'來源根身分無法核對。'}:freshness(baseline,current,roots)};

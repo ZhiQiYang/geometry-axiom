@@ -1,0 +1,55 @@
+{
+  "purpose": "Independent bounded P-draft audit; not formal registered suite or complete CI evidence",
+  "repository_base": "16f64b652bf9100c8db1d563dbba5b1c7f42a459",
+  "source_sha256": {
+    "native.h": "ee20b253e554413a196d48bd7631212180474ad526af08c7d8122e44d8043883",
+    "native.c": "043cdcf6da04b555337dab56fa0a39fc284ef6c9cc317bea2566943a8e00ac3e",
+    "harness.c": "a75a4056ea1798d817c7ded9fe836db654df625028b38294d1c946eaba9ff502",
+    "geometry-core/kernel/geometry.c": "67025ac086dd48a5f9564d0122198de34589db4701109388d378586fd337dc00",
+    "geometry-core/kernel/geometry.h": "72a6268999b3ee636a668e4d5fa6f74203dbb35de52b6b86f24dda48799ad3b1",
+    "geometry-core/kernel/grid.c": "88cc8d880f50856e43a2f362a179649de2f9c8583827227cdced45a2024d8b9f",
+    "geometry-core/kernel/grid.h": "2180b532a060a54572f3e352178326c425ad216e67bb6ee567ae6f62666b4454",
+    "geometry-core/kernel/types.h": "8e2db361ebbd20b9cb58a57a10ac80897a622b244f421e86a95039428544458f"
+  },
+  "environment_overrides": {
+    "ASAN_OPTIONS": "detect_leaks=0"
+  },
+  "reason_for_override": "LeakSanitizer is unavailable under this execution environment's ptrace; ASan and UBSan remain enabled",
+  "commands": [
+    {
+      "step": "compile",
+      "argv": [
+        "cc",
+        "-std=c11",
+        "-O1",
+        "-g",
+        "-fsanitize=undefined,address",
+        "-fno-omit-frame-pointer",
+        "-Werror=implicit-function-declaration",
+        "geometry-templates/suspended_ceiling/harness.c",
+        "geometry-templates/suspended_ceiling/native.c",
+        "geometry-core/kernel/geometry.c",
+        "geometry-core/kernel/grid.c",
+        "-o",
+        "/tmp/r15-research/audit/audit"
+      ],
+      "cwd": "/tmp/r15-research/audit/tree",
+      "exit_code": 0
+    },
+    {
+      "step": "run",
+      "argv": [
+        "/tmp/r15-research/audit/audit"
+      ],
+      "cwd": "/tmp/r15-research/audit/tree",
+      "exit_code": 0
+    }
+  ],
+  "cases": {
+    "total_recipe_cases": 960,
+    "successful": 288,
+    "rejected": 672,
+    "extra_bound_cases": 2
+  },
+  "compiler": "cc (Debian 14.2.0-19) 14.2.0"
+}

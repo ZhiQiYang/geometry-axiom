@@ -1,0 +1,19 @@
+{
+  "id": "R123H_WITHDRAW_LENGTH_PAINT",
+  "case": "P1231",
+  "assertions": [
+    "R123H_LENGTH_DISPLAY"
+  ],
+  "meaning": "Restore the old readonly segment-buffer stacking below the decorative cursor layer.",
+  "changes": [
+    {
+      "file": "geometry-web/workspace-height.css",
+      "before": "/* R123H_LENGTH_PAINT_BEGIN */\n#faceEditorViewport > #feLenInput { z-index: 61; }\n/* R123H_LENGTH_PAINT_END */",
+      "after": "/* R123H_WITHDRAW_LENGTH_PAINT: original readonly-buffer stacking applies. */"
+    }
+  ],
+  "beforeBytes": 19618,
+  "beforeSha256": "58841b1263c4379f0108adf89904e2b6abea43811552a51bac4416a4e69516fa",
+  "afterBytes": 19585,
+  "afterSha256": "1eb0557ee2db3eee0f99faaa73672213cb7f2c3ab0b6eafaa68595bd469f73e0"
+}

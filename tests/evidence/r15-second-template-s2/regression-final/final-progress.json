@@ -1,0 +1,1712 @@
+[
+  {
+    "name": "py:test_geo261_default_native",
+    "returncode": 0,
+    "report": "01-py__test_geo261_default_native.report.json",
+    "data": {
+      "schema": "geometry-native-measurement/1",
+      "shard": null,
+      "commit_sha": "7de48218d0fa98d49f7f4d4ab7663dde09d9f8f5",
+      "universe": [
+        "py:test_geo261_default_native"
+      ],
+      "selected": [
+        "py:test_geo261_default_native"
+      ],
+      "rows": [
+        {
+          "name": "py:test_geo261_default_native",
+          "counted": true,
+          "total": 13,
+          "passed": 13,
+          "failed": 0,
+          "skipped": 0,
+          "seconds": 14.13036298751831,
+          "ran": true,
+          "process_exit_code": 0,
+          "allowed_skips": 0,
+          "env_problem": false,
+          "crashed": false,
+          "expected_problem": ""
+        }
+      ],
+      "exit_code": 0,
+      "seconds": 78.04392590599991,
+      "registry_errors": [],
+      "expected_problems": [],
+      "expected_sha256": "46d7f40fa9ee48c5397e5afcddea7f51339aee7832b4bd7e1ce2d7f604f4e2df",
+      "timings_sha256": null,
+      "acceptance": false,
+      "census_pending": false,
+      "expected_candidate": null,
+      "suite_binding": {
+        "name": "py:test_geo261_default_native",
+        "declaration_sha256": "ca8216f5d5cafe28dda2fa5e7c66c02b909d1941486ef543830e75f708d1675f",
+        "files": {
+          "tests/test_geo261_default_native.py": {
+            "bytes": 36283,
+            "sha256": "b019a52efa453505aba0b5f9b99c551aeec673014b8c44872bcef5b8d410c220",
+            "lf_sha256": "b019a52efa453505aba0b5f9b99c551aeec673014b8c44872bcef5b8d410c220"
+          }
+        }
+      },
+      "source_stable": true,
+      "ci_run_id": null,
+      "ci_run_attempt": null,
+      "ci_job": null
+    }
+  },
+  {
+    "name": "node:woodworking_frontend",
+    "returncode": 0,
+    "report": "02-node__woodworking_frontend.report.json",
+    "data": {
+      "schema": "geometry-native-measurement/1",
+      "shard": null,
+      "commit_sha": "7de48218d0fa98d49f7f4d4ab7663dde09d9f8f5",
+      "universe": [
+        "node:woodworking_frontend"
+      ],
+      "selected": [
+        "node:woodworking_frontend"
+      ],
+      "rows": [
+        {
+          "name": "node:woodworking_frontend",
+          "counted": true,
+          "total": 23,
+          "passed": 23,
+          "failed": 0,
+          "skipped": 0,
+          "seconds": 0.35798168182373047,
+          "ran": true,
+          "process_exit_code": 0,
+          "allowed_skips": 0,
+          "env_problem": false,
+          "crashed": false,
+          "expected_problem": ""
+        }
+      ],
+      "exit_code": 0,
+      "seconds": 79.14532321600018,
+      "registry_errors": [],
+      "expected_problems": [],
+      "expected_sha256": "46d7f40fa9ee48c5397e5afcddea7f51339aee7832b4bd7e1ce2d7f604f4e2df",
+      "timings_sha256": null,
+      "acceptance": false,
+      "census_pending": false,
+      "expected_candidate": null,
+      "suite_binding": {
+        "name": "node:woodworking_frontend",
+        "declaration_sha256": "5d9ea4ad4594b05073a86d846f3b2e5416b86370ad5e0f9d3cf998819e0c0d01",
+        "files": {
+          "tests/test_woodworking_frontend.js": {
+            "bytes": 26594,
+            "sha256": "1261448b230dd2216924c5502ec021a382a120a47a2aa76bfa8cac41cce66db8",
+            "lf_sha256": "1261448b230dd2216924c5502ec021a382a120a47a2aa76bfa8cac41cce66db8"
+          }
+        }
+      },
+      "source_stable": true,
+      "ci_run_id": null,
+      "ci_run_attempt": null,
+      "ci_job": null
+    }
+  },
+  {
+    "name": "py:test_domain_decoupling_compatibility",
+    "returncode": 0,
+    "report": "03-py__test_domain_decoupling_compatibility.report.json",
+    "data": {
+      "schema": "geometry-native-measurement/1",
+      "shard": null,
+      "commit_sha": "7de48218d0fa98d49f7f4d4ab7663dde09d9f8f5",
+      "universe": [
+        "py:test_domain_decoupling_compatibility"
+      ],
+      "selected": [
+        "py:test_domain_decoupling_compatibility"
+      ],
+      "rows": [
+        {
+          "name": "py:test_domain_decoupling_compatibility",
+          "counted": true,
+          "total": 14,
+          "passed": 14,
+          "failed": 0,
+          "skipped": 0,
+          "seconds": 3.384453773498535,
+          "ran": true,
+          "process_exit_code": 0,
+          "allowed_skips": 0,
+          "env_problem": false,
+          "crashed": false,
+          "expected_problem": ""
+        }
+      ],
+      "exit_code": 0,
+      "seconds": 3.7025420350000786,
+      "registry_errors": [],
+      "expected_problems": [],
+      "expected_sha256": "46d7f40fa9ee48c5397e5afcddea7f51339aee7832b4bd7e1ce2d7f604f4e2df",
+      "timings_sha256": null,
+      "acceptance": false,
+      "census_pending": false,
+      "expected_candidate": null,
+      "suite_binding": {
+        "name": "py:test_domain_decoupling_compatibility",
+        "declaration_sha256": "361877bb3b4e461ee9aa0b53da5cc72b7d8062bc6bd2e5d77bdd0a4357aeee63",
+        "files": {
+          "tests/test_domain_decoupling_compatibility.py": {
+            "bytes": 12648,
+            "sha256": "c97ac89ae2f47e68413f8de34d8b66816a1a463af8c5d2d61eace7ffb32b8d1f",
+            "lf_sha256": "c97ac89ae2f47e68413f8de34d8b66816a1a463af8c5d2d61eace7ffb32b8d1f"
+          }
+        }
+      },
+      "source_stable": true,
+      "ci_run_id": null,
+      "ci_run_attempt": null,
+      "ci_job": null
+    }
+  },
+  {
+    "name": "py:test_geo261_assembly_sources",
+    "returncode": 0,
+    "report": "04-py__test_geo261_assembly_sources.report.json",
+    "data": {
+      "schema": "geometry-native-measurement/1",
+      "shard": null,
+      "commit_sha": "7de48218d0fa98d49f7f4d4ab7663dde09d9f8f5",
+      "universe": [
+        "py:test_geo261_assembly_sources"
+      ],
+      "selected": [
+        "py:test_geo261_assembly_sources"
+      ],
+      "rows": [
+        {
+          "name": "py:test_geo261_assembly_sources",
+          "counted": true,
+          "total": 8,
+          "passed": 8,
+          "failed": 0,
+          "skipped": 0,
+          "seconds": 5.518208026885986,
+          "ran": true,
+          "process_exit_code": 0,
+          "allowed_skips": 0,
+          "env_problem": false,
+          "crashed": false,
+          "expected_problem": ""
+        }
+      ],
+      "exit_code": 0,
+      "seconds": 6.292945980999775,
+      "registry_errors": [],
+      "expected_problems": [],
+      "expected_sha256": "46d7f40fa9ee48c5397e5afcddea7f51339aee7832b4bd7e1ce2d7f604f4e2df",
+      "timings_sha256": null,
+      "acceptance": false,
+      "census_pending": false,
+      "expected_candidate": null,
+      "suite_binding": {
+        "name": "py:test_geo261_assembly_sources",
+        "declaration_sha256": "bef3d7cdc2de3380a3e7ef9802c5229fc7d628ec19ad5848d07e2917a044e12f",
+        "files": {
+          "tests/test_geo261_assembly_sources.py": {
+            "bytes": 8917,
+            "sha256": "ea43303ba11806387e9dbfe250c81a157ec1d97df55cabd42dce6022f5bde060",
+            "lf_sha256": "ea43303ba11806387e9dbfe250c81a157ec1d97df55cabd42dce6022f5bde060"
+          }
+        }
+      },
+      "source_stable": true,
+      "ci_run_id": null,
+      "ci_run_attempt": null,
+      "ci_job": null
+    }
+  },
+  {
+    "name": "py:test_geo261_contact_sources",
+    "returncode": 0,
+    "report": "05-py__test_geo261_contact_sources.report.json",
+    "data": {
+      "schema": "geometry-native-measurement/1",
+      "shard": null,
+      "commit_sha": "5abd3c61e2b945a1f662531c56968809c41255a9",
+      "universe": [
+        "py:test_geo261_contact_sources"
+      ],
+      "selected": [
+        "py:test_geo261_contact_sources"
+      ],
+      "rows": [
+        {
+          "name": "py:test_geo261_contact_sources",
+          "counted": true,
+          "total": 15,
+          "passed": 15,
+          "failed": 0,
+          "skipped": 0,
+          "seconds": 7.262784004211426,
+          "ran": true,
+          "process_exit_code": 0,
+          "allowed_skips": 0,
+          "env_problem": false,
+          "crashed": false,
+          "expected_problem": ""
+        }
+      ],
+      "exit_code": 0,
+      "seconds": 7.651919947000351,
+      "registry_errors": [],
+      "expected_problems": [],
+      "expected_sha256": "46d7f40fa9ee48c5397e5afcddea7f51339aee7832b4bd7e1ce2d7f604f4e2df",
+      "timings_sha256": null,
+      "acceptance": false,
+      "census_pending": false,
+      "expected_candidate": null,
+      "suite_binding": {
+        "name": "py:test_geo261_contact_sources",
+        "declaration_sha256": "036271f1538105ad55b403f86deaad687f8a55f87e7221ff972470c77725a71b",
+        "files": {
+          "tests/test_geo261_contact_sources.py": {
+            "bytes": 13547,
+            "sha256": "d007eb12603fefe409b0bcad9fd40f74f9e2d03c82afe46278e9c7fa8fa2a75a",
+            "lf_sha256": "d007eb12603fefe409b0bcad9fd40f74f9e2d03c82afe46278e9c7fa8fa2a75a"
+          }
+        }
+      },
+      "source_stable": true,
+      "ci_run_id": null,
+      "ci_run_attempt": null,
+      "ci_job": null
+    }
+  },
+  {
+    "name": "py:test_geo261_domain_product",
+    "returncode": 0,
+    "report": "06-py__test_geo261_domain_product.report.json",
+    "data": {
+      "schema": "geometry-native-measurement/1",
+      "shard": null,
+      "commit_sha": "5abd3c61e2b945a1f662531c56968809c41255a9",
+      "universe": [
+        "py:test_geo261_domain_product"
+      ],
+      "selected": [
+        "py:test_geo261_domain_product"
+      ],
+      "rows": [
+        {
+          "name": "py:test_geo261_domain_product",
+          "counted": true,
+          "total": 9,
+          "passed": 9,
+          "failed": 0,
+          "skipped": 0,
+          "seconds": 11.550159931182861,
+          "ran": true,
+          "process_exit_code": 0,
+          "allowed_skips": 0,
+          "env_problem": false,
+          "crashed": false,
+          "expected_problem": ""
+        }
+      ],
+      "exit_code": 0,
+      "seconds": 12.012122190000355,
+      "registry_errors": [],
+      "expected_problems": [],
+      "expected_sha256": "46d7f40fa9ee48c5397e5afcddea7f51339aee7832b4bd7e1ce2d7f604f4e2df",
+      "timings_sha256": null,
+      "acceptance": false,
+      "census_pending": false,
+      "expected_candidate": null,
+      "suite_binding": {
+        "name": "py:test_geo261_domain_product",
+        "declaration_sha256": "14f33c3547bdc87ff0ff9ed5599f33a6d4c31d9b61a37907a44f4bccc88f812a",
+        "files": {
+          "tests/test_geo261_domain_product.py": {
+            "bytes": 9504,
+            "sha256": "7cce0f81c365640ccc72df652691bed835d18a08f282d1db3a8ac306061328fc",
+            "lf_sha256": "7cce0f81c365640ccc72df652691bed835d18a08f282d1db3a8ac306061328fc"
+          }
+        }
+      },
+      "source_stable": true,
+      "ci_run_id": null,
+      "ci_run_attempt": null,
+      "ci_job": null
+    }
+  },
+  {
+    "name": "py:test_geo261_finish_sources",
+    "returncode": 0,
+    "report": "07-py__test_geo261_finish_sources.report.json",
+    "data": {
+      "schema": "geometry-native-measurement/1",
+      "shard": null,
+      "commit_sha": "5abd3c61e2b945a1f662531c56968809c41255a9",
+      "universe": [
+        "py:test_geo261_finish_sources"
+      ],
+      "selected": [
+        "py:test_geo261_finish_sources"
+      ],
+      "rows": [
+        {
+          "name": "py:test_geo261_finish_sources",
+          "counted": true,
+          "total": 8,
+          "passed": 8,
+          "failed": 0,
+          "skipped": 0,
+          "seconds": 4.71284294128418,
+          "ran": true,
+          "process_exit_code": 0,
+          "allowed_skips": 0,
+          "env_problem": false,
+          "crashed": false,
+          "expected_problem": ""
+        }
+      ],
+      "exit_code": 0,
+      "seconds": 5.172364087000005,
+      "registry_errors": [],
+      "expected_problems": [],
+      "expected_sha256": "46d7f40fa9ee48c5397e5afcddea7f51339aee7832b4bd7e1ce2d7f604f4e2df",
+      "timings_sha256": null,
+      "acceptance": false,
+      "census_pending": false,
+      "expected_candidate": null,
+      "suite_binding": {
+        "name": "py:test_geo261_finish_sources",
+        "declaration_sha256": "01cc8498799358d7a15b0562c670041bf1d07b8ade79f6a289caa92918199bb2",
+        "files": {
+          "tests/test_geo261_finish_sources.py": {
+            "bytes": 7296,
+            "sha256": "a45febfa2f05033315927b8e516c35ae3f5402b4629aa8cacb4f67fbf848d4b8",
+            "lf_sha256": "a45febfa2f05033315927b8e516c35ae3f5402b4629aa8cacb4f67fbf848d4b8"
+          }
+        }
+      },
+      "source_stable": true,
+      "ci_run_id": null,
+      "ci_run_attempt": null,
+      "ci_job": null
+    }
+  },
+  {
+    "name": "py:test_geo261_panel_native",
+    "returncode": 0,
+    "report": "08-py__test_geo261_panel_native.report.json",
+    "data": {
+      "schema": "geometry-native-measurement/1",
+      "shard": null,
+      "commit_sha": "5abd3c61e2b945a1f662531c56968809c41255a9",
+      "universe": [
+        "py:test_geo261_panel_native"
+      ],
+      "selected": [
+        "py:test_geo261_panel_native"
+      ],
+      "rows": [
+        {
+          "name": "py:test_geo261_panel_native",
+          "counted": true,
+          "total": 13,
+          "passed": 13,
+          "failed": 0,
+          "skipped": 0,
+          "seconds": 5.473721981048584,
+          "ran": true,
+          "process_exit_code": 0,
+          "allowed_skips": 0,
+          "env_problem": false,
+          "crashed": false,
+          "expected_problem": ""
+        }
+      ],
+      "exit_code": 0,
+      "seconds": 5.845434996000222,
+      "registry_errors": [],
+      "expected_problems": [],
+      "expected_sha256": "46d7f40fa9ee48c5397e5afcddea7f51339aee7832b4bd7e1ce2d7f604f4e2df",
+      "timings_sha256": null,
+      "acceptance": false,
+      "census_pending": false,
+      "expected_candidate": null,
+      "suite_binding": {
+        "name": "py:test_geo261_panel_native",
+        "declaration_sha256": "6fe2c6399ffa69d212aecaf7efb9e9f63d196dbd7b1fef6be5b2e982f628103f",
+        "files": {
+          "tests/test_geo261_panel_native.py": {
+            "bytes": 18759,
+            "sha256": "3ce788669e83971d98d278856df44f6c7473c49d52422b0ebc1f5ee2a8fdfb16",
+            "lf_sha256": "3ce788669e83971d98d278856df44f6c7473c49d52422b0ebc1f5ee2a8fdfb16"
+          }
+        }
+      },
+      "source_stable": true,
+      "ci_run_id": null,
+      "ci_run_attempt": null,
+      "ci_job": null
+    }
+  },
+  {
+    "name": "py:test_geo261_wood_assembly",
+    "returncode": 0,
+    "report": "09-py__test_geo261_wood_assembly.report.json",
+    "data": {
+      "schema": "geometry-native-measurement/1",
+      "shard": null,
+      "commit_sha": "5abd3c61e2b945a1f662531c56968809c41255a9",
+      "universe": [
+        "py:test_geo261_wood_assembly"
+      ],
+      "selected": [
+        "py:test_geo261_wood_assembly"
+      ],
+      "rows": [
+        {
+          "name": "py:test_geo261_wood_assembly",
+          "counted": true,
+          "total": 13,
+          "passed": 13,
+          "failed": 0,
+          "skipped": 0,
+          "seconds": 7.397815704345703,
+          "ran": true,
+          "process_exit_code": 0,
+          "allowed_skips": 0,
+          "env_problem": false,
+          "crashed": false,
+          "expected_problem": ""
+        }
+      ],
+      "exit_code": 0,
+      "seconds": 7.763295490999553,
+      "registry_errors": [],
+      "expected_problems": [],
+      "expected_sha256": "46d7f40fa9ee48c5397e5afcddea7f51339aee7832b4bd7e1ce2d7f604f4e2df",
+      "timings_sha256": null,
+      "acceptance": false,
+      "census_pending": false,
+      "expected_candidate": null,
+      "suite_binding": {
+        "name": "py:test_geo261_wood_assembly",
+        "declaration_sha256": "af272951ff124d572ed4132e78c555de54ad2c09f8b3ffa75b760056b7acd5b1",
+        "files": {
+          "tests/test_geo261_wood_assembly.py": {
+            "bytes": 15341,
+            "sha256": "6bab4c9b72e0f571e6049d2533948e18efe96439f80350fe05fc6b2dee15dc40",
+            "lf_sha256": "6bab4c9b72e0f571e6049d2533948e18efe96439f80350fe05fc6b2dee15dc40"
+          }
+        }
+      },
+      "source_stable": true,
+      "ci_run_id": null,
+      "ci_run_attempt": null,
+      "ci_job": null
+    }
+  },
+  {
+    "name": "py:test_geo261_wood_contact_world",
+    "returncode": 0,
+    "report": "10-py__test_geo261_wood_contact_world.report.json",
+    "data": {
+      "schema": "geometry-native-measurement/1",
+      "shard": null,
+      "commit_sha": "5abd3c61e2b945a1f662531c56968809c41255a9",
+      "universe": [
+        "py:test_geo261_wood_contact_world"
+      ],
+      "selected": [
+        "py:test_geo261_wood_contact_world"
+      ],
+      "rows": [
+        {
+          "name": "py:test_geo261_wood_contact_world",
+          "counted": true,
+          "total": 16,
+          "passed": 16,
+          "failed": 0,
+          "skipped": 0,
+          "seconds": 19.032254934310913,
+          "ran": true,
+          "process_exit_code": 0,
+          "allowed_skips": 0,
+          "env_problem": false,
+          "crashed": false,
+          "expected_problem": ""
+        }
+      ],
+      "exit_code": 0,
+      "seconds": 19.495347523999953,
+      "registry_errors": [],
+      "expected_problems": [],
+      "expected_sha256": "46d7f40fa9ee48c5397e5afcddea7f51339aee7832b4bd7e1ce2d7f604f4e2df",
+      "timings_sha256": null,
+      "acceptance": false,
+      "census_pending": false,
+      "expected_candidate": null,
+      "suite_binding": {
+        "name": "py:test_geo261_wood_contact_world",
+        "declaration_sha256": "588e8758993ba0882aca9d0c30d489b3e8e07dcd32fc1b331ccb31769d337cd9",
+        "files": {
+          "tests/test_geo261_wood_contact_world.py": {
+            "bytes": 43234,
+            "sha256": "4e7b333e10d32ff6b98da6109706703401751563e27874fe2b3de055336aa3ec",
+            "lf_sha256": "4e7b333e10d32ff6b98da6109706703401751563e27874fe2b3de055336aa3ec"
+          }
+        }
+      },
+      "source_stable": true,
+      "ci_run_id": null,
+      "ci_run_attempt": null,
+      "ci_job": null
+    }
+  },
+  {
+    "name": "py:test_geo261_wood_contacts",
+    "returncode": 0,
+    "report": "11-py__test_geo261_wood_contacts.report.json",
+    "data": {
+      "schema": "geometry-native-measurement/1",
+      "shard": null,
+      "commit_sha": "5abd3c61e2b945a1f662531c56968809c41255a9",
+      "universe": [
+        "py:test_geo261_wood_contacts"
+      ],
+      "selected": [
+        "py:test_geo261_wood_contacts"
+      ],
+      "rows": [
+        {
+          "name": "py:test_geo261_wood_contacts",
+          "counted": true,
+          "total": 10,
+          "passed": 10,
+          "failed": 0,
+          "skipped": 0,
+          "seconds": 5.714173078536987,
+          "ran": true,
+          "process_exit_code": 0,
+          "allowed_skips": 0,
+          "env_problem": false,
+          "crashed": false,
+          "expected_problem": ""
+        }
+      ],
+      "exit_code": 0,
+      "seconds": 6.282368388999203,
+      "registry_errors": [],
+      "expected_problems": [],
+      "expected_sha256": "46d7f40fa9ee48c5397e5afcddea7f51339aee7832b4bd7e1ce2d7f604f4e2df",
+      "timings_sha256": null,
+      "acceptance": false,
+      "census_pending": false,
+      "expected_candidate": null,
+      "suite_binding": {
+        "name": "py:test_geo261_wood_contacts",
+        "declaration_sha256": "f196dd318580909cb1ee9d5cd044150c28e91a60a7710e3c171e58266a0d0eb3",
+        "files": {
+          "tests/test_geo261_wood_contacts.py": {
+            "bytes": 15098,
+            "sha256": "9114d797f422b5ecc421a8e3aed1e75f0080c948e3aa8435dcf2084e97e3bd2e",
+            "lf_sha256": "9114d797f422b5ecc421a8e3aed1e75f0080c948e3aa8435dcf2084e97e3bd2e"
+          }
+        }
+      },
+      "source_stable": true,
+      "ci_run_id": null,
+      "ci_run_attempt": null,
+      "ci_job": null
+    }
+  },
+  {
+    "name": "py:test_geo261_wood_contacts_product",
+    "returncode": 0,
+    "report": "12-py__test_geo261_wood_contacts_product.report.json",
+    "data": {
+      "schema": "geometry-native-measurement/1",
+      "shard": null,
+      "commit_sha": "5abd3c61e2b945a1f662531c56968809c41255a9",
+      "universe": [
+        "py:test_geo261_wood_contacts_product"
+      ],
+      "selected": [
+        "py:test_geo261_wood_contacts_product"
+      ],
+      "rows": [
+        {
+          "name": "py:test_geo261_wood_contacts_product",
+          "counted": true,
+          "total": 1,
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "seconds": 8.123198986053467,
+          "ran": true,
+          "process_exit_code": 0,
+          "allowed_skips": 0,
+          "env_problem": false,
+          "crashed": false,
+          "expected_problem": ""
+        }
+      ],
+      "exit_code": 0,
+      "seconds": 8.566894042999593,
+      "registry_errors": [],
+      "expected_problems": [],
+      "expected_sha256": "46d7f40fa9ee48c5397e5afcddea7f51339aee7832b4bd7e1ce2d7f604f4e2df",
+      "timings_sha256": null,
+      "acceptance": false,
+      "census_pending": false,
+      "expected_candidate": null,
+      "suite_binding": {
+        "name": "py:test_geo261_wood_contacts_product",
+        "declaration_sha256": "34928b010ecb95372c8cf84dc609f309e336b7da9eb2c1417ea211627ff65f50",
+        "files": {
+          "tests/test_geo261_wood_contacts_product.py": {
+            "bytes": 2680,
+            "sha256": "58ee72b00a4947b6d58b12850e1511195c7ccb1685ec17056de1fb643ae90902",
+            "lf_sha256": "58ee72b00a4947b6d58b12850e1511195c7ccb1685ec17056de1fb643ae90902"
+          }
+        }
+      },
+      "source_stable": true,
+      "ci_run_id": null,
+      "ci_run_attempt": null,
+      "ci_job": null
+    }
+  },
+  {
+    "name": "py:test_geo261_wood_derived_placement",
+    "returncode": 0,
+    "report": "13-py__test_geo261_wood_derived_placement.report.json",
+    "data": {
+      "schema": "geometry-native-measurement/1",
+      "shard": null,
+      "commit_sha": "5abd3c61e2b945a1f662531c56968809c41255a9",
+      "universe": [
+        "py:test_geo261_wood_derived_placement"
+      ],
+      "selected": [
+        "py:test_geo261_wood_derived_placement"
+      ],
+      "rows": [
+        {
+          "name": "py:test_geo261_wood_derived_placement",
+          "counted": true,
+          "total": 14,
+          "passed": 14,
+          "failed": 0,
+          "skipped": 0,
+          "seconds": 13.456918239593506,
+          "ran": true,
+          "process_exit_code": 0,
+          "allowed_skips": 0,
+          "env_problem": false,
+          "crashed": false,
+          "expected_problem": ""
+        }
+      ],
+      "exit_code": 0,
+      "seconds": 13.940007066000362,
+      "registry_errors": [],
+      "expected_problems": [],
+      "expected_sha256": "46d7f40fa9ee48c5397e5afcddea7f51339aee7832b4bd7e1ce2d7f604f4e2df",
+      "timings_sha256": null,
+      "acceptance": false,
+      "census_pending": false,
+      "expected_candidate": null,
+      "suite_binding": {
+        "name": "py:test_geo261_wood_derived_placement",
+        "declaration_sha256": "3f237a387c518403324d8a7e05c46400dc4eb85138c7a3462137850d68582a9a",
+        "files": {
+          "tests/test_geo261_wood_derived_placement.py": {
+            "bytes": 16914,
+            "sha256": "2b42ff42d9bc75a816b5f05898b3ea420b1d37996f28f659a2c596fc0f0107be",
+            "lf_sha256": "2b42ff42d9bc75a816b5f05898b3ea420b1d37996f28f659a2c596fc0f0107be"
+          }
+        }
+      },
+      "source_stable": true,
+      "ci_run_id": null,
+      "ci_run_attempt": null,
+      "ci_job": null
+    }
+  },
+  {
+    "name": "py:test_geo261_wood_engineering",
+    "returncode": 0,
+    "report": "14-py__test_geo261_wood_engineering.report.json",
+    "data": {
+      "schema": "geometry-native-measurement/1",
+      "shard": null,
+      "commit_sha": "5abd3c61e2b945a1f662531c56968809c41255a9",
+      "universe": [
+        "py:test_geo261_wood_engineering"
+      ],
+      "selected": [
+        "py:test_geo261_wood_engineering"
+      ],
+      "rows": [
+        {
+          "name": "py:test_geo261_wood_engineering",
+          "counted": true,
+          "total": 12,
+          "passed": 12,
+          "failed": 0,
+          "skipped": 0,
+          "seconds": 9.67818284034729,
+          "ran": true,
+          "process_exit_code": 0,
+          "allowed_skips": 0,
+          "env_problem": false,
+          "crashed": false,
+          "expected_problem": ""
+        }
+      ],
+      "exit_code": 0,
+      "seconds": 10.218612746999497,
+      "registry_errors": [],
+      "expected_problems": [],
+      "expected_sha256": "46d7f40fa9ee48c5397e5afcddea7f51339aee7832b4bd7e1ce2d7f604f4e2df",
+      "timings_sha256": null,
+      "acceptance": false,
+      "census_pending": false,
+      "expected_candidate": null,
+      "suite_binding": {
+        "name": "py:test_geo261_wood_engineering",
+        "declaration_sha256": "b33353690de80057eb4311e1227910ebe4037627c051844c11f753d1f60cfb06",
+        "files": {
+          "tests/test_geo261_wood_engineering.py": {
+            "bytes": 9359,
+            "sha256": "d9477a0c2c0f564820ed8d22415289d4565a193447571c7ac3db023586e9426d",
+            "lf_sha256": "d9477a0c2c0f564820ed8d22415289d4565a193447571c7ac3db023586e9426d"
+          }
+        }
+      },
+      "source_stable": true,
+      "ci_run_id": null,
+      "ci_run_attempt": null,
+      "ci_job": null
+    }
+  },
+  {
+    "name": "py:test_geo261_wood_engineering_operations",
+    "returncode": 0,
+    "report": "15-py__test_geo261_wood_engineering_operations.report.json",
+    "data": {
+      "schema": "geometry-native-measurement/1",
+      "shard": null,
+      "commit_sha": "5abd3c61e2b945a1f662531c56968809c41255a9",
+      "universe": [
+        "py:test_geo261_wood_engineering_operations"
+      ],
+      "selected": [
+        "py:test_geo261_wood_engineering_operations"
+      ],
+      "rows": [
+        {
+          "name": "py:test_geo261_wood_engineering_operations",
+          "counted": true,
+          "total": 15,
+          "passed": 15,
+          "failed": 0,
+          "skipped": 0,
+          "seconds": 7.651749134063721,
+          "ran": true,
+          "process_exit_code": 0,
+          "allowed_skips": 0,
+          "env_problem": false,
+          "crashed": false,
+          "expected_problem": ""
+        }
+      ],
+      "exit_code": 0,
+      "seconds": 8.08764630800033,
+      "registry_errors": [],
+      "expected_problems": [],
+      "expected_sha256": "46d7f40fa9ee48c5397e5afcddea7f51339aee7832b4bd7e1ce2d7f604f4e2df",
+      "timings_sha256": null,
+      "acceptance": false,
+      "census_pending": false,
+      "expected_candidate": null,
+      "suite_binding": {
+        "name": "py:test_geo261_wood_engineering_operations",
+        "declaration_sha256": "1762bfa9ac5034c555864d46dfb2138be45bf5d3f02b0339fd2bc27788ff0e24",
+        "files": {
+          "tests/test_geo261_wood_engineering_operations.py": {
+            "bytes": 12395,
+            "sha256": "8df09bb7b0757439add2eebe1e5c8d37d62b7c4856aeff47550b4aa44733fe00",
+            "lf_sha256": "8df09bb7b0757439add2eebe1e5c8d37d62b7c4856aeff47550b4aa44733fe00"
+          }
+        }
+      },
+      "source_stable": true,
+      "ci_run_id": null,
+      "ci_run_attempt": null,
+      "ci_job": null
+    }
+  },
+  {
+    "name": "py:test_geo261_wood_finish",
+    "returncode": 0,
+    "report": "16-py__test_geo261_wood_finish.report.json",
+    "data": {
+      "schema": "geometry-native-measurement/1",
+      "shard": null,
+      "commit_sha": "5abd3c61e2b945a1f662531c56968809c41255a9",
+      "universe": [
+        "py:test_geo261_wood_finish"
+      ],
+      "selected": [
+        "py:test_geo261_wood_finish"
+      ],
+      "rows": [
+        {
+          "name": "py:test_geo261_wood_finish",
+          "counted": true,
+          "total": 12,
+          "passed": 12,
+          "failed": 0,
+          "skipped": 0,
+          "seconds": 10.35118842124939,
+          "ran": true,
+          "process_exit_code": 0,
+          "allowed_skips": 0,
+          "env_problem": false,
+          "crashed": false,
+          "expected_problem": ""
+        }
+      ],
+      "exit_code": 0,
+      "seconds": 10.795227473000523,
+      "registry_errors": [],
+      "expected_problems": [],
+      "expected_sha256": "46d7f40fa9ee48c5397e5afcddea7f51339aee7832b4bd7e1ce2d7f604f4e2df",
+      "timings_sha256": null,
+      "acceptance": false,
+      "census_pending": false,
+      "expected_candidate": null,
+      "suite_binding": {
+        "name": "py:test_geo261_wood_finish",
+        "declaration_sha256": "4fc5535c3b98f7f89c022b00e846e5196963636c08fde16d29709ae922e6d4a1",
+        "files": {
+          "tests/test_geo261_wood_finish.py": {
+            "bytes": 14809,
+            "sha256": "9722d6e94bc08763a7c511aeb52b8cfaf4e7da012f46edd984f11b05b8624b4c",
+            "lf_sha256": "9722d6e94bc08763a7c511aeb52b8cfaf4e7da012f46edd984f11b05b8624b4c"
+          }
+        }
+      },
+      "source_stable": true,
+      "ci_run_id": null,
+      "ci_run_attempt": null,
+      "ci_job": null
+    }
+  },
+  {
+    "name": "py:test_geo261_wood_grid_application",
+    "returncode": 0,
+    "report": "17-py__test_geo261_wood_grid_application.report.json",
+    "data": {
+      "schema": "geometry-native-measurement/1",
+      "shard": null,
+      "commit_sha": "5abd3c61e2b945a1f662531c56968809c41255a9",
+      "universe": [
+        "py:test_geo261_wood_grid_application"
+      ],
+      "selected": [
+        "py:test_geo261_wood_grid_application"
+      ],
+      "rows": [
+        {
+          "name": "py:test_geo261_wood_grid_application",
+          "counted": true,
+          "total": 23,
+          "passed": 23,
+          "failed": 0,
+          "skipped": 0,
+          "seconds": 11.034178733825684,
+          "ran": true,
+          "process_exit_code": 0,
+          "allowed_skips": 0,
+          "env_problem": false,
+          "crashed": false,
+          "expected_problem": ""
+        }
+      ],
+      "exit_code": 0,
+      "seconds": 11.98794573899977,
+      "registry_errors": [],
+      "expected_problems": [],
+      "expected_sha256": "46d7f40fa9ee48c5397e5afcddea7f51339aee7832b4bd7e1ce2d7f604f4e2df",
+      "timings_sha256": null,
+      "acceptance": false,
+      "census_pending": false,
+      "expected_candidate": null,
+      "suite_binding": {
+        "name": "py:test_geo261_wood_grid_application",
+        "declaration_sha256": "cc2a000ad6901fcb8f952132d587fb1901418001c5b335c6e370d0af667509f2",
+        "files": {
+          "tests/test_geo261_wood_grid_application.py": {
+            "bytes": 11689,
+            "sha256": "c387f9cbc6cdbc7bc8c09296c8057f84eb4ef92c26360ad043bb0613d21ec58f",
+            "lf_sha256": "c387f9cbc6cdbc7bc8c09296c8057f84eb4ef92c26360ad043bb0613d21ec58f"
+          }
+        }
+      },
+      "source_stable": true,
+      "ci_run_id": null,
+      "ci_run_attempt": null,
+      "ci_job": null
+    }
+  },
+  {
+    "name": "py:test_geo261_wood_grid_cells",
+    "returncode": 0,
+    "report": "18-py__test_geo261_wood_grid_cells.report.json",
+    "data": {
+      "schema": "geometry-native-measurement/1",
+      "shard": null,
+      "commit_sha": "5abd3c61e2b945a1f662531c56968809c41255a9",
+      "universe": [
+        "py:test_geo261_wood_grid_cells"
+      ],
+      "selected": [
+        "py:test_geo261_wood_grid_cells"
+      ],
+      "rows": [
+        {
+          "name": "py:test_geo261_wood_grid_cells",
+          "counted": true,
+          "total": 13,
+          "passed": 13,
+          "failed": 0,
+          "skipped": 0,
+          "seconds": 9.041120767593384,
+          "ran": true,
+          "process_exit_code": 0,
+          "allowed_skips": 0,
+          "env_problem": false,
+          "crashed": false,
+          "expected_problem": ""
+        }
+      ],
+      "exit_code": 0,
+      "seconds": 9.442932880000626,
+      "registry_errors": [],
+      "expected_problems": [],
+      "expected_sha256": "46d7f40fa9ee48c5397e5afcddea7f51339aee7832b4bd7e1ce2d7f604f4e2df",
+      "timings_sha256": null,
+      "acceptance": false,
+      "census_pending": false,
+      "expected_candidate": null,
+      "suite_binding": {
+        "name": "py:test_geo261_wood_grid_cells",
+        "declaration_sha256": "b3cdc111f8cfe18c3b2a89343fc902e58a97a92720dc59dc5d6e47e0a75137b2",
+        "files": {
+          "tests/test_geo261_wood_grid_cells.py": {
+            "bytes": 7473,
+            "sha256": "af60f1e4ce5bf89cb7f981eec09aba499fb03ff4ca648eee20ac701bbff89d0c",
+            "lf_sha256": "af60f1e4ce5bf89cb7f981eec09aba499fb03ff4ca648eee20ac701bbff89d0c"
+          }
+        }
+      },
+      "source_stable": true,
+      "ci_run_id": null,
+      "ci_run_attempt": null,
+      "ci_job": null
+    }
+  },
+  {
+    "name": "py:test_geo261_wood_grid_engineering",
+    "returncode": 0,
+    "report": "19-py__test_geo261_wood_grid_engineering.report.json",
+    "data": {
+      "schema": "geometry-native-measurement/1",
+      "shard": null,
+      "commit_sha": "5abd3c61e2b945a1f662531c56968809c41255a9",
+      "universe": [
+        "py:test_geo261_wood_grid_engineering"
+      ],
+      "selected": [
+        "py:test_geo261_wood_grid_engineering"
+      ],
+      "rows": [
+        {
+          "name": "py:test_geo261_wood_grid_engineering",
+          "counted": true,
+          "total": 14,
+          "passed": 14,
+          "failed": 0,
+          "skipped": 0,
+          "seconds": 9.96984338760376,
+          "ran": true,
+          "process_exit_code": 0,
+          "allowed_skips": 0,
+          "env_problem": false,
+          "crashed": false,
+          "expected_problem": ""
+        }
+      ],
+      "exit_code": 0,
+      "seconds": 10.449995220999881,
+      "registry_errors": [],
+      "expected_problems": [],
+      "expected_sha256": "46d7f40fa9ee48c5397e5afcddea7f51339aee7832b4bd7e1ce2d7f604f4e2df",
+      "timings_sha256": null,
+      "acceptance": false,
+      "census_pending": false,
+      "expected_candidate": null,
+      "suite_binding": {
+        "name": "py:test_geo261_wood_grid_engineering",
+        "declaration_sha256": "9c29e39335b4b192d128da4c511bd340787330d79706965b63f4f80f1dd5adf9",
+        "files": {
+          "tests/test_geo261_wood_grid_engineering.py": {
+            "bytes": 9999,
+            "sha256": "4d02867a0cbc450bcfdc1efa533ba989a3143d3dc1ccd2fbf971a2669570d83b",
+            "lf_sha256": "4d02867a0cbc450bcfdc1efa533ba989a3143d3dc1ccd2fbf971a2669570d83b"
+          }
+        }
+      },
+      "source_stable": true,
+      "ci_run_id": null,
+      "ci_run_attempt": null,
+      "ci_job": null
+    }
+  },
+  {
+    "name": "py:test_geo261_wood_member_declaration",
+    "returncode": 0,
+    "report": "20-py__test_geo261_wood_member_declaration.report.json",
+    "data": {
+      "schema": "geometry-native-measurement/1",
+      "shard": null,
+      "commit_sha": "5abd3c61e2b945a1f662531c56968809c41255a9",
+      "universe": [
+        "py:test_geo261_wood_member_declaration"
+      ],
+      "selected": [
+        "py:test_geo261_wood_member_declaration"
+      ],
+      "rows": [
+        {
+          "name": "py:test_geo261_wood_member_declaration",
+          "counted": true,
+          "total": 9,
+          "passed": 9,
+          "failed": 0,
+          "skipped": 0,
+          "seconds": 9.829040765762329,
+          "ran": true,
+          "process_exit_code": 0,
+          "allowed_skips": 0,
+          "env_problem": false,
+          "crashed": false,
+          "expected_problem": ""
+        }
+      ],
+      "exit_code": 0,
+      "seconds": 10.278947568000149,
+      "registry_errors": [],
+      "expected_problems": [],
+      "expected_sha256": "46d7f40fa9ee48c5397e5afcddea7f51339aee7832b4bd7e1ce2d7f604f4e2df",
+      "timings_sha256": null,
+      "acceptance": false,
+      "census_pending": false,
+      "expected_candidate": null,
+      "suite_binding": {
+        "name": "py:test_geo261_wood_member_declaration",
+        "declaration_sha256": "7a504a770c816187546f5f73b44e0e78a45ca014c51deeae35e3c90e202cbd0f",
+        "files": {
+          "tests/test_geo261_wood_member_declaration.py": {
+            "bytes": 10325,
+            "sha256": "c894b6a792ec816c889bde364e7afd48c5cabcda72ca3c53e04eb3ae4ce71896",
+            "lf_sha256": "c894b6a792ec816c889bde364e7afd48c5cabcda72ca3c53e04eb3ae4ce71896"
+          }
+        }
+      },
+      "source_stable": true,
+      "ci_run_id": null,
+      "ci_run_attempt": null,
+      "ci_job": null
+    }
+  },
+  {
+    "name": "py:test_geo261_wood_members",
+    "returncode": 0,
+    "report": "21-py__test_geo261_wood_members.report.json",
+    "data": {
+      "schema": "geometry-native-measurement/1",
+      "shard": null,
+      "commit_sha": "5abd3c61e2b945a1f662531c56968809c41255a9",
+      "universe": [
+        "py:test_geo261_wood_members"
+      ],
+      "selected": [
+        "py:test_geo261_wood_members"
+      ],
+      "rows": [
+        {
+          "name": "py:test_geo261_wood_members",
+          "counted": true,
+          "total": 10,
+          "passed": 10,
+          "failed": 0,
+          "skipped": 0,
+          "seconds": 6.104551553726196,
+          "ran": true,
+          "process_exit_code": 0,
+          "allowed_skips": 0,
+          "env_problem": false,
+          "crashed": false,
+          "expected_problem": ""
+        }
+      ],
+      "exit_code": 0,
+      "seconds": 6.5912897500002146,
+      "registry_errors": [],
+      "expected_problems": [],
+      "expected_sha256": "46d7f40fa9ee48c5397e5afcddea7f51339aee7832b4bd7e1ce2d7f604f4e2df",
+      "timings_sha256": null,
+      "acceptance": false,
+      "census_pending": false,
+      "expected_candidate": null,
+      "suite_binding": {
+        "name": "py:test_geo261_wood_members",
+        "declaration_sha256": "d06d3d10b9bc946bf8e334a7acf538aa98d12b3585ed2bac236fbb27062d3b5e",
+        "files": {
+          "tests/test_geo261_wood_members.py": {
+            "bytes": 8493,
+            "sha256": "0bdddc04f0f4fe6bbbcca96dbc0825f83efc7d587254783808f7b0161d388733",
+            "lf_sha256": "0bdddc04f0f4fe6bbbcca96dbc0825f83efc7d587254783808f7b0161d388733"
+          }
+        }
+      },
+      "source_stable": true,
+      "ci_run_id": null,
+      "ci_run_attempt": null,
+      "ci_job": null
+    }
+  },
+  {
+    "name": "py:test_geo261_wood_product",
+    "returncode": 0,
+    "report": "22-py__test_geo261_wood_product.report.json",
+    "data": {
+      "schema": "geometry-native-measurement/1",
+      "shard": null,
+      "commit_sha": "5abd3c61e2b945a1f662531c56968809c41255a9",
+      "universe": [
+        "py:test_geo261_wood_product"
+      ],
+      "selected": [
+        "py:test_geo261_wood_product"
+      ],
+      "rows": [
+        {
+          "name": "py:test_geo261_wood_product",
+          "counted": true,
+          "total": 2,
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "seconds": 9.47902250289917,
+          "ran": true,
+          "process_exit_code": 0,
+          "allowed_skips": 0,
+          "env_problem": false,
+          "crashed": false,
+          "expected_problem": ""
+        }
+      ],
+      "exit_code": 0,
+      "seconds": 9.988046028999634,
+      "registry_errors": [],
+      "expected_problems": [],
+      "expected_sha256": "46d7f40fa9ee48c5397e5afcddea7f51339aee7832b4bd7e1ce2d7f604f4e2df",
+      "timings_sha256": null,
+      "acceptance": false,
+      "census_pending": false,
+      "expected_candidate": null,
+      "suite_binding": {
+        "name": "py:test_geo261_wood_product",
+        "declaration_sha256": "996e7f2751341c1772c018e5a3e8e24d8c733c5ba64675dc56c5e26b0ddbb5ee",
+        "files": {
+          "tests/test_geo261_wood_product.py": {
+            "bytes": 3408,
+            "sha256": "ace8f7ef8d301097cf3d78a8a44f70e81cb16d9a9e4b1c215eb36e20ac7a5e09",
+            "lf_sha256": "ace8f7ef8d301097cf3d78a8a44f70e81cb16d9a9e4b1c215eb36e20ac7a5e09"
+          }
+        }
+      },
+      "source_stable": true,
+      "ci_run_id": null,
+      "ci_run_attempt": null,
+      "ci_job": null
+    }
+  },
+  {
+    "name": "py:test_geo261_wood_report_policy",
+    "returncode": 0,
+    "report": "23-py__test_geo261_wood_report_policy.report.json",
+    "data": {
+      "schema": "geometry-native-measurement/1",
+      "shard": null,
+      "commit_sha": "5abd3c61e2b945a1f662531c56968809c41255a9",
+      "universe": [
+        "py:test_geo261_wood_report_policy"
+      ],
+      "selected": [
+        "py:test_geo261_wood_report_policy"
+      ],
+      "rows": [
+        {
+          "name": "py:test_geo261_wood_report_policy",
+          "counted": true,
+          "total": 11,
+          "passed": 11,
+          "failed": 0,
+          "skipped": 0,
+          "seconds": 10.33562445640564,
+          "ran": true,
+          "process_exit_code": 0,
+          "allowed_skips": 0,
+          "env_problem": false,
+          "crashed": false,
+          "expected_problem": ""
+        }
+      ],
+      "exit_code": 0,
+      "seconds": 10.845757520999541,
+      "registry_errors": [],
+      "expected_problems": [],
+      "expected_sha256": "46d7f40fa9ee48c5397e5afcddea7f51339aee7832b4bd7e1ce2d7f604f4e2df",
+      "timings_sha256": null,
+      "acceptance": false,
+      "census_pending": false,
+      "expected_candidate": null,
+      "suite_binding": {
+        "name": "py:test_geo261_wood_report_policy",
+        "declaration_sha256": "dfaaa342867ba38cf04e1b3b0b25a1db459f17f30f39de8d2d1f94372ff1e509",
+        "files": {
+          "tests/test_geo261_wood_report_policy.py": {
+            "bytes": 8336,
+            "sha256": "c4dd49967fc8377a46ab986cff6de273efab55a98ac2330baaf32bfd254ce9b5",
+            "lf_sha256": "c4dd49967fc8377a46ab986cff6de273efab55a98ac2330baaf32bfd254ce9b5"
+          }
+        }
+      },
+      "source_stable": true,
+      "ci_run_id": null,
+      "ci_run_attempt": null,
+      "ci_job": null
+    }
+  },
+  {
+    "name": "py:test_geo261_wood_section_profile",
+    "returncode": 0,
+    "report": "24-py__test_geo261_wood_section_profile.report.json",
+    "data": {
+      "schema": "geometry-native-measurement/1",
+      "shard": null,
+      "commit_sha": "5abd3c61e2b945a1f662531c56968809c41255a9",
+      "universe": [
+        "py:test_geo261_wood_section_profile"
+      ],
+      "selected": [
+        "py:test_geo261_wood_section_profile"
+      ],
+      "rows": [
+        {
+          "name": "py:test_geo261_wood_section_profile",
+          "counted": true,
+          "total": 12,
+          "passed": 12,
+          "failed": 0,
+          "skipped": 0,
+          "seconds": 11.646783113479614,
+          "ran": true,
+          "process_exit_code": 0,
+          "allowed_skips": 0,
+          "env_problem": false,
+          "crashed": false,
+          "expected_problem": ""
+        }
+      ],
+      "exit_code": 0,
+      "seconds": 12.227917581999463,
+      "registry_errors": [],
+      "expected_problems": [],
+      "expected_sha256": "46d7f40fa9ee48c5397e5afcddea7f51339aee7832b4bd7e1ce2d7f604f4e2df",
+      "timings_sha256": null,
+      "acceptance": false,
+      "census_pending": false,
+      "expected_candidate": null,
+      "suite_binding": {
+        "name": "py:test_geo261_wood_section_profile",
+        "declaration_sha256": "e00de70124bb9093689ad40d88969e87ba9e7ad9831df508096c5c606fde802e",
+        "files": {
+          "tests/test_geo261_wood_section_profile.py": {
+            "bytes": 12638,
+            "sha256": "4a1f387c580228663325513bc465eae2727cec8898fd935aed3e4248b584870c",
+            "lf_sha256": "4a1f387c580228663325513bc465eae2727cec8898fd935aed3e4248b584870c"
+          }
+        }
+      },
+      "source_stable": true,
+      "ci_run_id": null,
+      "ci_run_attempt": null,
+      "ci_job": null
+    }
+  },
+  {
+    "name": "py:test_geo261_wood_supports",
+    "returncode": 0,
+    "report": "retry/25-py__test_geo261_wood_supports.report.json",
+    "data": {
+      "schema": "geometry-native-measurement/1",
+      "shard": null,
+      "commit_sha": "5abd3c61e2b945a1f662531c56968809c41255a9",
+      "universe": [
+        "py:test_geo261_wood_supports"
+      ],
+      "selected": [
+        "py:test_geo261_wood_supports"
+      ],
+      "rows": [
+        {
+          "name": "py:test_geo261_wood_supports",
+          "counted": true,
+          "total": 13,
+          "passed": 13,
+          "failed": 0,
+          "skipped": 0,
+          "seconds": 6.078336715698242,
+          "ran": true,
+          "process_exit_code": 0,
+          "allowed_skips": 0,
+          "env_problem": false,
+          "crashed": false,
+          "expected_problem": ""
+        }
+      ],
+      "exit_code": 0,
+      "seconds": 34.8657032860001,
+      "registry_errors": [],
+      "expected_problems": [],
+      "expected_sha256": "46d7f40fa9ee48c5397e5afcddea7f51339aee7832b4bd7e1ce2d7f604f4e2df",
+      "timings_sha256": null,
+      "acceptance": false,
+      "census_pending": false,
+      "expected_candidate": null,
+      "suite_binding": {
+        "name": "py:test_geo261_wood_supports",
+        "declaration_sha256": "8330c07f3b52e6f471e0afe87d6ef446c8352bdcf8c5230ff0d3373320658fe1",
+        "files": {
+          "tests/test_geo261_wood_supports.py": {
+            "bytes": 17422,
+            "sha256": "ea92066681465c9845cb3bc4b196a4fbc1ebdcb1ab0a9c07beb6f329fd39e0a0",
+            "lf_sha256": "ea92066681465c9845cb3bc4b196a4fbc1ebdcb1ab0a9c07beb6f329fd39e0a0"
+          }
+        }
+      },
+      "source_stable": true,
+      "ci_run_id": null,
+      "ci_run_attempt": null,
+      "ci_job": null
+    }
+  },
+  {
+    "name": "py:test_geo261_wood_supports_product",
+    "returncode": 0,
+    "report": "retry/26-py__test_geo261_wood_supports_product.report.json",
+    "data": {
+      "schema": "geometry-native-measurement/1",
+      "shard": null,
+      "commit_sha": "5abd3c61e2b945a1f662531c56968809c41255a9",
+      "universe": [
+        "py:test_geo261_wood_supports_product"
+      ],
+      "selected": [
+        "py:test_geo261_wood_supports_product"
+      ],
+      "rows": [
+        {
+          "name": "py:test_geo261_wood_supports_product",
+          "counted": true,
+          "total": 2,
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "seconds": 7.877300500869751,
+          "ran": true,
+          "process_exit_code": 0,
+          "allowed_skips": 0,
+          "env_problem": false,
+          "crashed": false,
+          "expected_problem": ""
+        }
+      ],
+      "exit_code": 0,
+      "seconds": 8.305530978000206,
+      "registry_errors": [],
+      "expected_problems": [],
+      "expected_sha256": "46d7f40fa9ee48c5397e5afcddea7f51339aee7832b4bd7e1ce2d7f604f4e2df",
+      "timings_sha256": null,
+      "acceptance": false,
+      "census_pending": false,
+      "expected_candidate": null,
+      "suite_binding": {
+        "name": "py:test_geo261_wood_supports_product",
+        "declaration_sha256": "0e886510b73b736ae43b448c5d3ee5f848647be52201f95d373371341c6e37d3",
+        "files": {
+          "tests/test_geo261_wood_supports_product.py": {
+            "bytes": 4280,
+            "sha256": "ea59c1f8cdb65bdf01bca74c35cd7e78e682dbed53c2a3adc6498f3d35daae7c",
+            "lf_sha256": "ea59c1f8cdb65bdf01bca74c35cd7e78e682dbed53c2a3adc6498f3d35daae7c"
+          }
+        }
+      },
+      "source_stable": true,
+      "ci_run_id": null,
+      "ci_run_attempt": null,
+      "ci_job": null
+    }
+  },
+  {
+    "name": "py:test_geo261_wood_world_validation",
+    "returncode": 0,
+    "report": "retry/27-py__test_geo261_wood_world_validation.report.json",
+    "data": {
+      "schema": "geometry-native-measurement/1",
+      "shard": null,
+      "commit_sha": "5abd3c61e2b945a1f662531c56968809c41255a9",
+      "universe": [
+        "py:test_geo261_wood_world_validation"
+      ],
+      "selected": [
+        "py:test_geo261_wood_world_validation"
+      ],
+      "rows": [
+        {
+          "name": "py:test_geo261_wood_world_validation",
+          "counted": true,
+          "total": 15,
+          "passed": 15,
+          "failed": 0,
+          "skipped": 0,
+          "seconds": 26.791706323623657,
+          "ran": true,
+          "process_exit_code": 0,
+          "allowed_skips": 0,
+          "env_problem": false,
+          "crashed": false,
+          "expected_problem": ""
+        }
+      ],
+      "exit_code": 0,
+      "seconds": 27.244918018000135,
+      "registry_errors": [],
+      "expected_problems": [],
+      "expected_sha256": "46d7f40fa9ee48c5397e5afcddea7f51339aee7832b4bd7e1ce2d7f604f4e2df",
+      "timings_sha256": null,
+      "acceptance": false,
+      "census_pending": false,
+      "expected_candidate": null,
+      "suite_binding": {
+        "name": "py:test_geo261_wood_world_validation",
+        "declaration_sha256": "1da23bab79ead459a7f17aee492c1feefd05b42bd4d25021ef6e97305439a235",
+        "files": {
+          "tests/test_geo261_wood_world_validation.py": {
+            "bytes": 16010,
+            "sha256": "554985b46d1a9752e435dfdfd53904596e7a094da36bd9813fbc38828f5c0a69",
+            "lf_sha256": "554985b46d1a9752e435dfdfd53904596e7a094da36bd9813fbc38828f5c0a69"
+          }
+        }
+      },
+      "source_stable": true,
+      "ci_run_id": null,
+      "ci_run_attempt": null,
+      "ci_job": null
+    }
+  },
+  {
+    "name": "py:test_rectangular_bridge",
+    "returncode": 0,
+    "report": "retry-rectangular/28-py__test_rectangular_bridge.report.json",
+    "data": {
+      "schema": "geometry-native-measurement/1",
+      "shard": null,
+      "commit_sha": "5abd3c61e2b945a1f662531c56968809c41255a9",
+      "universe": [
+        "py:test_rectangular_bridge"
+      ],
+      "selected": [
+        "py:test_rectangular_bridge"
+      ],
+      "rows": [
+        {
+          "name": "py:test_rectangular_bridge",
+          "counted": true,
+          "total": 2,
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "seconds": 1.23846435546875,
+          "ran": true,
+          "process_exit_code": 0,
+          "allowed_skips": 0,
+          "env_problem": false,
+          "crashed": false,
+          "expected_problem": ""
+        }
+      ],
+      "exit_code": 0,
+      "seconds": 1.5319996020007238,
+      "registry_errors": [],
+      "expected_problems": [],
+      "expected_sha256": "46d7f40fa9ee48c5397e5afcddea7f51339aee7832b4bd7e1ce2d7f604f4e2df",
+      "timings_sha256": null,
+      "acceptance": false,
+      "census_pending": false,
+      "expected_candidate": null,
+      "suite_binding": {
+        "name": "py:test_rectangular_bridge",
+        "declaration_sha256": "e1745e0cbe14dd6964612556c47520b8df8a3abc7af39deeca1f62c9499e548e",
+        "files": {
+          "tests/test_rectangular_bridge.py": {
+            "bytes": 6092,
+            "sha256": "ca699386c9e5bb57212c3d19770b22b2af812b9d80b7fab1ece6df817902d239",
+            "lf_sha256": "ca699386c9e5bb57212c3d19770b22b2af812b9d80b7fab1ece6df817902d239"
+          }
+        }
+      },
+      "source_stable": true,
+      "ci_run_id": null,
+      "ci_run_attempt": null,
+      "ci_job": null
+    }
+  },
+  {
+    "name": "py:test_rectangular_python",
+    "returncode": 0,
+    "report": "retry-rectangular/29-py__test_rectangular_python.report.json",
+    "data": {
+      "schema": "geometry-native-measurement/1",
+      "shard": null,
+      "commit_sha": "5abd3c61e2b945a1f662531c56968809c41255a9",
+      "universe": [
+        "py:test_rectangular_python"
+      ],
+      "selected": [
+        "py:test_rectangular_python"
+      ],
+      "rows": [
+        {
+          "name": "py:test_rectangular_python",
+          "counted": true,
+          "total": 9,
+          "passed": 9,
+          "failed": 0,
+          "skipped": 0,
+          "seconds": 2.2333295345306396,
+          "ran": true,
+          "process_exit_code": 0,
+          "allowed_skips": 0,
+          "env_problem": false,
+          "crashed": false,
+          "expected_problem": ""
+        }
+      ],
+      "exit_code": 0,
+      "seconds": 2.4707138399999167,
+      "registry_errors": [],
+      "expected_problems": [],
+      "expected_sha256": "46d7f40fa9ee48c5397e5afcddea7f51339aee7832b4bd7e1ce2d7f604f4e2df",
+      "timings_sha256": null,
+      "acceptance": false,
+      "census_pending": false,
+      "expected_candidate": null,
+      "suite_binding": {
+        "name": "py:test_rectangular_python",
+        "declaration_sha256": "936b2d2ae8d70c1b88f090c4264e1356afebcd8afd6f5407e1fe758db083e0cd",
+        "files": {
+          "tests/test_rectangular_python.py": {
+            "bytes": 16011,
+            "sha256": "160dad76644b62d9520e587ee1a5b13d181c77707d1b259a7a95b35f4316c6e9",
+            "lf_sha256": "160dad76644b62d9520e587ee1a5b13d181c77707d1b259a7a95b35f4316c6e9"
+          }
+        }
+      },
+      "source_stable": true,
+      "ci_run_id": null,
+      "ci_run_attempt": null,
+      "ci_job": null
+    }
+  },
+  {
+    "name": "py:test_rectangular_template",
+    "returncode": 0,
+    "report": "retry-rectangular/30-py__test_rectangular_template.report.json",
+    "data": {
+      "schema": "geometry-native-measurement/1",
+      "shard": null,
+      "commit_sha": "5abd3c61e2b945a1f662531c56968809c41255a9",
+      "universe": [
+        "py:test_rectangular_template"
+      ],
+      "selected": [
+        "py:test_rectangular_template"
+      ],
+      "rows": [
+        {
+          "name": "py:test_rectangular_template",
+          "counted": true,
+          "total": 13,
+          "passed": 13,
+          "failed": 0,
+          "skipped": 0,
+          "seconds": 1.1648766994476318,
+          "ran": true,
+          "process_exit_code": 0,
+          "allowed_skips": 0,
+          "env_problem": false,
+          "crashed": false,
+          "expected_problem": ""
+        }
+      ],
+      "exit_code": 0,
+      "seconds": 1.4922437960003663,
+      "registry_errors": [],
+      "expected_problems": [],
+      "expected_sha256": "46d7f40fa9ee48c5397e5afcddea7f51339aee7832b4bd7e1ce2d7f604f4e2df",
+      "timings_sha256": null,
+      "acceptance": false,
+      "census_pending": false,
+      "expected_candidate": null,
+      "suite_binding": {
+        "name": "py:test_rectangular_template",
+        "declaration_sha256": "50a09849969f00e2fe25907a0c33ece5705b0945774b9cee6ab539ba553e4e42",
+        "files": {
+          "tests/test_rectangular_template.py": {
+            "bytes": 15847,
+            "sha256": "e948fb78e81a075875a45041009fb379e58d783c8d6b579cd9fa2f81cd40910e",
+            "lf_sha256": "e948fb78e81a075875a45041009fb379e58d783c8d6b579cd9fa2f81cd40910e"
+          }
+        }
+      },
+      "source_stable": true,
+      "ci_run_id": null,
+      "ci_run_attempt": null,
+      "ci_job": null
+    }
+  }
+]

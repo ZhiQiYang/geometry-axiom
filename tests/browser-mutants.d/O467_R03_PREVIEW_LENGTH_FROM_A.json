@@ -1,0 +1,25 @@
+{
+  "id": "O467_R03_PREVIEW_LENGTH_FROM_A",
+  "case": "P2052",
+  "assertions": [
+    "PREVIEW_TABLE"
+  ],
+  "meaning": "Bind the member length column to its section width; use the unchanged P2052 value oracle.",
+  "changes": [
+    {
+      "file": "geometry-web/framing-template-workspace.js",
+      "before": "<td>${m.length}</td>",
+      "after": "<td>${m.A}</td>"
+    }
+  ],
+  "beforeBytes": 25330,
+  "beforeSha256": "cd97ca45b5a68bf7a78fd2138d5e0f28e4137622a646969602561fac4f1cd4b5",
+  "afterBytes": 25325,
+  "afterSha256": "8d9d25f194ff53a662e422cc6009513a8a7c3ef2802d9c8530d7100d43dade16",
+  "legacyPlan": {
+    "selector": "GEOMETRY_FRAMING_JIG_ONLY=1",
+    "test": "node geometry-web/cdp_test.js",
+    "status": "unrun-real-Chromium-required",
+    "resultContract": "original full section and golden; no generic per-case receipt exists"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "id": "R123H_WITHDRAW_FACE_TOOL_END_GUTTER",
+  "case": "P1231",
+  "assertions": [
+    "R123H_CONTROLS"
+  ],
+  "meaning": "Remove the physical trailing scroll extent; retain all five hit points and the original narrow face-tool controls.",
+  "changes": [
+    {
+      "file": "geometry-web/workspace-height.css",
+      "before": "/* R123H_FACE_TOOL_END_GUTTER_BEGIN: scroll-padding changes alignment but\n * adds no scrollable extent. Keep an actual end gutter after the final tool\n * so its right-hand hit point can leave the rounded/clipped scrollport edge.\n */\n.workspace-tools-row #faceWorkspaceTools::after { content: ''; flex: 0 0 8px; }\n/* R123H_FACE_TOOL_END_GUTTER_END */",
+      "after": "/* R123H_WITHDRAW_FACE_TOOL_END_GUTTER: old end-of-scroll extent applies. */"
+    }
+  ],
+  "beforeBytes": 19618,
+  "beforeSha256": "58841b1263c4379f0108adf89904e2b6abea43811552a51bac4416a4e69516fa",
+  "afterBytes": 19345,
+  "afterSha256": "1b08c515e7c51ec9b63f4d58c4cf458b631fccb17ce3eae14deed2286da7411f"
+}

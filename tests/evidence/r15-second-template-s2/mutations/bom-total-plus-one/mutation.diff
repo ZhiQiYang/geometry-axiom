@@ -1,0 +1,10 @@
+--- a/geometry-templates/suspended_ceiling/native.c
++++ b/geometry-templates/suspended_ceiling/native.c
+@@ -202,6 +202,7 @@
+             start=end;
+         }
+     }
++    candidate.bom[0].total_span+=1;
+     *out=candidate;
+     memset(d,0,sizeof *d);
+     return SC_OK;
