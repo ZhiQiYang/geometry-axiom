@@ -1,0 +1,36 @@
+name: Line 4 inventory for 593
+on:
+  push:
+    branches: ['codex/line4-593-inventory-87842a96']
+permissions:
+  contents: read
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: audit
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: product
+          ref: 87842a9619066504046dad5f89f035a035881f1a
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Read current registry and source costs
+        run: |
+          mkdir results
+          git -C product rev-parse HEAD > results/source
+          python3 -I audit/inventory.py product results/native.txt | tee results/native.log
+          node audit/inventory.cjs product results/canvas.txt | tee results/canvas.log
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: registry-inventory
+          path: results/
+          if-no-files-found: error
+          retention-days: 14
