@@ -4,13 +4,19 @@
 
 - 依據：I33（`公理層.md:1690`，容量不足回 UNSUPPORTED／CAPACITY，不冒充 INVALID、不默默丟資料）。公理層沒有寫死 boundary／placement 的數量；I37 的網格系統 16／綁定 32、I10（:1458）的主格＋子格 16 組未動。行號為整疊版 LF。
 - 整屋案例（`tests/world_capacity_house.py`，只用公開 bridge 指令）：三房兩廳＋廚房、衛浴、走道共 8 間；每間一個 3D 房殼（同 App 快速六面盒的 6 個 surface）、天花 flat-ceiling/2 下角材（1 個派生宿主）、地板面材（1 個派生宿主）。實測邊界面 48、承載面 64（8 個天花面＋8 個地板面材）；角材 341、輔助線 57、具名規格 57、網格 8、完成面 16、存檔 74,359 bytes。舊容量 16 在第 3 間房殼就被擋。
-- 目標值算式：承載面 64＋4 間同型房×8＝96；邊界面 48＋4×6＝72；surface 同時占兩個 id 空間，兩者取同一值 96（`tests/test_world_capacity.py` 檔頭）。
+- 目標值理由（2026-12-12 依審查修正；`tests/test_world_capacity.py` 檔頭）：承載面 64 剛好用滿、沒有餘裕，取大於 64 的最小 32 倍數 96。餘裕給整屋模板以外的變化（開口拆片、多牆、額外派生宿主）。不是「再蓋 4 間同型房」：那會先被別的容量擋住（完成面 FS_MAX 16 在 8 間已用滿、具名規格 64 已用 57、原生 `space` 上限 4）。邊界面實測只用 48，仍取同值 96：多出的 24 格約 24×7,128 B ≈ 171 KB（約 World 的 1.4%），代價可忽略；`APPLYPROJ_MAX_PARTS` 取兩者最大值，同值較單純。「surface 同時占兩個 id 空間」是 id 號碼的事，不是數量理由，舊說法撤回。
 - 改動：`GEO_REGION_CAPACITY`／`GEO_PLACEMENT_CAPACITY` 16→96（K 檔，見下「需要維護方」）；`WORLD_MAX_*` 與 `WOOD_DOCUMENT_*` 改為引用同一定義；canvas-pos 容量公式自動 308→468、隱藏根 720→800。五處「邊界面／承載面的數量超過上限」改為一個中文 I33 訊息（目前／上限／本次新增 1／刪除或拆分專案），診斷碼 CAPACITY。修兩個既有誤分類：含引用的 World 超限時回 I8a 影響預覽（`transactions.inc`）；滿額時下角材回 NATIVE_INVALID 英文（`framing_template_bridge.inc`）。apply-proj 面片工作區移到堆積（堆疊框 1,795,808→105,696 B）。`space_modeling.MAX_FACES` 跟原生容量；舊存檔「材料牆缺漏」重播仍以當時的 16 重現原失敗。
 - 代價（本機量，雲端 Linux 容器、有其他工作同時跑）：World 7,702,176→12,038,176 bytes；整份 memcpy 中位數 0.637→1.042 ms；歷史 66 格上限 508→795 MB（BSS，碰到才佔）。X7 套件（`py:test_x7_performance`，固定預算）在同一台機器：基準 1 次通過；新碼 3 次中 1 次通過、2 次各超 1 項（room53 framing_preview 104/95 ms、house500 native_save_as 937/70 ms，後者是 fsync）。直接交錯量 9 個樣本，新碼較慢的有 room53 framing_preview 中位 86→117 ms、f1_111 import_confirm 22→44 ms、native_load 679→864 ms、redo 3→8 ms。
 - 舊版本開新檔：舊 binary 載入整屋檔在第 24 行拒絕（「邊界面的數量超過上限」，World 與檔案不變）；舊 16 面專案在新舊 binary 載入後 dump 與原檔逐位元組相同。不升格式版本。
 - 下一個擋整屋的容量：原生 `space` 上限 4（第 5 間房起「空間的數量超過上限」）；具名規格 64 已用 57；FS_MAX 16 已用滿。另案。
 - **拿掉／合併（GEO-219）**：非 UI 變更，沒有新增入口、按鈕或常駐說明；只改拒絕訊息文字。
 - 分支：`claude/world-capacity-1797028439`（測試 `f8d546c99`、產品 `73ee9f854`）。層級：L2（未進 main）。
+- 審查後補測（2026-12-12，同分支，只改測試）：`tests/test_scene_import.py` 改回同時釘「96 可載、97 拒絕（CAPACITY／UNSUPPORTED、中文）」，滿額回覆界依 96 筆實測重訂；`tests/test_world_capacity.py` 的「不留歷史」改成實際數 undo 步數（舊斷言 `history_changed:false` 對失敗回覆恆真）；補「只有承載面滿」時帶 outline 與無輪廓 rect 的 surface；補容量旗標每行重設（拒絕後一般失敗的引用編輯仍走 I8a 預覽）。
+- 刻意保留 16（不是遺漏）：Python 端 `geometry-web/model_carrier_edit.py:22` `MAX_FACES`、`geometry-web/source_reassociation.py:27` `MAX_FACES`、`geometry-web/model_carrier_store.py:23` `MAX_CARRIERS` 仍是 16。超限會以 I33 UNSUPPORTED 整筆明確拒絕，不違反條文；代價是超過 16 面的空間模型不能用載體編輯、重新關聯與載體紀錄。要放大另開工單，連同各自的草稿／紀錄大小上限一起量。
+- 後續項（審查提出，未做）：
+  1. apply-proj 拆分是第六個超限點，基準就有：`current_geometry.c` `proj_add_surface` 滿額時只回 false。被拆的面有角材引用時回 I8a 影響預覽，沒有引用時回「面數超過上限」但沒有 CAPACITY；依 I33（`公理層.md:1690-1696`）都是把能力不足冒充成別的錯誤（I8a／INVALID 誤分類）。改走 `scene_world_capacity_error`。
+  2. `line` 回覆沒有 `status` 欄（`geometry-web/web_bridge.c` `cmd_line`，基準就這樣）；容量拒絕在 line 路徑只有 `code:CAPACITY`，load-prepare／loadfile 才帶 `status:UNSUPPORTED`。
+  3. X7 退步約 1.4–1.6 倍（World 複製量變大；預算餘裕約 3 倍→約 2 倍，以 CI 硬體推估）。收回方案：`geometry-core/references.inc:16`、`:892` 改成只在失敗時複製 `g_reference_trial`；`geometry-web/engineering_bridge.inc:14` 不再整份複製 World。推估 preview 段可省約 14 ms；成功路徑有沒有讀者未查證。先在 CI 硬體量 `py:test_x7_performance`，不要只為變綠就調高上限。
 
 ## 2026-12-11 A3：兩個靜默資料錯誤在整疊重驗（canvas-pos 復原遺失已修；骨架讀取孔數已不重現）
 
