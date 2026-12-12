@@ -15,7 +15,7 @@
   'use strict';
   const KIND='space-finish-provenance',SCHEMA='saved-space-finish-provenance-set/1',RECORD_SCHEMA='saved-space-finish-provenance/1';
   const CAPABILITY='saved-space-finish-copy/1',FACE_KIND='generated-face';
-  const DECLARED=false;
+  const DECLARED=true;
   const MAX_RECORDS=128,LIMIT=100000000,AXES=Object.freeze({'+X':[1,0,0],'-X':[-1,0,0],'+Y':[0,1,0],'-Y':[0,-1,0],'+Z':[0,0,1],'-Z':[0,0,-1]});
   const TARGET_TYPES=Object.freeze(['boundary','placement','finish-surface']);
   const RECORD_FIELDS=['schema','projectScope','modelId','inputSha256','resultSha256','faceKey','sourceSha256','sourceFrame','structureSide','retreat','targetFrame','targets'];

@@ -4,21 +4,23 @@
 
 本片對應 issue #476 工作包 V，以 main `16f64b652bf9100c8db1d563dbba5b1c7f42a459` 的 H4 前綴重建 #486 自有內容。來源 T 為 `52eab513036d694cad8601d9768774427053b337`，來源 P 為 `fc7aefa8a62e2433b635c79865b94c9eb2c347cb`；保留 #533 現行共用欄位，H4 的仲裁、PF-6、PF-4B 由各自前綴提供。未推送、未開 PR、未合併，不提升需求帳 R02 的 L 等級。設計推導見 [PF5-GEOMETRY-DESIGN.md](PF5-GEOMETRY-DESIGN.md)。
 
-## H4 新增：從真保存空間面進入完成面
+## H4 新增：從真保存空間面一次取值建立完成面
 
-> 2026-12-05 決策包第 10 題（H4-9，連同 562-2 的模型 frame 預填）：本節做法條文推不出，入口已停用，照 D41a 重做。差異清單見 BACKLOG「H4-9 待 D41a 落地後重做」；2026-12-11 第一片（原生候選＋伺服器轉接，入口仍停用）見 BACKLOG「H4-9 依 D41a 重做：第一片」。下一段是停用前的做法紀錄。
+> 2026-12-11 依 D41a 重做（`公理層.md:865–877`、I52a :1887–1893）。停用前的「複製為獨立面」做法與 562-2 的模型框架預填已拿掉，差異見 BACKLOG「H4-9 依 D41a 重做」第一片與第二片。
 
-在已建立 plan 模型的「各面、朝向與用途清單」選一個實際邊界面，再明示「複製為獨立面並開啟鋪排」。沿既有 Q38 `/section-profile/hosts` 核對保存包與真面，複製完整 outline、holes、D2 frame；由原生 `newid 1` 配發同時空閒的 surface id，既有一行 `surface` 在一筆歷史建立獨立 D3＋D4。（舊稿引「D63 允許的明示值副本」不成立，D63 沒有這句；這段舊做法也不符 D41a。新做法依 D41a（`公理層.md:865–877`、I52a :1887–1893），見 BACKLOG「H4-9 依 D41a 重做」第一片。）不以相同 id／內容把模型與 World 暗接為同件。原模型 bytes 不變，副本不自動跟隨空間；不需使用者重畫同一邊界。
+App 路徑：空間模型 → 04 核對預覽結果 → 展開「核對各面」→ 實際邊界面那一列的「完成面與鋪排…」（原位置；能力 `saved-space-finish-copy/1` 未宣告時不呈現）。
 
-來源 placement id 0 是合法 uint32；新 surface id 依原生 `next_surface_ids` 必須非零，因 D4 的 boundary_id=0 代表自帶矩形。D3 未寫 fixity 沿既有全 FIXED 契約，選面面板明示此點。計算封口不開啟完成面入口。D41 的框架從已複製原生承載面再核對後帶入，結構側、材料、h 與障礙不補預設。
+1. 來源只由伺服器取得：`/space-finish-copy/read` 先重播保存定義（D63／I31），再取用途為實際邊界的生成面。面板寫出模型 id 與此版的輸入／結果指紋、面鍵、來源框架與環數，選取來源不寫 World。
+2. 明選：名稱、邊界分類、外環與孔環逐邊 fixity、結構側 s、退縮距離 d。d 是整數 mm，可明填 0；留空不預設，預覽直接拒絕。d 與每個來源／新面頂點的世界座標都要在 D1 範圍內。
+3. 預覽：`/space-finish-copy/preview` 由伺服器重建核對後交原生候選。面板寫出退縮方向與距離、O_s 與 O_t、將新建的邊界／普通承載面／完成面 id，並寫明確認後不隨模型變動。預覽、取消、拒絕、過期都不寫入。
+4. 確認：同一 token 一筆原生歷史，建 D3＋普通 D4＋D41，兩面同一 O_t＝O_s−d·n（n＝s·N）；取值說明 `saved-space-finish-provenance/1` 在同一歷史步驟存成專案附件。預覽後若保存模型、專案、場景或工作階段改變，候選取消，不確認。確認回覆遺失時，用同一操作 id 取回結果，不重送。
+5. 確認後直接進入新建的面，開啟完成面與鋪排表單；表單框架只從 World 讀。之後照原有 PF 流程預覽與確認鋪排。
 
-選面及取消來源核對不寫 World。明示複製是獨立一筆可 Undo／Redo 的操作；稍後 PF preview／cancel 仍零寫入，取消鋪排不刪已確認副本。非同步原生面讀取、配號、surface 交易、場景重讀及表單導航各守相同專案、模型、session、frame、history、revision 與 navigation；結果未明禁止重送，導航失敗後只重開已建立副本。
+存檔：有取值說明的專案用 `geometry-canvas/19` 並要求 `saved-space-finish-copy/1`；未知版本、欄位或能力拒絕載入。
 
-`tests/test_pf5_space_face.js` 驗真 renderer、完整來源與表單預填、晚到／取消／身分；`tests/test_pf5_space_face_native.py` 由實際保存頂面（原圖 z=9600、空間頂面 z=2800、貫通孔）走到既有完成面／鋪排。六個新具名來源撤回由 `tests/pf5_space_face_withdrawals.py` 沿原 structured Node judge 核對 0/1/0，setup／runtime／timeout 不算偵測成功。
+測試：`tests/test_saved_space_finish_copy_native.py`（原生候選、轉接、HTTP 路由）、`tests/test_space_finish_provenance.js`（附件與存檔）、`tests/test_pf5_space_face.js`（真 renderer 與控制器）、`tests/test_pf5_space_face_intake.js`、`tests/test_pf5_space_face_native.py`（實際保存頂面走到既有完成面／鋪排）。具名撤回在 `tests/pf5_space_face_withdrawals.py`。
 
-`tests/test_pf5_space_face_intake.js` 另補一個無 skip 的獨立 L1 進件案例；T 在真 renderer 的 `PF5_INTAKE_CEILING_ENTRY` 直接斷言失敗，P 核完整副本、單筆交易、全部來源迴圈、精確表單框架及每個導航 await。原 13 項測試與其原裁判保持不變。L1 的六個產品來源撤回使用此單案例的具名斷言；原 19 組 oracle／UI／native 撤回原件仍另行保留，不以進件案例取代。
-
-`evidence/stage1-main-20261202/scripts/walk_flow.js` 由 #547 真原件搬入 T，原 blob `fe58bfe0b440d974d62c9e0686f1d2dbde40691d`，原 head `4041ccc0acd9faa7098c3592dea526204c8edc15`。停用前的設計：S4 正式核對真頂面、完整副本、精確框架、一筆歷史與原模型不變；S5 沿該新 id 確認完成面及鋪排，S6～C0 傳遞同一 id，B0 原 PDF 校準仍查原面。決策包第 10 題（H4-9）停用入口後（`space-workspace.js:16`），S4 的明示複製走不到，S4 起照預期會紅；這是停用的結果，不是回歸。腳本在 `evidence/` 底下，blob `b57a5c35` 最後改於 `56c1c5975`，早於停用入口的 `284ac45f6`，到 `be1c06676` 都沒改；改成檢查入口停用，或等 D41a 重做時一起改，由維護方決定。沒有 Chromium 收據，程式碼與預期數量不代替瀏覽器收據。
+`evidence/stage1-main-20261202/scripts/walk_flow.js` 的 S4 仍是停用前的「複製」步驟，照預期走不到；改寫由維護方決定。
 
 ## 使用路徑與這片的範圍
 

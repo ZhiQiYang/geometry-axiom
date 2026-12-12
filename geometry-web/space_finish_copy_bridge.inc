@@ -13,15 +13,15 @@
  * Preview, rejection and cancel keep World, ids and history unchanged; a
  * confirm is one native history step (batch_confirm).
  *
- * I52a: the operation capability is declared separately.  It stays
- * undeclared until the project attachment (取值說明) is saved in the same
- * history step and the App flow exists. */
+ * I52a: the operation capability is declared separately.  It is declared
+ * together with the reader (space-finish-provenance.js DECLARED), which saves
+ * the attachment (取值說明) in the same history step as this confirm. */
 #define SFC_SCHEMA "saved-space-finish-copy-transaction/1"
 #define SFC_PREVIEW_SCHEMA "saved-space-finish-copy-preview/1"
 #define SFC_SOURCE_SCHEMA "saved-space-finish-source/1"
 #define SFC_PROVENANCE_SCHEMA "saved-space-finish-provenance/1"
 #define SFC_CAPABILITY "saved-space-finish-copy/1"
-#define SFC_CAPABILITY_DECLARED 0
+#define SFC_CAPABILITY_DECLARED 1
 #define SFC_OPERATION "create-saved-space-finish-copy"
 #define SFC_FACE_KIND "generated-face"
 #define SFC_MODEL_ID_MAX 128
