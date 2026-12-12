@@ -1,5 +1,19 @@
 # BACKLOG — current_geometry.c 工單庫
 
+## 2026-12-12 #577 檢查器依窗格保存與還原、同窗格重複 id 守門（接到 R07 後續分支）
+
+- 來源：PR #577 分支 `codex/inspector-scoped-restore-20261209` head `ae156b14ae618f53f2c4fdf8544ffdbeaf77862e`（原基底 `claude/r07-followup8-1796534027` `76dcb05af`）。接到 R07 後續分支 `claude/r07-followup-stack-1797026368` 的 `28e264ae4`（整疊之上）。
+- 帶入（cherry-pick，作者原樣）：T `4f346bb87` 只取 `tests/test_inspector_scoped_restore.cjs`（VM 合約 48 項）與 `tests/diagnostics/inspector_scoped_app_vm.cjs`；P `7f3c12e00` 的 16 個產品檔與 8 支既有測具改動。
+- 不帶入：凍結在原基底 CI 執行的特徵採集、覆蓋 JSON、pane-ID 驗證器與其 workflow、成本／突變／架構證據、文件型報告（`7a66e4b73` 之後 7 個提交全部）。六支 `dom_id_*_audit.cjs` 起點已有，衝突取起點版。
+- 衝突（P）：`app.js` 三處（「下一步：放置」回焦保留起點 8ac8785d1 的只回焦面檢查器、改用 `faceInspectorField`；`renderFaceLayers` 保留起點骨架唯讀分支；角材區保留起點「裁切與採購…」標記）、`parameters.js`、`grid-rule-lines.js`、`reference-workspace.js`。逐檔解法寫在該提交訊息。
+- 測具接合（另一提交）：整疊在 #577 原基底之後新增、把產品碼切進 VM 的測具，只提供全域 `$()`，接上後 8 個套件紅；改測具的 DOM 替身讓欄位掛在面檢查器之下，斷言不動。另含 `diagnostics/r356_timber_preflight.cjs`（`node:evidence_stack_merge` 會載入）與 `diagnostics/r355_merge_contracts.cjs`。
+- 本分支修正（同名欄位守門的副作用）：`renderFaceInspector`／`renderInspectorBody` 先 `disarmEdgeInputs` 才做重複 id 檢查；被拒後舊邊長欄位留在 suppress，之後改邊長的 change 會被靜默忽略。改為擷取被拒時撤回 suppress 再拋出（`app.js:461–474`、`:9660–9666`、`:10803–10806`），`++fe.gridPreviewSeq` 移到擷取成功之後。
+- 依據：D56（`公理層.md:1169–1176`，LF）原始輸入照原樣保存；D53（`:1137–1144`）表單原字串；I65（`:2104–2116`）重畫不是寫入時點。條文沒有規定焦點、捲動或 `draftRevision`；`draftRevision` 照委託表第 2 項維持 C，未動。
+- 測試：VM `tests/test_inspector_scoped_restore.cjs`（起點 27 過 21 紅 → 48/48；登記 `node:inspector_scoped_restore`，`--init-suite` 產生，exit-code-only）。獨立 Playwright `tests/integration/inspector_duplicate_guard_browser.cjs`（34 項，1400／390；起點 20/34、#577 產品 30/34、本分支 34/34）。R07 瀏覽器 139/139、DQ-550-04 58/58、R07 VM 33/33。
+- **拿掉／合併（UI 減重）**：沒有新增入口、按鈕或常駐說明；只改檢查器欄位的查找與還原。兩寬無水平溢出。
+- 未做：#577 原 PR 的 27 類工作畫面×兩寬完整採集沒有在整疊重跑；`faceField`／`paramField`（`boundary-pair-workspace.js:6`、`grid-rule-lines.js:57`、`timber-edit.js:6`、`parameters.js:9`）取第一個符合者，沒有像 `inspectorField` 一樣拒絕同窗格重複；整疊其他 `tests/diagnostics` VM 腳本沒有逐支跑。
+- 層級：L2（分支未合併，疊在 R07 後續分支與整疊上；#593 落地前不能進 main）。
+
 ## 2026-12-11 R07 後續八輪接到整疊＋DQ-550-04 B（明選「取得同頁候選」即展開唯一核對區）
 
 - 來源：`claude/r07-chatgpt-1796719720` head `8dfb0f79d2c2efa76683638e3cf26ed08f21938b`（含 `claude/r07-followup8-1796534027` `76dcb05af21687ad5739ae2b1d91cc4c366272f1`），merge-base `16f64b652`。16 個提交逐一 cherry-pick（`-x`，作者與訊息原樣）到整疊 `claude/stack-1796909507` `87842a9619066504046dad5f89f035a035881f1a` 上；R07 的 13 個（`5cd880791`…`76dcb05af`）、文件 2 個（`b7d0ce262`、`8dfb0f79d`）、重複 DOM id 清查 1 個（`6841bf185`）。整疊原本一個也沒有：四個 R07 檔在整疊不存在，`room-collection-workspace.js`、實作邊界文件自 merge-base 未動，`reference-workspace.js`、`room-outline-workspace.js` 整疊有改但 R07 的差異逐行相同地套上。
