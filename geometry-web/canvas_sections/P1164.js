@@ -10,7 +10,9 @@ const READ_COMMAND = /^(?:dump|dump-deidentified|objects|surfaces|references|eng
 const CASES = ['LONG_PRESS_390', 'LONG_PRESS_1400', 'TAP_SELECT', 'DRAG_VERTEX', 'DRAG_SECOND_FINGER',
   'DRAFT_SECOND_FINGER', 'DRAFT_CLOSE_DRAG', 'UNDERLAY_SECOND_FINGER', 'CALIBRATION_SECOND_FINGER', 'TIMBER',
   'SELECTION_SECOND_FINGER', 'ROOM_OUTLINE_SECOND_FINGER', 'SHEET_FORM_390', 'SHEET_FORM_1400', 'MIXED_MOUSE',
-  'PINCH', 'PINCH_OLD_ZOOM', 'PINCH_UPPER', 'BUSY', 'STALE_OWNER'];
+  'PINCH', 'PINCH_OLD_ZOOM', 'PINCH_UPPER', 'BUSY', 'STALE_OWNER', 'SHARED_ROOM_UNDERLAY', 'UNDERLAY_DOWNLOADED_SECOND_FINGER',
+  'SELECTION_OP_SECOND_FINGER', 'ROOM_OTHER_POINTER_PAN', 'ROOM_OTHER_POINTER_OVERLAP', 'UNDERLAY_INTERLEAVED_WRITE',
+  'SKELETON_SECOND_FINGER_1400', 'SKELETON_SECOND_FINGER_390'];
 
 module.exports = async helpers => {
   const {send, eval_, waitForUI, exceptionCount, makeCheck} = helpers;
@@ -555,12 +557,244 @@ module.exports = async helpers => {
     check('STALE_OWNER_NO_TRANSIENT_MENU', await read('__p1164.menus.length===0'));
     await unchanged(after, 'STALE_OWNER_NO_LATE_ACTION');
   }
+  // ---- Review round 2 cases: shared room, op form, downloaded state, other pointers, interleaved writes ----
+  const underlayState = () => read(`(()=>{const c=ReferenceWorkspace.context(),p=ReferenceWorkspace.active(${surface}),h=ReferenceWorkspace.history;
+    return {undo:h.undo.length,redo:h.redo.length,revision:ReferenceWorkspace.getProjectState().revision,dirty:!!c.dirty,
+      downloaded:!!c.downloaded,review:!!p?.reviewRequired,x:oc.underlays[${surface}]?.x,y:oc.underlays[${surface}]?.y,
+      opacity:oc.underlays[${surface}]?.opacity,zoom:fe.zoom,ulDrag:!!fe.ulDrag,status:ReferenceWorkspace.getProjectInfo().statusText};})()`);
+  const underlayPoint = () => page(()=>{const img=document.getElementById('feUnderlay'),r=img?.getBoundingClientRect();if(!r)return null;
+    for(const [u,v] of [[.3,.6],[.5,.5],[.7,.4],[.4,.4]]){const x=r.left+r.width*u,y=r.top+r.height*v,h=document.elementFromPoint(x,y);
+      if(h===img)return {x,y};}return null;});
+  async function sharedRoomFixture() {
+    await fixture();
+    // Labelled fixture: a source plane and a confirmed shared room bound to this face, built the way P4313 does.
+    await page(async id=>{
+      const canvas=document.createElement('canvas');canvas.width=200;canvas.height=100;const g=canvas.getContext('2d');
+      g.fillStyle='white';g.fillRect(0,0,200,100);g.fillStyle='black';g.fillRect(20,20,160,60);
+      const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
+      const source=await ReferenceWorkspace.sourceFromFile(new File([blob],'p1164-shared.png',{type:'image/png'}));
+      ReferenceWorkspace.context().sources.set(source.meta.id,source);
+      const pg={sourceId:source.meta.id,page:1,imgW:200,imgH:100,mmPerPx:20,x:0,y:0,rot:0,
+        calibration:{points:[[0,0],[200,0]],distanceMm:4000,inputValue:4000,inputUnit:'mm'}};
+      const plane=GeometrySourcePlane.fromPage(pg,'image/png','p1164-plane');
+      const associationPin=await GeometryRoomCollection.boundaryPin(await api('boundary '+id));
+      const data=GeometrySourcePlane.empty();data.planes.push(plane);data.collections.push({id:'p1164-collection',planeId:plane.id,roomIds:['p1164-room']});
+      data.rooms.push({id:'p1164-room',name:'P1164 shared room',boundaryRef:{kind:'boundary',id,associationPin},acceptedBasisRevision:1,reviewState:'confirmed'});
+      ReferenceWorkspace.setFeatureAttachment('source-rooms',data,ReferenceWorkspace.getProjectState().contextToken,{recordHistory:true});
+      await RoomCollectionWorkspace.prepareSharedPages();
+      ReferenceWorkspace.sync?.(); fiShowTab('underlay'); drawFaceEditor(); closePanels(); return true;
+    },surface);
+    await settle(); await frames();
+    const p = await underlayPoint(), shared = await read(`!!RoomCollectionWorkspace.roomForBoundary(${surface})`);
+    precondition('SHARED_ROOM_UNDERLAY', shared === true && !!p, {shared,p});
+    return p;
+  }
+  async function sharedRoomUnderlay() {
+    const runs = new Map();
+    for (const kind of ['second','touch','mouse']) {
+      const p = await sharedRoomFixture();
+      const before = await checkpoint(), start = await underlayState();
+      const path = [p, {x:p.x+12,y:p.y}, {x:p.x+40,y:p.y+10}];
+      let mid = null;
+      if (kind === 'mouse') await mouseDrag(path);
+      else {
+        await touch('touchStart', [path.at(0)]);
+        for (const q of path.slice(1)) await touch('touchMove', [q]);
+        await frames(); await frames();
+        mid = {state:await underlayState(), writes:await writes(before.mark)};
+        if (kind === 'second') {
+          await touch('touchStart', [path.at(-1),{x:p.x-150,y:p.y+120,id:1}]);
+          await frames();
+        }
+        await touch('touchEnd');
+      }
+      await settle();
+      runs.set(kind, {start, mid, end:await underlayState(), writes:await writes(before.mark)});
+    }
+    const t = runs.get('touch'), m = runs.get('mouse'), s = runs.get('second');
+    check('SHARED_TOUCH_NOTHING_BEFORE_LIFT', t.mid.state.undo === t.start.undo && t.mid.writes.length === 0 && t.mid.state.x === t.start.x, t);
+    check('SHARED_TOUCH_SAME_FINAL_AS_MOUSE', m.end.x !== m.start.x &&
+      Math.abs(t.end.x*t.end.zoom - m.end.x*m.end.zoom) < 1e-6 && Math.abs(t.end.y*t.end.zoom - m.end.y*m.end.zoom) < 1e-6, {touch:t.end,mouse:m.end});
+    // R11-TOUCH 8.1: one touch drag is one room-history entry; the mouse keeps one per move.
+    check('SHARED_TOUCH_ONE_HISTORY_ENTRY', t.end.undo - t.start.undo === 1 && t.end.redo === 0,
+      {touch:t.end.undo - t.start.undo, mouse:m.end.undo - m.start.undo});
+    check('SHARED_SECOND_FINGER_ZERO_HISTORY', s.end.undo === s.start.undo && s.end.redo === s.start.redo && s.writes.length === 0 &&
+      s.end.x === s.start.x && s.end.y === s.start.y && s.end.revision === s.start.revision && s.end.dirty === s.start.dirty, s);
+  }
+  async function underlayDownloadedSecondFinger() {
+    await underlayFixture();
+    await page(()=>fiShowTab('underlay')); await settle();
+    const p = await underlayPoint();
+    precondition('UNDERLAY_REACHABLE', !!p, p);
+    // Labelled fixture: a project whose download was just produced (downloaded, not dirty).
+    await read(`(()=>{const c=ReferenceWorkspace.context();c.dirty=false;c.dirtyReason='';c.downloaded=true;ReferenceWorkspace.present?.();})();void 0`);
+    await frames();
+    const start = await underlayState(), before = await checkpoint();
+    precondition('DOWNLOADED_FIXTURE', start.downloaded === true && start.dirty === false && start.review === false, start);
+    await touch('touchStart', [p]);
+    await touch('touchMove', [{x:p.x+12,y:p.y}]); await touch('touchMove', [{x:p.x+40,y:p.y+10}]);
+    await until('DOWNLOADED_DRAG_MOVES_PAGE', `!!fe.ulDrag && oc.underlays[${surface}].x!==${start.x}`);
+    const during = await underlayState();
+    await touch('touchStart', [{x:p.x+40,y:p.y+10},{x:p.x-160,y:p.y-60,id:1}]);
+    await until('DOWNLOADED_SECOND_FINGER_RESTORES_PAGE', `!fe.ulDrag && oc.underlays[${surface}].x===${start.x}`);
+    await touch('touchEnd'); await settle();
+    const after = await underlayState();
+    check('DOWNLOADED_DRAG_CLEARED_IT', during.downloaded === false && during.dirty === true, during);
+    check('DOWNLOADED_CANCEL_RESTORES_DOWNLOADED', after.downloaded === true && after.dirty === false && after.status === start.status, {start,after});
+    await unchanged(before, 'DOWNLOADED_SECOND_FINGER_NO_COMMIT');
+  }
+  async function underlayInterleavedWrite() {
+    await underlayFixture();
+    await page(()=>fiShowTab('underlay')); await settle();
+    const p = await underlayPoint();
+    precondition('UNDERLAY_REACHABLE', !!p, p);
+    // Labelled fixture: the project as just saved.
+    await read(`(()=>{const c=ReferenceWorkspace.context();c.dirty=false;c.dirtyReason='';ReferenceWorkspace.present?.();})();void 0`);
+    await frames();
+    const start = await underlayState(), before = await checkpoint();
+    precondition('SAVED_FIXTURE', start.dirty === false && start.review === false && !!(await read(`!!$('ulOpacity')`)), start);
+    await touch('touchStart', [p]);
+    await touch('touchMove', [{x:p.x+12,y:p.y}]); await touch('touchMove', [{x:p.x+40,y:p.y+10}]);
+    await until('INTERLEAVED_DRAG_MOVES_PAGE', `!!fe.ulDrag && oc.underlays[${surface}].x!==${start.x}`);
+    // Another write while the finger is down, outside this drag: the existing opacity
+    // slider's own input handler (labelled: a scripted input event on the real control).
+    await read(`(()=>{const e=$('ulOpacity');e.value=String(+e.value-0.1);e.dispatchEvent(new Event('input',{bubbles:true}));})();void 0`);
+    await frames();
+    const written = await underlayState();
+    // The drag keeps moving after that write; the foreign write must still be noticed.
+    await touch('touchMove', [{x:p.x+60,y:p.y+14}]); await frames();
+    precondition('INTERLEAVED_WRITE_DURING_DRAG', written.ulDrag === true && written.opacity < start.opacity && written.revision > start.revision, {start,written});
+    await touch('touchStart', [{x:p.x+60,y:p.y+14},{x:p.x-160,y:p.y-60,id:1}]);
+    await until('INTERLEAVED_SECOND_FINGER_RESTORES_PAGE', `!fe.ulDrag && oc.underlays[${surface}].x===${start.x} && oc.underlays[${surface}].y===${start.y}`);
+    await touch('touchEnd'); await settle();
+    const after = await underlayState(), states = {start,written,after};
+    check('INTERLEAVED_WRITE_KEPT', after.opacity === written.opacity, states);
+    check('INTERLEAVED_CANCEL_KEEPS_UNSAVED', after.dirty === true && after.status !== start.status, states);
+    // The review flag cannot be attributed once another write happened; keeping it is the safe side.
+    check('INTERLEAVED_CANCEL_KEEPS_REVIEW_FLAG', after.review === true, states);
+    check('INTERLEAVED_CANCEL_HISTORY_COUNT', after.undo === start.undo && after.redo === start.redo, states);
+    await unchanged(before, 'INTERLEAVED_NO_COMMIT');
+  }
+  async function selectionOpSecondFinger() {
+    await fixture(); await timberForm(); await settle();
+    const placing = await read('__p1164.requests.length');
+    await mouseDrag([await facePoint(2000, 0, 'e:0:0')]);
+    await transactionEnded('OP_FIXTURE_TIMBER_PLACED', placing); await settle();
+    await page(()=>feSetTool('select')); await settle();
+    // Open an existing op form on edge e1 through the long-press sheet (real touch input).
+    const e1 = await facePoint(4000, 1500, 'e:0:1');
+    await touch('touchStart', [e1]);
+    await until('OP_SHEET_OPENS', `!$('feCtxMenu').hidden`);
+    await touch('touchEnd'); await frames();
+    const item = await page(()=>{const e=[...document.querySelectorAll('#feCtxMenu [data-fe-act^="op:"]')]
+      .find(n=>n.getAttribute('aria-disabled')!=='true'&&n.getClientRects().length);
+      if(!e)return null;e.scrollIntoView({block:'nearest'});const b=e.getBoundingClientRect();return {act:e.dataset.feAct,x:b.left+b.width/2,y:b.top+b.height/2};});
+    precondition('OP_MENU_ITEM', !!item, item);
+    await touch('touchStart', [item]); await touch('touchEnd'); await frames(); await frames(); await settle();
+    const opBefore = await read(`({sel:fe.sel,op:fe.op&&fe.op.type,ref:(window.__p1164.op=fe.op,true),panel:!$('feOpPanel').hidden,ts:[...fe.timberSelection]})`);
+    precondition('OP_FORM_OPEN', !!opBefore.op && opBefore.panel, opBefore);
+    const timberHit = await page(()=>document.querySelector('[data-face-hit^="t:"]')?.getAttribute('data-face-hit') ?? null);
+    const timberAt = await page(hit=>{const b=document.querySelector(`[data-face-hit="${hit}"]`).getBoundingClientRect();
+      const x=b.left+b.width/2,y=b.top+b.height/2,h=document.elementFromPoint(x,y);
+      return {x,y,hit:h?.closest?.('[data-face-hit]')?.getAttribute('data-face-hit')};},timberHit);
+    precondition('OP_TIMBER_REACHABLE', typeof timberHit === 'string' && timberAt.hit === timberHit, timberAt);
+    const before = await checkpoint();
+    await touch('touchStart', [timberAt]);
+    await touch('touchMove', [{x:timberAt.x,y:timberAt.y+12}]); await touch('touchMove', [{x:timberAt.x,y:timberAt.y+40}]);
+    await until('OP_DOWN_SELECTS_TIMBER', `fe.sel?.kind!=='edge' && fe.op===null`);
+    await touch('touchStart', [{x:timberAt.x,y:timberAt.y+40},{x:timberAt.x-200,y:timberAt.y+200,id:1}]);
+    await frames(); await frames();
+    const after = await read(`({sel:fe.sel,op:fe.op&&fe.op.type,sameOp:fe.op===window.__p1164.op,panel:!$('feOpPanel').hidden,ts:[...fe.timberSelection]})`);
+    await touch('touchEnd'); await settle();
+    check('OP_SECOND_FINGER_RESTORES_SELECTION', same(after.sel, opBefore.sel) && same(after.ts, opBefore.ts), {opBefore,after});
+    check('OP_SECOND_FINGER_RESTORES_FORM', after.op === opBefore.op && after.sameOp === true && after.panel === true, {opBefore,after});
+    await unchanged(before, 'OP_SECOND_FINGER_NO_COMMIT');
+    await read('delete window.__p1164.op;void 0');
+  }
+  async function roomPicking() {
+    await underlayFixture();
+    await page(()=>fiShowTab('underlay')); await settle();
+    // Labelled fixture: calibrate the page and start the existing horizontal divider picking.
+    await page(()=>{feUnderlayCalibStart();feUlCalibAddPoint(20,50);feUlCalibAddPoint(180,50);return feUnderlayApplyScale(4000);});
+    await settle();
+    await page(id=>{RoomOutlineWorkspace.start(id,$('faceInspectorContent'),'horizontal');closePanels();},surface);
+    await settle();
+    precondition('ROOM_OUTLINE_PICKING', await read(`RoomOutlineWorkspace.isPicking()`), await snapshot());
+  }
+  const roomLines = `[...document.querySelectorAll('#faceEditorViewport line')].filter(l=>l.getAttribute('stroke')==='#d78532'&&!l.hasAttribute('stroke-dasharray')).length`;
+  const roomDividers = `[...document.querySelectorAll('#faceEditorViewport line')].filter(l=>l.getAttribute('stroke')==='#d78532'&&l.hasAttribute('stroke-dasharray')).length`;
+  // A mouse pointer owns divider A (button held); a touch gesture then begins and a second finger joins.
+  async function roomOutlineOtherPointer(withSpace) {
+    await roomPicking();
+    const name = withSpace ? 'ROOM_OTHER_POINTER_PAN' : 'ROOM_OTHER_POINTER_OVERLAP';
+    const a = await clientOf(1000,1000), q = await clientOf(2500,2200);
+    await send('Input.dispatchMouseEvent', {type:'mouseMoved',x:a.x,y:a.y,button:'none'});
+    await send('Input.dispatchMouseEvent', {type:'mousePressed',x:a.x,y:a.y,button:'left',buttons:1,clickCount:1});
+    await send('Input.dispatchMouseEvent', {type:'mouseMoved',x:a.x+90,y:a.y+4,button:'left',buttons:1});
+    await frames(); await frames();
+    const boxA = await read(`({lines:${roomLines},down:RoomOutlineWorkspace.pointer()})`);
+    if (withSpace) await send('Input.dispatchKeyEvent', {type:'rawKeyDown',key:' ',code:'Space',windowsVirtualKeyCode:32});
+    await frames();
+    precondition(name+'_SETUP', boxA.lines === 1 && Array.isArray(boxA.down) && await read('!!fe.spaceDown') === withSpace, boxA);
+    const before = await checkpoint();
+    await touch('touchStart', [q]);
+    await touch('touchMove', [{x:q.x+12,y:q.y}]); await touch('touchMove', [{x:q.x+40,y:q.y+3}]);
+    await frames(); await frames();
+    const mid = await read(`({lines:${roomLines},down:RoomOutlineWorkspace.pointer(),drag:fe.drag?.kind??null})`);
+    check(name+'_TOUCH_DRAG', withSpace ? mid.drag === 'pan' && same(mid.down, boxA.down) : !same(mid.down, boxA.down), {boxA,mid});
+    await touch('touchStart', [{x:q.x+40,y:q.y+3},{x:q.x-150,y:q.y-90,id:1}]);
+    await frames(); await frames();
+    const after = await read(`({lines:${roomLines},down:RoomOutlineWorkspace.pointer(),picking:RoomOutlineWorkspace.isPicking()})`);
+    await touch('touchEnd'); await frames();
+    if (withSpace) await send('Input.dispatchKeyEvent', {type:'keyUp',key:' ',code:'Space',windowsVirtualKeyCode:32});
+    check(name+'_MOUSE_BOX_KEPT', after.picking === true && after.lines === 1 && same(after.down, boxA.down), {boxA,mid,after});
+    await send('Input.dispatchMouseEvent', {type:'mouseReleased',x:a.x+90,y:a.y+4,button:'left',buttons:0,clickCount:1});
+    await settle();
+    // Releasing the mouse adds its own divider and ends picking, as it does without the touch.
+    check(name+'_MOUSE_RELEASE_ADDS_DIVIDER', await read(`!RoomOutlineWorkspace.isPicking() && ${roomDividers}===1`), await snapshot());
+    await unchanged(before, name+'_NO_COMMIT');
+  }
+  // faceSkeletonSelect on the replayed DOWN also switches the inspector to its property
+  // tab and, at 900px or less, opens the right drawer: both are this gesture's own changes.
+  async function skeletonSecondFinger(width, height) {
+    const name = 'SKELETON_'+width;
+    await fixture(width, height);
+    // Labelled fixture: one read-only skeleton member on this face (normally read from a verified derived host).
+    await page(id=>{fe.skeleton={status:'ready',host:null,members:[{id:9101,host:9102,fillId:9103,finishId:9104,sourceBoundaryId:id,
+      role:'primary',length:2000,A:30,B:40,rect:[1000,1200,3000,1500]}]};fiShowTab('underlay');closePanels();drawFaceEditor();renderFaceInspector();},surface);
+    await settle();
+    const at = await page(()=>{const n=document.querySelector('[data-face-skeleton-timber="9101"]'),b=n?.getBoundingClientRect();if(!b)return null;
+      const x=b.left+b.width/2,y=b.top+b.height/2;return {x,y,hit:document.elementFromPoint(x,y)?.getAttribute?.('data-face-skeleton-timber')??null};});
+    precondition(name+'_REACHABLE', at?.hit === '9101', at);
+    const ui = () => read(`({sel:fe.sel,tab:fe.fiTab,right:document.body.classList.contains('drawer-right-open'),
+      left:document.body.classList.contains('drawer-left-open'),shown:[...document.querySelectorAll('#faceInspectorContent [data-fi-pane]')].filter(p=>!p.hidden).map(p=>p.dataset.fiPane)})`);
+    const start = await ui(), before = await checkpoint();
+    precondition(name+'_START', start.tab === 'underlay' && start.sel === null && !start.right && !start.left, start);
+    await touch('touchStart', [at]);
+    await touch('touchMove', [{x:at.x,y:at.y+12}]); await touch('touchMove', [{x:at.x,y:at.y+40}]);
+    await until(name+'_DOWN_SELECTS_SKELETON', `fe.sel?.kind==='skeleton' && fe.fiTab==='prop'`);
+    const mid = await ui();
+    if (width <= 900) check(name+'_DOWN_OPENS_RIGHT_DRAWER', mid.right === true, mid);
+    await touch('touchStart', [{x:at.x,y:at.y+40},{x:Math.max(8,at.x-150),y:at.y-60,id:1}]);
+    await frames(); await frames();
+    const after = await ui();
+    await touch('touchEnd'); await settle();
+    check(name+'_SECOND_FINGER_RESTORES_SELECTION', after.sel === null, {start,mid,after});
+    check(name+'_SECOND_FINGER_RESTORES_TAB', after.tab === start.tab && same(after.shown, start.shown), {start,mid,after});
+    check(name+'_SECOND_FINGER_RESTORES_DRAWER', after.right === start.right && after.left === start.left, {start,mid,after});
+    await unchanged(before, name+'_NO_COMMIT');
+    await page(()=>{fe.skeleton={status:'loading',host:null,members:[]};drawFaceEditor();});
+  }
   const actions = new Map(Object.entries({LONG_PRESS_390:()=>longPress(390,844), LONG_PRESS_1400:()=>longPress(1400,900),
     TAP_SELECT:tapSelect, DRAG_VERTEX:dragVertex, DRAG_SECOND_FINGER:dragSecondFinger, DRAFT_SECOND_FINGER:draftSecondFinger,
     DRAFT_CLOSE_DRAG:draftCloseDrag, UNDERLAY_SECOND_FINGER:underlaySecondFinger, CALIBRATION_SECOND_FINGER:calibrationSecondFinger,
     TIMBER:timber, SELECTION_SECOND_FINGER:selectionSecondFinger, ROOM_OUTLINE_SECOND_FINGER:roomOutlineSecondFinger,
     SHEET_FORM_390:()=>sheetForm(390,844), SHEET_FORM_1400:()=>sheetForm(1400,900), MIXED_MOUSE:mixedMouse,
-    PINCH:pinch, PINCH_OLD_ZOOM:pinchOldZoom, PINCH_UPPER:pinchUpper, BUSY:busy, STALE_OWNER:staleOwner}));
+    PINCH:pinch, PINCH_OLD_ZOOM:pinchOldZoom, PINCH_UPPER:pinchUpper, BUSY:busy, STALE_OWNER:staleOwner,
+    SHARED_ROOM_UNDERLAY:sharedRoomUnderlay, UNDERLAY_DOWNLOADED_SECOND_FINGER:underlayDownloadedSecondFinger,
+    UNDERLAY_INTERLEAVED_WRITE:underlayInterleavedWrite, SELECTION_OP_SECOND_FINGER:selectionOpSecondFinger,
+    ROOM_OTHER_POINTER_PAN:()=>roomOutlineOtherPointer(true), ROOM_OTHER_POINTER_OVERLAP:()=>roomOutlineOtherPointer(false),
+    SKELETON_SECOND_FINGER_1400:()=>skeletonSecondFinger(1400,900), SKELETON_SECOND_FINGER_390:()=>skeletonSecondFinger(390,844)}));
   try {
     await read('('+installProbe.toString()+')()');
     await send('Emulation.setTouchEmulationEnabled', {enabled:true,maxTouchPoints:2});
