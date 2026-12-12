@@ -15,6 +15,15 @@ static void si_text(SiIndex *s,const char *format,...)
     va_list a;va_start(a,format);int n=vsnprintf(s->text+s->used,sizeof s->text-s->used,format,a);va_end(a);
     if(n<0 || (size_t)n>=sizeof s->text-s->used){s->complete=false;return;}s->used+=(size_t)n;
 }
+/* D18/R41: the full authored edge key belongs to the timber definition.
+ * The existing surface edge identifies its host. Native support projection
+ * supplies the resolved endpoint, independently of the two selector slots. */
+static void si_derived_key(SiIndex *s,const char *key,size_t capacity)
+{
+    const char *end=memchr(key,0,capacity);
+    if(!end||end==key){s->complete=false;return;}
+    si_text(s,"derived-key:%zu:%s;",(size_t)(end-key),key);
+}
 static void si_key(char out[240],const char *kind,const char *id,uint32_t version,uint32_t field)
 {snprintf(out,240,"%s:%s",kind,id);size_t n=strlen(out);if(version)snprintf(out+n,240-n,":v%u",version);n=strlen(out);if(field||!strcmp(kind,"parameter-field"))snprintf(out+n,240-n,":f%u",field);}
 static void si_numkey(char out[240],const char *kind,uint32_t id,uint32_t version,uint32_t field)
@@ -182,7 +191,15 @@ static SiIndex *si_build(const World *w)
                 (long long)r->cell[0],(long long)r->cell[1],r->axis,r->inner_index);
         }
         si_text(s,"refs:%u:%u:%d:%u;",a->ref_guide,a->ref_grid,a->ref_is_timber,a->ref_timber);if(a->anchor_kind==ANCHOR_AT)si_text(s,"uv:%lld:%lld;",(long long)a->uv.u,(long long)a->uv.v);
-        for(int k=0;k<2;++k)if(a->has_between){const ReferenceFace *f=&a->between[k];si_text(s,"between:%d:%d:%d:%u;",f->kind,f->hole,f->edge,f->timber);if(f->kind)si_ref(s,from,"timber",f->timber,0,0,"position",k?"between.finish":"between.start");}
+        if(a->anchor_kind==ANCHOR_AT_EDGE&&a->ref_derived_key[0])
+            si_derived_key(s,a->ref_derived_key,sizeof a->ref_derived_key);
+        for(int k=0;k<2;++k)if(a->has_between){
+            const ReferenceFace *f=&a->between[k];
+            si_text(s,"between:%d:%d:%d:%u;",f->kind,f->hole,f->edge,f->timber);
+            if(f->kind==1)si_ref(s,from,"timber",f->timber,0,0,"position",k?"between.finish":"between.start");
+            else if(f->kind==2)si_derived_key(s,f->key,sizeof f->key);
+            else if(f->kind!=0)s->complete=false;
+        }
         for(size_t k=0;k<w->wood.engineering.binding_count;++k){const EngBinding *b=&w->wood.engineering.bindings[k];if(b->target.kind!=1||b->target.id!=t->id)continue;char src[640],over[640];eng_source_json(&b->source,src,sizeof src);if(b->has_override)eng_source_json(&b->override_value,over,sizeof over);else snprintf(over,sizeof over,"null");si_text(s,"%d:%s:%s;",b->target.field,src,over);si_source(s,from,&b->source,b->target.field?"B":"A",!b->has_override);if(b->has_override)si_source(s,from,&b->override_value,b->target.field?"B override":"A override",true);}
         n=si_nnode(s,"timber",t->id,0,0,"角材");si_reset(s);si_text(s,"%d:%lld:%lld:%lld;",t->placed,(long long)t->size_a,(long long)t->size_b,(long long)t->length);si_point(s,t->origin);si_vector(s,t->axis_length);si_vector(s,t->axis_a);si_vector(s,t->axis_b);si_value(s,n);
         if(t->placed){si_ref(s,from,"placement",a->placement_id,0,0,"position","surface");if(a->anchor_kind==ANCHOR_AT_LINE)si_ref(s,from,"guide",a->ref_guide,0,0,"position","anchor");if(a->anchor_kind==ANCHOR_AT_GRID)si_ref(s,from,"grid",a->ref_grid,0,0,"position","anchor");

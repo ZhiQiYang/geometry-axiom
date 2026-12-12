@@ -1,7 +1,7 @@
 {
   "schema": "geometry-canvas-section/1",
   "id": "P2052",
-  "assertions": 0,
+  "assertions": 28,
   "unit": 2,
   "order": {
     "anchor": {
@@ -15,7 +15,14 @@
     "flag": "GEOMETRY_FRAMING_JIG_ONLY"
   },
   "provenance": {
-    "kind": "candidate"
+    "kind": "ci-capture",
+    "executionSha": "87842a9619066504046dad5f89f035a035881f1a",
+    "headSha": "87842a9619066504046dad5f89f035a035881f1a",
+    "runId": "48888947373",
+    "attempt": "1"
   },
-  "cost": null
+  "cost": {
+    "receipt": "geometry-web/canvas-registry/costs/P2052/16574024720/receipt.json",
+    "sha256": "fa3e9c81591a95e2202f70a758e09ba2796cd251d140ef1e4758f3060de49eda"
+  }
 }

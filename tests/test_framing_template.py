@@ -231,6 +231,25 @@ class FramingTemplateNative(FramingTemplateHarness):
         self.assertEqual(after, self.ok('dump')['text'])
         file = self.directory / 'confirmed.scene'
         file.write_text(after, encoding='utf-8')
+        # H3 uses this same snapshot for model updates. Only t<id> stops
+        # reference timbers. R41 key-hex stops belong to the derived host.
+        graph = self.ok('source-inspect-file ' + str(file))
+        self.assertTrue(graph['complete'])
+        self.assertFalse(graph['live'])
+        keys = {node['key'] for node in graph['nodes']}
+        dangling = [(e['from'], e['to']) for e in graph['edges'] if e['from'] not in keys or e['to'] not in keys]
+        self.assertEqual([], dangling, 'H3_NO_DANGLING_SOURCE_EDGES')
+        stops = re.findall(r'^place (\d+) on .+ between (\S+) (\S+) ', after, re.MULTILINE)
+        self.assertEqual(33, len(stops))
+        self.assertTrue(any(face.startswith('key-hex:') for _, a, b in stops for face in (a, b)))
+        expected = [(f'timber:{member}', field, 'timber:' + face[1:])
+                    for member, a, b in stops for field, face in (('between.start', a), ('between.finish', b))
+                    if face.startswith('t')]
+        self.assertTrue(expected)
+        actual = [(e['from'], e['field'], e['to']) for e in graph['edges']
+                  if e['active'] and e['relation'] == 'position' and e['field'].startswith('between.')
+                  and e['to'].startswith('timber:')]
+        self.assertCountEqual(expected, actual, 'H3_EXACT_TIMBER_STOPS')
         cold = Session(self.executable)
         try:
             self.assertTrue(cold.command('reset')['ok'])

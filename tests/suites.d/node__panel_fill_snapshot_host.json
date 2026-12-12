@@ -13,7 +13,9 @@
     "timeout": 300
   },
   "expected": {
-    "mode": "pending-ci-census"
+    "count": 16,
+    "mode": "count",
+    "unit": "node test"
   },
   "files": [
     "tests/test_panel_fill_snapshot_host.js"

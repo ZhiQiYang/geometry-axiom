@@ -10,7 +10,15 @@ module.exports = async helpers => {
   let width=1400;
   const check=(id,pass,evidence)=>checked(id+'_'+width,pass,evidence);
   const read=async expression=>{const value=await eval_(expression);if(value?.__err)throw Error(value.__err);return value;};
-  const wait=expression=>waitForUI(expression,15000);
+  const wait=async expression=>{
+    try{return await waitForUI(expression,15000);}
+    catch(error){
+      const status=await read(`(()=>{const e=document.querySelector('#muDialog[open] #muStatus');
+        return e&&{kind:e.dataset.kind,text:e.textContent,update:window.ModelUpdateApp?.snapshot()};})()`);
+      if(status)console.log('H3_UPDATE_STATUS',JSON.stringify(status));
+      throw error;
+    }
+  };
   const frame=()=>read('new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve(true))))');
   const idle=()=>wait('!oc.busy&&!ReferenceWorkspace.busy');
   const visible=selector=>read('(()=>{const r=document.querySelector('+JSON.stringify(selector)+')?.getBoundingClientRect();return !!r&&r.width>0&&r.height>0;})()');
@@ -41,6 +49,9 @@ module.exports = async helpers => {
     for(let i=0;i<index;i++)await key('ArrowDown','ArrowDown',40);
     await key('Enter','Enter',13);await frame();
     await wait('document.querySelector('+JSON.stringify(selector)+').value==='+JSON.stringify(text));
+    // The placement value changes before its native source reads finish.
+    // Wait for the fieldset, then let H3 compare the entire candidate list.
+    if(selector==='#muPlacement')await wait(`!!document.querySelector('#muDialog[open][aria-busy="false"] #muChoices:not([hidden]):enabled')&&document.querySelector('#muPlacement').value===${JSON.stringify(text)}`);
   }
   async function checkbox(selector,value){
     if(await read('document.querySelector('+JSON.stringify(selector)+').checked')!==value)await ctl(selector);
@@ -128,6 +139,10 @@ module.exports = async helpers => {
     check('H3_FACE_PICK_EXACT_NATIVE_LENGTH',!!want&&got.id===want.id&&got.L===want.geometry.length&&got.text===want.geometry.length+' mm'&&got.visible,{got,want});
     await key('Delete','Delete',46);await idle();
     check('H3_FACE_INSPECTION_DELETE_ZERO_WRITE',H3.same(await state(),before));
+    // Delete leaves the read-only member selected. Use the visible return
+    // control before opening the source face settings for the saved model.
+    await ctl('#faceInspectorContent [data-face-skeleton-clear]');
+    await wait(`!document.querySelector('#faceInspectorContent [data-face-skeleton-inspector]')&&!!document.querySelector('#faceInspectorContent [data-face-settings="1"]')`);
     return want;
   }
   async function pick3D(record,want){

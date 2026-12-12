@@ -15,7 +15,9 @@
     "timeout": 90
   },
   "expected": {
-    "mode": "pending-ci-census"
+    "count": 2,
+    "mode": "count",
+    "unit": "test"
   },
   "files": [
     "tests/test_y7_leases.py"

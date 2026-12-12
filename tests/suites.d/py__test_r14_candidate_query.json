@@ -15,7 +15,9 @@
     "timeout": 1200
   },
   "expected": {
-    "mode": "pending-ci-census"
+    "count": 19,
+    "mode": "count",
+    "unit": "test"
   },
   "files": [
     "tests/test_r14_candidate_query.py"

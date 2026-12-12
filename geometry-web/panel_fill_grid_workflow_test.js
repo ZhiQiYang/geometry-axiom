@@ -103,15 +103,34 @@ module.exports=async({send,eval_:evaluate,sleep,click,dblclick,waitForUI,excepti
   const PF6_ACTIONS=['read','edit-definitions','read-layout','read-support','create-from-fill-grid','suggest-timbers'];
   const poll=async expr=>{const end=Date.now()+15000;while(Date.now()<end){if(await read(expr)===true)return true;await new Promise(r=>setTimeout(r,50));}return false;};
   const scopeOfficial=await official(),scopeBefore=await snapshot(),scopeHistory=await history.capture();
-  const scopeEntry=await read(`(()=>{const all=[...document.querySelectorAll('[data-pf-action="suggest-timbers"]')],e=all[0];return {count:all.length,fillId:e?.dataset.pfFillId??null,disabled:e?e.disabled:null,label:e?.textContent??null,exported:!!document.querySelector('[data-pf-action="export-grid-snapshot"]'),opener:!!document.querySelector('[data-pf6-open]'),snapshotText:document.querySelector('.pf-source-preparation').textContent.includes('獨立網格快照')};})()`);
-  const scopeStatic=scopeOfficial.complete===false&&same(scopeOfficial.uiContract.supportedActions,PF6_ACTIONS)&&scopeEntry.count===1&&scopeEntry.fillId==='1'&&scopeEntry.disabled===false&&scopeEntry.label==='鋪排 #1：建議角材'&&!scopeEntry.exported&&!scopeEntry.opener&&scopeEntry.snapshotText;
+  // PF-4B groups actions by fill. Verify the exact group and its sole builder
+  // button separately, then use a real summary click without ctl's auto-opener.
+  const group='[data-pf-workspace="8"] details[data-pf-fill-actions="1"]';
+  const button=group+' > .pf-fill-actions > button[data-pf-action="suggest-timbers"][data-pf-fill-id="1"]';
+  const scopeEntry=await read(`(()=>{
+    const all=document.querySelectorAll('[data-pf-action="suggest-timbers"]'),e=all[0];
+    const groups=document.querySelectorAll('${group}'),summary=groups[0]?.querySelector(':scope > summary');
+    return {count:all.length,fillId:e?.dataset.pfFillId??null,disabled:e?.disabled??null,label:e?.textContent??null,
+      grouped:groups.length===1&&e===document.querySelector('${button}'),summary:summary?.textContent??null,closed:groups[0]?.open===false,
+      exported:!!document.querySelector('[data-pf-action="export-grid-snapshot"]'),opener:!!document.querySelector('[data-pf6-open]'),
+      snapshotText:document.querySelector('.pf-source-preparation').textContent.includes('獨立網格快照')};
+  })()`);
+  const scopeStatic=scopeOfficial.complete===false&&same(scopeOfficial.uiContract.supportedActions,PF6_ACTIONS)&&
+    scopeEntry.count===1&&scopeEntry.fillId==='1'&&scopeEntry.disabled===false&&scopeEntry.label==='建議角材'&&
+    scopeEntry.grouped&&scopeEntry.summary==='鋪排 #1 動作'&&scopeEntry.closed&&!scopeEntry.exported&&!scopeEntry.opener&&scopeEntry.snapshotText;
   let scopeDispatch=null;
   if(scopeStatic){
-    await ctl('[data-pf-action="suggest-timbers"][data-pf-fill-id="1"]');
-    const opened=await poll(`document.querySelectorAll('[data-pf6-workspace]').length===1&&!!document.querySelector('[data-pf6-workspace="8"]')&&document.querySelector('[data-pf6-workspace="8"]').textContent.includes('正式鋪排 #1')&&!document.querySelector('[data-pf-workspace]')`);
+    const hit=H.makeCtl({eval_:read,sleep,click},{scroll:'center',attempts:8,pollMs:50,settleMs:80,hitElement:true});
+    await hit(group+' > summary');
+    await wait(`document.querySelector('${group}')?.open===true&&document.activeElement===document.querySelector('${group} > summary')`);
+    await hit(button);
+    const opened=await poll(`document.querySelectorAll('[data-pf6-workspace]').length===1&&!!document.querySelector('[data-pf6-workspace="8"]')&&document.querySelector('[data-pf6-workspace="8"]').textContent.includes('正式鋪排 #1')&&!document.querySelector('[data-pf-workspace]')&&document.activeElement===document.querySelector('[data-pf6-workspace="8"] #pf6Title')`);
     const openedZero=same(await snapshot(),scopeBefore)&&await history.unchanged(scopeHistory);
     let returned=false;
-    if(opened){await ctl('[data-pf6-action="close"]');returned=await poll(`!document.querySelector('[data-pf6-workspace]')&&!!document.querySelector('[data-pf-workspace="8"]')&&document.querySelectorAll('[data-pf-action="suggest-timbers"]').length===1&&document.activeElement===document.querySelector('[data-pf-action="suggest-timbers"][data-pf-fill-id="1"]')`);}
+    if(opened){
+      await ctl('[data-pf6-action="close"]');
+      returned=await poll(`!document.querySelector('[data-pf6-workspace]')&&document.querySelector('${group}')?.open===true&&document.querySelectorAll('[data-pf-action="suggest-timbers"]').length===1&&document.activeElement===document.querySelector('${button}')`);
+    }
     scopeDispatch={opened,openedZero,returned,closedZero:same(await snapshot(),scopeBefore)&&await history.unchanged(scopeHistory)};
   }
   check('PF4_SCOPE complete false and remaining PF actions stay unavailable; PF4_SCOPE_PF6_FORMAL_ENTRY one enabled formal entry dispatches fill 1 with zero write',scopeStatic&&scopeDispatch?.opened===true&&scopeDispatch.openedZero===true&&scopeDispatch.returned===true&&scopeDispatch.closedZero===true,{actions:scopeOfficial.uiContract?.supportedActions,complete:scopeOfficial.complete,entry:scopeEntry,dispatch:scopeDispatch});

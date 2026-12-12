@@ -1,7 +1,7 @@
 {
   "schema": "geometry-canvas-section/1",
   "id": "P5354",
-  "assertions": 0,
+  "assertions": 9,
   "unit": 2,
   "order": {
     "after": [],
@@ -13,8 +13,15 @@
     "export": "default"
   },
   "provenance": {
-    "kind": "candidate"
+    "kind": "ci-capture",
+    "executionSha": "87842a9619066504046dad5f89f035a035881f1a",
+    "headSha": "87842a9619066504046dad5f89f035a035881f1a",
+    "runId": "48889052410",
+    "attempt": "1"
   },
-  "cost": null,
+  "cost": {
+    "receipt": "geometry-web/canvas-registry/costs/P5354/16575406323/receipt.json",
+    "sha256": "3746e896d98828becb995866803370af39908a0c5eba9f3a9d32359ca065c432"
+  },
   "balance": null
 }

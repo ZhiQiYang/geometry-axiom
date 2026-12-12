@@ -13,7 +13,9 @@
     "timeout": 300
   },
   "expected": {
-    "mode": "pending-ci-census"
+    "count": 46,
+    "mode": "count",
+    "unit": "node test"
   },
   "files": [
     "tests/test_h4_pf6_handoff.js"
