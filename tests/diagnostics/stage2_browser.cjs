@@ -266,7 +266,9 @@ class UI {
     if(await this.visible(selector)){await this.click(selector);return;}
     const detail={selector,requiredHook:selector,productVersion,responsible:['H2','H4']};
     // 此產品指紋已核對只有單面控制。新產品若另設入口，先重核 adapter。
-    if(productVersion==='8cba4770e03fb2fceec40680fbccf612136a1aef082e290bc4ad70cf79b4343b' &&
+    // Main 48c346de, dual-width evidence dccaaef21451bd966d41599ec86c06089a81709a.
+    if((productVersion==='8cba4770e03fb2fceec40680fbccf612136a1aef082e290bc4ad70cf79b4343b' ||
+        productVersion==='9d689cafdf5807acb9fd07cb59f6499368b6965e56a6698a756aa3347fa61a97') &&
        await this.read(selector,'tagName')===null){
       this.gap({...detail,reason:'已核對的單面產品尚未提供整屋多選入口'});
     }
