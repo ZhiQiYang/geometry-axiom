@@ -807,7 +807,18 @@ function showConnectionState() {
     for (const id of ["sourceCount", "bindingCount", "structureCount", "objectCountBadge"]) $(id).textContent = "—";
   }
   updateStatusSummary();
+  placeConnectionNotice();
 }
+// A modal dialog puts the rest of the page under the top layer, so the notice
+// (with 「重新連線」) joins the topmost open modal while blocked and returns to
+// the page when that dialog closes.
+function placeConnectionNotice() {
+  const notice = $("connectionNotice");
+  const modal = [...document.querySelectorAll("dialog[open]")].filter(dialog => dialog.matches(":modal")).at(-1) || null;
+  const host = connection.phase !== "ready" && modal ? modal : document.body;
+  if (notice.parentElement !== host) host === document.body ? document.body.prepend(notice) : host.append(notice);
+}
+document.addEventListener("close", placeConnectionNotice, true);
 function connectionFailed(message) {
   connection.phase = "error"; connection.error = message;
   window.PanelFillWorkspace?.invalidate("連線已中斷；舊預覽失效。若正在確認，保留原回執，禁止重送。");

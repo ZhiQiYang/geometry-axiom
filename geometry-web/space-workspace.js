@@ -41,19 +41,18 @@ window.SpaceModelWorkspace = (() => {
     const loop=(points,fixity,index,label)=>points.map((point,edge)=>{const next=points[(edge+1)%points.length];
       return `<label class="sm-edge">${esc(label)} e${edge}<small>${esc(point.join(','))}→${esc(next.join(','))}</small><select data-sm-sfc-fixity="${index}:${edge}" aria-label="${esc(label)} e${edge} fixity"${dis}>${option(PanelFillSpaceFace.FIXITY,fixity[edge])}</select></label>`;}).join('');
     const form=source&&c?`<div class="sm-source-summary"><strong>${esc(source.modelName)}／${esc(source.label)}</strong><span>保存模型 ${esc(source.modelId)} 的此版（輸入 ${esc(source.inputSha256.slice(0,12))}…、結果 ${esc(source.resultSha256.slice(0,12))}…）· 模型面 #${esc(source.faceKey.placementId)} · 使用朝向 ${source.orientation===-1?'−1':'+1'} · 用途：實際邊界</span><span>來源框架：${frameText(source.frame)}</span><small>外環 ${source.region.outline.length} 點、孔 ${source.region.holes.length} 個；由保存定義重建核對。</small></div>
-      <p class="sm-help">新面是獨立定義：不隨此模型變動，也不改動模型。新面框架 O_t＝O_s−d·n（n＝s·N），U／V／N 與外環、孔環不變。</p>
       <label class="sm-field">新面名稱<input data-sm-sfc="name" value="${esc(c.name)}" maxlength="63"${dis}></label>
       <label class="sm-field">邊界分類<select data-sm-sfc="kind"${dis}>${option(PanelFillSpaceFace.KINDS,c.kind)}</select></label>
       <div class="sm-field-pair"><label class="sm-field">結構側 s<select data-sm-sfc="side"${dis}>${option([['1','+1（沿 +N）'],['-1','−1（沿 −N）']],c.side)}</select></label>
       <label class="sm-field">退縮距離 d（mm）<input data-sm-sfc="retreat" inputmode="numeric" autocomplete="off" placeholder="必填，可填 0" value="${esc(c.retreat)}"${dis}></label></div>
       <p class="sm-field-label">各邊 fixity（逐邊明選）</p><div class="sm-edge-list sm-fixity-list">${loop(source.region.outline,c.fixity.outline,0,'外環')}${source.region.holes.map((hole,h)=>loop(hole,c.fixity.holes[h],h+1,'孔 '+(h+1))).join('')}</div>
-      <fieldset><legend class="sm-field-label">明選目前場景的 RC 障礙（未勾即空集合）</legend>${value.obstacles.length?value.obstacles.map(o=>`<label class="sm-check"><input type="checkbox" data-sm-sfc-obstacle="${esc(o.ref)}"${c.obstacles.includes(o.ref)?' checked':''}${dis}>${esc(o.name)} · ${esc(o.ref)}</label>`).join(''):'<p class="sm-help">目前場景沒有 RC 柱或樑。</p>'}</fieldset>`:'';
+      <fieldset>${value.obstacles.length?`<legend class="sm-field-label">明選目前場景的 RC 障礙（未勾即空集合）</legend>${value.obstacles.map(o=>`<label class="sm-check"><input type="checkbox" data-sm-sfc-obstacle="${esc(o.ref)}"${c.obstacles.includes(o.ref)?' checked':''}${dis}>${esc(o.name)} · ${esc(o.ref)}</label>`).join('')}`:'<legend class="sm-field-label">RC 障礙：目前場景沒有柱或樑（空集合）</legend>'}</fieldset>`:'';
     const missing=value.missing.length?`<div class="sm-missing">${value.missing.map(m=>`<p>${esc(m)}</p>`).join('')}</div>`:'';
     const created=p?.created,result=p?`<div class="sm-confirm" data-sm-sfc-preview><p><strong>本次退縮：</strong>${p.retreat.distance?`沿 ${esc(p.retreat.n)} 的反方向退縮 ${esc(p.retreat.distance)} mm`:'d＝0，新面與來源面共面'}（s＝${p.retreat.structureSide===-1?'−1':'+1'}）。</p><p>來源框架：${frameText(p.sourceFrame)}</p><p>新面框架：${frameText(p.targetFrame)}</p>
       <p>將新建：邊界 #${esc(created.boundary.id)}（${esc(created.boundary.kind)}）、普通承載面 #${esc(created.placement.id)}、完成面 #${esc(created.finishSurface.id)}「${esc(created.finishSurface.name)}」· 障礙 ${created.finishSurface.obstacles.length?created.finishSurface.obstacles.map(esc).join('、'):'無'}。</p>
       <p>取值說明：取自模型 ${esc(p.provenance.modelId)} 此版、面 #${esc(p.provenance.faceKey.placementId)}；確認後新增一筆可復原歷史，之後不隨模型變動。</p></div>`:'';
     const buttons=source?(value.phase==='created'?`<button type="button" class="sm-button sm-primary" data-sm-finish-open${dis}>開啟已建立的完成面</button>`:
-      ['opening','opened'].includes(value.phase)?'':`<button type="button" class="sm-button" data-sm-finish-preview${dis}>預覽新面</button><button type="button" class="sm-button sm-primary" data-sm-finish-confirm${value.phase!=='confirmable'||locked?' disabled':''}>確認建立（一筆歷史）</button>`):'';
+      ['opening','opened','unverified'].includes(value.phase)?'':`<button type="button" class="sm-button" data-sm-finish-preview${dis}>預覽新面</button><button type="button" class="sm-button sm-primary" data-sm-finish-confirm${value.phase!=='confirmable'||locked?' disabled':''}>確認建立（一筆歷史）</button>`):'';
     const active=pane.contains(document.activeElement)?document.activeElement:null,key=active&&(active.dataset.smSfc||active.dataset.smSfcFixity||active.dataset.smSfcObstacle);
     const caret=active?.tagName==='INPUT'&&active.type!=='checkbox'?[active.selectionStart,active.selectionEnd]:null;
     pane.innerHTML=`<p role="status">${esc(value.reason)}</p>${form}${missing}${result}<div class="sm-footer-actions">${buttons}<button type="button" class="sm-button" data-sm-finish-cancel${locked?' disabled':''}>返回面清單</button></div>`;
@@ -101,8 +100,11 @@ window.SpaceModelWorkspace = (() => {
   }
   // Navigation only: the created D41 already holds its own frame, so the
   // finish form reads it from World; no model frame reaches a draft (562-2).
-  async function openCreatedFinishFace(created){
+  async function openCreatedFinishFace(created,world){
     const pin=finishFaceOperationState(),record=finishFaceRecord();if(!record)return false;
+    // D41a (公理層.md:877): historical target ids locate nothing by themselves;
+    // only the World the confirm receipt produced may be navigated by them.
+    if(!world||['context','session','projectId','contextToken','nativeRevision','undo','redo'].some(key=>pin[key]!==world[key])||pin.group!==null)return false;
     const signature=JSON.stringify(record),modelCurrent=()=>{
       const records=ReferenceWorkspace.getSpaceModels().filter(value=>value.id===record.id);
       return records.length===1&&JSON.stringify(records[0])===signature;
@@ -205,7 +207,8 @@ window.SpaceModelWorkspace = (() => {
     const material=$('smWallsEnabled').closest('.sm-section');material.classList.add('sm-material-common');material.querySelector('.sm-section-heading').remove();
     material.querySelector('.sm-help').textContent='材料牆向外增加，保留室內淨尺寸；牆厚可修改。';
     const timber=$('smTimberSettings'),holes=$('smHolesWrap');
-    timber.querySelector('.sm-help').textContent='角材包含此面及其面材骨架，清單保留各支的實際承載面；拉伸件逐條明選已定位內容。保留原尺寸、方向及位置，修改牆高不搬移。';
+    const timberHelp=timber.querySelector('.sm-help');timberHelp.id='smTimberHelp';
+    timberHelp.textContent='角材包含此面及其面材骨架，清單保留各支的實際承載面；拉伸件逐條明選已定位內容。保留原尺寸、方向及位置，修改牆高不搬移。';
     const boundarySummary=document.createElement('p');boundarySummary.id='smBoundarySummary';boundarySummary.className='sm-boundary-summary';
     const boundaryWarning=document.createElement('p');boundaryWarning.id='smBoundaryWarning';boundaryWarning.className='sm-missing';boundaryWarning.hidden=true;
     common.append(material,timber,boundarySummary,boundaryWarning,holes,boundary);
@@ -221,6 +224,15 @@ window.SpaceModelWorkspace = (() => {
     commit.append($('smReviewJump'),confirm);$('smStatus').before(commit);
     for(const child of [...review.children])details.append(child);review.append(details);
     const saveNotice=document.createElement('p');saveNotice.id='smSaveNotice';saveNotice.className='sm-save-notice';saveNotice.textContent='已加入目前專案。還需要保存 .gcanvas 檔案，才能在下次開啟。';$('smCreatedActions').prepend(saveNotice);
+    // 🔒 UI 減重 2026-09-29: definitions that do not depend on the current state
+    // move into the collapsed 「操作說明與幾何定義」; ids, live text updates and
+    // aria-describedby links stay valid (I8a-style state lines stay resident).
+    const notes=document.createElement('div');notes.id='smGuideNotes';
+    const reopenNote=[...$('smCreatedActions').children].find(e=>e.tagName==='P'&&e.id!=='smSaveNotice');
+    const roofNote=dialog.querySelector('.sm-display-options small');
+    notes.append($('smBottomHelp'),$('smHeightHelp'),$('smWallThicknessHelp'),timberHelp,reopenNote,roofNote);
+    guide.querySelector('p').textContent+='由保存空間面建立獨立完成面時，新面框架 O_t＝O_s−d·n（n＝s·N），U／V／N 與外環、孔環不變；新面是獨立定義，不隨模型變動，也不改動模型。';
+    guide.append(notes);
   }
   organizeSetup();
   function organizeHeightViewport() {
@@ -700,6 +712,7 @@ window.SpaceModelWorkspace = (() => {
   function renderProfileCandidates(source) {
     const candidates=source.profileRuns||[];
     $("smProfileCandidates").innerHTML=candidates.map(run=>`<label class="sm-check sm-profile-choice"><input type="checkbox" data-sm-profile-run="${esc(run.id)}"><span><strong>拉伸件 #${esc(run.id)} · ${esc(run.profileName)}</strong><small>L ${esc(run.length)} mm · ${esc(run.memberCount)} 個構件 · ${esc(run.placement)}</small></span></label>`).join("");
+    $("smProfileUnavailable").hidden=!candidates.length&&!(source.profileUnavailable>0);
     $("smProfileUnavailable").textContent=`已定位拉伸件 ${candidates.length} 條，均需逐條明選。未定位 ${source.profileUnavailable||0} 條，沒有世界位置，不能納入。`;
   }
   async function checkProfileSource(source,sequence) {

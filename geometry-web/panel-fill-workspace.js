@@ -161,6 +161,17 @@ window.PanelFillWorkspace = (() => {
       ${d.host?sourceFields(s,'宿主與主格：角材層厚 h（不暗設為 0）','h',d.h,true,gridControls):''}
       ${s.selection.host!==null?'<button type="button" data-pf-action="delete-host">刪除此宿主候選</button>':''}</fieldset>`:''}`}</fieldset>`;
   }
+  // D41a (公理層.md:877): the saved 取值說明 of the formal finish face with the
+  // same typed numbers is shown read-only as history. It never locates,
+  // selects or edits anything and is not refreshed against the model.
+  function savedExplanation(s) {
+    const S=window.GeometrySpaceFinishProvenance,finishId=s.selection?.finish;
+    if(!S?.DECLARED||finishId===null||finishId===undefined||typeof ReferenceWorkspace==='undefined')return '';
+    if(!finishRecords(s).some(r=>r.id===finishId))return '';
+    try{
+      return S.render(S.presentation(ReferenceWorkspace.readFeatureAttachment(S.KIND),{boundaryId:s.boundaryId,finishId,models:ReferenceWorkspace.getSpaceModels?.()}),esc);
+    }catch(error){return `<section class="pf-sfc-provenance" data-pf-sfc-provenance role="alert"><p>取值說明無法顯示：${esc(error.message)}</p></section>`;}
+  }
   function exact(value) {return typeof value==='object'?JSON.stringify(value):String(value??'未提供');}
   const table=(headers,rows)=>`<div class="pf-table-scroll"><table><thead><tr>${headers.map(h=>'<th scope="col">'+esc(h)+'</th>').join('')}</tr></thead><tbody>${rows.map(row=>'<tr>'+row.map(v=>'<td>'+esc(exact(v))+'</td>').join('')+'</tr>').join('')}</tbody></table></div>`;
   // Presentation only: retain every native leaf and its original path. Decimal
@@ -331,6 +342,7 @@ window.PanelFillWorkspace = (() => {
       <p class="pf-status" data-pf-status="${s.phase}" role="status" aria-live="polite">${esc(s.reason)}</p>
       ${refusal.messages.map(message=>`<section data-y6-native-message role="alert"><p>${esc(message.text)}</p><details data-y6-native-diagnostic><summary>原始診斷與條文</summary><pre data-y6-native-raw>${esc(message.raw)}</pre></details></section>`).join('')}
       ${s.draft?form(s):''}
+      ${s.draft?savedExplanation(s):''}
       <details class="pf-source-preparation"><summary>來源與本片能力</summary><p>材料與尺寸參數須先在既有工程規格獨立確認。取消本次鋪排不會撤回先前已正式確認的來源。</p><button type="button" data-pf-action="sources"${['confirming','unknown'].includes(s.phase)?' disabled':''}>前往既有工程規格準備來源</button><p>本片：完成面、鋪排、板縫支撐與派生宿主（PF1–3＋PF-H）${s.contract?.supportedActions.includes('create-from-fill-grid')?'，以及既有宿主的跟隨鋪排主格（PF-4A）':''}。${builderSupported(s)?'正式鋪排可進入「建議角材」明選、預覽與確認（PF-6）。':''}${snapshotSupported(s)?'可從正式鋪排明取獨立網格快照（PF-4B），只含原生接受的規則型鋪排，完整局部覆寫尚未提供。':'PF-4B 獨立網格快照尚未提供。'}整體 complete:false。</p><p>服務支援：${esc(s.contract?.supportedActions.join('、')??'尚未取得相容契約')}；範圍完整：${s.contract?String(s.contract.completeForScope):'未知'}。</p></details>
       ${s.draft?results(s):''}
       ${(refusal.diagnostic?.violations?.length||refusal.diagnostic?.errors?.length)?(refusal.messages.length?`<details class="pf-diagnostics"><summary>完整原生診斷（代碼與條文）</summary><pre>${esc(JSON.stringify(refusal.diagnostic,null,2))}</pre></details>`:`<section class="pf-diagnostics" role="alert"><h3>原生診斷</h3><pre>${esc(JSON.stringify(refusal.diagnostic,null,2))}</pre></section>`):''}

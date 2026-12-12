@@ -15,7 +15,7 @@
 .pf-workspace :focus-visible{outline:3px solid #2374c1;outline-offset:2px}.pf-workspace button:disabled{opacity:.55;cursor:not-allowed}
 .pf-workspace details{border-top:1px solid var(--border,#ccd1d5);padding:.45rem 0}.pf-workspace summary{cursor:pointer;overflow-wrap:anywhere;min-height:2.2rem}
 .pf-source-preparation p{font-size:.8rem}.pf-results{min-width:0}.pf-results h3,.pf-results h4,.pf-results h5{margin:.6rem 0;font-size:.9rem}
-.pf-results p{font-size:.8rem}.pf-layout{display:block;width:100%;height:auto;max-height:20rem;min-height:8rem;background:#f6f8fa;border:1px solid #c6cbd0}
+.pf-results p{font-size:.8rem}.pf-sfc-provenance{min-width:0;margin:.6rem 0;padding-left:.5rem;border-left:3px solid #c6cbd0}.pf-sfc-provenance h3{margin:.4rem 0;font-size:.9rem}.pf-sfc-provenance p{font-size:.8rem;overflow-wrap:anywhere}.pf-layout{display:block;width:100%;height:auto;max-height:20rem;min-height:8rem;background:#f6f8fa;border:1px solid #c6cbd0}
 .pf-tiles path{fill:#e4edf2;stroke:#77838c;stroke-width:1;vector-effect:non-scaling-stroke}.pf-seams line{stroke:#185d96;stroke-width:2;vector-effect:non-scaling-stroke}
 .pf-seams line[data-supported="false"]{stroke:#c21f30;stroke-width:3}
 .pf-table-scroll{max-width:100%;overflow:auto}.pf-workspace table{border-collapse:collapse;font-size:.75rem;width:100%}.pf-workspace td,.pf-workspace th{border:1px solid #ccd1d5;padding:.3rem;text-align:left;overflow-wrap:anywhere}

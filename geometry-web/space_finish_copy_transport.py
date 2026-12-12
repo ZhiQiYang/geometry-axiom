@@ -165,7 +165,17 @@ def terminal_request(data, *, version, client_version, session, max_receipts):
 
 
 def _error(error):
-    return canonical_bytes({'ok': False, **error.as_dict()})
+    # I52a: the refusal names its own reason; code and message are derived from
+    # the existing diagnostics only (each message with its clause and code).
+    reply = error.as_dict()
+    shown = [d for d in reply['diagnostics'] if type(d) is dict and type(d.get('message')) is str and d['message']]
+    def tagged(d):
+        tag = ' '.join(v for v in (d.get('clause'), d.get('code')) if type(v) is str and v)
+        return d['message'] + (f'（{tag}）' if tag else '')
+    if shown:
+        reply['code'] = shown[0].get('code')
+        reply['message'] = '；'.join(tagged(d) for d in shown)
+    return canonical_bytes({'ok': False, **reply})
 
 
 def _native_read(ask_bridge):

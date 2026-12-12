@@ -103,3 +103,5 @@
 
 /* D41a 一次取值：逐邊 fixity 一列一邊，座標可換行，選單靠右不溢出。 */
 .sm-fixity-list{grid-template-columns:minmax(0,1fr)}.sm-fixity-list .sm-edge{flex-wrap:wrap;cursor:default}.sm-fixity-list .sm-edge small{white-space:normal;overflow-wrap:anywhere;margin-left:0}.sm-fixity-list .sm-edge select{margin-left:auto;min-height:36px}
+
+#smGuideNotes>*{display:block;margin:8px 0 0}

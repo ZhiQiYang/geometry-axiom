@@ -45,8 +45,16 @@
     const n=AXES[source.N].map(value=>value*side);
     return {origin:source.origin.map((value,i)=>value-retreat*n[i]),U:source.U,V:source.V,N:source.N};
   }
+  // I52a: a refusal shows its own reason (message, else every diagnostic with
+  // its clause and code), never only a generic sentence.
+  function refusalText(reply){
+    if(typeof reply?.message==='string'&&reply.message)return reply.message;
+    if(typeof reply?.error==='string'&&reply.error)return reply.error;
+    const items=Array.isArray(reply?.diagnostics)?reply.diagnostics.filter(d=>typeof d?.message==='string'&&d.message):[];
+    return items.map(d=>{const tag=[d.clause,d.code].filter(v=>typeof v==='string'&&v).join(' ');return d.message+(tag?'（'+tag+'）':'');}).join('；')||null;
+  }
   function checkedSource(reply,record,placementId){
-    if(!reply||reply.ok!==true)fail(reply?.message||reply?.error||'服務未完成保存模型的重建核對；未產生候選。');
+    if(!reply||reply.ok!==true)fail(refusalText(reply)||'服務未完成保存模型的重建核對；未產生候選。');
     const s=reply.source,native=reply.native;
     if(!s||s.schema!==READ_SCHEMA||s.modelId!==record.id||!same(s.faceKey,{kind:FACE_KIND,placementId})||s.purpose!=='boundary'||
        !hash(s.inputSha256)||!hash(s.resultSha256)||!hash(s.sourceSha256))fail('服務回傳的來源不是所選保存模型版本的邊界面；未產生候選。');
@@ -68,7 +76,8 @@
     if(choices.side!=='1'&&choices.side!=='-1')missing.push('請明選結構側 s。');
     const text=String(choices.retreat??'').trim();let retreat=null;
     if(text==='')missing.push('請明填退縮距離 d（mm，可明填 0）；未填不會預設為 0。');
-    else if(!/^(0|[1-9]\d{0,9})$/.test(text)||Number(text)>2*LIMIT)missing.push('退縮距離 d 必須是非負整數 mm。');
+    else if(!/^(0|[1-9]\d{0,9})$/.test(text))missing.push('退縮距離 d 必須是非負整數 mm。');
+    else if(Number(text)>LIMIT)missing.push('退縮距離 d 是輸入尺寸，須在 D1 範圍內（不超過 100,000,000 mm）。');
     else retreat=Number(text);
     const loops=[choices.fixity?.outline,...(choices.fixity?.holes||[])],expected=[source.region.outline,...source.region.holes];
     if(loops.length!==expected.length||loops.some((loop,i)=>!Array.isArray(loop)||loop.length!==expected[i].length||loop.some(value=>!FIXITY.some(([word])=>word===value))))
@@ -85,7 +94,7 @@
   }
   // A preview is shown only when native returned exactly the read source and choices.
   function checkedPreview(reply,source,value){
-    if(!reply||reply.ok!==true)return {refused:reply?.message||reply?.error||'候選遭拒；場景保持原狀。',code:reply?.code||null};
+    if(!reply||reply.ok!==true)return {refused:refusalText(reply)||'候選遭拒；場景保持原狀。',code:reply?.code||reply?.diagnostics?.[0]?.code||null};
     const p=reply.preview;
     if(!p||p.schema!==PREVIEW_SCHEMA||!uint(p.token)||p.token===0||typeof p.valid!=='boolean'||!Array.isArray(p.violations))fail('原生候選資料不完整；請重新連線核對。');
     if(!p.valid)return {refused:p.violations[0]?.message||'候選未通過驗證；場景保持原狀。',code:p.violations[0]?.code||null,token:p.token};
@@ -110,7 +119,7 @@
     return {sameView,current:sameDefinition};
   }
   function create(host){
-    let generation=0,record=null,owner=null,source=null,choices=null,lease=null,preview=null,created=null;
+    let generation=0,record=null,owner=null,source=null,choices=null,lease=null,preview=null,created=null,world=null;
     let phase='empty',reason='',missing=[],uncertain=false,pendingToken=null,obstacles=[];
     const snapshot=()=>({phase,reason,missing:[...missing],uncertain,source:source&&clone(source),choices:choices&&clone(choices),
       preview:preview&&clone(preview),created:created&&clone(created),obstacles:clone(obstacles)});
@@ -136,7 +145,7 @@
         if(preview||pendingToken)await discard();
         const run=++generation;host.assertEditable();record=host.getRecord();
         if(!record)fail('請先開啟已確認保存的空間模型。');
-        owner=operation(host,record);source=null;choices=null;created=null;missing=[];phase='loading';reason='正在由保存模型重建並核對所選面…';emit();
+        owner=operation(host,record);source=null;choices=null;created=null;world=null;missing=[];phase='loading';reason='正在由保存模型重建並核對所選面…';emit();
         try{
           const [reply,found]=await Promise.all([host.read({record:clone(record),faceKey:{kind:FACE_KIND,placementId}}),host.obstacles()]);
           assert(run===generation&&owner.current());
@@ -214,6 +223,9 @@
             if(!uncertain){phase='refused';reason=(result?.error||'候選未提交')+'；場景保持原狀。';emit();}return false;
           }
           lease=null;preview=null;
+          // D41a (公理層.md:877): the typed ids identify the historical targets
+          // only in the World this receipt produced; opening is checked against it.
+          world=host.getState();
           created={boundaryId:expected.boundary.id,placementId:expected.placement.id,finishId:expected.finishSurface.id,name:expected.finishSurface.name};
           phase='opening';reason='已建立獨立面 #'+created.boundaryId+' 與完成面 #'+created.finishId+'（一筆可復原歷史）；正在開啟完成面與鋪排…';emit();
           return this.open();
@@ -233,15 +245,20 @@
       },
       async open(){
         if(!created)fail('沒有已建立的獨立面。');
+        const now=host.getState();
+        if(!world||['context','session','projectId','contextToken','nativeRevision','undo','redo'].some(key=>now[key]!==world[key])||now.group!==null){
+          // Never located by historical id: the World changed since the receipt.
+          phase='unverified';reason='場景已在建立後改變；歷史目標（獨立面 #'+created.boundaryId+'、完成面 #'+created.finishId+'）與目前物件的同一性未證明，不依編號開啟。請由場景自行選取。';emit();return false;
+        }
         phase='opening';emit();
-        const opened=await host.openCreated(clone(created));
+        const opened=await host.openCreated(clone(created),world);
         if(!opened){phase='created';reason='獨立面 #'+created.boundaryId+' 已建立，尚未開啟鋪排；請核對目前場景後再開啟。';emit();return false;}
         phase='opened';reason='已開啟完成面 #'+created.finishId+' 與鋪排。';emit();return true;
       },
       async cancel(){
         if(uncertain||['confirming','previewing','cancelling','opening'].includes(phase))return false;
         ++generation;await discard();
-        record=null;owner=null;source=null;choices=null;created=null;missing=[];phase='empty';reason='';emit();return true;
+        record=null;owner=null;source=null;choices=null;created=null;world=null;missing=[];phase='empty';reason='';emit();return true;
       },
       snapshot,
       get busy(){return busy();},
