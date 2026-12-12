@@ -104,7 +104,19 @@ async function measure(page, selector, options = {}) {
       text.push({text:t.data, owner:identity(t.parentElement), rects:[...range.getClientRects()].filter(r => r.width || r.height).map(rect)});
     }
     const ancestors = [], seen = new Set();
-    for (let p = node; p; p = p.parentElement) { seen.add(p); ancestors.push(box(p)); }
+    // CSS 包含塊鏈：絕對定位盒只被它的包含塊（offsetParent）以上的祖先包住；頂層（popover、modal dialog）
+    // 與 fixed 盒脫離所有 DOM 祖先。中間的 DOM 祖先不裁切也不承載這段文字，只記錄、不判溢出。
+    // 例：#projectInfoPanel（popover）在 #projectBar 裡、#fileMenuPop（absolute）在 #fileMenu 裡。
+    let skipTo = null, escaped = false;
+    for (let p = node; p; p = p.parentElement) {
+      seen.add(p); const entry = box(p);
+      if (escaped || (skipTo && p !== skipTo)) entry.notContainingBlock = true;
+      if (p === skipTo) skipTo = null;
+      ancestors.push(entry);
+      const s = getComputedStyle(p);
+      if (p.matches(':popover-open, dialog:modal') || s.position === 'fixed') escaped = true;
+      else if (s.position === 'absolute' && !skipTo) skipTo = p.offsetParent;
+    }
     for (const owner of owners) {
       const p = node.closest(owner) || document.querySelector(owner);
       if (p && !seen.has(p)) { seen.add(p); ancestors.push({...box(p), explicitOwner:owner}); }
@@ -157,6 +169,7 @@ function measurementFailures(m, spec) {
   let insideVerticalScroller = false;
   for (const a of m.ancestors) {
     if (a.missingOwner) { add('USER_NAME_OWNER_PRESENT', a.missingOwner); continue; }
+    if (a.notContainingBlock) continue;
     if (!a.inline && a.clientWidth > 0) {
       if (a.scrollWidth > a.clientWidth) add('USER_NAME_NO_HORIZONTAL_OVERFLOW',
         {node:a.node, scrollWidth:a.scrollWidth, clientWidth:a.clientWidth, overflow:a.scrollWidth-a.clientWidth});

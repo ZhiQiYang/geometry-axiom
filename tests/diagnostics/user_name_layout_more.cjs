@@ -14,6 +14,18 @@ async function showFacePane(page){
     await page.locator('#workspaceToggleRight').click();
 }
 
+// 有空間鋪排時，結果區把逐一完成面的 <summary>（含名稱）換成「完整完成面與宿主來源」JSON（panel-fill-workspace.js:300）；
+// 名稱改在該 details 的 <pre>。量真正顯示名稱的位置，不量不含名稱的第一個 summary。
+async function finishResultCase(h,label,name){
+  const {page}=h,details=page.locator('.pf-results > details[data-pf5-source-details]');
+  if(!await details.count()){
+    await h.runCase({label,selector:'.pf-results > details > summary',expected:name,match:'includes',owners:['.pf-results','[data-pf-workspace]']});
+    return;
+  }
+  await details.evaluate(node=>{node.open=true;});
+  await h.runCase({label,selector:'.pf-results > details[data-pf5-source-details] > pre',expected:name,match:'includes',owners:['.pf-results','[data-pf-workspace]']});
+  await details.evaluate(node=>{node.open=false;});
+}
 async function nativeControl(h,{label,selector,expected,option=false,outer,labelText,owners=[]}){
   const actual=await h.page.locator(selector).evaluate((node,option)=>option?[...node.options].map(o=>o.textContent):node.value,option);
   if(option)assert.ok(actual.some(text=>text.includes(expected)),label+' retains its complete option name');
@@ -73,7 +85,7 @@ module.exports={id:'more',run:async function(h){
     for(const [field,value]of [['U','+X'],['V','+Y'],['N','+Z'],['side','1']])await page.locator('[data-pf-field="'+field+'"]').selectOption(value);
     await page.locator('[data-pf-action="preview"]').click();
     await page.waitForSelector('[data-pf-status="confirmable"]',{timeout:60000});
-    await h.runCase({label:'finish preview result summary',selector:'.pf-results > details > summary',expected:names.finish,match:'includes',owners:['.pf-results','[data-pf-workspace]']});
+    await finishResultCase(h,'finish preview result summary',names.finish);
     await h.runCase({label:'finish preview changed-name cell',selector:'[data-pf-definition-impact] [data-pf-field-path="name"] td:last-child',expected:names.finish});
     await page.locator('[data-pf-impact-full]').evaluate(node=>{node.open=true;});
     await h.runCase({label:'finish complete candidate JSON',selector:'[data-pf-impact-after]',expected:names.finish,match:'includes',owners:['[data-pf-impact-full]','[data-pf-workspace]']});
@@ -82,7 +94,7 @@ module.exports={id:'more',run:async function(h){
     await page.waitForSelector('[data-pf-status="committed"]',{timeout:60000});
     const savedFinish=await page.evaluate(async id=>(await apiRequest('panel-fill-read')).state.finishSurfaces.find(f=>f.boundaryId===id),surfaceId);
     assert.equal(savedFinish.name,names.finish,'formal native finish name retained exactly');
-    await h.runCase({label:'finish official result summary',selector:'.pf-results > details > summary',expected:names.finish,match:'includes',owners:['.pf-results','[data-pf-workspace]']});
+    await finishResultCase(h,'finish official result summary',names.finish);
     await nativeControl(h,{label:'finish name editor',selector:'[data-pf-field="name"]',expected:names.finish,
       outer:'label:has(> [data-pf-field="name"])',labelText:'完成面名稱',owners:['.pf-form','[data-pf-workspace]']});
     await nativeControl(h,{label:'finish source option',selector:'[data-pf-field="selectFinish"]',expected:names.finish,option:true,
