@@ -57,7 +57,9 @@ function harness() {
   Element.prototype.getBBox=function(){return this.box||{x:10,y:20,width:27,height:1197};};
   Element.prototype.getScreenCTM=function(){return {a:1,b:0,c:0,d:1,e:0,f:0};};
   const make=(tag,id)=>{const node=document.createElement(tag);if(id)node.id=id;document.body.append(node);return node;};
-  for(const id of ['faceLayerList','faceTimberSchedule','faceLayerCount','faceEditorViewport','workspaceToggleRight','toggleRight','v3PickInfo'])make('div',id);
+  for(const id of ['faceLayerList','faceLayerCount','faceEditorViewport','workspaceToggleRight','toggleRight','v3PickInfo'])make('div',id);
+  // The schedule host is rendered inside the face inspector pane, which owns it.
+  const faceInspector=make('div','faceInspectorContent'),scheduleHost=document.createElement('div');scheduleHost.id='faceTimberSchedule';faceInspector.append(scheduleHost);
   const viewport=document.getElementById('faceEditorViewport');viewport.clientWidth=800;viewport.clientHeight=600;
   const world=make('g','world'),overlay=make('g','overlay'),cv=make('svg','cv');
   const nativeElement=()=>{const node=document.createElement('polygon');node.dataset.ownerKind='timber';node.dataset.ownerId='11';
@@ -76,7 +78,7 @@ function harness() {
     connection:{phase:'ready',session:'session-one'},TimberSchedule:Schedule,
     ReferenceWorkspace:{context:()=>context,getProjectState:()=>({id:context.id,contextToken,revision}),history,
       getEvidenceState:()=>({nativeRevision:1,revision,contextToken,session:env.connection.session}),escape:String},
-    $:id=>document.getElementById(id),icon:()=>'',feSid:()=>1,feSurf:()=>({id:1,boundary:9}),feProjectionDraft:()=>null,
+    $:id=>document.getElementById(id),faceInspectorField:id=>faceInspector.querySelector('#'+id),icon:()=>'',feSid:()=>1,feSurf:()=>({id:1,boundary:9}),feProjectionDraft:()=>null,
     feReadonly:()=>false,feTimberLayerSub:()=>'',feTimberSelected:id=>env.fe.timberSelection.has(id),
     feSelectTimber:(id,additive)=>{calls.selected.push([id,!!additive]);env.fe.sel={kind:'timber',id};env.fe.timberSelection=new Set([id]);},
     feTimberRect:()=>[0,0,27,1197],feApplyZoom:()=>{calls.transforms++;},

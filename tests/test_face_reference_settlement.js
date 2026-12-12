@@ -90,7 +90,8 @@ function placementHarness({accepted=true,retireAt=null,changeRawAt=null,holdLoad
   const retire=()=>{context={id:'replacement'};frame={};oc.edit={bid:2};oc.focus={kind:'face',id:2};};
   const rawChange=()=>{inputs.tbA.value='37';};
   const $=id=>inputs[id]||null;
-  const sandbox={oc,fe,$,connection:{session:'session'},ReferenceWorkspace:{context:()=>context,history,getModelOperationState:()=>({revision:mark})},
+  // The timber form fields are owned by the face inspector pane.
+  const sandbox={oc,fe,$,faceInspectorField:id=>id==='faceInspectorContent'?null:$(id),connection:{session:'session'},ReferenceWorkspace:{context:()=>context,history,getModelOperationState:()=>({revision:mark})},
     GridRuleLines:{parseAnchor:()=>null,parseExpression:()=>null,find:()=>null,reloadNative:async(load,isCurrent)=>{events.push('guarded-reload');if(isCurrent())await load();}},
     feSid:()=>2,feSurf:()=>({id:2}),feTimberSuggestion:()=>null,toast:message=>events.push(['toast',message]),feMarkInvalid:()=>{},feTimberPlaceErrorMessage:message=>message,
     api:async command=>{calls.push(command);return {ok:true,timber:8};},apiRequest:async command=>{calls.push(command);return {ok:true,revision:7,sourceFingerprint:'original-native'};},

@@ -137,7 +137,7 @@ function createParameter({hold=false}={}){
   const sandbox={ReferenceWorkspace:{context:()=>context},oc,mayLeave:()=>true,createRequest:0,view3:false,innerWidth:1280,
     apiRequest:async command=>{events.push(command);if(command==='engineering-read'){if(hold)await new Promise(done=>{release=done;});return {ok:true,state:{capabilities:['parameters/1']}};}return {ok:true,parameter:0};},
     async leaveFocus(){oc.focus=null;return ++oc.navigationSequence;},async setView3(){},
-    closePanels(){},ocSetSelection(){},drawObjects(){},toast(){},$:()=>({focus(){}})};
+    closePanels(){},ocSetSelection(){},drawObjects(){},toast(){},$:()=>({focus(){}}),paramField:()=>({focus(){}})};
   vm.runInNewContext('let state=null,sourcePreparation=null;\n'+productionFunction('geometry-web/parameters.js','  async function create(', '  async function jump(')+
     '\nglobalThis.run=create;globalThis.state=()=>state;globalThis.preparation=()=>sourcePreparation;',sandbox);
   return {...sandbox,events,release:()=>release()};

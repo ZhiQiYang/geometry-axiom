@@ -13,7 +13,7 @@ async function fixture(options = {}) {
   const element = id => {
     if (!elements.has(id)) elements.set(id, {textContent:'',dataset:{},classList:{toggle(){}},style:{},value:'',
       addEventListener(){},setAttribute(){},removeAttribute(){},replaceChildren(){},click(){},close(){this.open=false;},showModal(){this.open=true;},
-      querySelector:()=>({}),parentElement:{clientWidth:800,clientHeight:600},append(){},prepend(){}});
+      querySelector:selector=>/^#[\w-]+$/.test(selector)?element(selector.slice(1)):({}),parentElement:{clientWidth:800,clientHeight:600},append(){},prepend(){}});
     return elements.get(id);
   };
   const handle = {createWritable:async () => ({write:async bytes => {writes.push(bytes.slice());written.resolve();await writeGate.promise;},

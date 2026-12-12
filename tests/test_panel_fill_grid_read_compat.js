@@ -63,7 +63,9 @@ function environment(grids = []) {
     GridRuleLines: {entries:()=>[], bind:()=>calls.push(['rules-bind']), html:()=>'', parseAnchor:()=>null},
     feAnchorOccupied:()=>null, feSid:()=>10, loopsBBox:()=>[-400,-400,400,400],
     renderFaceInspector:()=>calls.push(['render']), feSetTool:tool=>calls.push(['tool',tool]), fiShowTab:tab=>calls.push(['tab',tab]), drawFaceEditor:()=>calls.push(['draw']),
-    $:id=>nodes.get(id) || null
+    $:id=>nodes.get(id) || null,
+    // Timber form fields are owned by the face inspector pane.
+    faceInspectorField:id=>nodes.get(id) || null
   };
   vm.createContext(sandbox);
   vm.runInContext(helpers + '\n' + functions + '\n' + editors + '\nthis.GridEditor=GridEditor;this.SubgridEditor=SubgridEditor;', sandbox, {filename: 'app.production.read-compat.js'});

@@ -14,7 +14,7 @@ function render({axis='v',value=200,A=20,bounds=null,globalBounds=box,anchor='at
   const calls=[],fe={tool:'select',anchorPreview:preview,timberHoverAnchor:null},oc={bmap:{1:structuredClone(loops)}};
   const line=info?{constAxis:axis,value,...(bounds?{bounds:bounds.slice()}:{})}:null;
   const env={fe,oc,e:{bid:1},gb:globalBounds.slice(),z:1,root:{id:'root'},refRoot:{id:'references'},annotations:{id:'annotations'},
-    $:id=>id==='tbAnchor'?{value:anchor}:id==='tbA'?{value:String(A)}:null,
+    faceInspectorField:id=>id==='tbAnchor'?{value:anchor}:id==='tbA'?{value:String(A)}:null,
     ReferenceVisibility:{anchorVisible:()=>visible},feSid:()=>sid,feAnchorLineInfo:()=>line,
     feAnchorEdgeInfo:(a,b)=>a[0]===b[0]?{constAxis:'u',value:a[0]}:a[1]===b[1]?{constAxis:'v',value:a[1]}:null,
     el:(tag,attrs,parent)=>{const node={tag,attrs:{...attrs},parent};calls.push(node);return node;}};
