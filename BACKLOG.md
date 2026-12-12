@@ -5361,4 +5361,5 @@ UI 減項（GEO-219）：規則線資訊併入既有 GridEditor 的來源／局�
 
 - 分支 `claude/r11-face-touch-1797026376`，起點 `87842a9619066504046dad5f89f035a035881f1a`。面內畫布長按開既有面內右鍵選單的 sheet；雙指平移／縮放；第二指加入時草稿、底圖、校準與 RoomOutline 由各自 owner 取消。沿用物件畫布的 `touch-gestures.js` 與同一套 adapter 接法，單指重播滑鼠的同一處理器，不另存觸控正式狀態。偏移準星、空間平面圖與三視圖觸控不在這一片。
 - **拿掉／合併（GEO-219）**：長按併入既有 `#feCtxMenu`，依輸入在 card／sheet 間切換；要表單的項目沿用原 `#feOpPanel`。沒有新增按鈕、工具列、常駐說明或 index.html／CSS 改動，也不重算 #352 的 homeButton 減項。
-- 證據：CDP 段 P1164（候選，20 案；含審查後補的閉合外環與角材延到抬手、底圖取消不留未保存與待核對、第二指還原選取）與 node 套件 `r11_face_touch_controller`（pending-ci-census）。CDP 觸控不等於實機；成本收據、golden 與實機（L5）待驗。細節見 [R11-TOUCH.md](geometry-web/docs/R11-TOUCH.md) 第 8.1 節。
+- 證據：CDP 段 P1164（候選，28 案；含第一輪審查後補的閉合外環與角材延到抬手、底圖取消不留未保存與待核對、第二指還原選取，以及第二輪審查後補的共享房間底圖、凹口表單、已下載狀態、另一指標的 RoomOutline 框、拖曳中另有寫入、骨架選取的分頁與右欄）與 node 套件 `r11_face_touch_controller`（pending-ci-census）。CDP 觸控不等於實機；成本收據、golden 與實機（L5）待驗。細節見 [R11-TOUCH.md](geometry-web/docs/R11-TOUCH.md) 第 8.1 節。
+- **後續（第二輪審查非阻擋，未處理）**：共享房間底圖用觸控拖曳時，拖曳中底圖不跟手，抬手寫 1 筆房間歷史；滑鼠沿用既有行為，每次 pointermove 1 筆。最終位置相同。`公理層.md` 沒有規定拖曳的復原粒度（D52 只規定改對位使 basisRevision 加一），所以不改滑鼠；要統一（例如觸控拖曳中只改 `#feUnderlay` 的 transform 當預覽、滑鼠改成一次拖曳一筆）另案。延後重播用抬手當下的相機（按住時同時用鍵盤或滾輪改相機才會遇到）也還沒處理。
