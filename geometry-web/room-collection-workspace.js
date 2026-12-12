@@ -402,7 +402,7 @@ const RoomCollectionWorkspace = (() => {
     return equalsStoredDraft(s);
   }
   // The session's rows, analysis and anchor are value-for-value the project's stored draft (I65).
-  // 整份比對含每列 draftRevision（room-candidate-draft.js rowFromLive 由 revision 序列化）。D53（公理層.md:1057–1058）
+  // 整份比對含每列 draftRevision（room-candidate-draft.js rowFromLive 由 revision 序列化）。D53（公理層.md:1142–1143）
   // 列舉的列欄位沒有修訂號，但這裡只差修訂號也算不相同：關閉提醒、切換專案的 mayLeave 與開檔恢復都經這裡。
   // revisionAfterEdit 讓改回專案草稿的值時修訂號回到專案版。修訂號是否屬於草稿值是條文層級待決（BACKLOG R07 後續第四輪）。
   function equalsStoredDraft(s) {
@@ -501,7 +501,7 @@ const RoomCollectionWorkspace = (() => {
   function tabHoldsOtherDraft() {
     try{return !!(instance?.intent||lease||RoomOutlineWorkspace.hasWork||fe.draft.pts.length||fe.ulCalib?.pts?.length);}catch(_){return true;}
   }
-  // 決策包第 7 題、I65（公理層.md:1977）：只有證明已寫入專案的候選才免提醒。判斷時發生例外就無法證明，
+  // 決策包第 7 題、I65（公理層.md:2107）：只有證明已寫入專案的候選才免提醒。判斷時發生例外就無法證明，
   // 這兩個判斷與 equalsStoredDraft、tabHoldsOtherDraft 同一方向：當作未寫入、有未接受候選，照樣提醒。
   function candidatesWrittenToProject() {
     const s=candidateSession;
@@ -548,7 +548,7 @@ const RoomCollectionWorkspace = (() => {
     const next={points:value.points,dimensions:value.dimensions,rawInputs:raw};
     Object.assign(row,next,{revision:revisionAfterEdit(row,next,value.revision),reviewed:false});
   }
-  // D53（公理層.md:1057–1058）：草稿每列的欄位不含修訂號；I65（公理層.md:1978）：值未變時不新增步驟。
+  // D53（公理層.md:1142–1143）：草稿每列的欄位不含修訂號；I65（公理層.md:2108）：值未變時不新增步驟。
   // 修正後又改回專案草稿裡的值，列值與專案草稿逐值相同；修訂號跟著回到那一版，
   // 不因中途的修正誤報未寫入，再暫停也不多一筆復原步驟。比較對象是專案草稿，不是選取前的列。
   // 讀不到或不相同時照舊用編輯器的修訂號。
@@ -679,7 +679,7 @@ const RoomCollectionWorkspace = (() => {
       // 零房間時，app.js 已在本窗格上方畫了 RoomOutlineWorkspace.paneHTML(bid)；候選編輯區只用那一份，這裡不再畫第二份。
       // 兩份同 id 時，重畫還原（app.js restoreInspectorState）、輸入監聽與回存（snapshotActive）只認第一份，
       // 第二份的值會蓋掉第一份或被丟掉，暫停、保存前同步、取消、接受寫入的「核對邊」與畫面不符
-      // （D53 公理層.md:1057 每列保存表單原字串；I65 :1977–1978 寫入時機、值未變時不新增步驟；BACKLOG R07 後續第八輪）。
+      // （D53 公理層.md:1142 每列保存表單原字串；I65 :2107–2108 寫入時機、值未變時不新增步驟；BACKLOG R07 後續第八輪）。
       return `<label>新增方式<select id="roomNewMethod"${busy ? " disabled" : ""}><option value="adopt"${zeroMode === "adopt" ? " selected" : ""}>把目前面設為第一個房間</option><option value="manual"${zeroMode === "manual" ? " selected" : ""}>人工描繪第一個房間</option><option value="candidates"${zeroMode === "candidates" ? " selected" : ""}>取得同頁候選</option></select></label><button type="button" id="roomNew" class="btn"${busy ? " disabled" : ""}>開始</button>` +
         candidatesHTML(bid);
     }

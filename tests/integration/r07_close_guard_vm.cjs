@@ -6,7 +6,7 @@
  * 用來隔離 App 內與其他守門重疊、從關閉事件看不出差別的守門（!s、committing、ownsSession）。
  *   node --test tests/integration/r07_close_guard_vm.cjs
  * 獨立腳本，不是 CI suite；不在 tests/ 頂層，不影響 run_all 未登記檢查與 oracle_hash。
- * 判準（I65，公理層.md:1977）：寫入專案只發生於明選暫停、保存前同步、捨棄、接受。候選沒有編輯中的列、
+ * 判準（I65，公理層.md:2107）：寫入專案只發生於明選暫停、保存前同步、捨棄、接受。候選沒有編輯中的列、
  * 本分頁沒有其他記憶體草稿、且與專案草稿逐值相同時，內容已在專案裡，存沒存由專案 dirty 的提醒決定，這裡不另攔。
  * 其餘情況（編輯中的列、寫入後又改、其他記憶體草稿）都只在本分頁，要提醒。
  */
@@ -156,7 +156,7 @@ test('R07-V14 candidateWorkOnlyInTab 與關閉提醒一致',async()=>{
  f.fe.draft.pts.push([0,0]);
  assert.equal(f.workspace.candidateWorkOnlyInTab,true);assert.equal(f.prompts(),true);
 });
-// 保存前同步不通過（I65，公理層.md:1979–1980：本次不寫草稿，檔內是上一次的草稿）。
+// 保存前同步不通過（I65，公理層.md:2109–2110：本次不寫草稿，檔內是上一次的草稿）。
 // 本分頁的值無法通過容量驗證，逐值比對時拋例外；例外必須當作「未寫入專案」，照樣攔。
 test('R07-V15 保存前同步因容量不通過、檔內仍是上一次的草稿：攔（逐值比對拋例外不算已寫入）',async()=>{
  const f=await ready();f.workspace.flushCandidates();
@@ -168,7 +168,7 @@ test('R07-V15 保存前同步因容量不通過、檔內仍是上一次的草稿
  assert.equal(f.workspace.__r07.written(),false);
  assert.equal(f.prompts(),true);
 });
-// R52（公理層.md:2720–2722）：接受交易的結果不能證明時，剩餘列的候選工作過期，
+// R52（公理層.md:2868–2870）：接受交易的結果不能證明時，剩餘列的候選工作過期，
 // 記憶中的分析結果與修正不再可用、須重新分析；過期的工作也不再寫入專案（flushCandidates）。沒有可保住的工作，不攔。
 test('R07-V16 候選工作經回執恢復而過期（R52）：不攔',async()=>{
  const f=await ready();
@@ -180,7 +180,7 @@ test('R07-V16 候選工作經回執恢復而過期（R52）：不攔',async()=>{
  assert.equal(f.prompts(),false);
 });
 
-// D53（公理層.md:1057–1058）：草稿每列保存的欄位沒有修訂號；I65（公理層.md:1978）：值未變時不新增步驟。
+// D53（公理層.md:1142–1143）：草稿每列保存的欄位沒有修訂號；I65（公理層.md:2108）：值未變時不新增步驟。
 // 恢復核對後改了值、又改回專案草稿裡的值，列值與專案草稿逐值相同：暫停不得改寫專案草稿；修訂號跟著回到專案草稿那一版。
 // 編輯器的快照由測試給：內容與原列相同、修訂號因中途兩次修正已加二（真編輯器 room-outline-workspace.js:240 的行為）。
 // 快照在選取當下取一次固定值。暫停會先後兩次讀快照（parkCandidates，再來 releaseCandidateEditor），
@@ -214,7 +214,7 @@ test('R07-V18 對照：恢復核對、改了值、再暫停：寫入新值，修
  assert.equal(after.rows[0].draftRevision,before.rows[0].draftRevision+1);
  assert.equal(f.prompts(),false,'已寫入專案');
 });
-// 決策包第 7 題、I65（公理層.md:1977）：只有證明已寫入專案的候選才免提醒。判斷時發生例外，無法證明，
+// 決策包第 7 題、I65（公理層.md:2107）：只有證明已寫入專案的候選才免提醒。判斷時發生例外，無法證明，
 // 與 equalsStoredDraft、tabHoldsOtherDraft 同一方向：當作有只在本分頁的工作，攔。
 test('R07-V19 判斷有無未接受候選時發生例外：當作有，攔',async()=>{
  const f=await ready();f.workspace.flushCandidates();
@@ -230,7 +230,7 @@ test('R07-V20 讀不到目前專案（token 例外）：不拋出、當作有，
  assert.equal(f.workspace.candidateWorkOnlyInTab,true);
  assert.equal(f.prompts(),true);
 });
-// D53（公理層.md:1057–1058）＋I65（公理層.md:1978）：比較對象是專案草稿，不是選取前的列。
+// D53（公理層.md:1142–1143）＋I65（公理層.md:2108）：比較對象是專案草稿，不是選取前的列。
 // 改了值、在本分頁回存（重選同一列，不寫入專案；列與專案不同，修訂號加一），再改回專案草稿裡的值、暫停：
 // 列值與專案草稿逐值相同，專案草稿不變、不攔。若改成比選取前的列（此時是改過的值），修訂號不會回到專案那一版，這裡會紅。
 test('R07-V21 改值→本分頁回存→改回專案草稿的值→暫停：比的是專案草稿，專案草稿不變、不攔',async()=>{
@@ -250,7 +250,7 @@ test('R07-V21 改值→本分頁回存→改回專案草稿的值→暫停：比
  assert.deepEqual(f.stored(),before);
  assert.equal(f.prompts(),false);
 });
-// 保存前同步（I65，公理層.md:1977）只讀一次快照，沒有第二次回存可以蓋過：改了值就寫入新值、修訂號加一。
+// 保存前同步（I65，公理層.md:2107）只讀一次快照，沒有第二次回存可以蓋過：改了值就寫入新值、修訂號加一。
 test('R07-V22 對照（只讀一次快照）：恢復核對、改了值、保存前同步：寫入新值，修訂號加一',async()=>{
  const f=await ready();await f.workspace.parkCandidates();
  const before=f.stored();
@@ -263,7 +263,7 @@ test('R07-V22 對照（只讀一次快照）：恢復核對、改了值、保存
  assert.equal(f.prompts(),true,'編輯器仍在用');
 });
 
-// I65（公理層.md:1977–1978）：寫入只發生於明選暫停、保存前同步等時機；值未變時不新增步驟。
+// I65（公理層.md:2107–2108）：寫入只發生於明選暫停、保存前同步等時機；值未變時不新增步驟。
 // V17、V21 只改原字串 refRoomLength。真 App 的幾何修正同時改 points、dimensions 與原字串 refRoomVertices
 // （room-outline-workspace.js:163），比較時漏看 dimensions 或 points，只改原字串的測試抓不到（驗證者突變 m9／m10）。
 // 改幾何 → 本分頁回存（重選同一列，不寫入專案）→ 改回專案草稿的值 → 取消（只讀一次快照，沒有第二次回存可蓋過）：
@@ -302,7 +302,7 @@ test('R07-V24 只改頂點（連同原字串，尺寸不變）→本分頁回存
  await geometryRevert(f,v=>{const points=v.points.map(([x,y])=>[x+100,y]);
   return {...v,points,rawInputs:{...v.rawInputs,refRoomVertices:points.map(p=>p.join(',')).join('\n')}};});
 });
-// I65（公理層.md:1977–1978）同上；D53（公理層.md:1057）每列保存表單原字串，含「核對邊」選取 refRoomEdge。
+// I65（公理層.md:2107–2108）同上；D53（公理層.md:1142）每列保存表單原字串，含「核對邊」選取 refRoomEdge。
 // 真 App 中 refRoomEdge 只在使用者改「進階：指定單邊尺寸」的核對邊選單時變（room-outline-workspace.js:240 輸入事件），
 // 回存時讀畫面上的選單值（room-collection-workspace.js snapshotActive）。只改它、本分頁回存、再改回：列值與專案草稿逐值相同，不攔、再暫停不新增步驟。
 // 比較時沿用列上舊的 refRoomEdge（驗證者突變 m14）在此會紅。只看提醒與步驟數，不看修訂號數值。
