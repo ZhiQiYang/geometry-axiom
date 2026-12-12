@@ -8,7 +8,9 @@
 
 const READ_COMMAND = /^(?:dump|dump-deidentified|objects|surfaces|references|engineering-read|source-inspect|render|boundary \d+|obstacles \d+|newid(?: \d+)?)$/;
 const CASES = ['LONG_PRESS_390', 'LONG_PRESS_1400', 'TAP_SELECT', 'DRAG_VERTEX', 'DRAG_SECOND_FINGER',
-  'DRAFT_SECOND_FINGER', 'UNDERLAY_SECOND_FINGER', 'CALIBRATION_SECOND_FINGER', 'PINCH', 'PINCH_OLD_ZOOM', 'BUSY', 'STALE_OWNER'];
+  'DRAFT_SECOND_FINGER', 'DRAFT_CLOSE_DRAG', 'UNDERLAY_SECOND_FINGER', 'CALIBRATION_SECOND_FINGER', 'TIMBER',
+  'SELECTION_SECOND_FINGER', 'ROOM_OUTLINE_SECOND_FINGER', 'SHEET_FORM_390', 'SHEET_FORM_1400', 'MIXED_MOUSE',
+  'PINCH', 'PINCH_OLD_ZOOM', 'PINCH_UPPER', 'BUSY', 'STALE_OWNER'];
 
 module.exports = async helpers => {
   const {send, eval_, waitForUI, exceptionCount, makeCheck} = helpers;
@@ -137,6 +139,9 @@ module.exports = async helpers => {
     surface = ids.surfaces.at(0);
     precondition('FRESH_SURFACE_ID', Number.isSafeInteger(surface) && surface > 0, ids);
     await query('line surface '+surface+' origin 0 0 2500 u +x v +y outline '+outline);
+    // Fixture: give the card its canvas position now; otherwise a later re-render
+    // persists it at an arbitrary moment inside the gesture's write window.
+    await query('line canvas-pos boundary '+surface+' 60 60');
     // Fixture: open the existing face editor; the gesture under test begins later.
     await page(async id=>{await setView3(false);await renderObjects({persistPositions:false});await enterFocus('face',id);
       feSetTool('select');closePanels();$('faceSnapToggle').checked=true;$('faceGridSizeSelect').value='50';feFit(feCurrentBounds());},surface);
@@ -211,7 +216,9 @@ module.exports = async helpers => {
       const path = [v, {x:v.x+12,y:v.y}, {x:v.x+40,y:v.y}, {x:v.x+60,y:v.y}];
       if (kind === 'touch') {
         await touch('touchStart', [path.at(0)]);
-        for (const p of path.slice(1)) await touch('touchMove', [p]);
+        await touch('touchMove', [path.at(1)]);
+        await until('MOVE_12_PX_STARTS_DRAG', `fe.drag?.kind==='vertex'`);
+        for (const p of path.slice(2)) await touch('touchMove', [p]);
         await pastDeadline();
         check('MOVE_OVER_8_PX_NEVER_OPENS_MENU', await read(`$('feCtxMenu').hidden && __p1164.menus.length===0`));
         await touch('touchEnd');
@@ -259,6 +266,171 @@ module.exports = async helpers => {
     check('DRAFT_KEEPS_ORIGINAL_TWO_POINTS', same(await read('fe.draft.pts'), draft) && await read(`fe.tool==='redraw'`));
     await unchanged(before, 'DRAFT_SECOND_FINGER_NO_COMMIT');
   }
+  const projectState = () => read(`(()=>{const c=ReferenceWorkspace.context(),p=ReferenceWorkspace.active(${surface}),h=ReferenceWorkspace.history;
+    return {revision:ReferenceWorkspace.getProjectState().revision,dirty:!!c.dirty,review:!!p?.reviewRequired,undo:h.undo.length,redo:h.redo.length,
+      status:ReferenceWorkspace.getProjectInfo().statusText};})()`);
+  const clientOf = (u,v) => page((u,v)=>{const p=new DOMPoint(u,v).matrixTransform(document.getElementById('faceEditorRoot').getScreenCTM());
+    return {x:p.x,y:p.y};},u,v);
+  async function draftCloseDrag() {
+    const run = async kind => {
+      await fixture();
+      await page(()=>feSetTool('redraw')); await frames();
+      const a = [await clientOf(500,500), await clientOf(2500,500), await clientOf(2500,2000)];
+      for (const p of a) { await touch('touchStart', [p]); await touch('touchEnd'); await frames(); }
+      await until('THREE_TAPS_PLACE_THREE_DRAFT_POINTS', `fe.tool==='redraw' && fe.draft.pts.length===3`);
+      const draft = await read('fe.draft.pts'), before = await checkpoint(), first = a.at(0);
+      await read('__p1164.clearGesture();void 0');
+      const path = [first, {x:first.x+12,y:first.y}, {x:first.x+20,y:first.y}];
+      if (kind === 'mouse') await mouseDrag(path);
+      else {
+        await touch('touchStart', [path.at(0)]);
+        for (const p of path.slice(1)) await touch('touchMove', [p]);
+        await pastDeadline(); await settle();
+        const held = await writes(before.mark);
+        check('DRAFT_CLOSE_NOTHING_BEFORE_LIFT', held.length === 0, held);
+        if (kind === 'second') {
+          await touch('touchStart', [path.at(-1),{x:first.x+200,y:first.y+150,id:1}]);
+          await touch('touchEnd'); await settle();
+          check('DRAFT_CLOSE_SECOND_FINGER_KEEPS_DRAFT', same(await read('fe.draft.pts'), draft) && await read(`fe.tool==='redraw'`), await snapshot());
+          await unchanged(before, 'DRAFT_CLOSE_SECOND_FINGER_NO_COMMIT');
+          return null;
+        }
+        await touch('touchEnd');
+      }
+      await settle();
+      return {scene:(await query('dump')).text, commands:await writes(before.mark), before};
+    };
+    const mouse = await run('mouse'), touched = await run('touch');
+    check('MOUSE_DRAFT_CLOSE_COMMITS', mouse.commands.some(c=>/^line boundary /.test(c)), mouse.commands);
+    check('TOUCH_DRAFT_CLOSE_SAME_COMMANDS', same(touched.commands, mouse.commands), {touch:touched.commands,mouse:mouse.commands});
+    check('TOUCH_DRAFT_CLOSE_SAME_WORLD', touched.scene === mouse.scene);
+    await run('second');
+  }
+  // A placement is one native transaction; wait for its end, not for a quiet gap inside it.
+  const transactionEnded = (name, mark) => until(name, `__p1164.requests.slice(${mark}).some(r=>/^line history-(?:end|abort)$/.test(r.command))`);
+  const timberForm = () => page(()=>{feSetTool('timber');fiShowTab('timber');$('tbAnchor').value='at-face e0';$('tbRole').value='boundary';
+    $('tbA').value='27';$('tbB').value='33';$('tbDir').value='+u';$('tbSide').value='+n';closePanels();return true;});
+  async function timber() {
+    const run = async kind => {
+      await fixture(); await timberForm(); await settle();
+      const edge = await facePoint(2000, 0, 'e:0:0'), before = await checkpoint();
+      const path = [edge, {x:edge.x+12,y:edge.y}, {x:edge.x+30,y:edge.y}];
+      if (kind === 'mouse') await mouseDrag([edge]);
+      else if (kind === 'mouseDrag') await mouseDrag(path);
+      else if (kind === 'tap') { await touch('touchStart', [edge]); await touch('touchEnd'); }
+      else {
+        await touch('touchStart', [path.at(0)]);
+        for (const p of path.slice(1)) await touch('touchMove', [p]);
+        await pastDeadline(); await settle();
+        const held = await writes(before.mark);
+        check('TIMBER_DRAG_NOTHING_BEFORE_LIFT', held.length === 0, held);
+        if (kind === 'second') {
+          await touch('touchStart', [path.at(-1),{x:edge.x-150,y:edge.y+200,id:1}]);
+          await touch('touchEnd'); await settle();
+          await unchanged(before, 'TIMBER_SECOND_FINGER_NO_COMMIT');
+          return null;
+        }
+        await touch('touchEnd');
+      }
+      await transactionEnded('TIMBER_PLACEMENT_TRANSACTION_ENDS', before.mark); await settle();
+      return {scene:(await query('dump')).text, commands:await writes(before.mark)};
+    };
+    const mouse = await run('mouse'), tap = await run('tap'), mouseDragged = await run('mouseDrag'), dragged = await run('drag');
+    check('MOUSE_TIMBER_PLACES', mouse.commands.length > 0 && /timber /.test(mouse.scene), mouse.commands);
+    check('TIMBER_TAP_SAME_COMMANDS', same(tap.commands, mouse.commands), {tap:tap.commands,mouse:mouse.commands});
+    check('TIMBER_TAP_SAME_WORLD', tap.scene === mouse.scene);
+    check('TIMBER_DRAG_SAME_COMMANDS', same(dragged.commands, mouseDragged.commands), {touch:dragged.commands,mouse:mouseDragged.commands});
+    check('TIMBER_DRAG_SAME_WORLD', dragged.scene === mouseDragged.scene);
+    await run('second');
+  }
+  async function selectionSecondFinger() {
+    await fixture(); await timberForm(); await settle();
+    const placing = await read('__p1164.requests.length');
+    await mouseDrag([await facePoint(2000, 0, 'e:0:0')]);
+    await transactionEnded('FIXTURE_TIMBER_PLACED', placing); await settle();
+    await page(()=>feSetTool('select')); await settle();
+    const timberHit = await page(()=>document.querySelector('[data-face-hit^="t:"]')?.getAttribute('data-face-hit') ?? null);
+    precondition('PLACED_TIMBER_HIT', typeof timberHit === 'string', timberHit);
+    const timberAt = await page(hit=>{const b=document.querySelector(`[data-face-hit="${hit}"]`).getBoundingClientRect();
+      return {x:b.left+b.width/2,y:b.top+b.height/2};},timberHit);
+    await mouseDrag([timberAt]); await settle();
+    const selected = await read('[...fe.timberSelection]');
+    precondition('TIMBER_SELECTED_BY_MOUSE', selected.length === 1, selected);
+    const v = await facePoint(4000, 3000, 'v:0:2'), before = await checkpoint();
+    await touch('touchStart', [v]);
+    await touch('touchMove', [{x:v.x+12,y:v.y}]); await touch('touchMove', [{x:v.x+40,y:v.y}]);
+    await until('VERTEX_DOWN_CLEARS_TIMBER_SELECTION', `fe.drag?.kind==='vertex' && fe.timberSelection.size===0`);
+    await touch('touchStart', [{x:v.x+40,y:v.y},{x:v.x-200,y:v.y-120,id:1}]);
+    await until('SECOND_FINGER_RESTORES_SELECTION', `!fe.drag && JSON.stringify([...fe.timberSelection])===${JSON.stringify(JSON.stringify(selected))}`);
+    await touch('touchEnd'); await settle();
+    check('SELECTION_SUMMARY_SHOWS_RESTORED', await read(`!$('feSelectionSummary').hidden`), await snapshot());
+    await unchanged(before, 'SELECTION_SECOND_FINGER_NO_COMMIT');
+  }
+  async function roomOutlineSecondFinger() {
+    await underlayFixture();
+    await page(()=>fiShowTab('underlay')); await settle();
+    // Labelled fixture: calibrate the page and start the existing horizontal divider picking.
+    await page(()=>{feUnderlayCalibStart();feUlCalibAddPoint(20,50);feUlCalibAddPoint(180,50);return feUnderlayApplyScale(4000);});
+    await settle();
+    await page(id=>{RoomOutlineWorkspace.start(id,$('faceInspectorContent'),'horizontal');closePanels();},surface);
+    await settle();
+    precondition('ROOM_OUTLINE_PICKING', await read(`RoomOutlineWorkspace.isPicking()`), await snapshot());
+    const p = await clientOf(1500,1500), before = await checkpoint();
+    const lines = `[...document.querySelectorAll('#faceEditorViewport line')].filter(l=>l.getAttribute('stroke')==='#d78532'&&!l.hasAttribute('stroke-dasharray')).length`;
+    await touch('touchStart', [p]);
+    await touch('touchMove', [{x:p.x+12,y:p.y}]); await touch('touchMove', [{x:p.x+80,y:p.y+5}]);
+    await until('ROOM_OUTLINE_DRAG_DRAWS_DIVIDER', lines+'===1');
+    await touch('touchStart', [{x:p.x+80,y:p.y+5},{x:p.x-150,y:p.y-60,id:1}]);
+    await until('SECOND_FINGER_CLEARS_DIVIDER', lines+'===0');
+    await touch('touchEnd'); await settle();
+    check('ROOM_OUTLINE_PICKING_KEPT', await read(`RoomOutlineWorkspace.isPicking() && ${lines}===0`), await snapshot());
+    await unchanged(before, 'ROOM_OUTLINE_SECOND_FINGER_NO_COMMIT');
+  }
+  async function sheetForm(width, height) {
+    await fixture(width, height);
+    const edge = await facePoint(2000, 0, 'e:0:0'), before = await checkpoint();
+    await touch('touchStart', [edge]);
+    await until('SHEET_OPENS_FOR_FORM', `!$('feCtxMenu').hidden && $('feCtxMenu').classList.contains('fcm-sheet')`);
+    await touch('touchEnd'); await frames();
+    const item = await page(()=>{const e=[...document.querySelectorAll('#feCtxMenu [data-fe-act^="op:"]')]
+      .find(n=>n.getAttribute('aria-disabled')!=='true'&&n.getClientRects().length);
+      if(!e)return null;e.scrollIntoView({block:'nearest'});const b=e.getBoundingClientRect();return {act:e.dataset.feAct,x:b.left+b.width/2,y:b.top+b.height/2};});
+    precondition('SHEET_HAS_FORM_ITEM', !!item, item);
+    await touch('touchStart', [item]); await touch('touchEnd'); await frames(); await frames();
+    const form = await page(()=>{const p=$('feOpPanel'),b=p.getBoundingClientRect();return {menuHidden:$('feCtxMenu').hidden,op:fe.op?.type ?? null,
+      panelHidden:p.hidden,inMenu:$('feCtxMenu').contains(p),panel:{left:b.left,top:b.top,right:b.right,bottom:b.bottom},innerWidth,innerHeight};});
+    check('SHEET_FORM_ITEM_CLOSES_SHEET', form.menuHidden === true, {item,form});
+    check('SHEET_FORM_ITEM_OPENS_EXISTING_PANEL', !!form.op && form.panelHidden === false && !form.inMenu, {item,form});
+    check('SHEET_FORM_PANEL_IN_VIEW', form.panel.left >= 0 && form.panel.top >= 0 && form.panel.right <= form.innerWidth+1 && form.panel.bottom <= form.innerHeight+1, form);
+    await key('Escape','Escape',27); await settle();
+    await unchanged(before, 'SHEET_FORM_NO_COMMIT');
+  }
+  async function mixedMouse() {
+    await fixture();
+    const e0 = await facePoint(2000, 0, 'e:0:0'), e1 = await facePoint(4000, 1500, 'e:0:1'), before = await checkpoint();
+    await touch('touchStart', [e0]);
+    await until('MIXED_TOUCH_RING', `!!document.querySelector('.r11-press-ring')`);
+    await mouseDrag([e1]); await frames();
+    await pastDeadline();
+    check('MOUSE_DOWN_RETIRES_TOUCH_HOLD', await read(`$('feCtxMenu').hidden && __p1164.menus.length===0 && !document.querySelector('.r11-press-ring')`), await snapshot());
+    await touch('touchEnd'); await settle();
+    check('MOUSE_CLICK_SELECTION_KEPT', same(await read('fe.sel'), {kind:'edge',loop:0,i:1}) && await read('!fe.drag'), await snapshot());
+    await unchanged(before, 'MIXED_MOUSE_NO_COMMIT');
+  }
+  async function pinchUpper() {
+    await fixture();
+    // Labelled fixture: an existing camera near the upper bound.
+    await page(()=>{fe.zoom=7;feSchedulePaint({camera:true,scene:true});}); await frames();
+    const pair = await page(()=>{const r=document.getElementById('faceEditorViewport').getBoundingClientRect(),c={x:r.left+r.width/2,y:r.top+r.height/2};
+      return {a:{x:c.x-40,y:c.y},b:{x:c.x+40,y:c.y,id:1},c};});
+    const before = await checkpoint();
+    await touch('touchStart', [pair.a]); await touch('touchStart', [pair.a,pair.b]);
+    await touch('touchMove', [{x:pair.c.x-120,y:pair.c.y},{x:pair.c.x+120,y:pair.c.y,id:1}]); await frames();
+    const zoom = await read('fe.zoom');
+    check('PINCH_UPPER_BOUND_8', zoom === 8, {zoom});
+    await touch('touchEnd'); await settle();
+    await unchanged(before, 'PINCH_UPPER_NO_COMMIT');
+  }
   async function underlayFixture() {
     await fixture();
     await page(id=>{const c=document.createElement('canvas');c.width=200;c.height=100;c.getContext('2d').fillRect(20,20,160,60);
@@ -272,15 +444,25 @@ module.exports = async helpers => {
       for(const [u,v] of [[.3,.6],[.5,.5],[.7,.4]]){const x=r.left+r.width*u,y=r.top+r.height*v,h=document.elementFromPoint(x,y);
         if(h===img)return {x,y};}return null;});
     precondition('UNDERLAY_REACHABLE', !!p, p);
+    // Labelled fixture: the project as just saved, so unsaved state left by the cancel is observable.
+    await read('ReferenceWorkspace.context().dirty=false;void 0');
+    const start = await projectState();
     const original = await read(`({x:oc.underlays[${surface}].x,y:oc.underlays[${surface}].y})`), before = await checkpoint();
     await touch('touchStart', [p]);
     const moved = {x:p.x+40,y:p.y+10};
     await touch('touchMove', [{x:p.x+12,y:p.y}]); await touch('touchMove', [moved]);
     await until('UNDERLAY_DRAG_MOVES_PAGE', `!!fe.ulDrag && oc.underlays[${surface}].x!==${original.x}`);
+    const during = await projectState();
     await touch('touchStart', [moved,{x:moved.x-160,y:moved.y-60,id:1}]);
     await until('SECOND_FINGER_RESTORES_UNDERLAY', `!fe.ulDrag && oc.underlays[${surface}].x===${original.x} && oc.underlays[${surface}].y===${original.y}`);
+    const cancelled = await projectState(), states = {start,during,cancelled};
+    check('UNDERLAY_CANCEL_ADDS_NO_REVISION', cancelled.revision === during.revision, states);
+    check('UNDERLAY_CANCEL_RESTORES_DIRTY', cancelled.dirty === start.dirty && cancelled.status === start.status, states);
+    check('UNDERLAY_CANCEL_RESTORES_REVIEW_FLAG', cancelled.review === start.review, states);
+    check('UNDERLAY_CANCEL_HISTORY_COUNT', cancelled.undo === start.undo && cancelled.redo === start.redo, states);
     await touch('touchEnd'); await settle();
     check('UNDERLAY_STAYS_AT_ORIGINAL', same(await read(`({x:oc.underlays[${surface}].x,y:oc.underlays[${surface}].y})`), original));
+    check('UNDERLAY_LIFT_KEEPS_RESTORED_STATE', same(await projectState(), cancelled), {cancelled,lifted:await projectState()});
     await unchanged(before, 'UNDERLAY_SECOND_FINGER_NO_COMMIT');
   }
   async function calibrationSecondFinger() {
@@ -375,8 +557,10 @@ module.exports = async helpers => {
   }
   const actions = new Map(Object.entries({LONG_PRESS_390:()=>longPress(390,844), LONG_PRESS_1400:()=>longPress(1400,900),
     TAP_SELECT:tapSelect, DRAG_VERTEX:dragVertex, DRAG_SECOND_FINGER:dragSecondFinger, DRAFT_SECOND_FINGER:draftSecondFinger,
-    UNDERLAY_SECOND_FINGER:underlaySecondFinger, CALIBRATION_SECOND_FINGER:calibrationSecondFinger, PINCH:pinch, PINCH_OLD_ZOOM:pinchOldZoom,
-    BUSY:busy, STALE_OWNER:staleOwner}));
+    DRAFT_CLOSE_DRAG:draftCloseDrag, UNDERLAY_SECOND_FINGER:underlaySecondFinger, CALIBRATION_SECOND_FINGER:calibrationSecondFinger,
+    TIMBER:timber, SELECTION_SECOND_FINGER:selectionSecondFinger, ROOM_OUTLINE_SECOND_FINGER:roomOutlineSecondFinger,
+    SHEET_FORM_390:()=>sheetForm(390,844), SHEET_FORM_1400:()=>sheetForm(1400,900), MIXED_MOUSE:mixedMouse,
+    PINCH:pinch, PINCH_OLD_ZOOM:pinchOldZoom, PINCH_UPPER:pinchUpper, BUSY:busy, STALE_OWNER:staleOwner}));
   try {
     await read('('+installProbe.toString()+')()');
     await send('Emulation.setTouchEmulationEnabled', {enabled:true,maxTouchPoints:2});
