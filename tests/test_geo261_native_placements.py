@@ -108,7 +108,7 @@ class NativePlacements(unittest.TestCase):
 
     def test_single_guard_controls_fail_named_independent_oracles(self):
         controls = (
-            ("capacity", "geo_placements_stage", "if (at>=GEO_PLACEMENT_CAPACITY)", "if (at>=GEO_PLACEMENT_CAPACITY-1)", "capacity", "capacity-full-sixteen"),
+            ("capacity", "geo_placements_stage", "if (at>=GEO_PLACEMENT_CAPACITY)", "if (at>=GEO_PLACEMENT_CAPACITY-1)", "capacity", "capacity-fill-to-limit"),
             ("frame", "geo_placement_is_valid", "!geo_frame_is_valid(&definition->frame)", "false", "validation", "validation-handed-frame"),
             ("range", "geo_placement_is_valid", "geo_coord_in_range(rect->max_u)", "true", "validation", "validation-rect-range"),
             ("positive", "geo_placement_is_valid", "rect->min_u<rect->max_u", "true", "validation", "validation-positive-rect"),

@@ -267,9 +267,10 @@ class SpaceModelingAcceptance(unittest.TestCase):
 
     def test_selected_wall_capacity_rejects_whole_request_before_building_packages(self):
         data = request(walls=True)
-        # 1 source + 5 unused boundaries + 6 new shell boundaries = 12.
-        # Material needs 5 extra carriers: the whole selected request needs 17.
-        # A4: the native capacity is MAX_FACES, so pad by the same headroom.
+        # A4: pad = MAX_FACES - 16 keeps this request exactly one face over the native capacity.
+        # Boundaries: 1 source + (5 + pad) unused + 6 new shell = 12 + pad; material needs
+        # 5 extra carriers, so the whole selected request needs 17 + pad = MAX_FACES + 1.
+        # Placements stay at 12 (the unused boundaries carry none).
         pad = sm.MAX_FACES - 16
         data["base_scene"] += "".join(f"boundary {i} outline 0,0 10,0 10,10 0,10\n" for i in range(20, 25 + pad))
         before = deepcopy(data)

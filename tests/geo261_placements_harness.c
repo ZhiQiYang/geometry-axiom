@@ -50,9 +50,9 @@ static int storage(void)
 static int capacity(void)
 {
     GeoPlacementStore *store=geo_placements_create();CHECK("capacity-create",store);
-    for(uint32_t i=0;i<GEO_PLACEMENT_CAPACITY;++i){GeoPlacementDefinition p=rectangle(i);CHECK("capacity-full-sixteen",geo_placements_put(store,&p,NULL));}
+    for(uint32_t i=0;i<GEO_PLACEMENT_CAPACITY;++i){GeoPlacementDefinition p=rectangle(i);CHECK("capacity-fill-to-limit",geo_placements_put(store,&p,NULL));}
     CHECK("capacity-value",GEO_PLACEMENT_CAPACITY==96);CHECK("capacity-count",geo_placements_count(store)==GEO_PLACEMENT_CAPACITY);GeoPlacementStore *before=geo_placements_clone(store);CHECK("capacity-snapshot",before);
-    GeoPlacementDefinition p=rectangle(UINT32_MAX);CHECK("capacity-reject-seventeenth",!geo_placements_put(store,&p,NULL)&&!memcmp(store,before,sizeof *store));
+    GeoPlacementDefinition p=rectangle(UINT32_MAX);CHECK("capacity-reject-overflow",!geo_placements_put(store,&p,NULL)&&!memcmp(store,before,sizeof *store));
     p.id=7;p.rect.max_u=99;CHECK("capacity-replace-at-full",geo_placements_put(store,&p,NULL)&&geo_placements_count(store)==GEO_PLACEMENT_CAPACITY&&geo_placements_at(store,7)->rect.max_u==99);
     CHECK("capacity-delete-order",geo_placements_remove(store,7)&&geo_placements_at(store,7)->id==8&&geo_placements_at(store,GEO_PLACEMENT_CAPACITY-2)->id==GEO_PLACEMENT_CAPACITY-1);
     p.id=UINT32_MAX;CHECK("capacity-reuse-slot",geo_placements_put(store,&p,NULL)&&geo_placements_at(store,GEO_PLACEMENT_CAPACITY-1)->id==UINT32_MAX);
