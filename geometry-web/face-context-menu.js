@@ -131,6 +131,11 @@
     if (reason && !READONLY_ACTS.includes(a.act)) {shell.hide();toast(reason);return;}
     if (a.act.startsWith('op:')) {
       const t = a.act.slice(3); if (!FE_OPS[t] || !feActionsFor(fe.sel).some(x=>x.act===a.act)) return;
+      // R11 sheet: the side form has no card to sit beside. Close the sheet and
+      // open the same #feOpPanel at its existing in-canvas home instead.
+      if (state.presentation === 'sheet') {
+        shell.hide(); feStartOp(t,FE_OPS[t].target,fe.sel.kind==='point'?[fe.sel.x,fe.sel.y]:fe.sel.i); return;
+      }
       feStartOp(t,FE_OPS[t].target,fe.sel.kind==='point'?[fe.sel.x,fe.sel.y]:fe.sel.i);
       decoratePanel(); shell.render(); shell.position(); return;
     }
@@ -282,5 +287,5 @@
     else if(act)menu.querySelector(`[data-fe-act="${CSS.escape(act)}"]`)?.focus({preventScroll:true});
     shell.position();
   }
-  window.FaceContextMenu={show(x,y,target){shell.open(x,y,target);},hide:shell.hide,sync:shell.sync,refreshEligibility,position:shell.position,current,stamp,get open(){return shell.isOpen;}};
+  window.FaceContextMenu={show(x,y,target){return shell.open(x,y,target);},hide:shell.hide,sync:shell.sync,refreshEligibility,position:shell.position,current,stamp,get open(){return shell.isOpen;}};
 })();

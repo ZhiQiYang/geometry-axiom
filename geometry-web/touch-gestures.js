@@ -1,11 +1,16 @@
-/* R11 first slice: arbitrate trusted touch pointers before legacy canvas down.
-   The adapter owns target identity, cancellation and existing tool operations.
+/* R11: arbitrate trusted touch pointers before legacy canvas down.
+   Each adapter owns target identity, cancellation and existing tool operations
+   of its own canvas (object canvas, face canvas). The first eligible adapter
+   owns one whole touch sequence; adapters never share a gesture.
    This controller never dispatches synthetic mouse/pointer events or commands. */
 (function () {
   'use strict';
   const HOLD_MS = 500, RING_MS = 150, MOVE_PX = 8;
+  // `adapter` is the owner of the current (or last) touch sequence. It is only
+  // reassigned by a new first DOWN, after the previous sequence has finished.
   let adapter = null, gesture = null, consumedTouchSequence = false;
-  const consumed = new Set(), expectedRelease = new Set();
+  const adapters = [], consumed = new Set(), expectedRelease = new Set();
+  const clampZoom = zoom => Math.max(.02,Math.min(8,zoom));
   const stop = event => { event.preventDefault(); event.stopImmediatePropagation(); };
   const point = event => ({x:event.clientX,y:event.clientY});
   const remember = event => {
@@ -106,8 +111,10 @@
       if (g.points.size === 2 && !['multi','cancelled','draining'].includes(g.phase)) beginTwo(g);
       return;
     }
-    if (event.isPrimary === false || !adapter.eligible(event)) return;
-    adapter.closeMenu();
+    if (event.isPrimary === false) return;
+    const owner = adapters.find(candidate => candidate.eligible(event));
+    if (!owner) return;
+    adapter = owner; adapter.closeMenu();
     const pin = adapter.captureDown(event); if (!pin) return;
     stop(event); remember(event);
     const g = gesture = {pin,down:event,started:performance.now(),phase:'pending',
@@ -130,7 +137,7 @@
     if (g.phase === 'single') adapter.moveSingle(g.pin,event);
     else if (g.phase === 'multi') {
       const p = pair(g); if (!p) { g.phase = 'draining'; return; }
-      const {zoom,x,y} = g.camera, z = Math.max(.02,Math.min(8,zoom*p.distance/g.origin.distance));
+      const {zoom,x,y} = g.camera, z = (adapter.clampZoom || clampZoom)(zoom*p.distance/g.origin.distance,zoom);
       adapter.setCamera({zoom:z,x:p.x-(g.origin.x-x)*z/zoom,y:p.y-(g.origin.y-y)*z/zoom});
     }
   }
@@ -190,7 +197,7 @@
     if (!g || g.phase === 'cancelled') return;
     // Opening a sheet can scroll/focus the sheet itself. That is not a
     // viewport interruption and must not dismiss the menu during the hold.
-    const sheet = document.getElementById('canvasCtxMenu');
+    const sheet = adapter.sheet?.() || document.getElementById('canvasCtxMenu');
     if (g.phase === 'menu' && sheet?.contains(event.target)) return;
     cancel();
   }
@@ -201,9 +208,13 @@
     window.addEventListener(type,sync);
   window.CanvasTouchGestures = {
     attach(value) {
-      if (adapter) throw new Error('物件畫布觸控只能註冊一次');
-      adapter = value;
-      new MutationObserver(sync).observe(document.body,{subtree:true,attributes:true,attributeFilter:['hidden','class']});
+      if (adapters.some(known => known === value || known.surface === value.surface))
+        throw new Error('同一畫布觸控只能註冊一次');
+      adapters.push(value);
+      if (!adapter) {
+        adapter = value;
+        new MutationObserver(sync).observe(document.body,{subtree:true,attributes:true,attributeFilter:['hidden','class']});
+      }
     },
     cancel, sync
   };
