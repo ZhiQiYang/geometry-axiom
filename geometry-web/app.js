@@ -11781,7 +11781,10 @@ async function fePointerDown(e, options = {}) {
     if (ulu && !ulu.locked && fe.fiTab === "underlay") {
       if (!feUnderlayEditable(bidu, ulu)) return;
       if (capturePointer) fevp.setPointerCapture(e.pointerId);
-      fe.ulDrag = { x0: ulu.x, y0: ulu.y, cx: e.clientX, cy: e.clientY, bid: bidu, page: ulu };
+      /* R11:revision/x/y 記本次拖曳最後一次自己的寫入,foreign 記拖曳中是否另有寫入;
+         觸控第二指取消時只還原仍屬本次拖曳的部分(ReferenceWorkspace.restoreView)。 */
+      fe.ulDrag = { x0: ulu.x, y0: ulu.y, cx: e.clientX, cy: e.clientY, bid: bidu, page: ulu,
+        revision: ReferenceWorkspace.getProjectState().revision, x: ulu.x, y: ulu.y, foreign: false };
       return;
     }
   }
@@ -11809,10 +11812,12 @@ function fePointerMove(e) {
        不呼叫 drawFaceEditor()(避免整份重畫拖慢拖曳手感,做法同 pan)。 */
     const bid = oc.edit && oc.edit.bid, ul = bid != null && oc.underlays[bid];
     if (ul) {
+      if (ReferenceWorkspace.getProjectState().revision !== fe.ulDrag.revision) fe.ulDrag.foreign = true;
       if (fe.ulDrag.bid !== bid || fe.ulDrag.page !== ul || !feChangeUnderlay(bid, ul, {
         x: fe.ulDrag.x0 + (e.clientX - fe.ulDrag.cx) / fe.zoom,
         y: fe.ulDrag.y0 + (e.clientY - fe.ulDrag.cy) / fe.zoom
       }, true)) { fe.ulDrag = null; if (fevp.hasPointerCapture(e.pointerId)) fevp.releasePointerCapture(e.pointerId); return; }
+      Object.assign(fe.ulDrag, { revision: ReferenceWorkspace.getProjectState().revision, x: ul.x, y: ul.y });
       const img = $("feUnderlay");
       if (img) {
         const [ucx, ucy] = feUlCenter(ul);
@@ -12278,8 +12283,10 @@ const faceTouchAdapter = {
     // what the replay of this one gesture replaced.
     const before = {drag:fe.drag,panHold:fe.panHold,work:fe.work,draft:fe.draft,draftPreview:fe.draftPreview,
       ulDrag:fe.ulDrag,marquee:canvasMarquee,ulCalib:fe.ulCalib ? fe.ulCalib.pts.map(p => [...p]) : null,
-      sel:fe.sel,selFeat:fe.selFeat,op:fe.op,timberSelection:[...fe.timberSelection],
-      roomPointer:window.RoomOutlineWorkspace?.pointer() ?? null,
+      sel:fe.sel,selFeat:fe.selFeat,op:fe.op,timberSelection:[...fe.timberSelection],fiTab:fe.fiTab,
+      drawer:['left','right'].find(side => document.body.classList.contains(`drawer-${side}-open`)) ?? null,
+      focus:document.activeElement,
+      roomPointer:window.RoomOutlineWorkspace?.pointer() ?? null,roomState:window.RoomOutlineWorkspace?.pointerState() ?? null,
       underlay:oc.edit ? ReferenceWorkspace.viewSnapshot(oc.edit.bid) : null};
     return {owner:faceTouchOwner(),down:event,time:Date.now(),singleEligible:!oc.busy,before,
       menu:fe.tool === 'select' && !oc.busy && !fe.drag && !!window.FaceContextMenu
@@ -12320,9 +12327,12 @@ const faceTouchAdapter = {
     if (fe.ulDrag && fe.ulDrag !== before.ulDrag) {
       const drag = fe.ulDrag; fe.ulDrag = null;
       // Back to the DOWN page position and unsaved state, without a new change,
-      // revision, review flag or history (R11-TOUCH section 6).
+      // revision, review flag or history (R11-TOUCH section 6). Another write made
+      // during the drag keeps its unsaved state (restoreView compares the drag's own last write).
+      const last = {revision:drag.revision,x:drag.x,y:drag.y,
+        foreign:drag.foreign || ReferenceWorkspace.getProjectState().revision !== drag.revision};
       if (same && oc.underlays[drag.bid] === drag.page && before.underlay?.page === drag.page)
-        try { ReferenceWorkspace.restoreView(drag.bid,before.underlay); } catch (error) { toast(error.message); }
+        try { ReferenceWorkspace.restoreView(drag.bid,before.underlay,last); } catch (error) { toast(error.message); }
     }
     if (fe.drag !== before.drag) { fe.drag = same ? before.drag : null; fe.panHold = same ? before.panHold : null; }
     if (fe.work !== before.work) fe.work = same ? before.work : null;
@@ -12338,8 +12348,17 @@ const faceTouchAdapter = {
       fe.timberSelection.clear(); for (const id of before.timberSelection) fe.timberSelection.add(id);
       feSyncOverlays(); renderFaceLayers(); renderSelectionSummary();
     }
+    // faceSkeletonSelect also moved the inspector to its property tab and, at 900px
+    // or less, opened the right drawer: put both back as they were.
+    if (same && fe.fiTab !== before.fiTab) fe.fiTab = before.fiTab;
+    const drawer = ['left','right'].find(side => document.body.classList.contains(`drawer-${side}-open`)) ?? null;
+    if (same && drawer !== before.drawer) {
+      if (before.drawer) openPanel(before.drawer);
+      else { closePanels(); if (before.focus?.isConnected) before.focus.focus?.({preventScroll:true}); }
+    }
+    // A box another pointer held before this finger (the mouse) comes back.
     const box = window.RoomOutlineWorkspace?.pointer();
-    if (box && box !== before.roomPointer) window.RoomOutlineWorkspace.cancelPointer(box);
+    if (box && box !== before.roomPointer) window.RoomOutlineWorkspace.cancelPointer(box,same ? before.roomState : null);
     if (oc.edit) { drawFaceEditor(); renderFaceInspector(); }
     feCursor();
   },

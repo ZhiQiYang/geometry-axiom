@@ -66,9 +66,15 @@ const RoomOutlineWorkspace=(()=>{
   function down(pt){if(!isPicking())return false;picking.down=[pt.x,pt.y];picking.move=[pt.x,pt.y];return true;}
   function move(pt){if(!isPicking())return false;if(picking.down){picking.move=[pt.x,pt.y];feSchedulePaint({scene:true});}return true;}
   // R11 face touch: a second finger retires only this pointer's box/line, not the picking mode.
-  // `down` is the box start this gesture created (pointer()); another pointer's box stays.
+  // `down` is the box start this gesture created (pointer()). `previous` is pointerState() from
+  // before the gesture: a box another pointer still holds there (e.g. the mouse) comes back.
   const pointer=()=>picking?.down||null;
-  function cancelPointer(down){if(!picking?.down||picking.down!==down)return false;picking.down=null;picking.move=null;feSchedulePaint({scene:true});return true;}
+  const pointerState=()=>picking?{picking,down:picking.down,move:picking.move}:null;
+  function cancelPointer(down,previous=null){
+    if(!picking?.down||picking.down!==down)return false;
+    const back=previous?.picking===picking&&!!previous.down;
+    picking.down=back?previous.down:null;picking.move=back?previous.move:null;feSchedulePaint({scene:true});return true;
+  }
   async function up(pt) {
     if(!isPicking()||!picking.down)return false;
     const s=picking,a=s.down,b=[pt.x,pt.y];picking=null;
@@ -271,7 +277,7 @@ const RoomOutlineWorkspace=(()=>{
       else el('line',{x1:a[0],y1:a[1],x2:picking.mode==='horizontal'?b[0]:a[0],y2:picking.mode==='horizontal'?a[1]:b[1],stroke:'#d78532','stroke-width':3/fe.zoom,'pointer-events':'none'},root);
     }
   }
-  return {pending,isPicking,start,collect,loadCandidate,down,move,up,pointer,cancelPointer,paneHTML,bindPane,beforeCommit,afterCommit,draw,cancel,reset,invalidate,calibrated,
+  return {pending,isPicking,start,collect,loadCandidate,down,move,up,pointer,pointerState,cancelPointer,paneHTML,bindPane,beforeCommit,afterCommit,draw,cancel,reset,invalidate,calibrated,
     get hasWork(){return !!(draft||picking||acquiring);},
     snapshot:()=>draft?structuredClone({...draft,points:fe.draft.pts}):null};
 })();
