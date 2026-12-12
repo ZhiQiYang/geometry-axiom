@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
-source_sha=51f207cc35a79e7abc1d4db5b66b4c9f112db092
+source_sha=3b0000cbf262a17cf4db8975b9e88c023ced0a76
 source_dir=tests/diagnostics/b183/scripts
 root="$TMPDIR/b183-witness"
 dest="$root/$source_dir"
@@ -12,13 +12,13 @@ while read -r file pin; do
   test "$(git hash-object "$dest/$file")" = "$pin"
   printf '%s\n' "$source_sha $pin $file" >> "$OUT/source.txt"
 done <<'PINS'
-walk_flow.js 707df70730c6fa84f29d4dea504d45dd1944e445
+walk_flow.js 0ecc740e25e39f567df5007d1d341e9751f43c87
 lesson_probe.js 4692e72c0d8cfa41a6bb21f7a6736c42c64acff0
 pointer_probe.js a8f619adfd73809ae37d352c2c402586a507039a
 run_flow.sh 654c0564ec8d6b3a79fcb7fc452caaed7931946c
 run_one.sh 520494296791ae60617614404dca00afbba28e81
 serve-wt.sh 5a62cadd0d0f970a20f53e6c5c29a0e510a5083c
-verify_checks.py db6051320317495af3d1cf991d8fde657d2682f0
+verify_checks.py e4a51a53689f07637032ce1ece8917aebf8f7aad
 PINS
 cp "$dest/verify_checks.py" "$OUT/"
 if [[ "$GROUP" == full-main ]]; then
