@@ -11,7 +11,7 @@
 const WRITE_COMMAND = /^(?:line |drag |reset$|default$|undo$|redo$|loadfile )/;
 const HISTORY_GROUP = /^line history-(?:begin|end|abort)$/;
 const CASES = ['PLAN_LONG_PRESS_390', 'PLAN_LONG_PRESS_1400', 'PLAN_TAP_COLUMN', 'PLAN_DRAG_BEAM', 'PLAN_SECOND_FINGER',
-  'PLAN_BUSY', 'PLAN_STALE_OWNER', 'VIEW_LONG_PRESS_390', 'VIEW_LONG_PRESS_1400', 'VIEW_TAP_SELECT', 'VIEW_GUIDE_DRAG',
+  'PLAN_BUSY', 'PLAN_STALE_OWNER', 'PLAN_DRAFT_LONG_PRESS', 'PLAN_FORM_LONG_PRESS', 'VIEW_LONG_PRESS_390', 'VIEW_LONG_PRESS_1400', 'VIEW_TAP_SELECT', 'VIEW_GUIDE_DRAG',
   'VIEW_GUIDE_SECOND_FINGER', 'VIEW_FACE_SECOND_FINGER', 'VIEW_PINCH', 'VIEW_PINCH_UPPER_CLAMP', 'PROJ_LONG_PRESS', 'PROJ_GUIDE_SECOND_FINGER'];
 
 module.exports = async helpers => {
@@ -339,6 +339,62 @@ module.exports = async helpers => {
     check('PLAN_STALE_OWNER_NO_TRANSIENT_MENU', await read('__p1165.menus.length===0'));
     await unchanged(after, 'PLAN_STALE_OWNER_NO_LATE_ACTION');
   }
+  // Labelled fixture: the existing toolbar button starts the column placement.
+  async function planStartColumnTool() {
+    await read(`$('spacePlaceColumn').click();void 0`); await frames();
+    precondition('PLAN_COLUMN_TOOL_PENDING', await read(`SpaceContextMenu.placing && !$('rcDialog').hidden && $('spaceCtxMenu').hidden`), await snapshot());
+  }
+  const planFormState = () => read(`({x:$('rcX').value,y:$('rcY').value,form:!$('rcDialog').hidden,placing:SpaceContextMenu.placing,
+    menuOpen:!$('spaceCtxMenu').hidden,sheet:$('spaceCtxMenu').classList.contains('fcm-sheet'),
+    menus:__p1165.menus.length,rings:__p1165.rings.length})`);
+  // A pending placement draft is a tool: a held finger still only points it.
+  async function planDraftLongPress() {
+    const run = async input => {
+      await fixture('plan');
+      await planStartColumnTool();
+      const p = await planPoint(1000, 2400), before = await checkpoint();
+      await read('__p1165.clearGesture();void 0');
+      if (input === 'touch') { await touch('touchStart', [p]); await pastDeadline(); await touch('touchEnd'); }
+      else await mouseDrag([p]);
+      await settle();
+      const state = await planFormState(), written = await writes(before.mark);
+      await key('Escape','Escape',27); await key('Escape','Escape',27);
+      return {state,written};
+    };
+    const mouse = await run('mouse'), touched = await run('touch');
+    check('PLAN_DRAFT_LONG_PRESS_POINTS_LIKE_CLICK', touched.state.form && !touched.state.menuOpen &&
+      touched.state.menus === 0 && touched.state.rings === 0 && touched.state.x !== '' &&
+      touched.state.x === mouse.state.x && touched.state.y === mouse.state.y, {mouse,touched});
+    check('PLAN_DRAFT_LONG_PRESS_ZERO_WRITES', touched.written.length === 0 && mouse.written.length === 0, {mouse,touched});
+  }
+  // Once the position is pointed, the draft is gone and only the form waits for
+  // confirmation; the plan is back on its default tool. A long press is then the
+  // right click (§3.1): it opens the sheet and never also replays a tap.
+  async function planFormLongPress() {
+    const run = async input => {
+      await fixture('plan');
+      await planStartColumnTool();
+      await mouseDrag([await planPoint(1000, 2400)]); await settle();
+      precondition('PLAN_FORM_ONLY', await read(`SpaceContextMenu.placing && !$('rcDialog').hidden && $('rcX').value!=='' &&
+        $('rcHint').textContent.startsWith('位置已指定')`), await snapshot());
+      const p = await planPoint(3200, 2400), before = await checkpoint();
+      await read('__p1165.clearGesture();void 0');
+      if (input === 'touch') {
+        await touch('touchStart', [p]);
+        await until('PLAN_FORM_LONG_PRESS_OPENS_SHEET', `!$('spaceCtxMenu').hidden && $('spaceCtxMenu').classList.contains('fcm-sheet')`);
+        await touch('touchEnd');
+      } else await mouseDrag([p], 'right');
+      await settle();
+      const state = await planFormState(), model = await menuModel('spaceCtxMenu','data-sp-act'), written = await writes(before.mark);
+      await unchanged(before, 'PLAN_FORM_'+input.toUpperCase()+'_NO_COMMIT');
+      await key('Escape','Escape',27); await key('Escape','Escape',27);
+      return {state,model,written};
+    };
+    const mouse = await run('mouse'), touched = await run('touch');
+    check('PLAN_FORM_LONG_PRESS_LIKE_RIGHT_CLICK', mouse.state.menuOpen && touched.state.menuOpen && touched.state.sheet &&
+      touched.state.form === mouse.state.form && touched.state.placing === mouse.state.placing && same(touched.model, mouse.model), {mouse,touched});
+    check('PLAN_FORM_LONG_PRESS_NO_TAP_REPLAY', touched.written.length === 0, touched.written);
+  }
 
   /* ---------- project three-view (#cv) ---------- */
   async function viewLongPress(width, height) {
@@ -498,7 +554,8 @@ module.exports = async helpers => {
 
   const actions = new Map(Object.entries({PLAN_LONG_PRESS_390:()=>planLongPress(390,844), PLAN_LONG_PRESS_1400:()=>planLongPress(1400,900),
     PLAN_TAP_COLUMN:planTap, PLAN_DRAG_BEAM:planDrag, PLAN_SECOND_FINGER:planSecondFinger, PLAN_BUSY:planBusy,
-    PLAN_STALE_OWNER:planStaleOwner, VIEW_LONG_PRESS_390:()=>viewLongPress(390,844), VIEW_LONG_PRESS_1400:()=>viewLongPress(1400,900),
+    PLAN_STALE_OWNER:planStaleOwner, PLAN_DRAFT_LONG_PRESS:planDraftLongPress, PLAN_FORM_LONG_PRESS:planFormLongPress,
+    VIEW_LONG_PRESS_390:()=>viewLongPress(390,844), VIEW_LONG_PRESS_1400:()=>viewLongPress(1400,900),
     VIEW_TAP_SELECT:viewTapSelect, VIEW_GUIDE_DRAG:viewGuideDrag, VIEW_GUIDE_SECOND_FINGER:()=>guideSecondFinger('view','VIEW'),
     VIEW_FACE_SECOND_FINGER:viewFaceSecondFinger, VIEW_PINCH:viewPinch, VIEW_PINCH_UPPER_CLAMP:viewPinchUpperClamp, PROJ_LONG_PRESS:projLongPress,
     PROJ_GUIDE_SECOND_FINGER:()=>guideSecondFinger('proj','PROJ')}));
