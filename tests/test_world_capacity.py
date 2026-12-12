@@ -79,6 +79,17 @@ class WorldCapacityNative(unittest.TestCase):
             reply = self.cmd('line ' + small_surface(identifier))
             self.assertTrue(reply.get('ok'), f'{marker}_{identifier}: ' + json.dumps(reply, ensure_ascii=False))
 
+    def undo_depth(self, limit=40):
+        """實際可 undo 的步數：一路 undo 到沒有可復原，再 redo 回原狀（dump 逐字相同）。"""
+        text = self.ok('dump')['text']
+        steps = 0
+        while steps < limit and self.cmd('line undo').get('ok'):
+            steps += 1
+        for _ in range(steps):
+            self.ok('line redo', 'WC_HISTORY_PROBE_REDO')
+        self.assertEqual(text, self.ok('dump')['text'], 'WC_HISTORY_PROBE_RESTORES')
+        return steps
+
     def assert_capacity_refusal(self, reply, kind, marker):
         self.assertFalse(reply.get('ok'), marker + '_REFUSED')
         self.assertEqual('CAPACITY', reply.get('code'), marker + '_CODE: ' + json.dumps(reply, ensure_ascii=False))
@@ -135,8 +146,18 @@ class WorldCapacityNative(unittest.TestCase):
         for identifier in range(1, LIMIT + 1):
             reply = self.cmd('line ' + small_surface(identifier))
             self.assertTrue(reply.get('ok'), f'WC_SURFACE_{identifier}_ACCEPTED: ' + json.dumps(reply, ensure_ascii=False))
-        totals = house.counts(self.ok('dump')['text'])
+        full_text = self.ok('dump')['text']
+        totals = house.counts(full_text)
         self.assertEqual((LIMIT, LIMIT), (totals['boundaries'], totals['placements']), 'WC_FULL_COUNTS')
+        # 歷史疊從已知深度開始：reset 清空歷史，載入滿額檔是唯一一步。
+        # 失敗回覆的 history_changed 一律是 false（web_bridge.c cmd_line），不能拿來證明沒留歷史。
+        path = self.directory / 'full-history.scene'
+        path.write_text(full_text, encoding='utf-8')
+        self.ok('reset')
+        self.ok('loadfile ' + str(path), 'WC_FULL_RELOAD')
+        self.assertEqual(full_text, self.ok('dump')['text'], 'WC_FULL_RELOAD_EXACT')
+        depth = self.undo_depth()
+        self.assertEqual(1, depth, 'WC_FULL_HISTORY_DEPTH')
         before = self.snapshot()
         for text, kind, marker in (
                 (small_surface(LIMIT + 1), '邊界面', 'WC_SURFACE_PLUS_ONE'),
@@ -144,8 +165,9 @@ class WorldCapacityNative(unittest.TestCase):
                 (f'placement {LIMIT + 1} on boundary 1 origin 0 0 0 u +x v +y', '承載面', 'WC_PLACEMENT_PLUS_ONE')):
             reply = self.cmd('line ' + text)
             self.assert_capacity_refusal(reply, kind, marker)
-            self.assertFalse(reply.get('history_changed'), marker + '_NO_HISTORY')
             self.assertEqual(before, self.snapshot(), marker + '_ZERO_WRITE')
+            self.assertEqual(depth, self.undo_depth(), marker + '_NO_HISTORY')
+            before = self.snapshot()  # undo/redo 探測會推進 revision
         malformed = self.cmd('line surface not-an-id')
         self.assertFalse(malformed.get('ok'))
         self.assertNotIn('code', malformed, 'WC_CAPACITY_CODE_NOT_STICKY')
@@ -159,6 +181,51 @@ class WorldCapacityNative(unittest.TestCase):
         reply, dump = self.cold(before[0])
         self.assertTrue(reply.get('ok'), 'WC_FULL_COLD_LOAD: ' + json.dumps(reply, ensure_ascii=False))
         self.assertEqual(before[0], dump, 'WC_FULL_COLD_LOAD_EXACT')
+
+    def test_WC_placements_full_only_refuses_surface_with_and_without_outline(self):
+        """只有承載面滿（邊界面 0）：帶 outline 與無輪廓 rect 的 surface 都回承載面 CAPACITY，零寫入、不留歷史。"""
+        for _ in range(LIMIT):
+            identifier = self.ok('newid')['placement']
+            self.ok(f'line placement {identifier} origin 0 0 {identifier * 10} u +x v +y rect 0 0 10 10',
+                    'WC_PLACEMENT_ONLY_FILL')
+        totals = house.counts(self.ok('dump')['text'])
+        self.assertEqual((0, LIMIT), (totals['boundaries'], totals['placements']), 'WC_PLACEMENTS_ONLY_FULL')
+        identifier = self.ok('newid')['surfaces'][0]
+        path = self.directory / 'placements-full.scene'
+        path.write_text(self.ok('dump')['text'], encoding='utf-8')
+        self.ok('reset')
+        self.ok('loadfile ' + str(path), 'WC_PLACEMENTS_ONLY_RELOAD')
+        depth = self.undo_depth()
+        before = self.snapshot()
+        for text, marker in (
+                (small_surface(identifier), 'WC_OUTLINE_SURFACE_PLACEMENTS_FULL'),
+                (f'surface {identifier} origin 0 0 9000 u +x v +y rect 0 0 10 10', 'WC_RECT_SURFACE_PLACEMENTS_FULL')):
+            reply = self.cmd('line ' + text)
+            self.assert_capacity_refusal(reply, '承載面', marker)
+            self.assertNotIn('preview', reply, marker + '_IS_NOT_AN_IMPACT_PREVIEW')
+            self.assertEqual(before, self.snapshot(), marker + '_ZERO_WRITE')
+            self.assertEqual(depth, self.undo_depth(), marker + '_NO_HISTORY')
+            before = self.snapshot()
+
+    def test_WC_capacity_refusal_does_not_mask_next_impact_preview(self):
+        """容量拒絕旗標每行重設：拒絕之後，一般失敗的引用編輯仍走 I8a 影響預覽，不被當成容量拒絕。"""
+        self.ok('default')
+        dump = self.ok('dump')['text']
+        self.assertTrue(any(line.startswith('place ') for line in dump.splitlines()), 'WC_DEFAULT_HAS_PLACED_TIMBER')
+        for _ in range(LIMIT - house.counts(dump)['boundaries']):
+            boundary = self.ok('newid')['boundary']
+            self.ok(f'line boundary {boundary} outline 0,0 10,0 10,10 0,10', 'WC_DEFAULT_FILL_BOUNDARY')
+        extra = self.ok('newid')['boundary']
+        refused = self.cmd(f'line boundary {extra} outline 0,0 10,0 10,10 0,10')
+        self.assert_capacity_refusal(refused, '邊界面', 'WC_DEFAULT_PLUS_ONE')
+        self.assertNotIn('preview', refused, 'WC_DEFAULT_PLUS_ONE_IS_NOT_AN_IMPACT_PREVIEW')
+        # 邊界面 1 承載已放置的角材；把它改成共線（面積為零）的退化輪廓是一般失敗，必須先看影響預覽。
+        degenerate = self.cmd('line boundary 1 outline 0,0 10,0 20,0 30,0')
+        self.assertFalse(degenerate.get('ok'), 'WC_DEGENERATE_REFUSED')
+        self.assertNotIn('code', degenerate, 'WC_CAPACITY_FLAG_RESET_CODE: ' + json.dumps(degenerate, ensure_ascii=False)[:400])
+        self.assertIn('preview', degenerate,
+                      'WC_CAPACITY_FLAG_RESET_IMPACT_PREVIEW: ' + json.dumps(degenerate, ensure_ascii=False)[:400])
+        self.assertIn('I8a', degenerate.get('error', ''), 'WC_CAPACITY_FLAG_RESET_I8A')
 
     def test_WC_load_prepare_and_loadfile_full_and_overflow(self):
         """完整載入候選：上限可載；上限＋1 回 CAPACITY／UNSUPPORTED，不留候選、World 不變。"""
