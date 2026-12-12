@@ -1,0 +1,577 @@
+{
+  "product": "48c346de9a6057ed8efaf68e07c08f3a44076e01",
+  "carrier": "537a0580e9ccfb5f1709754bc4ca2ee9073c6ff1",
+  "run": 48915991399,
+  "records": {
+    "reviewer-1": {
+      "id": 16592150188,
+      "sha256": "be407fb882e1797e0f93b7b7303db0ab1e2c30cbd9f962a9b4ed7150bb48dd0c",
+      "widths": {
+        "1400": {
+          "version": "9d689cafdf5807acb9fd07cb59f6499368b6965e56a6698a756aa3347fa61a97",
+          "manifest": 35,
+          "rc": 3,
+          "status": "harness-error",
+          "summary": {
+            "steps": 41,
+            "passedSteps": 20,
+            "productGapSteps": 0,
+            "environmentBlockedSteps": 0,
+            "harnessErrorSteps": 1,
+            "notRunSteps": 20,
+            "plannedAssertions": 161,
+            "passedAssertions": 76,
+            "failedAssertions": 0,
+            "notRunAssertions": 85,
+            "protocolFailures": 0
+          },
+          "infra": 0,
+          "first": "H7_UI_INTERACTION_UNVERIFIED",
+          "detail": {
+            "step": "H7_BATCH_UI",
+            "selector": "[data-ft-batch-open]",
+            "requiredHook": "[data-ft-batch-open]",
+            "productVersion": "9d689cafdf5807acb9fd07cb59f6499368b6965e56a6698a756aa3347fa61a97",
+            "responsible": [
+              "H2",
+              "H4"
+            ],
+            "reason": "尚未核對此產品的整屋操作入口或其可見性"
+          },
+          "passed": [
+            "H7_ENVIRONMENT",
+            "IMPORT",
+            "CALIBRATION",
+            "ROOM_BEDROOM1",
+            "ROOM_BEDROOM2",
+            "ROOM_BEDROOM3",
+            "ROOM_LIVING",
+            "ROOM_DINING",
+            "FEATURES",
+            "PLACE_BEDROOM1",
+            "PLACE_BEDROOM2",
+            "PLACE_BEDROOM3",
+            "PLACE_LIVING",
+            "PLACE_DINING",
+            "SOURCES",
+            "FILL_BEDROOM1",
+            "FILL_BEDROOM2",
+            "FILL_BEDROOM3",
+            "FILL_LIVING",
+            "FILL_DINING"
+          ]
+        },
+        "390": {
+          "version": "9d689cafdf5807acb9fd07cb59f6499368b6965e56a6698a756aa3347fa61a97",
+          "manifest": 35,
+          "rc": 3,
+          "status": "harness-error",
+          "summary": {
+            "steps": 41,
+            "passedSteps": 20,
+            "productGapSteps": 0,
+            "environmentBlockedSteps": 0,
+            "harnessErrorSteps": 1,
+            "notRunSteps": 20,
+            "plannedAssertions": 161,
+            "passedAssertions": 76,
+            "failedAssertions": 0,
+            "notRunAssertions": 85,
+            "protocolFailures": 0
+          },
+          "infra": 0,
+          "first": "H7_UI_INTERACTION_UNVERIFIED",
+          "detail": {
+            "step": "H7_BATCH_UI",
+            "selector": "[data-ft-batch-open]",
+            "requiredHook": "[data-ft-batch-open]",
+            "productVersion": "9d689cafdf5807acb9fd07cb59f6499368b6965e56a6698a756aa3347fa61a97",
+            "responsible": [
+              "H2",
+              "H4"
+            ],
+            "reason": "尚未核對此產品的整屋操作入口或其可見性"
+          },
+          "passed": [
+            "H7_ENVIRONMENT",
+            "IMPORT",
+            "CALIBRATION",
+            "ROOM_BEDROOM1",
+            "ROOM_BEDROOM2",
+            "ROOM_BEDROOM3",
+            "ROOM_LIVING",
+            "ROOM_DINING",
+            "FEATURES",
+            "PLACE_BEDROOM1",
+            "PLACE_BEDROOM2",
+            "PLACE_BEDROOM3",
+            "PLACE_LIVING",
+            "PLACE_DINING",
+            "SOURCES",
+            "FILL_BEDROOM1",
+            "FILL_BEDROOM2",
+            "FILL_BEDROOM3",
+            "FILL_LIVING",
+            "FILL_DINING"
+          ]
+        }
+      }
+    },
+    "normal": {
+      "id": 16591670050,
+      "sha256": "442c32acfe138e418d85f6d36150c2df41a15c3978cca0b38815141f58fa85e3",
+      "widths": {
+        "1400": {
+          "version": "9d689cafdf5807acb9fd07cb59f6499368b6965e56a6698a756aa3347fa61a97",
+          "manifest": 35,
+          "rc": 3,
+          "status": "harness-error",
+          "summary": {
+            "steps": 41,
+            "passedSteps": 20,
+            "productGapSteps": 0,
+            "environmentBlockedSteps": 0,
+            "harnessErrorSteps": 1,
+            "notRunSteps": 20,
+            "plannedAssertions": 161,
+            "passedAssertions": 76,
+            "failedAssertions": 0,
+            "notRunAssertions": 85,
+            "protocolFailures": 0
+          },
+          "infra": 0,
+          "first": "H7_UI_INTERACTION_UNVERIFIED",
+          "detail": {
+            "step": "H7_BATCH_UI",
+            "selector": "[data-ft-batch-open]",
+            "requiredHook": "[data-ft-batch-open]",
+            "productVersion": "9d689cafdf5807acb9fd07cb59f6499368b6965e56a6698a756aa3347fa61a97",
+            "responsible": [
+              "H2",
+              "H4"
+            ],
+            "reason": "尚未核對此產品的整屋操作入口或其可見性"
+          },
+          "passed": [
+            "H7_ENVIRONMENT",
+            "IMPORT",
+            "CALIBRATION",
+            "ROOM_BEDROOM1",
+            "ROOM_BEDROOM2",
+            "ROOM_BEDROOM3",
+            "ROOM_LIVING",
+            "ROOM_DINING",
+            "FEATURES",
+            "PLACE_BEDROOM1",
+            "PLACE_BEDROOM2",
+            "PLACE_BEDROOM3",
+            "PLACE_LIVING",
+            "PLACE_DINING",
+            "SOURCES",
+            "FILL_BEDROOM1",
+            "FILL_BEDROOM2",
+            "FILL_BEDROOM3",
+            "FILL_LIVING",
+            "FILL_DINING"
+          ]
+        },
+        "390": {
+          "version": "9d689cafdf5807acb9fd07cb59f6499368b6965e56a6698a756aa3347fa61a97",
+          "manifest": 35,
+          "rc": 3,
+          "status": "harness-error",
+          "summary": {
+            "steps": 41,
+            "passedSteps": 20,
+            "productGapSteps": 0,
+            "environmentBlockedSteps": 0,
+            "harnessErrorSteps": 1,
+            "notRunSteps": 20,
+            "plannedAssertions": 161,
+            "passedAssertions": 76,
+            "failedAssertions": 0,
+            "notRunAssertions": 85,
+            "protocolFailures": 0
+          },
+          "infra": 0,
+          "first": "H7_UI_INTERACTION_UNVERIFIED",
+          "detail": {
+            "step": "H7_BATCH_UI",
+            "selector": "[data-ft-batch-open]",
+            "requiredHook": "[data-ft-batch-open]",
+            "productVersion": "9d689cafdf5807acb9fd07cb59f6499368b6965e56a6698a756aa3347fa61a97",
+            "responsible": [
+              "H2",
+              "H4"
+            ],
+            "reason": "尚未核對此產品的整屋操作入口或其可見性"
+          },
+          "passed": [
+            "H7_ENVIRONMENT",
+            "IMPORT",
+            "CALIBRATION",
+            "ROOM_BEDROOM1",
+            "ROOM_BEDROOM2",
+            "ROOM_BEDROOM3",
+            "ROOM_LIVING",
+            "ROOM_DINING",
+            "FEATURES",
+            "PLACE_BEDROOM1",
+            "PLACE_BEDROOM2",
+            "PLACE_BEDROOM3",
+            "PLACE_LIVING",
+            "PLACE_DINING",
+            "SOURCES",
+            "FILL_BEDROOM1",
+            "FILL_BEDROOM2",
+            "FILL_BEDROOM3",
+            "FILL_LIVING",
+            "FILL_DINING"
+          ]
+        }
+      }
+    },
+    "withdrawals": {
+      "id": 16591410556,
+      "sha256": "4341bc016e62241662b34767f013012b5953a5259a306dfe3e3f3bf21e77fe78",
+      "source": "37b3d194b9f7f35819f366b3d34b19d280f65a1be35a8eb984017aa2b246a787",
+      "cases": 18
+    },
+    "reviewer-3": {
+      "id": 16590943398,
+      "sha256": "d71ceca7163b74f84c5550c2befb16284f3da3be45cec0e0866c93bd4c2325c4",
+      "widths": {
+        "1400": {
+          "version": "9d689cafdf5807acb9fd07cb59f6499368b6965e56a6698a756aa3347fa61a97",
+          "manifest": 35,
+          "rc": 3,
+          "status": "harness-error",
+          "summary": {
+            "steps": 41,
+            "passedSteps": 20,
+            "productGapSteps": 0,
+            "environmentBlockedSteps": 0,
+            "harnessErrorSteps": 1,
+            "notRunSteps": 20,
+            "plannedAssertions": 161,
+            "passedAssertions": 76,
+            "failedAssertions": 0,
+            "notRunAssertions": 85,
+            "protocolFailures": 0
+          },
+          "infra": 0,
+          "first": "H7_UI_INTERACTION_UNVERIFIED",
+          "detail": {
+            "step": "H7_BATCH_UI",
+            "selector": "[data-ft-batch-open]",
+            "requiredHook": "[data-ft-batch-open]",
+            "productVersion": "9d689cafdf5807acb9fd07cb59f6499368b6965e56a6698a756aa3347fa61a97",
+            "responsible": [
+              "H2",
+              "H4"
+            ],
+            "reason": "尚未核對此產品的整屋操作入口或其可見性"
+          },
+          "passed": [
+            "H7_ENVIRONMENT",
+            "IMPORT",
+            "CALIBRATION",
+            "ROOM_BEDROOM1",
+            "ROOM_BEDROOM2",
+            "ROOM_BEDROOM3",
+            "ROOM_LIVING",
+            "ROOM_DINING",
+            "FEATURES",
+            "PLACE_BEDROOM1",
+            "PLACE_BEDROOM2",
+            "PLACE_BEDROOM3",
+            "PLACE_LIVING",
+            "PLACE_DINING",
+            "SOURCES",
+            "FILL_BEDROOM1",
+            "FILL_BEDROOM2",
+            "FILL_BEDROOM3",
+            "FILL_LIVING",
+            "FILL_DINING"
+          ]
+        },
+        "390": {
+          "version": "9d689cafdf5807acb9fd07cb59f6499368b6965e56a6698a756aa3347fa61a97",
+          "manifest": 35,
+          "rc": 3,
+          "status": "harness-error",
+          "summary": {
+            "steps": 41,
+            "passedSteps": 20,
+            "productGapSteps": 0,
+            "environmentBlockedSteps": 0,
+            "harnessErrorSteps": 1,
+            "notRunSteps": 20,
+            "plannedAssertions": 161,
+            "passedAssertions": 76,
+            "failedAssertions": 0,
+            "notRunAssertions": 85,
+            "protocolFailures": 0
+          },
+          "infra": 0,
+          "first": "H7_UI_INTERACTION_UNVERIFIED",
+          "detail": {
+            "step": "H7_BATCH_UI",
+            "selector": "[data-ft-batch-open]",
+            "requiredHook": "[data-ft-batch-open]",
+            "productVersion": "9d689cafdf5807acb9fd07cb59f6499368b6965e56a6698a756aa3347fa61a97",
+            "responsible": [
+              "H2",
+              "H4"
+            ],
+            "reason": "尚未核對此產品的整屋操作入口或其可見性"
+          },
+          "passed": [
+            "H7_ENVIRONMENT",
+            "IMPORT",
+            "CALIBRATION",
+            "ROOM_BEDROOM1",
+            "ROOM_BEDROOM2",
+            "ROOM_BEDROOM3",
+            "ROOM_LIVING",
+            "ROOM_DINING",
+            "FEATURES",
+            "PLACE_BEDROOM1",
+            "PLACE_BEDROOM2",
+            "PLACE_BEDROOM3",
+            "PLACE_LIVING",
+            "PLACE_DINING",
+            "SOURCES",
+            "FILL_BEDROOM1",
+            "FILL_BEDROOM2",
+            "FILL_BEDROOM3",
+            "FILL_LIVING",
+            "FILL_DINING"
+          ]
+        }
+      }
+    },
+    "reviewer-2": {
+      "id": 16590374237,
+      "sha256": "c98f2a33b7b51a80769a4a26a11096a693b12e1b77d9f17419b743ec47164d33",
+      "widths": {
+        "1400": {
+          "version": "9d689cafdf5807acb9fd07cb59f6499368b6965e56a6698a756aa3347fa61a97",
+          "manifest": 35,
+          "rc": 3,
+          "status": "harness-error",
+          "summary": {
+            "steps": 41,
+            "passedSteps": 20,
+            "productGapSteps": 0,
+            "environmentBlockedSteps": 0,
+            "harnessErrorSteps": 1,
+            "notRunSteps": 20,
+            "plannedAssertions": 161,
+            "passedAssertions": 76,
+            "failedAssertions": 0,
+            "notRunAssertions": 85,
+            "protocolFailures": 0
+          },
+          "infra": 0,
+          "first": "H7_UI_INTERACTION_UNVERIFIED",
+          "detail": {
+            "step": "H7_BATCH_UI",
+            "selector": "[data-ft-batch-open]",
+            "requiredHook": "[data-ft-batch-open]",
+            "productVersion": "9d689cafdf5807acb9fd07cb59f6499368b6965e56a6698a756aa3347fa61a97",
+            "responsible": [
+              "H2",
+              "H4"
+            ],
+            "reason": "尚未核對此產品的整屋操作入口或其可見性"
+          },
+          "passed": [
+            "H7_ENVIRONMENT",
+            "IMPORT",
+            "CALIBRATION",
+            "ROOM_BEDROOM1",
+            "ROOM_BEDROOM2",
+            "ROOM_BEDROOM3",
+            "ROOM_LIVING",
+            "ROOM_DINING",
+            "FEATURES",
+            "PLACE_BEDROOM1",
+            "PLACE_BEDROOM2",
+            "PLACE_BEDROOM3",
+            "PLACE_LIVING",
+            "PLACE_DINING",
+            "SOURCES",
+            "FILL_BEDROOM1",
+            "FILL_BEDROOM2",
+            "FILL_BEDROOM3",
+            "FILL_LIVING",
+            "FILL_DINING"
+          ]
+        },
+        "390": {
+          "version": "9d689cafdf5807acb9fd07cb59f6499368b6965e56a6698a756aa3347fa61a97",
+          "manifest": 35,
+          "rc": 3,
+          "status": "harness-error",
+          "summary": {
+            "steps": 41,
+            "passedSteps": 20,
+            "productGapSteps": 0,
+            "environmentBlockedSteps": 0,
+            "harnessErrorSteps": 1,
+            "notRunSteps": 20,
+            "plannedAssertions": 161,
+            "passedAssertions": 76,
+            "failedAssertions": 0,
+            "notRunAssertions": 85,
+            "protocolFailures": 0
+          },
+          "infra": 0,
+          "first": "H7_UI_INTERACTION_UNVERIFIED",
+          "detail": {
+            "step": "H7_BATCH_UI",
+            "selector": "[data-ft-batch-open]",
+            "requiredHook": "[data-ft-batch-open]",
+            "productVersion": "9d689cafdf5807acb9fd07cb59f6499368b6965e56a6698a756aa3347fa61a97",
+            "responsible": [
+              "H2",
+              "H4"
+            ],
+            "reason": "尚未核對此產品的整屋操作入口或其可見性"
+          },
+          "passed": [
+            "H7_ENVIRONMENT",
+            "IMPORT",
+            "CALIBRATION",
+            "ROOM_BEDROOM1",
+            "ROOM_BEDROOM2",
+            "ROOM_BEDROOM3",
+            "ROOM_LIVING",
+            "ROOM_DINING",
+            "FEATURES",
+            "PLACE_BEDROOM1",
+            "PLACE_BEDROOM2",
+            "PLACE_BEDROOM3",
+            "PLACE_LIVING",
+            "PLACE_DINING",
+            "SOURCES",
+            "FILL_BEDROOM1",
+            "FILL_BEDROOM2",
+            "FILL_BEDROOM3",
+            "FILL_LIVING",
+            "FILL_DINING"
+          ]
+        }
+      }
+    },
+    "calibration": {
+      "id": 16589319560,
+      "sha256": "999cd602c9f180688f4e205847a892e44dbbbb2d23b248783ef70a27e4361b07",
+      "widths": {
+        "1400": {
+          "version": "9d689cafdf5807acb9fd07cb59f6499368b6965e56a6698a756aa3347fa61a97",
+          "manifest": 16,
+          "rc": 1,
+          "status": "product-gap",
+          "summary": {
+            "steps": 41,
+            "passedSteps": 2,
+            "productGapSteps": 1,
+            "environmentBlockedSteps": 0,
+            "harnessErrorSteps": 0,
+            "notRunSteps": 38,
+            "plannedAssertions": 161,
+            "passedAssertions": 5,
+            "failedAssertions": 1,
+            "notRunAssertions": 155,
+            "protocolFailures": 0
+          },
+          "infra": 0,
+          "first": "H7_CALIBRATION_20MM_PER_UNIT",
+          "detail": {
+            "expected": 20,
+            "actual": {
+              "sourceId": "7a5cfab80ae8f63091d75aea119db42eed6b1cc9f38741480d7539414908443b",
+              "page": 1,
+              "x": 0,
+              "y": 0,
+              "rot": 0,
+              "mmPerPx": 20.005000756042325,
+              "calibration": {
+                "points": [
+                  [
+                    30.000011337799936,
+                    404.99998677256673
+                  ],
+                  [
+                    230.00000377926662,
+                    404.99998677256673
+                  ]
+                ],
+                "distanceMm": 4001,
+                "inputValue": 4001,
+                "inputUnit": "mm"
+              }
+            }
+          },
+          "passed": [
+            "H7_ENVIRONMENT",
+            "IMPORT"
+          ]
+        },
+        "390": {
+          "version": "9d689cafdf5807acb9fd07cb59f6499368b6965e56a6698a756aa3347fa61a97",
+          "manifest": 16,
+          "rc": 1,
+          "status": "product-gap",
+          "summary": {
+            "steps": 41,
+            "passedSteps": 2,
+            "productGapSteps": 1,
+            "environmentBlockedSteps": 0,
+            "harnessErrorSteps": 0,
+            "notRunSteps": 38,
+            "plannedAssertions": 161,
+            "passedAssertions": 5,
+            "failedAssertions": 1,
+            "notRunAssertions": 155,
+            "protocolFailures": 0
+          },
+          "infra": 0,
+          "first": "H7_CALIBRATION_20MM_PER_UNIT",
+          "detail": {
+            "expected": 20,
+            "actual": {
+              "sourceId": "7a5cfab80ae8f63091d75aea119db42eed6b1cc9f38741480d7539414908443b",
+              "page": 1,
+              "x": 0,
+              "y": 0,
+              "rot": 0,
+              "mmPerPx": 20.004997144416475,
+              "calibration": {
+                "points": [
+                  [
+                    30.000005906628008,
+                    404.9999996062249
+                  ],
+                  [
+                    230.00003445533017,
+                    404.9999996062249
+                  ]
+                ],
+                "distanceMm": 4001,
+                "inputValue": 4001,
+                "inputUnit": "mm"
+              }
+            }
+          },
+          "passed": [
+            "H7_ENVIRONMENT",
+            "IMPORT"
+          ]
+        }
+      }
+    }
+  }
+}
