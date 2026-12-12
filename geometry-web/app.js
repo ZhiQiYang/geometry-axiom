@@ -459,8 +459,18 @@ function reapplyInspectorFocus(pane, state) {
 /* Removing a focused edge field fires change. That event is the redraw, not a
    new submission, so the handler must ignore it. */
 function disarmEdgeInputs(pane) {
-  if (!pane) return;
-  for (const input of pane.querySelectorAll("input[data-edge-len]")) input.dataset.edgeSuppress = "1";
+  if (!pane) return [];
+  const disarmed = [];
+  for (const input of pane.querySelectorAll("input[data-edge-len]")) {
+    if (input.dataset.edgeSuppress !== "1") disarmed.push(input);
+    input.dataset.edgeSuppress = "1";
+  }
+  return disarmed;
+}
+/* A rebuild rejected by the duplicate-id preflight leaves the current fields
+   in place, so the edge inputs it disarmed must accept changes again. */
+function rearmEdgeInputs(disarmed) {
+  for (const input of disarmed) delete input.dataset.edgeSuppress;
 }
 let edgeInputSequence = 0;
 function trackEdgeInput(input) {
@@ -9638,7 +9648,7 @@ function renderFaceInspector() {
     window.PanelFillWorkspace.render(pane,e.bid);
     return;
   }
-  disarmEdgeInputs(pane);
+  const disarmed = disarmEdgeInputs(pane);
   if (window.TimberEdit?.renderInspector(pane)) return;
   const projectionDraft = feProjectionDraft();
   if (fe.timberSelection.size > 1 && !window.TimberEdit) {
@@ -9647,10 +9657,13 @@ function renderFaceInspector() {
     pane.innerHTML = selectionMultiHTML([...fe.timberSelection].map(id => ({id})), true);
     return;
   }
-  const dirtyInputs = captureDirtyInputs(pane);
-  ++fe.gridPreviewSeq;
   const bid = e.bid;
-  const saved = inspectorState(pane, bid);
+  let dirtyInputs, saved;
+  try {
+    dirtyInputs = captureDirtyInputs(pane);
+    saved = inspectorState(pane, bid);
+  } catch (error) { rearmEdgeInputs(disarmed); throw error; }
+  ++fe.gridPreviewSeq;
   pane.dataset.bid = String(bid);
   pane.dataset.referencePage = ReferenceWorkspace.active(bid)?.id || "";
   pane.dataset.calibrationPoints = JSON.stringify(fe.ulCalib?.pts || null);
@@ -10787,8 +10800,10 @@ function renderInspectorBody(presentation = null) {
   const readonly = presentation?.readonly === true;
   if (!readonly) syncCompositionLayout();
   const pane = presentation?.pane || $("inspectorContent"); if (!pane) return;
-  if (!readonly) disarmEdgeInputs(pane);
-  const dirtyInputs = readonly ? [] : captureDirtyInputs(pane);
+  const disarmed = readonly ? [] : disarmEdgeInputs(pane);
+  let dirtyInputs = [];
+  try { if (!readonly) dirtyInputs = captureDirtyInputs(pane); }
+  catch (error) { rearmEdgeInputs(disarmed); throw error; }
   const empty = readonly ? null : $("inspectorEmpty");
   if(!readonly && oc.parameterCreating){pane.dataset.redrawOwner="";if(empty)empty.hidden=true;pane.hidden=false;window.ParameterUI?.render(pane);return;}
   if (!readonly && oc.gridSystemCreating && !oc.selection.length) {
