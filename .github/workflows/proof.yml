@@ -1,0 +1,76 @@
+name: Time the existing waits and server locks on limited browser journeys
+on:
+  push:
+    branches: ['codex/line4-593-wait-profile-51c6bd7f']
+permissions:
+  contents: read
+jobs:
+  chrome:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        focus: ["CANVAS_MODULE", "PANEL_FILL", "PARAMETERS"]
+    timeout-minutes: 35
+    env:
+      GEOMETRY_CHROME: /usr/bin/google-chrome
+      GEOMETRY_CHROME_FLAGS: --no-sandbox
+      GEOMETRY_TEST_URL: http://127.0.0.1:18839/
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: audit
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 51c6bd7ff8467f4498ad96b3ec4f06503ab2954b
+          path: product
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Build current native executables
+        working-directory: product
+        run: npm run build
+      - uses: ./product/.github/actions/install-cjk-fonts
+        timeout-minutes: 8
+      - name: Exercise the focused case with the original browser harness
+        working-directory: product
+        run: |
+          set -euo pipefail
+          ulimit -s 16384
+          test "$(git rev-parse HEAD)" = 51c6bd7ff8467f4498ad96b3ec4f06503ab2954b
+          git diff --exit-code
+          export GEOMETRY_FEEDBACK_DIR="$(mktemp -d)"
+          export GEOMETRY_${{ matrix.focus }}_ONLY=1
+          export TIME_AUDIT_DIR="$RUNNER_TEMP/timing"
+          mkdir "$TIME_AUDIT_DIR"
+          if [[ "${{ matrix.focus }}" == CANVAS_MODULE ]]; then export GEOMETRY_CANVAS_MODULE=P5355; fi
+          GEOMETRY_WAIT_TRACE=1 python3 -u geometry-web/start_local.py --port 18839 > "$RUNNER_TEMP/section-server.log" 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 30); do
+            if ! kill -0 "$server" 2>/dev/null; then cat "$RUNNER_TEMP/section-server.log"; exit 1; fi
+            if python3 geometry-web/runtime_version.py --probe 18839 > /dev/null 2>&1; then break; fi
+            sleep 1
+          done
+          python3 geometry-web/runtime_version.py --probe 18839
+          rc=0
+          node --require ../audit/timing.cjs geometry-web/cdp_test.js > "$TIME_AUDIT_DIR/cdp.log" 2>&1 || rc=$?
+          tail -n 4 "$TIME_AUDIT_DIR/cdp.log" | cut -c 1-600
+          python3 geometry-web/runtime_version.py --probe 18839
+          kill "$server"
+          wait "$server" || true
+          trap - EXIT
+          git diff --exit-code
+          python3 ../audit/time_report.py
+          cp "$GEOMETRY_FEEDBACK_DIR/wait-trace.jsonl" "$TIME_AUDIT_DIR/"
+          exit "$rc"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: performance-${{ matrix.focus }}
+          path: ${{ runner.temp }}/timing
+          if-no-files-found: error
+          retention-days: 14
