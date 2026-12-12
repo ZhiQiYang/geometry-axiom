@@ -3,7 +3,26 @@ module.exports = async function ({L,S,mode,group,check,snap,enterSourceFace}) {
   await enterSourceFace();
   const page=S.p;
   const savedBefore=await page.evaluate(()=>JSON.stringify(ReferenceWorkspace.getSpaceModels()));
-  if (!await L.visible(S,'[data-fi-tab="prop"]')) await L.click(S,'#workspaceToggleRight');
+  async function clickToolbar(selector) {
+    const move = await S.p.evaluate(sel => {
+      const button = document.querySelector(sel), strip = button?.closest('.object-workspace-actions');
+      if (!strip || strip.scrollWidth <= strip.clientWidth) return null;
+      const view = strip.getBoundingClientRect(), r = button.getBoundingClientRect();
+      const deltaX = r.right > view.right ? Math.ceil(r.right - view.right) + 4 :
+        r.left < view.left ? Math.floor(r.left - view.left) - 4 : 0;
+      return deltaX ? {x:view.left + 12,y:view.top + view.height / 2,deltaX} : null;
+    }, selector);
+    if (move) {
+      await S.cdp.send('Input.dispatchMouseEvent',{type:'mouseWheel',...move,deltaY:0});
+      await L.sleep(400);
+    }
+    const r = await L.reveal(S,selector);
+    const hit = r && await S.p.evaluate(([sel,x,y])=>document.querySelector(sel).contains(document.elementFromPoint(x,y)),[selector,r.x,r.y]);
+    if (!hit) throw Error('工具列按鈕未命中 ' + selector);
+    await L.clickAt(S,r.x,r.y);
+    await L.sleep(800);
+  }
+  if (!await L.visible(S,'[data-fi-tab="prop"]')) await clickToolbar('#workspaceToggleRight');
   await L.click(S,'[data-fi-tab="prop"]');
   await L.click(S,'[data-fp-build]');
   await page.waitForFunction(()=>document.querySelector('#smLibrary')?.closest('dialog')?.open);
