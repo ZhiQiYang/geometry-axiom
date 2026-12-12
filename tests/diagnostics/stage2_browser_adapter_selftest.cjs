@@ -255,3 +255,23 @@ test('H7_ADAPTER_BATCH_GAP_REQUIRES_AUDITED_PRODUCT_AND_ABSENT_ENTRY',async()=>{
   let selected=null;ui.click=async selector=>{selected=selector;};
   await ui.openBatch('a'.repeat(64));assert.equal(selected,'[data-ft-batch-open]');
 });
+
+test('H7_MAIN_48C346DE_BATCH_CLASSIFICATION',async()=>{
+  const marker='H7_BATCH_UI',{ui}=makeUI(marker);
+  const verified='9d689cafdf5807acb9fd07cb59f6499368b6965e56a6698a756aa3347fa61a97';
+  ui.visible=async()=>false;
+  ui.read=async(sel,prop)=>{
+    assert.equal(sel,'[data-ft-batch-open]');
+    assert.equal(prop,'tagName');
+    return null;
+  };
+  await assert.rejects(()=>ui.openBatch(verified),e=>e instanceof Judge.ProductGap && e.marker===marker,
+    'H7_MAIN_48C346DE_AUDITED_BATCH_ABSENCE');
+  await assert.rejects(()=>ui.openBatch(verified.slice(0,-1)+'0'),e=>e instanceof Judge.HarnessFailure);
+  ui.read=async()=>'BUTTON';
+  await assert.rejects(()=>ui.openBatch(verified),e=>e instanceof Judge.HarnessFailure);
+  ui.visible=async()=>true;
+  let clicked=null;ui.click=async s=>{clicked=s;};
+  await ui.openBatch(verified);
+  assert.equal(clicked,'[data-ft-batch-open]');
+});
