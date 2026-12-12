@@ -151,9 +151,25 @@ module.exports=async({send,eval_:evaluate,sleep,click,dblclick,waitForUI,expectN
     check('UI04_D44_INSUFFICIENT_SAVABLE 不足標紅仍可確認合法試排',await read(`!document.querySelector('[data-pf-action="confirm"]').disabled`));
   }
   await checkSupportPicture(fillResult);
-  // Named UI14 contract migration: the five ordered actions remain intact and
-  // PF-6 is the sixth. This remains one check; a pending parent disables entry.
-  check('UI14 分片能力不改全域complete',(await official()).complete===false&&same(candidate.uiContract.supportedActions,['read','edit-definitions','read-layout','read-support','create-from-fill-grid','suggest-timbers'])&&await read(`document.querySelector('.pf-source-preparation').textContent.includes('PF-6')&&document.querySelector('.pf-source-preparation').textContent.includes('PF-4')&&document.querySelector('.pf-source-preparation').textContent.includes('PF-5')&&document.querySelectorAll('[data-pf-action="suggest-timbers"]').length===1&&document.querySelector('[data-pf-action="suggest-timbers"]').disabled&&document.querySelector('[data-pf-action="suggest-timbers"]').dataset.pfFillId==='1'&&!document.querySelector('[data-pf6-open],[data-pf-action="export-grid-snapshot"]')`));
+  // PF-5 is the candidate's read-only spatial result. PF-4B has its own
+  // capability on engineering-read. Neither extends the six ordered actions.
+  const capabilities=await read(`(()=>{
+    const source=document.querySelector('.pf-source-preparation')?.textContent;
+    const spatial=document.querySelector('.pf-results [data-pf5-spatial="panel-fill-spatial/1"]');
+    const actions=[...document.querySelectorAll('[data-pf-action="suggest-timbers"],[data-pf-action="grid-snapshot"]')];
+    return {
+      source,
+      spatialComplete:spatial?.dataset.pf5Complete,
+      fillStatus:spatial?.querySelector('[data-pf5-finish="1"]')?.dataset.pf5Status,
+      actions:actions.map(b=>[b.dataset.pfAction,b.dataset.pfFillId,b.disabled]),
+      obsolete:!!document.querySelector('[data-pf6-open],[data-pf-action="export-grid-snapshot"]')
+    };
+  })()`);
+  check('UI14 分片能力不改全域complete',(await official()).complete===false&&
+    same(candidate.uiContract.supportedActions,['read','edit-definitions','read-layout','read-support','create-from-fill-grid','suggest-timbers'])&&
+    ['PF-4A','PF-4B','PF-6','complete:false'].every(label=>capabilities.source?.includes(label))&&
+    candidate.spatial?.after?.complete===true&&capabilities.spatialComplete==='true'&&capabilities.fillStatus==='complete'&&
+    same(capabilities.actions,[['suggest-timbers','1',true],['grid-snapshot','1',true]])&&!capabilities.obsolete,capabilities);
   const first=await commit({drop:true});
   const currentPlacementIds=await read(`apiRequest('surfaces').then(r=>r.surfaces.map(s=>s.id).sort((a,b)=>a-b))`);
   check('UI02 未放置D3真建立PF-H且不暗建D4原放置',first.state.finishSurfaces.length===1&&first.state.derivedPlacements.length===1&&

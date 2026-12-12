@@ -6584,6 +6584,11 @@ async function main() {
           if (window.__g197Mode === 'bridge') return new Response(JSON.stringify({ok:false,error:'橋接器連線中斷，請重新啟動服務'}));
           if (window.__g197Mode === 'partial' && cmd === 'objects') return new Response(JSON.stringify({ok:true,faces:[],spaces:[]}));
           if (window.__g197Mode === 'partial' && cmd === 'surfaces') return new Response('<html>unavailable</html>');
+          if (cmd === 'preview-recover-exclusive') {
+            const response = await window.__g197NativeFetch(input, init);
+            window.__g197Recovery = await response.clone().json().catch(() => null);
+            return response;
+          }
         }
         return window.__g197NativeFetch(input, init);
       };` });
@@ -6600,8 +6605,15 @@ async function main() {
     await eval_(`__g197Mode='';__g197Commands=[]`);
     await ctl('#connectionRetry');
     await until(`connection.phase === 'ready'`);
-    const recovered = await eval_(`({commands:__g197Commands.slice(),count:$('objectCountBadge').textContent,hidden:$('connectionNotice').hidden,error:connection.error})`);
-    check('P53-3 重試只讀取，不重送修改', recovered.commands.length > 0 && recovered.commands.every(c=>/^(dump|dump-deidentified|objects|surfaces|boundary|references|obstacles|render)(\s|$)/.test(c)) && recovered.count === '1' && recovered.hidden && recovered.error === '', recovered);
+    const recovered = await eval_(`({commands:__g197Commands.slice(),preview:window.__g197Recovery,count:$('objectCountBadge').textContent,hidden:$('connectionNotice').hidden,error:connection.error})`);
+    // H4-01 probes once after the handshake. This fixture has no pending preview to discard.
+    const probe = recovered.commands.indexOf('preview-recover-exclusive');
+    const handshake = recovered.commands.indexOf('dump-deidentified');
+    const noPreview = recovered.preview?.ok === true && recovered.preview.recovered === false &&
+      recovered.preview.pendingOwner === null && recovered.preview.history_changed === false;
+    check('P53-3 重試只讀取，不重送修改', handshake >= 0 && handshake < probe && probe < recovered.commands.indexOf('objects') &&
+      noPreview && recovered.commands.every((c,i)=>i === probe || /^(dump|dump-deidentified|objects|surfaces|boundary|references|obstacles|render)(\s|$)/.test(c)) &&
+      recovered.count === '1' && recovered.hidden && recovered.error === '', recovered);
     check('P53-4 重試前後世界逐字相同', typeof beforeConnection === 'string' && await eval_(`api('dump').then(r=>r.text)`) === beforeConnection);
     const cached = await eval_(`JSON.stringify([oc.faces,oc.surfs,oc.bmap])`);
     await eval_(`__g197Mode='partial';renderObjects()`);
