@@ -1,5 +1,26 @@
 # BACKLOG — current_geometry.c 工單庫
 
+## 2026-12-11 H4-9 依 D41a 重做：第二片（取值說明附件、路由、App 流程與能力宣告）
+
+- 依據（整疊 `公理層.md` LF 行號）：D41a :865–877、I52a :1887–1893、D1 :94–96。分支 `claude/space-finish-copy-1797026372`，接在第一片 `cf8e6c16a` 之後。
+- 對照第一片「剩下」：
+  - (1) 取值說明：`geometry-web/space-finish-provenance.js`（新檔）定 `saved-space-finish-provenance-set/1` 與逐筆 `saved-space-finish-provenance/1`（專案、模型 id、輸入／結果指紋、面鍵、來源值指紋、O_s、s、d、O_t、三個具型別目標）。`feature-attachments.js:353–356` 載入時逐欄驗證；`project-store.js:620–622` 有取值說明就必須要求能力且格式 ≥ `geometry-canvas/19`，反之亦拒；未知版本、欄位、能力一律拒絕載入。附件只在確認回執抵達時由 `reference-workspace.js` 寫入，與原生確認同一歷史步驟（`ContextHistory` 已推前一框）；回執的 token 或取值說明不符就不寫。
+  - (2) 路由：`serve.py:807` `/space-finish-copy/read`、`/space-finish-copy/preview`。預覽走 `recorded_api` 回執，回覆遺失時用同一操作 id 取回。`/api` 拒收客戶端的 `space-finish-copy-preview`（:926）；`space-finish-copy-confirm|cancel` 經 `space_finish_copy_transport.terminal_request`（:947），要目前版本、精確候選、UUID 操作 id 與原工作階段，其他欄位一律拒。
+  - (3) App：`panel-fill-space-face.js` 重寫為一次取值控制器。名稱、分類、逐邊 fixity、結構側、d 都要明選；d 留空就拒絕預覽。面板寫明模型版本、退縮方向與距離、新面不跟隨模型。確認只送同一 token；確認前若保存模型、專案、場景或工作階段改了，候選取消、不確認。確認成功後開啟新建的 D41。
+  - (4) 能力 `saved-space-finish-copy/1`：最後一個 commit 才把原生 `SFC_CAPABILITY_DECLARED` 與讀檔 `DECLARED` 一起打開。
+- 第一片審查（wh49rev）處理：
+  - B1：退縮 d 改用 `geo_coord_in_range`（原生 `space_finish_copy_bridge.inc:176`），轉接 `_retreat` 加上 D1 上限（`space_finish_copy_transport.py:123`）。來源與新面每個頂點的世界座標也要在 D1 內（:153、:232）。
+  - N1：補三個測試——兩個 id 空間不同號時新 id 都避開；其他種類的確認收不到這個候選；保存紀錄被改過，重播就拒絕。
+  - N2：`/api` 拒收段補測試（含前導空白、tab、附回執欄位）。
+  - N3：確認前來源改變就取消候選（見上）。
+  - N4：confirm／cancel 在 `/api` 要過受控閘門。
+  - N5：新路徑擋越界頂點。既有 `surface` 指令仍接受越界，未動。
+  - N6：見 `PF5-SPATIAL.md` 與 `需求帳.md` R02。
+  - N7：`sfc_next_surface_id` 拿掉，原生改共用 `web_bridge.c` 的 `next_surface_ids`（`newid` 同一條規則）。
+- **拿掉／合併**：沒有新增入口。恢復的只有原位置：空間模型「核對各面」清單裡實際邊界面那一列的「完成面與鋪排…」，能力未宣告時不呈現。拿掉 `SPACE_FACE_COPY_ENABLED` 閘門與 `H4_9_*` 守門（改成 `D41A_*`／`I52A_*`，跟隨條文）；拿掉完成面表單的 `data-pf-space-source` 舊路徑與 `spaceFace` 預填（562-2），表單框架只從 World 讀。常駐說明：一次取值面板 2 塊（1400、390 量測）。
+- 走查發現（本片未修）：1400 與 390 寬時，浮動「回報」鈕都蓋住面內工具列的「重做」（`#fbButton` 與 `#faceRedoButton` 重疊）；完成面表單開著時對新面按復原，`app.js` `loopsBBox` 讀到 undefined 丟 pageerror。是否早於本片：未查證。
+- 層級：L1（實作在分支，PR 未開；需求帳 L2 要 PR 與 head）。第一片段落寫的 L2 依同一定義應為 L1。
+
 ## 2026-12-11 H4-9 依 D41a 重做：第一片（原生候選＋伺服器轉接；App 入口仍不渲染）
 
 - 依據（整疊 `公理層.md` LF 行號）：D41a :865–877、D9 附加段 :294、D63 附加段 :1287、I52a :1887–1893、R41a :2728–2732；決定：`決策佇列.md` :681–683（決策包第 10 題）。分支 `claude/space-finish-copy-1797026372`，從整疊 `87842a961` 開。
