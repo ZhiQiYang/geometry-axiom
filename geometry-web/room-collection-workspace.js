@@ -399,6 +399,13 @@ const RoomCollectionWorkspace = (() => {
   // it is judged again from storage (R51 fingerprints only) instead of keeping a runtime verdict.
   function mirrorsStoredDraft(s, bid) {
     if (!s.parked || (!s.stale && !s.nativePending) || s.expired || s.active !== null || s.committing || s.bid !== bid || !ownsSession(s)) return false;
+    return equalsStoredDraft(s);
+  }
+  // The session's rows, analysis and anchor are value-for-value the project's stored draft (I65).
+  // 整份比對含每列 draftRevision（room-candidate-draft.js rowFromLive 由 revision 序列化）。D53（公理層.md:1142–1143）
+  // 列舉的列欄位沒有修訂號，但這裡只差修訂號也算不相同：關閉提醒、切換專案的 mayLeave 與開檔恢復都經這裡。
+  // revisionAfterEdit 讓改回專案草稿的值時修訂號回到專案版。修訂號是否屬於草稿值是條文層級待決（BACKLOG R07 後續第四輪）。
+  function equalsStoredDraft(s) {
     try { return canonical(Drafts().persistValue(draftFromSession(s))) === canonical(W().readFeatureAttachment(Drafts().KIND, token())); }
     catch (_) { return false; }
   }
@@ -485,10 +492,27 @@ const RoomCollectionWorkspace = (() => {
     }
   }
   window.addEventListener('project-info-changed',()=>{ if(!writingCandidates) invalidateCandidates(); });
-  window.addEventListener('beforeunload',event=>{if(hasUnacceptedCandidates()){event.preventDefault();event.returnValue='';}});
+  // R07（決策包第 7 題）：沒有編輯中的列、且與專案草稿逐值相同的候選已寫入專案（I65 的暫停或保存前同步），
+  // 存沒存交給專案 dirty 的關閉提醒，這裡不再另攔；只在本分頁的候選（編輯中、或寫入後又改了列狀態）照舊提醒。
+  // 本分頁另有只在記憶體的草稿（人工房間、輪廓、外環、校準）時也照舊提醒：main 由這裡順帶攔下，不可失去。
+  // 切換專案的 mayLeave（reference-workspace.js）用同一判斷，兩處提醒一致。
+  window.addEventListener('beforeunload',event=>{if(candidateWorkOnlyInTab()){event.preventDefault();event.returnValue='';}});
+  function candidateWorkOnlyInTab() { return hasUnacceptedCandidates()&&!candidatesWrittenToProject(); }
+  function tabHoldsOtherDraft() {
+    try{return !!(instance?.intent||lease||RoomOutlineWorkspace.hasWork||fe.draft.pts.length||fe.ulCalib?.pts?.length);}catch(_){return true;}
+  }
+  // 決策包第 7 題、I65（公理層.md:2107）：只有證明已寫入專案的候選才免提醒。判斷時發生例外就無法證明，
+  // 這兩個判斷與 equalsStoredDraft、tabHoldsOtherDraft 同一方向：當作未寫入、有未接受候選，照樣提醒。
+  function candidatesWrittenToProject() {
+    const s=candidateSession;
+    try{
+      if(!s||s.active!==null||s.committing||!ownsSession(s)||tabHoldsOtherDraft())return false;
+      return equalsStoredDraft(s);
+    }catch(_){return false;}
+  }
   function hasUnacceptedCandidates() {
     const s=candidateSession;
-    try{return !!s&&ownsSession(s)&&!s.expired&&s.candidates.some(c=>c.status!=='accepted');}catch(_){return false;}
+    try{return !!s&&ownsSession(s)&&!s.expired&&s.candidates.some(c=>c.status!=='accepted');}catch(_){return true;}
   }
   function receiveCandidates(bid,result,request,expected) {
     const stamp=candidateStamp(bid),runId=crypto.randomUUID(),page=W().active(bid);
@@ -521,7 +545,20 @@ const RoomCollectionWorkspace = (() => {
     const raw={...value.rawInputs};
     for(const id of ['refRoomVertices','refRoomLength','refRoomEdge']){const el=document.getElementById(id);if(el)raw[id]=el.value;}
     if(Object.values(raw).some(v=>v.length>20000))throw Error('候選輸入超過容量；請縮短後再暫停。');
-    Object.assign(row,{points:value.points,dimensions:value.dimensions,rawInputs:raw,revision:value.revision,reviewed:false});
+    const next={points:value.points,dimensions:value.dimensions,rawInputs:raw};
+    Object.assign(row,next,{revision:revisionAfterEdit(row,next,value.revision),reviewed:false});
+  }
+  // D53（公理層.md:1142–1143）：草稿每列的欄位不含修訂號；I65（公理層.md:2108）：值未變時不新增步驟。
+  // 修正後又改回專案草稿裡的值，列值與專案草稿逐值相同；修訂號跟著回到那一版，
+  // 不因中途的修正誤報未寫入，再暫停也不多一筆復原步驟。比較對象是專案草稿，不是選取前的列。
+  // 讀不到或不相同時照舊用編輯器的修訂號。
+  function revisionAfterEdit(row,next,edited) {
+    try{
+      const stored=W().readFeatureAttachment(Drafts().KIND,token())?.rows?.find(item=>item.rowKey===String(row.id));
+      if(!stored)return edited;
+      const mine=Drafts().rowFromLive({...row,...next,revision:stored.draftRevision},stored.ordinal);
+      return canonical(mine)===canonical(stored)?stored.draftRevision:edited;
+    }catch(_){return edited;}
   }
   async function releaseCandidateEditor(s) {
     if(lease||instance?.busy||currentDialog||W().history.group)throw Error('房間預覽或交易尚未結束，請先確認、取消或恢復結果。');
@@ -639,8 +676,12 @@ const RoomCollectionWorkspace = (() => {
       if (!page?.calibration) return "";
       if (data.planes.some(item => item.sourceId === page.sourceId && item.page === page.page)) return `<p role="status">此圖頁已有共享來源。請從新房間進入同來源列表。</p>`;
       const busy = instance?.intent || RoomOutlineWorkspace.hasWork;
+      // 零房間時，app.js 已在本窗格上方畫了 RoomOutlineWorkspace.paneHTML(bid)；候選編輯區只用那一份，這裡不再畫第二份。
+      // 兩份同 id 時，重畫還原（app.js restoreInspectorState）、輸入監聽與回存（snapshotActive）只認第一份，
+      // 第二份的值會蓋掉第一份或被丟掉，暫停、保存前同步、取消、接受寫入的「核對邊」與畫面不符
+      // （D53 公理層.md:1142 每列保存表單原字串；I65 :2107–2108 寫入時機、值未變時不新增步驟；BACKLOG R07 後續第八輪）。
       return `<label>新增方式<select id="roomNewMethod"${busy ? " disabled" : ""}><option value="adopt"${zeroMode === "adopt" ? " selected" : ""}>把目前面設為第一個房間</option><option value="manual"${zeroMode === "manual" ? " selected" : ""}>人工描繪第一個房間</option><option value="candidates"${zeroMode === "candidates" ? " selected" : ""}>取得同頁候選</option></select></label><button type="button" id="roomNew" class="btn"${busy ? " disabled" : ""}>開始</button>` +
-        candidatesHTML(bid) + (zeroMode === "candidates" || candidateSession && candidateSession.active !== null ? RoomOutlineWorkspace.paneHTML(bid, true) : "");
+        candidatesHTML(bid);
     }
     const current = roomForBoundary(bid), intent = instance?.intent;
     return `<details class="ref-section" open><summary>同來源房間（${collection.roomIds.length}）</summary>` +
@@ -734,6 +775,11 @@ const RoomCollectionWorkspace = (() => {
   }
   function bindPane(pane, bid) {
     bindHistory(pane);
+    // DQ-550-04 B（獨立審查 N3）：「新增方式」的選擇（zeroMode）不分面保留。選單已是「取得同頁候選」時，
+    // 唯一的「房間輪廓候選與人工修正」預設展開，與明選當下一致。本函式在 app.js restoreInspectorState 之前執行：
+    // 同一面一般重畫有前次開合可還原，會蓋回這裡的值（手動收合照常保留）；只有沒有前次開合時
+    // （初次進入或換面再回來）才以此為準。選單是其他方式時不動開合。
+    if(zeroMode==='candidates'&&!collectionFor(bid)&&pane.querySelector('#roomNewMethod'))pane.querySelector('#refOutlineDetails')?.setAttribute('open','');
     const session=candidateSession,sessionGeneration=session?.generation;
     const candidateAction=fn=>safe(async()=>{
       if(!pane.isConnected||pane!==document.getElementById('faceInspectorContent')||session!==candidateSession||sessionGeneration!==candidateSession?.generation)return;
@@ -741,8 +787,14 @@ const RoomCollectionWorkspace = (() => {
     });
     pane.querySelector('#roomNewMethod')?.addEventListener('change',candidateAction(()=>{
       const value=pane.querySelector('#roomNewMethod').value;
-      if(!collectionFor(bid))zeroMode=value;else candidateMode=value;
+      const zeroRoom=!collectionFor(bid);
+      if(zeroRoom)zeroMode=value;else candidateMode=value;
       renderFaceInspector();
+      // DQ-550-04 B（決策佇列 2026-12-10 委託表第 4 項）：零房間時明選「取得同頁候選」，展開上方唯一的
+      // 「房間輪廓候選與人工修正」，取得方式與門檻可先調整再按「開始」。只在這次明選的事件裡、重畫之後展開：
+      // 改初建 HTML 或在每次重畫都展開，會被重畫還原的前次收合蓋回，或推翻使用者之後的手動收合
+      // （一般重畫照常保留）。只改呈現：不新增按鈕、保存欄位或候選內容。
+      if(zeroRoom&&value==='candidates')document.getElementById('faceInspectorContent')?.querySelector('#refOutlineDetails')?.setAttribute('open','');
     }));
     for(const button of pane.querySelectorAll('[data-room-candidate]'))button.addEventListener('click',candidateAction(()=>selectCandidate(Number(button.dataset.roomCandidate))));
     for(const button of pane.querySelectorAll('[data-room-exclude]'))button.addEventListener('click',candidateAction(async()=>{
@@ -1015,6 +1067,7 @@ const RoomCollectionWorkspace = (() => {
   return {configure, beginNativeRequest, assertTransaction, paneHTML, bindPane, overviewHTML, bindOverview, sourcePage, prepareSharedPages, roomForBoundary, beginNew, beginEdit, commitDraft, cancel, changeView, changeBasis, observeNativeResult, settleRecoveredTransaction, recoveredTransaction,
     receiveCandidates,captureCandidateStamp:candidateStamp,parkCandidates,selectCandidate,drawCandidates,flushCandidates,
     get hasUnacceptedCandidates(){return hasUnacceptedCandidates();},
+    get candidateWorkOnlyInTab(){return candidateWorkOnlyInTab();},
     candidateSnapshot:()=>candidateSession?structuredClone(candidateSession):null,
     get cleaningUI() {return cleaningUI;}, get dialogOpen() {return !!currentDialog?.open;},
     get hasWork() {return !!instance?.intent || !!lease;}, get busy() {return !!instance?.busy || !!lease;}, get transactionLease() {return lease;}, get controller() {return controller();}};

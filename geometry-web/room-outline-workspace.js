@@ -144,9 +144,11 @@ const RoomOutlineWorkspace=(()=>{
   function loadCandidate(bid,candidate) {
     const s=stamp(bid),p=W.active(bid),estimated=candidate.sourcePoints.map(v=>feUlImgToMm(p,...v)),integer=R.integerProposal(estimated);
     generation++;stopAnalysis();picking=null;acquiring=null;
+    // 只選取核對不改變列值（D53 公理層.md:1142–1143 列欄位不含修訂號；I65 :2108 值未變時不新增步驟）：修訂號沿用原列，只在實際修正時加一；
+    // 未改即取消時仍與專案草稿逐值相同，不誤報未寫入，再暫停也不多一筆復原步驟。
     draft={...s,schema:'room-outline-candidate/1',collectionCandidate:true,candidateId:candidate.id,method:candidate.method,
       sourcePoints:candidate.sourcePoints,estimated,deviation:candidate.deviation??integer.deviation,warnings:candidate.warnings,reviewed:false,
-      dimensions:structuredClone(candidate.dimensions||[]),rawInputs:structuredClone(candidate.rawInputs||{}),revision:(candidate.revision||0)+1,committing:false};
+      dimensions:structuredClone(candidate.dimensions||[]),rawInputs:structuredClone(candidate.rawInputs||{}),revision:candidate.revision||0,committing:false};
     fe.draft={...PolyDraft.createState(),pts:structuredClone(candidate.points||integer.points)};fe.draftPreview=null;feSyncDraftMirror();
     message='此候選接受後建立新房間；既有房間保留。未接受的修正可暫停寫入專案，重新開啟後仍在。';
     // Inspector preservation belongs to a page; a different candidate is a
