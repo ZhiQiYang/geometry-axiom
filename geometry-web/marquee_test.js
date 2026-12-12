@@ -45,16 +45,31 @@ module.exports = async function marqueeTests({send,eval_,sleep,click,dblclick,dr
     if(trace)console.log('P67_TRACE '+label+' '+JSON.stringify(trace));
   };
   const faceBox=async(x0,y0,x1,y1,modifiers=0)=>{const a=await facePoint(x0,y0),b=await facePoint(x1,y1);await selectionTrace('before faceBox '+JSON.stringify({a,b}));await dragMod(a.x,a.y,b.x,b.y,8,modifiers);await sleep(220);await selectionTrace('after faceBox');};
-  const screenBox=async(a,b,modifiers=0)=>{
+  const screenBox=async(a,b,modifiers=0,inspectFace=false)=>{
     const hit=await eval_(`(()=>{const e=document.elementFromPoint(${a.x},${a.y});return {tag:e?.tagName,id:e?.id,classes:e?.getAttribute('class'),control:e?.closest('button,[data-face-hit],.ocard')?.outerHTML.slice(0,250)}})()`);
+    if(inspectFace&&!['faceEditorSvg','faceEditorViewport'].includes(hit?.id))
+      throw Error('Expected blank face canvas before pointerdown: '+JSON.stringify({a,b,hit}));
+    let live;
     await pressDownMod(a.x,a.y,modifiers);
     try{
       for(let i=1;i<=8;i++)await moveMod(a.x+(b.x-a.x)*i/8,a.y+(b.y-a.y)*i/8,modifiers);
       const frame=await eval_(`(()=>{const e=document.querySelector('.selection-marquee');return e?{mode:e.dataset.selectionMode,width:+e.getAttribute('width'),height:+e.getAttribute('height')}:null})()`);
       if(!frame||frame.mode!==(a.x>b.x?'crossing':'window')||!(frame.width>0)||!(frame.height>0))
         throw Error('Screen-space selection did not start a real marquee: '+JSON.stringify({a,b,hit,frame}));
+      if(inspectFace){
+        live=await eval_(`(()=>{
+          const e=document.querySelector('#faceEditorRoot .selection-marquee'),v=$('faceEditorViewport').getBoundingClientRect();
+          if(!e)return null;
+          const r=e.getBoundingClientRect(),s=getComputedStyle(e);
+          return {mode:e.dataset.selectionMode,snap:$('faceSnapToggle').checked,l:r.left,t:r.top,r:r.right,b:r.bottom,
+            visible:s.visibility==='visible'&&+s.opacity>0&&s.stroke!=='none'&&parseFloat(s.strokeWidth)>0&&
+              r.left>=v.left&&r.top>=v.top&&r.right<=v.right&&r.bottom<=v.bottom};
+        })()`);
+        await shot('timber-tight-window');
+      }
     }finally{await mouseUp(b);await sleep(220);await selectionTrace('after screenBox '+JSON.stringify({a,b}));}
     if(!await noMarquee())throw Error('Screen-space selection left a marquee after pointer release: '+JSON.stringify({a,b}));
+    return {hit,live};
   };
   const marqueeAppearance=async(scope)=>eval_(`(()=>{const e=document.querySelector('.selection-marquee'),s=e&&getComputedStyle(e),summary=$('${scope}SelectionSummary');return e?{mode:e.dataset.selectionMode,crossing:e.classList.contains('crossing'),dash:s.strokeDasharray,stroke:s.stroke,text:summary.querySelector('small')?.textContent,visible:!summary.hidden&&summary.getClientRects().length>0}:null})()`);
   const modeColor=(stroke,mode)=>{const rgb=String(stroke).match(/^rgb\((\d+),\s*(\d+),\s*(\d+)\)$/)?.slice(1).map(Number);return !!rgb&&(mode==='crossing'?rgb[1]>rgb[0]&&rgb[1]>rgb[2]:rgb[2]>rgb[0]&&rgb[2]>rgb[1]);};
@@ -322,8 +337,18 @@ module.exports = async function marqueeTests({send,eval_,sleep,click,dblclick,dr
   await eval_(`fe.zoom*=.8;fe.panX+=25;fe.panY+=20;feApplyZoom()`);
   await faceBox(-100,-100,4100,3100);
   check('S04 面內縮放和平移後框選位置正確',same(await timberIds(),[0,1,2]),await timberIds());
-  const tight=await at(timber(0));await drag(tight.l-1,tight.t-1,tight.r+1,tight.b+1);await sleep(220);
-  check('S04 角材外緣一像素的框不被格點吸附縮小',same(await timberIds(),[0]),await timberIds());
+  // The top-left vertex handle takes precedence over timber. Start above its hit area,
+  // keeping the other three sides one CSS pixel outside the rendered timber.
+  const enableSnap=await eval_(`!$('faceSnapToggle').checked`);
+  if(enableSnap)await ctl('#faceSnapToggle');
+  const tight=await at(timber(0)),aTight={x:tight.l-1,y:tight.t-12},bTight={x:tight.r+1,y:tight.b+1};
+  const {hit,live}=await screenBox(aTight,bTight,0,true),selectedTight=await timberIds();
+  if(enableSnap)await ctl('#faceSnapToggle');
+  const matchesTight=live?.visible&&live.snap&&live.mode==='window'&&
+    Math.abs(live.l-aTight.x)<.5&&Math.abs(live.t-aTight.y)<.5&&
+    Math.abs(live.r-bTight.x)<.5&&Math.abs(live.b-bTight.y)<.5;
+  check('S04 角材外緣一像素的框不被格點吸附縮小',matchesTight&&same(selectedTight,[0]),
+    {tight,aTight,bTight,hit,live,selected:selectedTight});
   for(const mode of ['Space','middle','h']){
     const p=await facePoint(1000,1500),old=await timberIds(),pan=await eval_(`({x:fe.panX,y:fe.panY})`);
     if(mode==='Space')await send('Input.dispatchKeyEvent',{type:'keyDown',key:' ',code:'Space',windowsVirtualKeyCode:32});
