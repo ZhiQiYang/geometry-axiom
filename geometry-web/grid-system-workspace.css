@@ -173,11 +173,12 @@
 .ig-footer-actions button:disabled { cursor: not-allowed; opacity: .55; }
 .ig-error { color: var(--danger) !important; }
 .ig-impact-title { padding: 12px; background: var(--accent-soft); border-radius: 8px; font-weight: 600; }
-/* Fixed box: replies arriving later must not move the dialog's buttons under the pointer. */
+/* Fixed box after the dialog's actions: opening it or replies arriving later never move confirm/cancel. */
 .ig-candidate-overlay { box-sizing: border-box; height: 320px; overflow: auto; margin: 12px 0; padding: 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--panel-muted); }
 .ig-candidate-overlay h3 { margin: 0 0 6px; font-size: 14px; }
 .ig-candidate-overlay p { margin: 0 0 8px; line-height: 1.6; overflow-wrap: anywhere; }
-.ig-candidate-view { display: block; width: 100%; max-width: 420px; height: 180px; background: var(--panel); }
+.ig-candidate-views { display: flex; gap: 8px; }
+.ig-candidate-view { display: block; flex: 1 1 0; min-width: 0; max-width: 420px; height: 180px; background: var(--panel); }
 .ig-candidate-cell { fill: none; stroke: var(--ink); stroke-width: 2; }
 .ig-candidate-before { stroke: var(--muted, #526579); stroke-width: 1.5; stroke-dasharray: 6 4; }
 .ig-candidate-after { stroke: var(--accent); stroke-width: 2; }

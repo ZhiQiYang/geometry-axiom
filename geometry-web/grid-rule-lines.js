@@ -73,7 +73,26 @@
     const lines=rows(response.query,{kind:'system',id:systemId,systemId,ruleKey,cell});
     return {candidate:c,metrics:m,lines,bounds:response.query.bounds,cell:response.query.cell};
   }
-  const api={ref,key,anchor,expression,parseAnchor,parseExpression,expressionRefs,label,rows,usage,signed,candidateCommand,candidateRows};
+  /* I25a lists a selector change as a legal edit, so each side is read in a
+   * cell its own rule covers: a cell selector names its own cell; all-cells
+   * borrows the other side's cell, else the explicitly selected main cell,
+   * else the representative cell (0,0). Never one cell for both sides. */
+  function candidateCells({intent,before=null,after=null,selected=null}){
+    const own=rule=>{const k=rule?.selector?.kind;
+      if(k==='all-cells')return null;
+      if(k!=='cell'||!Array.isArray(rule.selector.cell)||rule.selector.cell.length!==2)throw Error('候選規則範圍不完整，未顯示子線。');
+      const cell=rule.selector.cell.map(String);if(!cell.every(signed))throw Error('候選規則 cell 不是精確的 signed 64 位元整數，未顯示子線。');return cell;};
+    const pick=selected==null?null:Array.from(selected,String);
+    if(pick&&(pick.length!==2||!pick.every(signed)))throw Error('候選所選主格不完整，未顯示子線。');
+    const fallback=pick||['0','0'];
+    if(intent==='create'){if(!after)throw Error('候選缺少新規則，未顯示子線。');return {after:own(after)||fallback};}
+    if(intent==='delete'){if(!before)throw Error('候選缺少原規則，未顯示子線。');return {before:own(before)||fallback};}
+    if(intent!=='edit')throw Error('候選操作不明，未顯示子線。');
+    if(!before||!after)throw Error('候選缺少原規則或新規則，未顯示子線。');
+    const b=own(before),a=own(after)||pick||b||['0','0'];
+    return {before:b||a,after:a};
+  }
+  const api={ref,key,anchor,expression,parseAnchor,parseExpression,expressionRefs,label,rows,usage,signed,candidateCommand,candidateRows,candidateCells};
   if(typeof module!=='undefined')module.exports=api;
   if(typeof window==='undefined')return;
   window.GridRuleLines=api;

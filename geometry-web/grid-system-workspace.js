@@ -1270,7 +1270,10 @@
   /* R14 / D19a: overlay the native candidate's child lines inside the same I8a
    * impact dialog. Reads only this editor's own token (grid-rule-candidate-query
    * is read-only, R32); system lines carry no formal reference and the overlay
-   * offers no picking. Late, stale or foreign replies are dropped, never drawn. */
+   * offers no picking. Late, stale or foreign replies are dropped, never drawn.
+   * Each side is read in a cell its own rule covers (I25a: a selector change is
+   * a legal edit); differing cells are drawn as two labelled views. The box
+   * sits after the dialog's actions, so it never pushes confirm/cancel away. */
   function candidateOverlay(s,hold,impact,preview,spec){
     const ticket=++overlaySerial,token=preview.token,NS='http://www.w3.org/2000/svg';
     const owns=()=>overlaySerial===ticket&&candidateHold===hold&&hold.token===token&&impact.isConnected&&impact.open&&current(s);
@@ -1278,22 +1281,30 @@
     section.dataset.candidateToken=String(token);section.dataset.candidateState='loading';
     const heading=document.createElement('h3');heading.textContent='候選子線 · 尚未寫入';
     const note=document.createElement('p');note.dataset.candidateStatus='';note.setAttribute('role','status');note.textContent='正在讀取原生候選子線…';
-    const view=document.createElementNS(NS,'svg');view.setAttribute('class','ig-candidate-view');view.setAttribute('role','img');view.style.visibility='hidden';
-    section.append(heading,note,view);
-    const actions=impact.querySelector('.impact-actions');if(actions)actions.before(section);else impact.append(section);
+    const views=document.createElement('div');views.className='ig-candidate-views';
+    const svg=()=>{const v=document.createElementNS(NS,'svg');v.setAttribute('class','ig-candidate-view');v.setAttribute('role','img');v.style.visibility='hidden';views.append(v);return v;};
+    section.append(heading,note,views);
+    const actions=impact.querySelector('.impact-actions');if(actions)actions.after(section);else impact.append(section);
     const finish=(stateName,text)=>{if(!owns())return false;section.dataset.candidateState=stateName;note.textContent=text;return true;};
     const row=(preview.gridSystems||[]).find(r=>r.id===spec.systemId);
     const beforeKeys=new Set((row?.before?.rules||[]).map(r=>r.ruleKey));
     const keys=spec.intent==='create'?(row?.after?.rules||[]).map(r=>r.ruleKey).filter(k=>!beforeKeys.has(k)):[spec.ruleKey];
-    const rule=keys.length===1?(spec.intent==='delete'?row?.before:row?.after)?.rules?.find(r=>r.ruleKey===keys[0]):null;
-    if(!rule){finish('error','候選缺少唯一的規則身分，未顯示子線。');return;}
-    const cell=rule.selector.kind==='cell'?rule.selector.cell.map(String):s.sel?s.sel.map(String):['0','0'];
+    const ruleOn=side=>keys.length===1?(row?.[side]?.rules||[]).find(r=>r.ruleKey===keys[0])||null:null;
+    const before=spec.intent==='create'?null:ruleOn('before'),after=spec.intent==='delete'?null:ruleOn('after'),rule=after||before;
+    if(!rule||spec.intent==='edit'&&!(before&&after)){svg();finish('error','候選缺少唯一的規則身分，未顯示子線。');return;}
+    let cells;try{cells=GridRuleLines.candidateCells({intent:spec.intent,before,after,selected:s.sel});}catch(error){svg();finish('error',error.message);return;}
+    const cell=cells.after||cells.before,split=!!(cells.before&&cells.after)&&cells.before.join()!==cells.after.join();
+    const label=c=>`cell (${c.join(', ')})`;
     section.dataset.candidateRule=String(rule.ruleKey);section.dataset.candidateCell=cell.join(',');
+    if(cells.before)section.dataset.candidateBeforeCell=cells.before.join(',');
+    // Placeholders are sized before any reply: lines arriving never reflow the box.
+    const figures=split?[{view:svg(),sides:['before'],name:'原範圍 '+label(cells.before)},{view:svg(),sides:['after'],name:'候選範圍 '+label(cells.after)}]
+      :[{view:svg(),sides:['before','after'],name:label(cell)}];
     const sides=spec.intent==='create'?['after']:['before','after'];
     (async()=>{
       const read={};
       for(const side of sides){
-        const target={token,side,systemId:spec.systemId,ruleKey:rule.ruleKey,cell};
+        const target={token,side,systemId:spec.systemId,ruleKey:rule.ruleKey,cell:cells[side]||cells.before};
         const response=await apiRequest(GridRuleLines.candidateCommand(target));if(!owns())return;
         if(side==='after'&&spec.intent==='delete'){
           if(response?.code!=='QUERY_NOT_FOUND')throw Error('刪除候選仍回傳這條規則，未顯示子線。');
@@ -1301,20 +1312,25 @@
         }
         read[side]=GridRuleLines.candidateRows(response,target);
       }
-      const base=read.after||read.before,b=base.bounds,pad=Math.max(b[2]-b[0],b[3]-b[1])*.06;
-      view.setAttribute('viewBox',`${b[0]-pad} ${b[1]-pad} ${b[2]-b[0]+2*pad} ${b[3]-b[1]+2*pad}`);
-      view.setAttribute('aria-label',`來源 ${spec.systemId}／rule ${rule.ruleKey} · cell (${cell.join(', ')}) 的候選子線`);
-      const add=(tag,attrs,parent=view)=>{const n=document.createElementNS(NS,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,String(v));parent.append(n);return n;};
-      add('rect',{x:b[0],y:b[1],width:b[2]-b[0],height:b[3]-b[1],class:'ig-candidate-cell','vector-effect':'non-scaling-stroke'});
-      for(const side of ['before','after'])for(const l of read[side]?.lines||[])for(const [a,c] of l.segments){
-        const line=add('line',{x1:a[0],y1:a[1],x2:c[0],y2:c[1],class:'ig-candidate-'+side,'vector-effect':'non-scaling-stroke',
-          'data-candidate-side':side,'data-candidate-axis':l.axis,'data-candidate-index':l.innerIndex,'data-candidate-coordinate':l.coordinate});
-        add('title',{},line).textContent=`${side==='before'?'原':'候選'} ${l.axis} 子線 ${l.innerIndex} · ${l.axis}=${l.coordinate} mm`;
+      for(const {view,sides:drawn,name} of figures){
+        const base=drawn.map(side=>read[side]).filter(Boolean).at(-1),b=base.bounds,pad=Math.max(b[2]-b[0],b[3]-b[1])*.06;
+        view.setAttribute('viewBox',`${b[0]-pad} ${b[1]-pad} ${b[2]-b[0]+2*pad} ${b[3]-b[1]+2*pad}`);
+        view.setAttribute('aria-label',`來源 ${spec.systemId}／rule ${rule.ruleKey} · ${name} 的${split&&drawn[0]==='before'?'目前':'候選'}子線`);
+        const add=(tag,attrs,parent=view)=>{const n=document.createElementNS(NS,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,String(v));parent.append(n);return n;};
+        add('title',{}).textContent=name;
+        add('rect',{x:b[0],y:b[1],width:b[2]-b[0],height:b[3]-b[1],class:'ig-candidate-cell','vector-effect':'non-scaling-stroke'});
+        for(const side of drawn)for(const l of read[side]?.lines||[])for(const [a,c] of l.segments){
+          const line=add('line',{x1:a[0],y1:a[1],x2:c[0],y2:c[1],class:'ig-candidate-'+side,'vector-effect':'non-scaling-stroke',
+            'data-candidate-side':side,'data-candidate-axis':l.axis,'data-candidate-index':l.innerIndex,'data-candidate-coordinate':l.coordinate});
+          add('title',{},line).textContent=`${side==='before'?'原':'候選'} ${l.axis} 子線 ${l.innerIndex} · ${l.axis}=${l.coordinate} mm`;
+        }
+        view.style.visibility='';
       }
-      view.style.visibility='';
       const m=read.after?.metrics,size=m?['u','v'].map(a=>`${a}：${m[a].pitch} mm，${m[a].divisions} 等分，每份 ${m[a].innerStep} mm`).join('；'):'';
-      const what=spec.intent==='delete'?'確認後移除虛線所示的子線':spec.intent==='edit'?'虛線為目前子線，實線為候選子線':'實線為候選子線';
-      finish('ready',`cell (${cell.join(', ')})：${what}${size?'；'+size:''}。候選線只供核對，不能用來放材或建立參考線；確認後才成為正式子線。`);
+      const what=spec.intent==='delete'?`${label(cell)}：確認後移除虛線所示的子線`
+        :split?`範圍改變：左圖為原範圍 ${label(cells.before)} 的目前子線（虛線），右圖為候選範圍 ${label(cells.after)} 的候選子線（實線）`
+        :spec.intent==='edit'?`${label(cell)}：虛線為目前子線，實線為候選子線`:`${label(cell)}：實線為候選子線`;
+      finish('ready',`${what}${size?'；'+size:''}。候選線只供核對，不能用來放材或建立參考線；確認後才成為正式子線。`);
     })().catch(error=>finish(error.code==='CANDIDATE_STALE'?'stale':'error',
       error.code==='CANDIDATE_STALE'?'候選已失效或已被其他預覽取代，未顯示子線；請取消後重新預覽。':error.message));
   }
