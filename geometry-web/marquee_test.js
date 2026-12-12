@@ -349,6 +349,11 @@ module.exports = async function marqueeTests({send,eval_,sleep,click,dblclick,dr
     Math.abs(live.r-bTight.x)<.5&&Math.abs(live.b-bTight.y)<.5;
   check('S04 角材外緣一像素的框不被格點吸附縮小',matchesTight&&same(selectedTight,[0]),
     {tight,aTight,bTight,hit,live,selected:selectedTight});
+  // Restoring the snap setting may leave focus on its checkbox. The Space
+  // gesture belongs to the canvas, so give it keyboard focus before keydown.
+  const panFocus=await eval_(`(()=>{const view=$('faceEditorViewport'),before=document.activeElement?.id;
+    view.focus({preventScroll:true});return {before,canvas:document.activeElement===view};})()`);
+  console.log('P67 pan focus',JSON.stringify(panFocus));
   for(const mode of ['Space','middle','h']){
     const p=await facePoint(1000,1500),old=await timberIds(),pan=await eval_(`({x:fe.panX,y:fe.panY})`);
     if(mode==='Space')await send('Input.dispatchKeyEvent',{type:'keyDown',key:' ',code:'Space',windowsVirtualKeyCode:32});
@@ -360,7 +365,7 @@ module.exports = async function marqueeTests({send,eval_,sleep,click,dblclick,dr
     await key('v','KeyV',86);
     const after=await eval_(`({x:fe.panX,y:fe.panY})`);
     // Chromium rounds fractional pointer coordinates; keep tolerance far below one pixel.
-    check('S04 面內 '+mode+' 平移保留角材選取',Math.abs(after.x-pan.x-20)<.001&&Math.abs(after.y-pan.y-15)<.001&&same(await timberIds(),old)&&await noMarquee(),{pan,after,old,selected:await timberIds(),noMarquee:await noMarquee()});
+    check('S04 面內 '+mode+' 平移保留角材選取',panFocus.canvas&&same(old,[0])&&Math.abs(after.x-pan.x-20)<.001&&Math.abs(after.y-pan.y-15)<.001&&same(await timberIds(),old)&&await noMarquee(),{pan,after,old,selected:await timberIds(),noMarquee:await noMarquee()});
   }
   await faceBox(1500,1200,2200,2000);
   check('S02 框內沒有角材得到空選取',same(await timberIds(),[])&&await eval_(`fe.sel===null`));
