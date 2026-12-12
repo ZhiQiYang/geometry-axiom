@@ -775,6 +775,11 @@ const RoomCollectionWorkspace = (() => {
   }
   function bindPane(pane, bid) {
     bindHistory(pane);
+    // DQ-550-04 B（獨立審查 N3）：「新增方式」的選擇（zeroMode）不分面保留。選單已是「取得同頁候選」時，
+    // 唯一的「房間輪廓候選與人工修正」預設展開，與明選當下一致。本函式在 app.js restoreInspectorState 之前執行：
+    // 同一面一般重畫有前次開合可還原，會蓋回這裡的值（手動收合照常保留）；只有沒有前次開合時
+    // （初次進入或換面再回來）才以此為準。選單是其他方式時不動開合。
+    if(zeroMode==='candidates'&&!collectionFor(bid)&&pane.querySelector('#roomNewMethod'))pane.querySelector('#refOutlineDetails')?.setAttribute('open','');
     const session=candidateSession,sessionGeneration=session?.generation;
     const candidateAction=fn=>safe(async()=>{
       if(!pane.isConnected||pane!==document.getElementById('faceInspectorContent')||session!==candidateSession||sessionGeneration!==candidateSession?.generation)return;
