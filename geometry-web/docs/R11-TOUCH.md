@@ -258,15 +258,18 @@ RoomOutline 的 `cancelPointer` 沒有 CDP 案例；P1164 仍是候選段，成�
   `cvPointerDown`／`cvPointerMove`／`cvPointerUp`（只在檢視工具），空間三視圖是 `bindProjectedGuideDrag` 的處理器。
 - 長按沿原右鍵開 #396 的選單：平面圖 `SpaceContextMenu.show(..., presentation:'sheet')`，三視圖
   `ViewContextMenu.openTouch`（同一 `attempt`，原生 `/view/pick` 拾取）。守門沿原右鍵：busy、拖曳中、
-  放置草稿未完、未 ready、專案／空間／修訂已變都不開。sheet 版面沿用物件畫布的 CSS（64px 方塊、44px 清單列）。
+  未 ready、專案／空間／修訂已變都不開。平面圖放置草稿還在指定位置時（`SpaceContextMenu.pointing`），
+  長按只指定位置、不開選單；位置已指定、只剩建立表單時，平面圖已回到預設工具，長按和右鍵一樣開 sheet
+  並取消表單，不補單擊建柱（§3.1）。sheet 版面沿用物件畫布的 CSS（64px 方塊、44px 清單列）。
 - 第二指：平面圖撤掉本手勢的樑預覽，原本已在的放置草稿也取消（沿 W04 舊行為）；三視圖參考線拖曳送
   `line history-abort`，面選取回 DOWN 前；空間三視圖參考線同樣 abort。
 - 平面圖與空間三視圖沒有相機（滑鼠也沒有），`touch-gestures.js` 對沒有 `getCamera` 的 adapter
   在第二指只取消、不平移縮放；剩下的手指放到抬起，不補單指效果。專案三視圖縮放 0.05..20。
 
-CDP 段 P1165（17 案，199 項）全過：長按在平面圖與專案三視圖各 1400／390 px 一案，其餘在 1400 px。
+CDP 段 P1165（19 案，215 項）全過：長按在平面圖與專案三視圖各 1400／390 px 一案，其餘在 1400 px。
 先紅是起點產品長按不開選單（17 案中 12 案紅）；起點已綠的 5 案是平面圖單擊建柱、平面圖 busy、三視圖單擊選取、兩個三視圖第二指取消參考線拖曳，留作滑鼠等價與零回歸守門。
-具名撤回十項各自只紅在指定斷言；node 測試 `test_r11_space_touch_controller.js` 3 案覆蓋無相機的第二指。
+審查修正加兩案：`PLAN_DRAFT_LONG_PRESS`（草稿還在指定位置，長按只指定位置）與 `PLAN_FORM_LONG_PRESS`（只剩建立表單，長按照右鍵開 sheet、零寫入）；修正前產品 `a72081fc0` 紅在 `PLAN_FORM_LONG_PRESS_OPENS_SHEET`，抬起後退回單擊、多寫一根柱。
+具名撤回十二項各自只紅在指定斷言；node 測試 `test_r11_space_touch_controller.js` 3 案覆蓋無相機的第二指。
 P1165 仍是候選段，成本與 golden 待 CI 量測。
 
 ## 9. L5 待使用者實體裝置確認

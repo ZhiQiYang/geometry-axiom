@@ -5367,4 +5367,4 @@ UI 減項（GEO-219）：規則線資訊併入既有 GridEditor 的來源／局�
 
 - 分支 `claude/r11-space-touch-1797032210`，起點 `fbe38be65e4491e861528d52c98ea5f750b8407a`（面內切片分支）。空間平面圖、專案三視圖與空間三視圖長按開 #396 已有的右鍵選單的 sheet；專案三視圖雙指平移／縮放（0.05..20）；第二指加入時平面圖的樑預覽與放置草稿、三視圖的參考線拖曳（`line history-abort`）與面選取由各自 owner 取消。平面圖與空間三視圖滑鼠也沒有相機，兩指只取消、不平移縮放。偏移準星不在這一片。
 - **拿掉／合併（GEO-219）**：長按併入既有 `#spaceCtxMenu`／`#viewCtxMenu`，依輸入在 card／sheet 間切換；sheet 版面併入物件畫布既有的 `.fcm-sheet` 規則（只把兩個選單 id 加進同一組選擇器），不另寫一套。沒有新增按鈕、工具列、常駐說明或 index.html 改動；CSS 另把 `touch-action:none` 從 `#ocv` 擴到三張觸控畫布。不重算 #352 的 homeButton 減項。
-- 證據：CDP 段 P1165（候選，17 案）與 node 套件 `r11_space_touch_controller`（pending-ci-census）。CDP 觸控不等於實機；成本收據、golden 與實機（L5）待驗。細節見 [R11-TOUCH.md](geometry-web/docs/R11-TOUCH.md) 第 8.2 節。
+- 證據：CDP 段 P1165（候選，19 案；含審查修正的放置草稿／建立表單長按兩案）與 node 套件 `r11_space_touch_controller`（pending-ci-census）。CDP 觸控不等於實機；成本收據、golden 與實機（L5）待驗。細節見 [R11-TOUCH.md](geometry-web/docs/R11-TOUCH.md) 第 8.2 節。
