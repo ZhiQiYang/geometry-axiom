@@ -269,7 +269,9 @@ class SpaceModelingAcceptance(unittest.TestCase):
         data = request(walls=True)
         # 1 source + 5 unused boundaries + 6 new shell boundaries = 12.
         # Material needs 5 extra carriers: the whole selected request needs 17.
-        data["base_scene"] += "".join(f"boundary {i} outline 0,0 10,0 10,10 0,10\n" for i in range(20, 25))
+        # A4: the native capacity is MAX_FACES, so pad by the same headroom.
+        pad = sm.MAX_FACES - 16
+        data["base_scene"] += "".join(f"boundary {i} outline 0,0 10,0 10,10 0,10\n" for i in range(20, 25 + pad))
         before = deepcopy(data)
         with mock.patch.object(sm, "_package") as package, mock.patch.object(sm.Declarations, "face") as face:
             error = self.rejects(data, "SPACE_CAPACITY")
@@ -278,7 +280,7 @@ class SpaceModelingAcceptance(unittest.TestCase):
         self.assertEqual(error.status, "UNSUPPORTED")
         self.assertEqual(error.clause, "I33")
         self.assertEqual(error.path, ["settings", "wall_thickness"])
-        self.assertIn("邊界面需 17/16，承載面需 12/16", error.message)
+        self.assertIn(f"邊界面需 {17 + pad}/{sm.MAX_FACES}，承載面需 12/{sm.MAX_FACES}", error.message)
         self.assertIn("取消", error.message)
         self.assertEqual(data, before)
         # Boundary-only is a separate, explicitly chosen request.
@@ -287,21 +289,22 @@ class SpaceModelingAcceptance(unittest.TestCase):
         self.assertTrue(result["summary"]["closed"])
         self.assertIsNone(result["walls"])
         self.assertEqual(result["summary"]["wall_diagnostics"], [])
-        data["base_scene"] += "".join(f"boundary {i} outline 0,0 10,0 10,10 0,10\n" for i in range(25, 30))
+        data["base_scene"] += "".join(f"boundary {i} outline 0,0 10,0 10,10 0,10\n" for i in range(25 + pad, 30 + pad))
         error = self.rejects(data, "SPACE_CAPACITY")
         self.assertEqual(error.status, "UNSUPPORTED")
 
     def test_exact_native_limit_remains_admitted_and_placement_capacity_is_independent(self):
         data = request(walls=True)
-        data["base_scene"] += "".join(f"boundary {i} outline 0,0 10,0 10,10 0,10\n" for i in range(20, 24))
+        pad = sm.MAX_FACES - 16  # A4: same arithmetic at the native capacity.
+        data["base_scene"] += "".join(f"boundary {i} outline 0,0 10,0 10,10 0,10\n" for i in range(20, 24 + pad))
         result = sm.preview(data)
         self.assertEqual(result["summary"]["wall_volume_mm3"], "4032000000")
         candidate = load_base(result["walls"]["definitions"]["base_scene"])
-        self.assertEqual(sum(line.startswith("boundary ") for line in candidate["base_scene"].splitlines()), 16)
+        self.assertEqual(sum(line.startswith("boundary ") for line in candidate["base_scene"].splitlines()), sm.MAX_FACES)
         data = request(walls=True)
-        data["base_scene"] += "".join(f"placement {i} on boundary 1 origin {i*10000} 0 0 u +x v +y\n" for i in range(20, 25))
+        data["base_scene"] += "".join(f"placement {i} on boundary 1 origin {i*10000} 0 0 u +x v +y\n" for i in range(20, 25 + pad))
         error = self.rejects(data, "SPACE_CAPACITY")
-        self.assertIn("邊界面需 12/16，承載面需 17/16", error.message)
+        self.assertIn(f"邊界面需 12/{sm.MAX_FACES}，承載面需 {17 + pad}/{sm.MAX_FACES}", error.message)
 
     def test_selected_material_specs_are_preflighted_without_changing_requirement(self):
         data = request(walls=True)
@@ -593,9 +596,14 @@ class HistoricalWallReplay(unittest.TestCase):
         legacy = self.records[0]
         self.assertEqual(legacy["input"]["settings"]["wall_thickness"], 100)
         self.assertIsNone(legacy["result"]["walls"])
-        with self.assertRaises(ModelError) as caught:
-            sm.preview(legacy["input"])
-        self.assertEqual(caught.exception.status, "UNSUPPORTED")
+        # A4: the saved failure was the old 16-face capacity. Replay keeps it
+        # (above); a fresh preview of the same request now fits and must build
+        # complete walls, never a silently missing wall package.
+        self.assertIn("本版最多保存 16 個邊界面與 16 個承載面",
+                      legacy["result"]["summary"]["wall_diagnostics"][0]["message"])
+        fresh = sm.preview(legacy["input"])
+        self.assertIsNotNone(fresh["walls"])
+        self.assertEqual(fresh["summary"]["wall_diagnostics"], [])
 
     def test_historical_missing_walls_still_require_exact_geometry_settings_and_diagnostics(self):
         changes = (

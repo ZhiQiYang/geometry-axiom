@@ -154,7 +154,9 @@ class SceneImportTests(unittest.TestCase):
         self.assertEqual(len(entries), 16)
         self.assertLess(len(json.dumps(entries)), 1800)
         self.assertTrue(self.ask(f"load-cancel {candidate['token']}")['cancelled'])
-        invalid = [full + 'boundary 17 outline 0,0 80,0 80,70 0,70\n',
+        # A4: the World boundary capacity is 96; the 97th is the first overflow.
+        limit = ''.join(f'boundary {i} outline 0,0 80,0 80,70 0,70\n' for i in range(1, 97))
+        invalid = [limit + 'boundary 97 outline 0,0 80,0 80,70 0,70\n',
                    'boundary 0 outline 0,0 80,0 80,70 0,70\n',
                    'placement 0 on boundary 7 origin 0 0 0 u +x v +y\n',
                    'boundary 7 outline 0,0 80,0 80,70 0,70\ndelete boundary 7\n'

@@ -19,8 +19,8 @@ static int values(void)
     CHECK(sizeof(((WoodDocument *)0)->anchors)/sizeof(WoodMemberPlacement)==512,"capacity-storage-anchors");
     CHECK(WOOD_CONTACT_FACE_CAPACITY==3328,"capacity-face-3328");
     CHECK(WOOD_MEMBER_SPAN_CUT_CAPACITY==3328,"capacity-span-3328");
-    CHECK(WOOD_CONTACT_COMPONENT_CAPACITY==8&&WOOD_DOCUMENT_BOUNDARY_CAPACITY==16&&
-        WOOD_DOCUMENT_PLACEMENT_CAPACITY==16&&WOOD_OBSTACLE_CAPACITY==32,"capacity-other-resources-unchanged");
+    CHECK(WOOD_CONTACT_COMPONENT_CAPACITY==8&&WOOD_DOCUMENT_BOUNDARY_CAPACITY==96&&
+        WOOD_DOCUMENT_PLACEMENT_CAPACITY==96&&WOOD_OBSTACLE_CAPACITY==32,"capacity-other-resources-unchanged");
     return 0;
 }
 
