@@ -1,0 +1,195 @@
+{
+  "source_sha256": "0936f1e36d35558c7846c364f22b73245686388116e0b59f4af38026bb9e993b",
+  "results": [
+    {
+      "name": "H7R_W01_OMIT_DISCLOSURE",
+      "assertion": "H7_BROWSER_CALIBRATION_EXPANDS_OUTLINE_WITH_REAL_SUMMARY_CLICK",
+      "exit": [
+        0,
+        1,
+        0
+      ],
+      "mutant_sha256": "bdbc88e0521cddb9575b36793c39930d42f0b5fafffd4fc974a79dc7ffe67278"
+    },
+    {
+      "name": "H7R_W02_ALWAYS_TOGGLE",
+      "assertion": "H7_BROWSER_CALIBRATION_EXPANDS_OUTLINE_WITH_REAL_SUMMARY_CLICK",
+      "exit": [
+        0,
+        1,
+        0
+      ],
+      "mutant_sha256": "f15577a488d3145189a8290f73b7c97eec3c04ed19dc59f73f15db220ddb86a4"
+    },
+    {
+      "name": "H7R_W03_DOM_WRITE_INSTEAD_OF_CLICK",
+      "assertion": "H7_BROWSER_CALIBRATION_EXPANDS_OUTLINE_WITH_REAL_SUMMARY_CLICK",
+      "exit": [
+        0,
+        1,
+        0
+      ],
+      "mutant_sha256": "a355a20e44878e971f4e0620b7856f5d98c3cf25a86c8c2dea5bbbee6461bc87"
+    },
+    {
+      "name": "H7R_W04_DISCONNECT_CALIBRATION",
+      "assertion": "H7_BROWSER_CALIBRATION_EXPANDS_OUTLINE_WITH_REAL_SUMMARY_CLICK",
+      "exit": [
+        0,
+        1,
+        0
+      ],
+      "mutant_sha256": "c3fada4ad2973ac880a24c73cd71f99b31264629d5e7c45d75f9f836fbe6c4ff"
+    },
+    {
+      "name": "H7R_W05_CACHE_DISCLOSURE_ACROSS_REDRAW",
+      "assertion": "H7_BROWSER_REFERENCE_FIT_REOPENS_AFTER_INSPECTOR_REBUILD",
+      "exit": [
+        0,
+        1,
+        0
+      ],
+      "mutant_sha256": "d421e4722dccce0248b781442949b8fc5a2c8245f6393142778d83a0919966b2"
+    },
+    {
+      "name": "H7R_W06_OMIT_SHARED_ROOM_MODE",
+      "assertion": "H7_BROWSER_REFERENCE_FIT_ON_A_SHARED_ROOM",
+      "exit": [
+        0,
+        1,
+        0
+      ],
+      "mutant_sha256": "0cefe92cac5d32cf283d4bd09336677cb14dd20e1b5e10b1712c4c742db623c1"
+    },
+    {
+      "name": "H7R_W07_KEEP_CANDIDATES_MODE",
+      "assertion": "H7_BROWSER_REFERENCE_FIT_ON_A_SHARED_ROOM",
+      "exit": [
+        0,
+        1,
+        0
+      ],
+      "mutant_sha256": "a2fb3e83fecb49f720193bd96c65e127a20234e349f6ffce7cb8ff4699dc7a9b"
+    },
+    {
+      "name": "H7R_W08_OMIT_OBJECT_CANVAS_FIT",
+      "assertion": "H7_BROWSER_FITS_THE_OBJECT_CANVAS_BEFORE_SELECTING_A_ROOM_CARD",
+      "exit": [
+        0,
+        1,
+        0
+      ],
+      "mutant_sha256": "addb951cf5c38faa059df3fb7bb31b0a08ec11fb6454837b6890cb8bb9a02541"
+    },
+    {
+      "name": "H7R_W09_REPORT_THE_FIRST_TRANSIENT_BODY_HIT",
+      "assertion": "H7_BROWSER_RECHECKS_A_VISIBLE_LESSON_AFTER_A_BODY_HIT",
+      "exit": [
+        0,
+        1,
+        0
+      ],
+      "mutant_sha256": "9488674c292af01d390ac30a8e26397800619f402ecda296bc0329b14ec3cf63"
+    },
+    {
+      "name": "H7R_W10_COMPARE_JSON_KEY_ORDER",
+      "assertion": "H7_BROWSER_COMPARES_NATIVE_JSON_FIELDS_INDEPENDENTLY_OF_KEY_ORDER",
+      "exit": [
+        0,
+        1,
+        0
+      ],
+      "mutant_sha256": "3667435583a7fdc669ea46c05d848c0ccf8968aeec620d2ff322fe4337dac09a"
+    },
+    {
+      "name": "H7R_W11_DISCONNECT_HORIZONTAL_WHEEL",
+      "assertion": "H7_BROWSER_SCROLLS_A_CLIPPED_FACE_TOOLBAR_WITH_A_REAL_HORIZONTAL_WHEEL",
+      "exit": [
+        0,
+        1,
+        0
+      ],
+      "mutant_sha256": "bd56d7b52fbab7eeac9c3f66a232ac5e90d9f3dd39e058e653ec9d331e4ecb57"
+    },
+    {
+      "name": "H7R_W12_OMIT_MOBILE_OBJECT_LIST",
+      "assertion": "H7_BROWSER_USES_THE_OBJECT_LIST_WHEN_A_SELECTION_SHEET_COVERS_CARDS",
+      "exit": [
+        0,
+        1,
+        0
+      ],
+      "mutant_sha256": "90931a7f868afd61d91c824bf844f92bd4c65c4a15d61ddb221f53f59b46e51b"
+    },
+    {
+      "name": "H7R_W13_LIMIT_LONG_PANEL_TO_FIXED_WHEEL",
+      "assertion": "H7_BROWSER_REACHES_CONFIRM_BELOW_A_LONG_NATIVE_COMPARISON",
+      "exit": [
+        0,
+        1,
+        0
+      ],
+      "mutant_sha256": "0bdb23924f69eb39228ed6313d93d1bcffcbb66530ea6577accd51ec04df2a8f"
+    },
+    {
+      "name": "H7R_W14_IGNORE_PARAMETER_LESSON",
+      "assertion": "H7_BROWSER_DISMISSES_THE_PARAMETER_GRID_LESSON_BEFORE_PREVIEW",
+      "exit": [
+        0,
+        1,
+        0
+      ],
+      "mutant_sha256": "ab500ae7988004d015feab8af6d138e5aaab944fe39c039ab60c0d503e823bf7"
+    },
+    {
+      "name": "H7R_W15_SKIP_ROOM_TRANSACTION",
+      "assertion": "H7_ADAPTER_BACK_WAITS_FOR_COMMIT_AND_THE_EXPECTED_PARENT",
+      "exit": [
+        0,
+        1,
+        0
+      ],
+      "mutant_sha256": "fb474d75903f91f40bb0d873fd0ee818db36504ab3250e00b5109669ad8c3f45"
+    },
+    {
+      "name": "H7R_W16_BLAME_PRODUCT_FOR_STALLED_NAVIGATION",
+      "assertion": "H7_ADAPTER_STALLED_BACK_IS_HARNESS_FAILURE",
+      "exit": [
+        0,
+        1,
+        0
+      ],
+      "mutant_sha256": "3692f5bac4723be652ef8c368556167c7618ffe5d03b4ba56afd6552710c23eb"
+    },
+    {
+      "name": "H7R_W17_BLAME_PRODUCT_FOR_MISSING_GENERIC_CONTROL",
+      "assertion": "H7_ADAPTER_MISSING_GENERIC_SELECTOR_IS_HARNESS_FAILURE",
+      "exit": [
+        0,
+        1,
+        0
+      ],
+      "mutant_sha256": "5614c4981ca909ec5707f06a483fb678a22640543cd9ad2e6de2766788a3440c"
+    },
+    {
+      "name": "H7R_W18_ATTRIBUTE_UNREVIEWED_PRODUCT",
+      "assertion": "H7_ADAPTER_BATCH_GAP_REQUIRES_AUDITED_PRODUCT_AND_ABSENT_ENTRY",
+      "exit": [
+        0,
+        1,
+        0
+      ],
+      "mutant_sha256": "1d825f42308d8ccc557df2b8f4c55db328061ba217b834b962a68bc57cc825f5"
+    },
+    {
+      "name": "H7R_W19_DROP_NEW_REVIEW",
+      "assertion": "H7_MAIN_48C346DE_AUDITED_BATCH_ABSENCE",
+      "exit": [
+        0,
+        1,
+        0
+      ],
+      "mutant_sha256": "6c853a0d82924cebe95b480c8751d2ac24f8854b4d2b58c51f9a769c3d4a0440"
+    }
+  ]
+}
