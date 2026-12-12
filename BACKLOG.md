@@ -5361,4 +5361,4 @@ UI 減項（GEO-219）：規則線資訊併入既有 GridEditor 的來源／局�
 
 - 分支 `claude/r11-face-touch-1797026376`，起點 `87842a9619066504046dad5f89f035a035881f1a`。面內畫布長按開既有面內右鍵選單的 sheet；雙指平移／縮放；第二指加入時草稿、底圖、校準與 RoomOutline 由各自 owner 取消。沿用物件畫布的 `touch-gestures.js` 與同一套 adapter 接法，單指重播滑鼠的同一處理器，不另存觸控正式狀態。偏移準星、空間平面圖與三視圖觸控不在這一片。
 - **拿掉／合併（GEO-219）**：長按併入既有 `#feCtxMenu`，依輸入在 card／sheet 間切換；要表單的項目沿用原 `#feOpPanel`。沒有新增按鈕、工具列、常駐說明或 index.html／CSS 改動，也不重算 #352 的 homeButton 減項。
-- 證據：CDP 段 P1164（候選，12 案）與 node 套件 `r11_face_touch_controller`（pending-ci-census）。CDP 觸控不等於實機；成本收據、golden 與實機（L5）待驗。細節見 [R11-TOUCH.md](geometry-web/docs/R11-TOUCH.md) 第 8.1 節。
+- 證據：CDP 段 P1164（候選，20 案；含審查後補的閉合外環與角材延到抬手、底圖取消不留未保存與待核對、第二指還原選取）與 node 套件 `r11_face_touch_controller`（pending-ci-census）。CDP 觸控不等於實機；成本收據、golden 與實機（L5）待驗。細節見 [R11-TOUCH.md](geometry-web/docs/R11-TOUCH.md) 第 8.1 節。

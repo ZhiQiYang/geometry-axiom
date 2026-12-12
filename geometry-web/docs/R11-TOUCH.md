@@ -228,16 +228,23 @@ pan／雙指說明合入原畫布提示，不增加常駐教學區；不把 #352
 - `CanvasTouchGestures.attach` 可註冊多張畫布；DOWN 時由第一個 `eligible` 的 adapter 取得整個手勢，
   第二指一律留給同一 owner。同一 adapter 或同一 surface 重複註冊會丟錯。
 - 面內 adapter 的單指重播同一 `fePointerDown`／`fePointerMove`／`fePointerUp`（滑鼠也走這三個），
-  只關掉 pointer capture；不另存觸控正式狀態。角材工具在 DOWN 就放置，所以觸控的 DOWN 延到確定是單擊或拖曳後才重播。
+  只關掉 pointer capture；不另存觸控正式狀態。
+- DOWN 當下就寫入的路徑，觸控拖曳時延到抬手才依序重播 DOWN、MOVE、UP，第二指加入時什麼都沒寫：
+  角材放置、在草稿第一點按下而閉合外環、共享房間的底圖拖曳（每次變更都是正式的房間歷史）。
+  因此共享房間底圖用觸控拖曳時，拖曳中看不到底圖跟著移動，抬手後才一次寫入；一般底圖照舊即時跟手。
 - 長按沿原右鍵的 `FaceContextMenu` 開 `#feCtxMenu` 的 sheet；守門與原右鍵相同（busy、拖曳中、非選取工具、未 ready 都不開）。
   sheet 中「推拉」「凹口」這類要表單的項目，先關 sheet 再開原本的 `#feOpPanel`，表單位置不跟 sheet。
-- 第二指先由各 owner 還原自己的暫態：頂點／邊／參考線拖曳與 `fe.work`、繪圖草稿（含鏡像）、
-  底圖拖曳（`feChangeUnderlay` 回到 DOWN 前位置）、校準點（整份快照）、框選、`RoomOutlineWorkspace.cancelPointer()`。
+- 第二指先由各 owner 還原自己的暫態：頂點／邊／參考線拖曳與 `fe.work`、繪圖草稿（含鏡像）、校準點（整份快照）、框選、
+  DOWN 重播改掉的畫面選取（含角材多選），以及這一指自己畫出的 RoomOutline 框或分隔線（`pointer()` 比對後才 `cancelPointer`）。
+- 一般底圖拖曳的取消用 `ReferenceWorkspace.restoreView` 回到 DOWN 時的快照：位置、「幾何待核對」旗標、
+  未保存狀態都還原，取消本身不新增變更、revision 或歷史。拖曳途中已增加的 revision 不倒退（拖曳本身就是既有的即時寫入）。
 - 面內縮放範圍 0.02..8；起始 zoom 已低於 0.02 時，縮小不被抬回 0.02。
 
-CDP 段 P1164（12 案，118 項）全過：長按在 1400 與 390 px 各一案，其餘案在 1400 px；先紅是起點產品長按開成邊拖曳、沒有選單。
-具名撤回六項各自只紅在指定斷言：面內註冊、拖曳還原、草稿還原、底圖還原、校準還原、舊 zoom 下界。
-RoomOutline 的 `cancelPointer` 沒有 CDP 案例；P1164 仍是候選段，成本與 golden 待 CI 量測。
+CDP 段 P1164（20 案，206 項）全過。390 px：長按、單擊選取、sheet 開表單；1400 px：長按、sheet 開表單與其餘各案。
+案例涵蓋角材與閉合外環的觸控與滑鼠命令逐字相同、抬手前零寫入、第二指零寫入；底圖取消後 revision、未保存、待核對與歷史筆數；
+第二指還原選取與 RoomOutline 分隔線；觸控與滑鼠混用；縮放上限 8 與舊 zoom 下界；12 px 即轉成拖曳。
+先紅：起點產品長按開成邊拖曳、沒有選單；審查後的版本先紅在閉合外環抬手前已寫入、底圖取消多一個 revision 並留下待核對、第二指沒還原選取。
+具名撤回 15 項各自只紅在指定斷言（清單見分支報告）。共享房間底圖延後寫入沒有 CDP 案例；P1164 仍是候選段，成本與 golden 待 CI 量測。
 
 ## 9. L5 待使用者實體裝置確認
 
