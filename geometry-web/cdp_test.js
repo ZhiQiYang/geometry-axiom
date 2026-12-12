@@ -1167,7 +1167,7 @@ async function main() {
   } else console.log(explicitVerdict("✗ 六面盒空間卡未出現"));
 
   console.log("=== P4-3. 編輯成員：移除一面 → closed:false ===");
-  await eval_(`document.getElementById("spEditMembers").click()`);
+  await eval_(`document.getElementById("spaceAddMembers").click()`);
   await sleep(400);
   console.log("member dialog:",explicitVerdict(await eval_(
     `!document.getElementById("memberDialog").hidden ? "✓" : "✗"`)));

@@ -62,11 +62,11 @@ async function models(){
 }
 async function legacySpace(){
   await menu('#btnNewSpace');await wait(()=>oc.spaces.some(s=>s.members.length===0));await snapshot('space-container-empty-created');
-  const emptyId=await read(()=>oc.spaces.find(s=>s.members.length===0).id);await enterObject('space',emptyId);await snapshot('space-workspace-empty');if(width<=680&&!await read(()=>document.body.classList.contains('drawer-right-open')))await click('#workspaceToggleRight');await click('#spEditMembers');await snapshot('space-members-empty');await click('#memberCancel');await click('#workspaceBackButton');
+  const emptyId=await read(()=>oc.spaces.find(s=>s.members.length===0).id);await enterObject('space',emptyId);await snapshot('space-workspace-empty');await click('#spacePlanAddMembers');await snapshot('space-members-empty');await click('#memberCancel');await click('#workspaceBackButton');
   await menu('#btnBox6');await snapshot('space-box-draft');await fill('#box6W','4200');await click('#box6Submit');await wait(()=>oc.spaces.some(s=>s.members.length===6));await snapshot('space-box-confirmed');
   const sid=await read(()=>oc.spaces.find(s=>s.members.length===6).id);await enterObject('space',sid);await wait(()=>oc.focus?.t==='space');await snapshot('space-workspace-confirmed');
   await click('#spaceStageTabs [data-ss-tab="proj"]');await snapshot('space-three-views');await click('#spaceStageTabs [data-ss-tab="plan"]');await snapshot('space-plan-returned');
-  if(width<=680&&!await read(()=>document.body.classList.contains('drawer-right-open')))await click('#workspaceToggleRight');await click('#spEditMembers');await snapshot('space-members-draft');await click('#memberCancel');await click('#workspaceBackButton');
+  if(width<=680&&!await read(()=>document.body.classList.contains('drawer-left-open')))await click('#workspaceToggleLeft');await click('#spaceAddMembers');await snapshot('space-members-draft');await click('#memberCancel');await click('#workspaceBackButton');
   await menu('#btnNewColumn');await fill('#rcZ0','0');await fill('#rcZ1','2500');await snapshot('column-draft');await click('#rcSubmit');await wait(()=>document.getElementById('rcDialog').hidden&&oc.columns.length===1);await snapshot('column-confirmed');
   await menu('#btnNewBeam');await fill('#rcTop','2500');await snapshot('beam-draft');await click('#rcSubmit');await wait(()=>document.getElementById('rcDialog').hidden&&oc.beams.length===1);await snapshot('beam-confirmed');
 }

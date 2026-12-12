@@ -1,0 +1,24 @@
+{
+  "execution": {
+    "cmd": [
+      "--test",
+      "--test-reporter=spec",
+      "tests/test_r16_gaps_slice.js"
+    ],
+    "extra_env": {},
+    "kind": "node-test",
+    "label": "tests/test_r16_gaps_slice.js",
+    "needs": [],
+    "needs_node": true,
+    "timeout": 300
+  },
+  "expected": {
+    "mode": "pending-ci-census"
+  },
+  "files": [
+    "tests/test_r16_gaps_slice.js"
+  ],
+  "name": "node:r16_gaps_slice",
+  "order": "new/node__r16_gaps_slice",
+  "schema": "geometry-native-suite/1"
+}
