@@ -10,7 +10,12 @@
   3. 互頂（boundary-pair）預覽原本不經中央預檢；改為取得自己的 lease 後、送 HTTP 前呼叫 `prepareExternalPreview({kind:'boundary-pair',owner})`。framing-template-session、panel-fill-snapshot-session、PF-6、timber-edit 在整疊已接。
 - 疊圖：`grid-system-workspace.js` `candidateOverlay` 在同一影響預覽對話框內，用 `grid-rule-candidate-query reference <本次令牌> side before|after system S rule K cell I J` 畫該 cell 的候選子線（新增：實線；編輯：原虛線＋候選實線；刪除：原虛線＋「確認後移除」）。尺寸摘要用原生 `metrics`。只接受本次令牌、同一 side、封閉 envelope、ref 為 null 的回覆（`grid-rule-lines.js` `candidateRows`）；過期、被取代、晚到的回覆不畫。候選無效時不畫（不以 JS 自算候選）。疊圖沒有點選或放材入口。
 - **拿掉／合併（UI 減重）**：沒有新增入口、按鈕或常駐說明；疊圖只出現在既有的影響預覽對話框（暫時性，確認或取消即消失）。設計 §6 的減項（以原生摘要取代 `#igRuleNote` 靜態說明、移除 `reference-ui.js` 以 JS 算的「每一主格為 N 個…小格」）本片未做。
-- 測試：`tests/test_r14_candidate_overlay.js`（7 項，`node:r14_candidate_overlay`，pending-ci-census）；canvas 新段 `P5514`（真 Chromium 1400／390，本機 75／0，含 `LINES_DO_NOT_MOVE_ACTIONS`：子線到達時取消鈕不得位移；candidate 片段，count／cost 待 CI 量測導入）。原碼：node 0／7、P5514 第一個斷言 `1400_OVERLAY_READY` 紅。具名撤回 6 組皆 0／1／0；疊圖改固定高度前，既有 P87 會因按鈕下移 231 px 點到疊圖而逾時，修後 GEOMETRY_GRID_SYSTEM_ONLY 357／0。
+- 測試：`tests/test_r14_candidate_overlay.js`（第一版 7 項，`node:r14_candidate_overlay`，pending-ci-census）；canvas 新段 `P5514`（真 Chromium 1400／390，本機 75／0，含 `LINES_DO_NOT_MOVE_ACTIONS`：子線到達時取消鈕不得位移；candidate 片段，count／cost 待 CI 量測導入）。原碼：node 0／7、P5514 第一個斷言 `1400_OVERLAY_READY` 紅。具名撤回 6 組皆 0／1／0；疊圖改固定高度前，既有 P87 會因按鈕下移 231 px 點到疊圖而逾時，修後 GEOMETRY_GRID_SYSTEM_ONLY 357／0。
+- 審查修正（2026-12-12，獨立審查兩項阻擋）：
+  1. 改 selector 的編輯（I25a `:1628` 登記為合法編輯）原本 before 側沿用 after 的 cell，合法候選被標成 `SELECTOR_MISS · I25a`。新增 `GridRuleLines.candidateCells`：兩側各用自己規則涵蓋的 cell（cell selector 用自己的 cell；all-cells 借另一側的 cell，其次明選主格，最後代表格 (0,0)）；兩側 cell 不同時分兩張圖，標「原範圍／候選範圍」。
+  2. 疊圖原本插在 `.impact-actions` 之前，1400×900 把確認／取消推到 y 906–1056、畫面外；改放在操作列之後（固定高度保留，回覆到達不移動按鈕）。1400×900 確認鈕 y 574–606，不捲動可點；390×844 與 base 同為 846–878（base 就要捲）。
+  - 拿掉／合併：沒有新增入口或常駐說明；疊圖仍只在暫時性影響對話框內。
+  - 測試：node 10 項（新增 3：`R14CO_CELLS_*`）；P5514 本機 138／0（新增四個有效編輯 ×1400／390、`ACTIONS_BEFORE_OVERLAY`、`1400_ACTIONS_VISIBLE_WITHOUT_SCROLL`）。原產品對新測試：`1400_ACTIONS_BEFORE_OVERLAY` 紅；只修版位時 `1400_EDIT_MOVE_CELL_READY`、`1400_EDIT_CELL_TO_ALL_READY` 紅。具名撤回 6 組皆紅。架構釘 P5514 sha256 照實重算。
 - 剩下：來源欄位變更（有規則的來源）與配置畫面的候選疊圖；`gridCardUnbind`（EngineeringAdapter）與面內 `grid-inspector.js` 的預覽未納入持有旗標；設計 §6 減項。
 - 層級：L2（未進 main）。
 
