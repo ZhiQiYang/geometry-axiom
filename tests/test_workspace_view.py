@@ -181,7 +181,7 @@ class WorkspaceViewNative(unittest.TestCase):
         self.assertIn('workspace-view/1', state['capabilities'], 'KILLER[view_capability]')
         cap = state['workspace_view']
         self.assertEqual(cap, {'schema': 'workspace-view/1', 'frames': ['front', 'side', 'top', 'bottom'],
-                              'maxHiddenRoots': 720, 'maxOps': 131072, 'maxRequestBytes': 1048576},
+                              'maxHiddenRoots': 800, 'maxOps': 131072, 'maxRequestBytes': 1048576},
                          'KILLER[view_capacity_matches_root_limits]')
         self.assertTrue(self.command('line placement 0 origin 9000 200 300 u +x v +y rect 0 0 300 500')['ok'])
         self.revision = str(self.command('engineering-read')['revision'])
@@ -196,8 +196,9 @@ class WorkspaceViewNative(unittest.TestCase):
         alias = self.request(hidden=({'kind': 'placement', 'id': 19},))
         self.assertEqual(self.packet('view-read', alias)['status'], 'INVALID', 'KILLER[no_root_alias]')
         self.read(focus='top', hidden=({'kind': 'column', 'id': 71},) * 608)
-        self.read(focus='top', hidden=({'kind': 'column', 'id': 71},) * 720)
-        too_many = self.request(hidden=({'kind': 'column', 'id': 71},) * 721)
+        # A4: 96 placements + 128 guides + 512 timbers + 2 x 32 RC = 800 hidden roots.
+        self.read(focus='top', hidden=({'kind': 'column', 'id': 71},) * 800)
+        too_many = self.request(hidden=({'kind': 'column', 'id': 71},) * 801)
         self.assertEqual(self.packet('view-read', too_many)['status'], 'INVALID', 'KILLER[hidden_capacity]')
         self.assertTrue(self.command('line confirm ' + str(pending['token']))['ok'], 'KILLER[view_keeps_candidate]')
         self.assertTrue(self.command('line undo')['ok'])

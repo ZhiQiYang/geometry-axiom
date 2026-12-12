@@ -5,7 +5,7 @@
 #define GEO_KERNEL_REGIONS_H
 #include "geometry.h"
 
-#define GEO_REGION_CAPACITY 16
+#define GEO_REGION_CAPACITY 96
 typedef struct {
     GeoPoint2 v[GEO_LOOP_MAX_VERTICES];
     size_t count;
