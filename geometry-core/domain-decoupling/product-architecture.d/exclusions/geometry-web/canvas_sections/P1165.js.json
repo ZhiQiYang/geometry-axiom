@@ -1,0 +1,10 @@
+{
+  "collection": "exclusions",
+  "entry": {
+    "hashMode": "lf",
+    "path": "geometry-web/canvas_sections/P1165.js",
+    "reason": "R11 space plan and three-view touch browser driver; production uses the space and three-view touch adapters, not this test module",
+    "sha256": "a8db46a6f528477cdc216a5a1fee92e589f77bae58a7f51d5b2eb5f8bcb3bcae"
+  },
+  "schema": "geometry-architecture-entry/1"
+}
