@@ -6,10 +6,11 @@
     typeof module === "object" && module.exports ? require("./room-candidate-draft.js") : root.GeometryRoomCandidateDraft,
     typeof module === "object" && module.exports ? require("./cutting-settings.js") : root.CuttingSettings,
     typeof module === "object" && module.exports ? require("./framing-recipes.js") : root.GeometryFramingRecipes,
-    typeof module === "object" && module.exports ? require("./reconstruction-data.js") : root.GeometryReconstructionData);
+    typeof module === "object" && module.exports ? require("./reconstruction-data.js") : root.GeometryReconstructionData,
+    typeof module === "object" && module.exports ? require("./space-finish-provenance.js") : root.GeometrySpaceFinishProvenance);
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.GeometryFeatureAttachments = api;
-})(typeof globalThis !== "undefined" ? globalThis : this, function (Rooms, Evidence, Cases, RoomCandidates, Cutting, Framing, Reconstruction) {
+})(typeof globalThis !== "undefined" ? globalThis : this, function (Rooms, Evidence, Cases, RoomCandidates, Cutting, Framing, Reconstruction, SpaceFinishProvenance) {
   "use strict";
   const SCHEMA = "geometry-feature-attachments/1";
   const CASE_KIND=Cases.KIND, CASE_SCHEMA=Cases.SCHEMA;
@@ -20,7 +21,7 @@
   const ROOM_HISTORY_SCHEMA = "source-rooms/2", ROOM_HISTORY_CAPABILITY = "source-room-history/1";
   const ROOM_DISPLAY_SCHEMA = "source-rooms/3", ROOM_DISPLAY_CAPABILITY = "source-room-display/1";
   const ROOM_CANDIDATE_KIND = RoomCandidates.KIND, ROOM_CANDIDATE_SCHEMA = RoomCandidates.SCHEMA, ROOM_CANDIDATE_CAPABILITY = RoomCandidates.CAPABILITY;
-  const MAX_BYTES = 128 * 1024, MAX_STRING = 4096, MAX_ATTACHMENT_RECORDS = 8; /* one per registered kind; reconstruction keeps every existing owner limit */
+  const MAX_BYTES = 128 * 1024, MAX_STRING = 4096, MAX_ATTACHMENT_RECORDS = 9; /* one per registered kind; reconstruction keeps every existing owner limit */
   const MAX_ROOM_BYTES = 8 * 1024 * 1024;
   const sourceFields = ["igName", "igMainAlong", ...["U", "V"].flatMap(axis => [
     "Source", ...["Step", "Phase", "Panel", "Gap", "Anchor", "Stagger"].flatMap(field => [field, field + "Source"])
@@ -349,6 +350,10 @@
       boundedJSON(record);Cutting.validate(record.value);
     } else if (record.kind === Framing.KIND && record.schema === Framing.SCHEMA) {
       boundedJSON(record);Framing.validate(record.value);
+    } else if (record.kind === SpaceFinishProvenance.KIND && record.schema === SpaceFinishProvenance.SCHEMA) {
+      // D41a/I52a: an unknown explanation format is refused, never dropped.
+      if (record.value?.schema !== record.schema) fail("取值說明附件版本不一致。");
+      boundedJSON(record);SpaceFinishProvenance.validate(record.value);
     } else if (record.kind === Reconstruction.KIND && record.schema === Reconstruction.SCHEMA) {
       reconstructionBytes(record.value,checkedCases);
     } else if (record.kind === CASE_KIND && record.schema === CASE_SCHEMA) {
@@ -379,7 +384,7 @@
       fail("功能附件未保留房間狀態更新所需容量。");
     return envelope;
   }
-  function assertKind(kind) { if (![GRID_KIND, ROOM_KIND, ROOM_CANDIDATE_KIND, Evidence.KIND, CASE_KIND, Cutting.KIND, Framing.KIND, Reconstruction.KIND].includes(kind)) fail("功能附件種類不支援。"); }
+  function assertKind(kind) { if (![GRID_KIND, ROOM_KIND, ROOM_CANDIDATE_KIND, Evidence.KIND, CASE_KIND, Cutting.KIND, Framing.KIND, Reconstruction.KIND, SpaceFinishProvenance.KIND].includes(kind)) fail("功能附件種類不支援。"); }
   function record(kind, value, stored = false) {
     assertKind(kind);
     const schema = kind===Cutting.KIND ? Cutting.SCHEMA : value !== null && typeof value === "object" ? Object.getOwnPropertyDescriptor(value,"schema")?.value : undefined;
@@ -389,7 +394,7 @@
   function capabilities(envelope) { validate(envelope,true); return [...new Set(envelope.records.flatMap(record => record.kind === GRID_KIND ?
     [...(record.schema === GRID_DRAFTS_SCHEMA ? [GRID_DRAFTS_SCHEMA,...record.value.drafts.map(d=>d.schema)] : [record.schema]),
       ...((record.schema === GRID_DRAFTS_SCHEMA ? record.value.drafts : [record.value]).some(gridCardDraft) ? [GRID_CARD_CAPABILITY] : [])] :
-    record.kind === Evidence.KIND ? [record.schema] : record.kind === CASE_KIND ? [CASE_SCHEMA] : record.kind === Cutting.KIND ? [Cutting.CAPABILITY] : record.kind === Framing.KIND ? [Framing.CAPABILITY] : record.kind === Reconstruction.KIND ? [Reconstruction.CAPABILITY] :
+    record.kind === Evidence.KIND ? [record.schema] : record.kind === CASE_KIND ? [CASE_SCHEMA] : record.kind === Cutting.KIND ? [Cutting.CAPABILITY] : record.kind === Framing.KIND ? [Framing.CAPABILITY] : record.kind === Reconstruction.KIND ? [Reconstruction.CAPABILITY] : record.kind === SpaceFinishProvenance.KIND ? [SpaceFinishProvenance.CAPABILITY] :
     record.kind === ROOM_CANDIDATE_KIND ? [ROOM_CANDIDATE_CAPABILITY] :
     [ROOM_CAPABILITY,...(record.schema===ROOM_DISPLAY_SCHEMA?[ROOM_DISPLAY_CAPABILITY]:[]),
       ...((record.schema===ROOM_HISTORY_SCHEMA||record.value.legacyHistory?.length)?[ROOM_HISTORY_CAPABILITY]:[])]))].sort(); }
@@ -427,7 +432,7 @@
   function changedRoomBoundary(value, id) { return Rooms.boundaryChanged(validateRecord(record(ROOM_KIND, value)).value, id); }
   function unknownRoomHistory(value) { return Rooms.unknownHistory(validateRecord(record(ROOM_KIND, value)).value); }
   function references(value) { validateGridDraft(value); return JSON.parse(JSON.stringify([...(value.baseRef === null ? [] : [value.baseRef]), ...value.inputRefs])); }
-  return {ReferenceDisplay:Rooms.Display,Evidence,Cases, Cutting, Framing, Reconstruction, RoomCandidates,CASE_KIND,CASE_SCHEMA, evidenceLinks, sourceIds, SCHEMA, GRID_SCHEMA, GRID_RULE_SCHEMA, GRID_CARD_CAPABILITY, GRID_KIND, ROOM_KIND, ROOM_SCHEMA, ROOM_CAPABILITY, ROOM_HISTORY_SCHEMA, ROOM_HISTORY_CAPABILITY, ROOM_DISPLAY_SCHEMA, ROOM_DISPLAY_CAPABILITY, ROOM_CANDIDATE_KIND, ROOM_CANDIDATE_SCHEMA, ROOM_CANDIDATE_CAPABILITY, MAX_BYTES, MAX_ROOM_BYTES,
+  return {ReferenceDisplay:Rooms.Display,Evidence,Cases, Cutting, Framing, Reconstruction, SpaceFinishProvenance, RoomCandidates,CASE_KIND,CASE_SCHEMA, evidenceLinks, sourceIds, SCHEMA, GRID_SCHEMA, GRID_RULE_SCHEMA, GRID_CARD_CAPABILITY, GRID_KIND, ROOM_KIND, ROOM_SCHEMA, ROOM_CAPABILITY, ROOM_HISTORY_SCHEMA, ROOM_HISTORY_CAPABILITY, ROOM_DISPLAY_SCHEMA, ROOM_DISPLAY_CAPABILITY, ROOM_CANDIDATE_KIND, ROOM_CANDIDATE_SCHEMA, ROOM_CANDIDATE_CAPABILITY, MAX_BYTES, MAX_ROOM_BYTES,
     validateSourceRecords:Rooms.validateSourceRecords, validateReconstructionReviews:Rooms.validateReconstructionReviews,
     sourceFields:Object.freeze(sourceFields), sourceCardFields:Object.freeze(sourceCardFields), bindingFields:Object.freeze(bindingFields), ruleFields:Object.freeze(ruleFields),
     gridSourceDefinition, gridSourceKey, ruleAwareSource,

@@ -148,22 +148,14 @@ static bool sfc_target_shas(const World *w,SfcPlan *plan)
     if(s.ok)geo_sha256(buffer,s.used,plan->finish_sha);
     ok=ok&&s.ok;free(buffer);return ok;
 }
-static bool sfc_surface_id_taken(const World *w,uint32_t id)
+/* Target loops placed in a frame stay inside D1 in world coordinates
+ * (I52a: source or new-face coordinates out of range are refused). */
+static bool sfc_loop_in_world_range(const GeoFrame *f,const PolygonLoop2 *loop)
 {
-    for(size_t i=0;i<world_boundary_count(w);++i)if(geo_regions_at(&w->geo.region_data,i)->id==id)return true;
-    for(size_t i=0;i<world_placement_count(w);++i)if(geo_placements_at(&w->geo.placement_data,i)->id==id)return true;
-    return false;
-}
-/* Same rule as next_surface_ids, but over the candidate: one id free in both
- * the boundary and the placement id spaces, never 0 (D4 boundary_id=0). */
-static bool sfc_next_surface_id(const World *w,uint32_t *out)
-{
-    uint32_t id=0;
-    for(size_t i=0;i<world_boundary_count(w);++i){uint32_t x=geo_regions_at(&w->geo.region_data,i)->id;if(x>id)id=x;}
-    for(size_t i=0;i<world_placement_count(w);++i){uint32_t x=geo_placements_at(&w->geo.placement_data,i)->id;if(x>id)id=x;}
-    ++id;size_t used=world_boundary_count(w)+world_placement_count(w);
-    for(size_t attempt=0;attempt<=used;++attempt){if(id==0)id=1;if(!sfc_surface_id_taken(w,id)){*out=id;return true;}++id;}
-    return false;
+    for(size_t i=0;i<loop->count;++i){GeoCoord u=loop->v[i].u,v=loop->v[i].v;
+        GeoCoord x=f->origin.x+u*f->axis_u.x+v*f->axis_v.x,y=f->origin.y+u*f->axis_u.y+v*f->axis_v.y,z=f->origin.z+u*f->axis_u.z+v*f->axis_v.z;
+        if(!geo_coord_in_range(x)||!geo_coord_in_range(y)||!geo_coord_in_range(z))return false;}
+    return true;
 }
 static bool sfc_operation(World *w,GeoJson *j,int t)
 {
@@ -181,7 +173,7 @@ static bool sfc_operation(World *w,GeoJson *j,int t)
     if(!geo_json_integer(j,retreat,&g_sfc.retreat))
         return sfc_fail("RETREAT_NOT_INTEGER","D41a/I52a: retreat distance d must be an integer number of mm");
     if(g_sfc.retreat<0)return sfc_fail("RETREAT_NEGATIVE","D41a/I52a: retreat distance d must be non-negative");
-    if(g_sfc.retreat>2*GEO_COORD_LIMIT)return sfc_fail("RANGE","I52a/D1: retreat distance d moves the target outside D1");
+    if(!geo_coord_in_range(g_sfc.retreat))return sfc_fail("RANGE","D1/I52a: retreat distance d is an input size and must lie within D1");
     if(!geo_json_keys(j,target,"name,kind,fixity,structureSide,retreat,obstacles",""))
         return sfc_fail("SCHEMA","D41a: target needs exactly name, kind, fixity, structureSide, retreat and obstacles");
     int64_t side;
@@ -236,11 +228,15 @@ static bool sfc_operation(World *w,GeoJson *j,int t)
     g_sfc.target_frame.origin=(GeoPoint3){g_sfc.source_frame.origin.x-d*n.x,g_sfc.source_frame.origin.y-d*n.y,g_sfc.source_frame.origin.z-d*n.z};
     if(!geo_coord_in_range(g_sfc.target_frame.origin.x)||!geo_coord_in_range(g_sfc.target_frame.origin.y)||!geo_coord_in_range(g_sfc.target_frame.origin.z))
         return sfc_fail("RANGE","I52a/D1: the target origin O_t is outside D1");
+    for(size_t h=0;h<=b.hole_count;++h){const PolygonLoop2 *loop=h?&b.holes[h-1]:&b.outline;
+        if(!sfc_loop_in_world_range(&g_sfc.source_frame,loop)||!sfc_loop_in_world_range(&g_sfc.target_frame,loop))
+            return sfc_fail("RANGE","I52a/D1: a source or new-face vertex lies outside D1 in world coordinates");}
     /* ---- fresh target identities, allocated only inside this candidate ---- */
     if(world_boundary_count(w)>=WORLD_MAX_BOUNDARIES||world_placement_count(w)>=WORLD_MAX_PLACEMENTS)
         return sfc_fail("CAPACITY","I33 CAPACITY: boundary or placement limit reached; nothing was created");
     uint32_t surface_id,finish_id;
-    if(!sfc_next_surface_id(w,&surface_id))return sfc_fail("CAPACITY","I33 CAPACITY: no free boundary/placement id");
+    /* The bridge's single surface-id rule (newid), applied to the candidate. */
+    if(!next_surface_ids(w,&surface_id,1))return sfc_fail("CAPACITY","I33 CAPACITY: no free boundary/placement id");
     WORLD_NEXT_ID(finish_id,w->wood.finish_surfaces.items,w->wood.finish_surfaces.count,true);
     b.id=surface_id;
     if(!boundary_is_valid(&b))return sfc_fail("INVALID","D41a/I2: the source outline and holes do not form one legal D3 region");

@@ -54,6 +54,8 @@ POST_MAX_BYTES = {
     "/panel-fill/builder/select": 1024 * 1024,
     "/panel-fill/snapshot/preview": 1024 * 1024,
     "/section-profile/hosts": 16 * 1024 * 1024,
+    "/space-finish-copy/read": 16 * 1024 * 1024,
+    "/space-finish-copy/preview": 16 * 1024 * 1024,
     "/assembly/generate-preview": 1024 * 1024,
     "/engineering/preview": 1024 * 1024,
     "/timber-edit/read": 1024 * 1024,
@@ -802,6 +804,25 @@ class Handler(http.server.BaseHTTPRequestHandler):
             except OSError:
                 self._send(err_json('無法建立成組資料暫存檔，專案未變更。'))
             return
+        if self.path in {"/space-finish-copy/read", "/space-finish-copy/preview"}:
+            # D41a/I52a/R41a: the server rebuilds the saved model and writes the
+            # native request itself; a lost preview reply is recovered by its id.
+            from space_finish_copy_transport import read_request, preview_request
+            try:
+                if self.path.endswith('/read'):
+                    self._send(read_request(body, ask_bridge))
+                    return
+                request_id = self.headers.get('X-Geometry-Request-Id')
+                session = self.headers.get('X-Geometry-Session')
+                if request_id is None or session is None:
+                    self._send(err_json('一次取值預覽需要請求識別及服務 session；未產生候選。'))
+                    return
+                receipt = {'cmd': 'space-finish-copy-preview:' + hashlib.sha256(body).hexdigest(),
+                           'requestId': request_id, 'session': session}
+                self._send(recorded_api(receipt, execute=lambda: preview_request(body, ask_bridge)))
+            except OSError:
+                self._send(err_json('無法建立一次取值暫存檔，場景未變更。'))
+            return
         if self.path in {"/timber-edit/read", "/timber-edit/preview"}:
             from timber_edit_transport import file_request
             try:
@@ -923,6 +944,16 @@ class Handler(http.server.BaseHTTPRequestHandler):
             if len(cmd.encode("utf-8")) > BRIDGE_MAX_CMD:
                 self._send(err_json("指令超過單行上限"))
                 return
+            if cmd.split()[:1] and cmd.split()[0] in {'space-finish-copy-confirm', 'space-finish-copy-cancel'}:
+                # D41a/I52a: the commit that adds the explanation in the same history
+                # step is accepted only with its operation id, version and session.
+                from space_finish_copy_transport import terminal_request as space_finish_terminal
+                try:
+                    space_finish_terminal(data, version=RUNTIME.version, client_version=client_version,
+                                          session=current_native_context().session, max_receipts=MAX_RECEIPTS)
+                except (ValueError, TypeError):
+                    self._send(err_json('一次取值的確認／取消需目前版本、精確候選及原工作階段的回執識別。'))
+                    return
             if cmd.split(' ', 1)[0] in {'pf6-confirm', 'pf6-cancel'}:
                 from panel_fill_builder_transport import terminal_request
                 try:

@@ -47,7 +47,7 @@ const ReferenceWorkspace = (() => {
       nativeRevision = BigInt(nativeDefinitionRevision) <= BigInt(Number.MAX_SAFE_INTEGER) ? Number(nativeDefinitionRevision) : null;
   }
   function beginNativeOperation(command) {
-    if (command !== "preview-recover-exclusive" && !/^(boundary-pair|framing-template|pf6)-confirm /.test(command))
+    if (command !== "preview-recover-exclusive" && !/^(boundary-pair|framing-template|pf6|space-finish-copy)-confirm /.test(command))
       if (!/^(line |drag |reset$|default$|undo$|redo$|loadfile |engineering-confirm |assembly-confirm |section-profile-confirm |panel-fill-confirm |definition-import-confirm |timber-edit-confirm )/.test(command)) return null;
     nativePending++;
     let ended = false;
@@ -121,7 +121,7 @@ const ReferenceWorkspace = (() => {
     assemblyConfirmation={context:context(),frame:history.frame};schedulePresentation();return assemblyConfirmation;
   }
   function assemblyConfirmationCurrent(stamp){return context()===stamp.context && history.frame===stamp.frame;}
-  const externalPreviewKinds=new Set(['timber-edit','boundary-pair','framing-template','pf6','pf4b']);
+  const externalPreviewKinds=new Set(['timber-edit','boundary-pair','framing-template','pf6','pf4b','space-finish-copy']);
   function assertExternalPreviewKind(kind){
     if(!externalPreviewKinds.has(kind))throw new Error('預覽來源無法核對，未取得編輯權限。');
   }
@@ -207,6 +207,22 @@ const ReferenceWorkspace = (() => {
     schedulePresentation();return assemblyConfirmation;
   }
   function finishTimberPreview(owner){if(owner&&timberPreview===owner){timberPreview=null;schedulePresentation();}}
+  // D41a/I52a: bind one valid native candidate to its lease together with the
+  // exact explanation it will add. The attachment is admitted (capacity and
+  // format) now; only the matching confirm receipt publishes this proposal, in
+  // the same history step as the native commit.
+  function prepareSpaceFinishCopy(owner,preview){
+    const S=P.Features.SpaceFinishProvenance;
+    if(!S.DECLARED)throw new Error('此服務尚未宣告 saved-space-finish-copy/1；未開放一次取值。');
+    if(owner?.kind!=='space-finish-copy')throw new Error('候選來源與編輯權限不符，請重新預覽。');
+    assertTimberPreview(owner);
+    if(preview?.valid!==true||preview.capability!==S.CAPABILITY)throw new Error('原生候選沒有宣告一次取值能力或未通過驗證。');
+    const record=S.fromNative(preview.provenance,getProjectState().id),before=readFeatureAttachment(S.KIND);
+    const proposal=structuredClone(featureProposal(S.KIND,S.append(before,record)));
+    bindTimberPreview(owner,preview.token);
+    owner.spaceFinish={native:structuredClone(preview.provenance),record,before,proposal};
+    return structuredClone(record);
+  }
   function isTimberPresentationCommand(command){return timberPreview?.kind==='pf6'&&/^line canvas-pos\s/.test(command);}
   function assertTimberPresentation(command){
     if(!isTimberPresentationCommand(command))throw new Error('只有目前候選的純畫布位置可在預覽中調整。');
@@ -611,6 +627,11 @@ const ReferenceWorkspace = (() => {
        (String(result.transaction_id)!==adoption.key||result.definition_sha256!==adoption.intent.sourceFingerprint)){
       contextConflict=true;throw new Error("原生確認收據與採用候選不符；未寫入採用紀錄，請保留場景並重新核對。");
     }
+    const spaceFinish=assemblyConfirmation?.kind==='space-finish-copy'&&assemblyConfirmation.timberCommand===cmd?assemblyConfirmation:null;
+    if(spaceFinish&&result.ok&&assemblyConfirmationCurrent(spaceFinish)&&
+       (String(result.transaction_id)!==spaceFinish.token||!P.Features.SpaceFinishProvenance.sameNative(result.provenance,spaceFinish.spaceFinish?.native))){
+      contextConflict=true;throw new Error("原生確認收據與一次取值候選不符；未寫入取值說明，請保留場景並重新核對。");
+    }
     const hadModels = context().models.length || context().modelsDirty;
     const hadProjections = context().faceProjections.size || context().faceProjectionsDirty;
     const previousProjections = context().faceProjections;
@@ -619,6 +640,14 @@ const ReferenceWorkspace = (() => {
     if (roomTransaction && result.ok && cmd === "line history-end") roomTransaction.entry = history.undo.at(-1);
     window.RoomCollectionWorkspace?.observeNativeResult?.(cmd, result);
     const feature=assemblyConfirmation;
+    if(spaceFinish&&result.ok&&result.history_changed!==false&&assemblyConfirmationCurrent(spaceFinish)){
+      const S=P.Features.SpaceFinishProvenance;
+      if(!sameModelData(readFeatureAttachment(S.KIND),spaceFinish.spaceFinish.before)){
+        contextConflict=true;throw new Error("取值說明在確認回執抵達前已變更；未覆寫，請保留場景並重新核對。");
+      }
+      // Same history step: ContextHistory pushed the pre-confirm frame above.
+      context().featureAttachments=structuredClone(spaceFinish.spaceFinish.proposal);dirty();
+    }
     if(result.ok&&adoption&&assemblyConfirmationCurrent(adoption)){
       if(!sameModelData(readFeatureAttachment(E.KIND),adoption.before)){
         contextConflict=true;throw new Error("採用收據抵達前附件已變更；未覆寫證據。");
@@ -652,9 +681,9 @@ const ReferenceWorkspace = (() => {
     // their scene notification; existing import and other native observers
     // retain their refresh contract.
     if(result.ok && !result.preview && /^(line |drag |reset$|default$|loadfile |engineering-confirm |assembly-confirm |section-profile-confirm |panel-fill-confirm |definition-import-confirm |timber-edit-confirm )/.test(cmd) && !/^line (history-|preview|cancel-preview)/.test(cmd) && (!/^timber-edit-confirm /.test(cmd) || result.history_changed !== false) && !(cmd.startsWith("panel-fill-confirm ") && result.history_changed === false))notifySceneChange();
-    if(result.ok && !result.preview && /^(boundary-pair|framing-template|pf6)-confirm /.test(cmd) && result.history_changed !== false)notifySceneChange();
+    if(result.ok && !result.preview && /^(boundary-pair|framing-template|pf6|space-finish-copy)-confirm /.test(cmd) && result.history_changed !== false)notifySceneChange();
     if (result.ok && /^(engineering-confirm|assembly-confirm|section-profile-confirm|panel-fill-confirm|definition-import-confirm|timber-edit-confirm) /.test(cmd) && result.history_changed !== false) dirty();
-    if (result.ok && /^(boundary-pair|framing-template|pf6)-confirm /.test(cmd) && result.history_changed !== false) dirty();
+    if (result.ok && /^(boundary-pair|framing-template|pf6|space-finish-copy)-confirm /.test(cmd) && result.history_changed !== false) dirty();
     if (previousProjections !== context().faceProjections && context().faceProjectionsDirty) dirty();
     if(result.ok&&!result.preview&&isTimberPresentationCommand(cmd)&&timberPreview.nativeDefinitionRevision!==null&&
        timberPreview.nativeDefinitionRevision===getEvidenceState().nativeDefinitionRevision)
@@ -828,6 +857,7 @@ const ReferenceWorkspace = (() => {
     P.Features.assertKind(kind);
     if(kind===P.Features.Reconstruction.KIND && options.reconstructionWrite!==reconstructionWrite)throw new Error("補資料必須透過原始值編輯與明確確認流程寫入。");
     if(kind===P.Features.CASE_KIND && options.caseAdmission!==caseCommitKey)throw new Error("規則案例必須先完成隔離資料驗證，再原子保留。");
+    if(kind===P.Features.SpaceFinishProvenance.KIND)throw new Error("取值說明只隨一次取值的確認回執寫入，不能另行編輯。");
     const groupedRoom = (kind === P.Features.ROOM_KIND || kind === P.Features.ROOM_CANDIDATE_KIND) && options.recordHistory === false;
     if (groupedRoom) {
       assertRoomTransaction(options.roomLease);
@@ -2518,7 +2548,7 @@ const ReferenceWorkspace = (() => {
     readFeatureAttachment,setFeatureAttachment,prepareFeatureAttachment,commitPreparedFeatureAttachment,validateRuleCaseClosure,getRoomIntegration:()=>roomIntegration,
     getAssemblyDrafts,setAssemblyDraft,removeAssemblyDraft,getEngineeringDrafts,setEngineeringDraft,removeEngineeringDraft,getProjectState,getModelOperationState,getProjectInfo,restoreSession,retryRecovery,recoverExclusivePreview,persistSession,assertEditable,assertWritableLease,
     assertAssemblyIdle,beginAssemblyConfirmation,assemblyConfirmationCurrent,finishAssemblyConfirmation,
-    prepareExternalPreview,beginTimberPreview,assertTimberPreview,assertTimberPreviewKind,bindTimberPreview,clearTimberPreviewToken,assertTimberPreviewToken,beginTimberConfirmation,finishTimberPreview,
+    prepareExternalPreview,beginTimberPreview,assertTimberPreview,assertTimberPreviewKind,bindTimberPreview,prepareSpaceFinishCopy,clearTimberPreviewToken,assertTimberPreviewToken,beginTimberConfirmation,finishTimberPreview,
     retainTimberPreviewCleanup,ownsTimberPreviewToken,
     isTimberPresentationCommand,assertTimberPresentation,refreshTimberPreviewPresentation,
     readGridDrafts,setGridDraft,repinGridDraft,

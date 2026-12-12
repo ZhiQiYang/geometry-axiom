@@ -6,14 +6,22 @@ window.SpaceModelWorkspace = (() => {
   const copy = v => JSON.parse(JSON.stringify(v));
   const DEFAULT_WALL_HEIGHT = 3000;
   const EXAMPLE_PROJECTION = {kind:"space-boundary-plan",view:"top",region:"interior",wallSide:"outside"};
-  const state = { source: null, reconstruction: null, result: null, input: null, revision: 0, previewRevision: -1, sequence: 0, phase: "empty", createdId: null, examples: null, viewer: null, controller: null, readonly: false, editing: null, committingId: null, recordSignature: null, projectionPending: false, projectionSequence: 0 };
+  const state = { source: null, reconstruction: null, result: null, input: null, revision: 0, previewRevision: -1, sequence: 0, phase: "empty", createdId: null, examples: null, viewer: null, controller: null, readonly: false, editing: null, committingId: null, recordSignature: null, projectionPending: false, projectionSequence: 0, spaceFinishCopyDeclared: false };
   let draft = null, viewerLoad = null, viewerOpenSequence = 0;
   let savedContext=null, snapshotNavigation=null, libraryLease=null, finishFaceEntry=null;
-  // H4-9 (decision package item 10): copying a saved-model face into a new D3/D4
-  // and prefilling its frame into a finish draft (562-2) is not derivable until
-  // D41a lands; redo it per D41a then. Until then the entry is a disabled scope note.
-  // renderResult paints the entry disabled with this scope note.
-  const SPACE_FACE_COPY_ENABLED=false;
+  // D41a/R41a (decision package item 10, redone): the original per-face entry
+  // creates one independent D3 + ordinary D4 + D41 from a server-rebuilt saved
+  // model face. It renders only when both the native operation and this
+  // reader declare saved-space-finish-copy/1 (I52a).
+  // state.spaceFinishCopyDeclared is true only when native and this reader both declare it.
+  const spaceFinishCopyAvailable=()=>state.spaceFinishCopyDeclared===true;
+  async function probeSpaceFinishCopy(){
+    const deadline=Date.now()+30000;
+    while(connection.phase!=='ready'&&Date.now()<deadline)await new Promise(resolve=>setTimeout(resolve,200));
+    const reply=connection.phase==='ready'?await apiRequest('space-finish-copy-read').catch(()=>null):null;
+    const declared=reply?.ok===true&&reply.declared===true&&reply.capability==='saved-space-finish-copy/1'&&window.GeometrySpaceFinishProvenance?.DECLARED===true;
+    if(declared!==state.spaceFinishCopyDeclared){state.spaceFinishCopyDeclared=declared;if(state.result)renderResult(state.result);}
+  }
   function finishFaceRecord(){
     if(!dialog.open||$('smMain').hidden||state.editing||!state.createdId)return null;
     const records=ReferenceWorkspace.getSpaceModels().filter(record=>record.id===state.createdId);
@@ -25,23 +33,76 @@ window.SpaceModelWorkspace = (() => {
       frame:h.frame,view:dialog.open?state.sequence:null,navigation:oc.navigationSequence,undo:h.undo.at(-1),redo:h.redo.at(-1),group:h.group,
       projectId:p.id,contextToken:p.contextToken,projectRevision:p.revision,nativeRevision:e.nativeRevision};
   }
+  const frameText=f=>`原點 ${f.origin.map(esc).join('、')} mm；U ${esc(f.U)}、V ${esc(f.V)}、N ${esc(f.N)}`;
   function renderFinishFaceSource(value){
     const pane=$('smFinishFaceSource');pane.hidden=value.phase==='empty';
-    const source=value.source,busy=value.phase==='copying'||value.phase==='loading';
-    pane.innerHTML=`<p role="status">${esc(value.reason)}</p>${source?`<p><strong>${esc(source.modelName)}／${esc(source.label)}</strong> · 模型面 #${source.sourcePlacementId}</p><p>複製此面的完整輪廓、孔與框架為獨立面，邊界採預設固定。副本不跟隨空間模型；原模型保持不變。</p><p>原點 ${source.frame.origin.map(esc).join('、')} mm；U ${esc(source.frame.U)}、V ${esc(source.frame.V)}、N ${esc(source.frame.N)}。</p><p>複製本身是一筆可復原的操作。稍後取消鋪排不會刪除這個副本；結構側、材料、厚度與障礙仍需明選。</p><button type="button" class="sm-button sm-primary" data-sm-finish-copy${busy||value.uncertain?' disabled':''}>${value.copiedId===null?'複製為獨立面並開啟鋪排':'開啟已建立的獨立面'}</button>`:''}<button type="button" class="sm-button" data-sm-finish-cancel${busy||value.uncertain?' disabled':''}>返回面清單</button>`;
-    for(const button of $('smGeneratedFaces').querySelectorAll('[data-sm-finish-face]'))button.disabled=busy||value.uncertain;
+    const source=value.source,c=value.choices,p=value.preview,locked=value.uncertain||['loading','previewing','confirming','cancelling','opening'].includes(value.phase);
+    const dis=locked?' disabled':'',option=(list,selected)=>`<option value="">請選擇</option>`+list.map(([v,label])=>`<option value="${esc(v)}"${v===selected?' selected':''}>${esc(label)}</option>`).join('');
+    const loop=(points,fixity,index,label)=>points.map((point,edge)=>{const next=points[(edge+1)%points.length];
+      return `<label class="sm-edge">${esc(label)} e${edge}<small>${esc(point.join(','))}→${esc(next.join(','))}</small><select data-sm-sfc-fixity="${index}:${edge}" aria-label="${esc(label)} e${edge} fixity"${dis}>${option(PanelFillSpaceFace.FIXITY,fixity[edge])}</select></label>`;}).join('');
+    const form=source&&c?`<div class="sm-source-summary"><strong>${esc(source.modelName)}／${esc(source.label)}</strong><span>保存模型 ${esc(source.modelId)} 的此版（輸入 ${esc(source.inputSha256.slice(0,12))}…、結果 ${esc(source.resultSha256.slice(0,12))}…）· 模型面 #${esc(source.faceKey.placementId)} · 使用朝向 ${source.orientation===-1?'−1':'+1'} · 用途：實際邊界</span><span>來源框架：${frameText(source.frame)}</span><small>外環 ${source.region.outline.length} 點、孔 ${source.region.holes.length} 個；由保存定義重建核對。</small></div>
+      <p class="sm-help">新面是獨立定義：不隨此模型變動，也不改動模型。新面框架 O_t＝O_s−d·n（n＝s·N），U／V／N 與外環、孔環不變。</p>
+      <label class="sm-field">新面名稱<input data-sm-sfc="name" value="${esc(c.name)}" maxlength="63"${dis}></label>
+      <label class="sm-field">邊界分類<select data-sm-sfc="kind"${dis}>${option(PanelFillSpaceFace.KINDS,c.kind)}</select></label>
+      <div class="sm-field-pair"><label class="sm-field">結構側 s<select data-sm-sfc="side"${dis}>${option([['1','+1（沿 +N）'],['-1','−1（沿 −N）']],c.side)}</select></label>
+      <label class="sm-field">退縮距離 d（mm）<input data-sm-sfc="retreat" inputmode="numeric" autocomplete="off" placeholder="必填，可填 0" value="${esc(c.retreat)}"${dis}></label></div>
+      <p class="sm-field-label">各邊 fixity（逐邊明選）</p><div class="sm-edge-list sm-fixity-list">${loop(source.region.outline,c.fixity.outline,0,'外環')}${source.region.holes.map((hole,h)=>loop(hole,c.fixity.holes[h],h+1,'孔 '+(h+1))).join('')}</div>
+      <fieldset><legend class="sm-field-label">明選目前場景的 RC 障礙（未勾即空集合）</legend>${value.obstacles.length?value.obstacles.map(o=>`<label class="sm-check"><input type="checkbox" data-sm-sfc-obstacle="${esc(o.ref)}"${c.obstacles.includes(o.ref)?' checked':''}${dis}>${esc(o.name)} · ${esc(o.ref)}</label>`).join(''):'<p class="sm-help">目前場景沒有 RC 柱或樑。</p>'}</fieldset>`:'';
+    const missing=value.missing.length?`<div class="sm-missing">${value.missing.map(m=>`<p>${esc(m)}</p>`).join('')}</div>`:'';
+    const created=p?.created,result=p?`<div class="sm-confirm" data-sm-sfc-preview><p><strong>本次退縮：</strong>${p.retreat.distance?`沿 ${esc(p.retreat.n)} 的反方向退縮 ${esc(p.retreat.distance)} mm`:'d＝0，新面與來源面共面'}（s＝${p.retreat.structureSide===-1?'−1':'+1'}）。</p><p>來源框架：${frameText(p.sourceFrame)}</p><p>新面框架：${frameText(p.targetFrame)}</p>
+      <p>將新建：邊界 #${esc(created.boundary.id)}（${esc(created.boundary.kind)}）、普通承載面 #${esc(created.placement.id)}、完成面 #${esc(created.finishSurface.id)}「${esc(created.finishSurface.name)}」· 障礙 ${created.finishSurface.obstacles.length?created.finishSurface.obstacles.map(esc).join('、'):'無'}。</p>
+      <p>取值說明：取自模型 ${esc(p.provenance.modelId)} 此版、面 #${esc(p.provenance.faceKey.placementId)}；確認後新增一筆可復原歷史，之後不隨模型變動。</p></div>`:'';
+    const buttons=source?(value.phase==='created'?`<button type="button" class="sm-button sm-primary" data-sm-finish-open${dis}>開啟已建立的完成面</button>`:
+      ['opening','opened'].includes(value.phase)?'':`<button type="button" class="sm-button" data-sm-finish-preview${dis}>預覽新面</button><button type="button" class="sm-button sm-primary" data-sm-finish-confirm${value.phase!=='confirmable'||locked?' disabled':''}>確認建立（一筆歷史）</button>`):'';
+    const active=pane.contains(document.activeElement)?document.activeElement:null,key=active&&(active.dataset.smSfc||active.dataset.smSfcFixity||active.dataset.smSfcObstacle);
+    const caret=active?.tagName==='INPUT'&&active.type!=='checkbox'?[active.selectionStart,active.selectionEnd]:null;
+    pane.innerHTML=`<p role="status">${esc(value.reason)}</p>${form}${missing}${result}<div class="sm-footer-actions">${buttons}<button type="button" class="sm-button" data-sm-finish-cancel${locked?' disabled':''}>返回面清單</button></div>`;
+    const again=key?[...pane.querySelectorAll('[data-sm-sfc],[data-sm-sfc-fixity],[data-sm-sfc-obstacle]')].find(e=>(e.dataset.smSfc||e.dataset.smSfcFixity||e.dataset.smSfcObstacle)===key):null;
+    if(again&&!again.disabled){again.focus({preventScroll:true});if(caret)again.setSelectionRange(...caret);}
+    for(const button of $('smGeneratedFaces').querySelectorAll('[data-sm-finish-face]'))button.disabled=locked||!state.createdId||!!state.editing;
+  }
+  async function spaceFinishPost(path,body,receipt){
+    const session=connection.session,requestId=receipt?crypto.randomUUID():null;
+    try{
+      const response=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json','X-Geometry-Version':pageRuntimeVersion,
+        ...(requestId?{'X-Geometry-Request-Id':requestId,'X-Geometry-Session':session,'X-Geometry-Ack':JSON.stringify([])}:{})},body:JSON.stringify(body),signal:AbortSignal.timeout(60000)});
+      checkApiSession(response);
+      if(!session||session!==connection.session||response.headers.get('X-Geometry-Session')!==session)throw new Error('服務識別已改變；請重新載入後再核對。');
+      const result=await response.json();
+      if(!response.ok||!result||typeof result.ok!=='boolean')throw new Error('無法確認服務回應；請重新連線。');
+      if(requestId)acknowledgedApiResults.add(requestId);
+      return result;
+    }catch(error){
+      if(!requestId)throw error;
+      // I52a: a lost preview reply is read back by the same operation id only.
+      pendingApiResults.set(requestId,'space-finish-copy-preview '+requestId);pendingApiSessions.set(requestId,session);
+      try{
+        if(session!==connection.session)throw error;
+        const result=await readApiReceipt(requestId,session);
+        pendingApiResults.delete(requestId);pendingApiSessions.delete(requestId);acknowledgedApiResults.add(requestId);return result;
+      }catch(_){
+        connectionFailed('一次取值預覽結果尚未取得；重新連線將查本次回執，不重送。');
+        throw Object.assign(new Error('預覽結果尚未取得。'),{uncertain:true});
+      }
+    }
   }
   function finishFaceController(){
     if(finishFaceEntry)return finishFaceEntry;
     finishFaceEntry=PanelFillSpaceFace.create({getRecord:finishFaceRecord,getState:finishFaceOperationState,
-      assertEditable(){ReferenceWorkspace.assertEditable();if(ReferenceWorkspace.getEvidenceState().blocked)throw new Error('請先完成目前操作，再複製空間面。');},
-      readHosts:packageValue=>request('/section-profile/hosts',packageValue),allocate:()=>apiRequest('newid 1'),
-      mutate:(command,operation)=>mutate([command],{operation}),onChange:renderFinishFaceSource,
-      openCopied:openFinishFaceCopy});
+      assertEditable(){ReferenceWorkspace.assertEditable();if(ReferenceWorkspace.getEvidenceState().blocked)throw new Error('請先完成目前操作，再由空間面取值。');},
+      read:body=>spaceFinishPost('/space-finish-copy/read',body,false),
+      obstacles:()=>[...(oc.columns||[]).map(c=>({ref:'c'+c.id,name:c.name||'柱 '+c.id})),...(oc.beams||[]).map(b=>({ref:'b'+b.id,name:b.name||'樑 '+b.id}))],
+      beginLease:()=>ReferenceWorkspace.beginTimberPreview('space-finish-copy'),releaseLease:lease=>ReferenceWorkspace.finishTimberPreview(lease),
+      preview:body=>spaceFinishPost('/space-finish-copy/preview',body,true),
+      prepareConfirmation:(lease,preview)=>ReferenceWorkspace.prepareSpaceFinishCopy(lease,preview),
+      confirm:token=>apiRequest('space-finish-copy-confirm '+token),cancel:token=>apiRequest('space-finish-copy-cancel '+token),
+      openCreated:openCreatedFinishFace,onChange:renderFinishFaceSource});
     return finishFaceEntry;
   }
-  async function openFinishFaceCopy(source,id,operation){
-    const pin=finishFaceOperationState(),record=finishFaceRecord();if(!record||!operation.ownsPresentation())return false;
+  // Navigation only: the created D41 already holds its own frame, so the
+  // finish form reads it from World; no model frame reaches a draft (562-2).
+  async function openCreatedFinishFace(created){
+    const pin=finishFaceOperationState(),record=finishFaceRecord();if(!record)return false;
     const signature=JSON.stringify(record),modelCurrent=()=>{
       const records=ReferenceWorkspace.getSpaceModels().filter(value=>value.id===record.id);
       return records.length===1&&JSON.stringify(records[0])===signature;
@@ -50,15 +111,19 @@ window.SpaceModelWorkspace = (() => {
       now.context===pin.context&&now.session===pin.session&&now.phase==='ready'&&now.frame===pin.frame&&
       now.projectId===pin.projectId&&now.contextToken===pin.contextToken&&now.projectRevision===pin.projectRevision&&
       now.nativeRevision===pin.nativeRevision&&now.undo===pin.undo&&now.redo===pin.redo&&now.group===null&&state.sequence===pin.view;};
-    const beforeNavigation=()=>sourceCurrent()&&oc.navigationSequence===pin.navigation&&operation.ownsPresentation();
+    const beforeNavigation=()=>sourceCurrent()&&oc.navigationSequence===pin.navigation;
     await renderObjects({persistPositions:false,current:beforeNavigation});if(!beforeNavigation())return false;
     close();if(!sourceCurrent()||oc.navigationSequence!==pin.navigation)return false;
-    const pending=enterFocus('face',id),focus=oc.focus,navigation=oc.navigationSequence;
+    const id=created.boundaryId,pending=enterFocus('face',id),focus=oc.focus,navigation=oc.navigationSequence;
     const current=()=>sourceCurrent()&&navigation===pin.navigation+1&&oc.navigationSequence===navigation&&oc.focus===focus&&focus?.t==='face'&&focus.id===id;
     await pending;if(!current()||oc.edit?.bid!==id)return false;
-    fiShowTab('prop');const opened=await PanelFillWorkspace.open(id,null,null,{spaceFace:source,isCurrent:current});
+    fiShowTab('prop');const opened=await PanelFillWorkspace.open(id,null,null,{isCurrent:current});
     if(!current()||!opened)return false;
     if(innerWidth<=680)openPanel('right',$('workspaceToggleRight'));return true;
+  }
+  async function settleSpaceFinishCopy(command,result){
+    if(!finishFaceEntry)return false;
+    return finishFaceEntry.settle(command,result);
   }
   function clearSnapshotNavigation(){snapshotNavigation=null;state.viewer?.setSelectableRoots([]);state.viewer?.selectRoot(null);}
   function snapshotRecord(){
@@ -894,7 +959,7 @@ window.SpaceModelWorkspace = (() => {
     const wallSummary=wallMissing?'要求的材料牆未完整產生':result.walls?`材料牆 ${state.input?.settings?.wall_thickness} mm`:s.wall_diagnostics?.length?'材料牆未能建立':'未建立材料牆';
     $('smCommitSummary').textContent=`${scopeNotice}${s.closed?'封閉空間':'開放空間，體積未定'} · ${s.face_count} 個面${typeof s.bottom==='number'?` · z ${s.bottom}～${s.top} mm`:''}。${purposeSummary?purposeSummary+'。':''}${wallSummary}；角材 ${count} 支${runCount?`，拉伸件 ${runCount} 條 · 來源快照`:""}。`;
     $('smReviewFaces').open=false;
-    $("smGeneratedFaces").innerHTML=(s.generated_faces||[]).map(f=>`<li><strong>${esc(f.label||"放置面 #"+f.placement_id)}</strong><span>#${f.placement_id} · ${f.orientation===-1?"−1":"+1"} · ${f.purpose==="calculation-cap"?"僅作體積計算封口":"實際邊界"}</span></li>`).join(""); // H4_9_NO_SPACE_FACE_ENTRY：決策包第 10 題，D41a 落地前不呈現任何完成面／複製入口
+    $("smGeneratedFaces").innerHTML=(s.generated_faces||[]).map(f=>`<li><strong>${esc(f.label||"放置面 #"+f.placement_id)}</strong><span>#${f.placement_id} · ${f.orientation===-1?"−1":"+1"} · ${f.purpose==="calculation-cap"?"僅作體積計算封口":"實際邊界"}</span>${state.spaceFinishCopyDeclared===true&&state.input?.mode==='plan'&&f.purpose==='boundary'?`<button type="button" class="sm-button" data-sm-finish-face="${f.placement_id}"${!state.createdId||state.editing?' disabled':''}>完成面與鋪排…</button>`:''}</li>`).join(""); // D41a_SPACE_FACE_ENTRY：原位置；能力宣告前不呈現
     const missing=[...(s.missing||[]),...(s.wall_diagnostics||[]).map(d=>typeof d==="string"?d:d.message||d.code||"材料牆尚未確定"),...(wallMissing?['此保存模型要求材料牆，但結果未完整包含材料牆。原記錄保留；不能把它當成已完成材料的模型。']:[])];
     $("smMissing").hidden=!missing.length; $("smMissing").innerHTML=missing.map(d=>`<p>${esc(d)}</p>`).join("");
     for(const option of $("smExportKind").options)option.disabled=!result[option.value];
@@ -1133,17 +1198,30 @@ window.SpaceModelWorkspace = (() => {
   $("smSettings").addEventListener("input",()=>{stale();$("smObstacleCount").textContent=String(dialog.querySelectorAll("[data-sm-obstacle]:checked").length);});
   $("smModelName").addEventListener("input",()=>{if(state.createdId)message("若要以新名稱建立模型，請重新選擇來源。此處不會改動已保存的模型。","warning");});
   $("smExport").onclick=exportModel;
-  const finishFacePane=document.createElement('section');finishFacePane.id='smFinishFaceSource';finishFacePane.hidden=true;finishFacePane.className='sm-section';finishFacePane.setAttribute('aria-label','複製空間面輪廓');$('smGeneratedFaces').after(finishFacePane);
+  const finishFacePane=document.createElement('section');finishFacePane.id='smFinishFaceSource';finishFacePane.hidden=true;finishFacePane.className='sm-section';finishFacePane.setAttribute('aria-label','由保存空間面建立獨立完成面');$('smGeneratedFaces').after(finishFacePane);
   $('smGeneratedFaces').addEventListener('click',event=>{
-    const button=event.target.closest('[data-sm-finish-face]');if(!SPACE_FACE_COPY_ENABLED||!button||button.disabled)return;
+    const button=event.target.closest('[data-sm-finish-face]');if(!button||button.disabled||!spaceFinishCopyAvailable())return;
     void finishFaceController().prepare(Number(button.dataset.smFinishFace)).catch(error=>message(error.message,'error'));
   });
   finishFacePane.addEventListener('click',event=>{
-    if(!SPACE_FACE_COPY_ENABLED)return;
-    if(event.target.closest('[data-sm-finish-copy]'))void finishFaceController().copy().catch(error=>message(error.message,'error'));
-    if(event.target.closest('[data-sm-finish-cancel]'))finishFaceController().cancel();
+    if(!finishFaceEntry)return;
+    const run=action=>void action().catch(error=>message(error.message,'error'));
+    if(event.target.closest('[data-sm-finish-preview]'))run(()=>finishFaceEntry.preview());
+    else if(event.target.closest('[data-sm-finish-confirm]'))run(()=>finishFaceEntry.confirm());
+    else if(event.target.closest('[data-sm-finish-open]'))run(()=>finishFaceEntry.open());
+    else if(event.target.closest('[data-sm-finish-cancel]'))run(()=>finishFaceEntry.cancel());
   });
-  dialog.addEventListener('close',()=>{finishFaceEntry?.cancel();});
+  finishFacePane.addEventListener('change',event=>{
+    if(!finishFaceEntry)return;const el=event.target,run=action=>void action.catch(error=>message(error.message,'error'));
+    if(el.dataset.smSfc&&el.tagName==='SELECT')run(finishFaceEntry.update(el.dataset.smSfc,el.value));
+    else if(el.dataset.smSfcFixity){const [loop,edge]=el.dataset.smSfcFixity.split(':').map(Number);run(finishFaceEntry.update('fixity',{loop,edge,value:el.value}));}
+    else if(el.dataset.smSfcObstacle)run(finishFaceEntry.update('obstacle',{ref:el.dataset.smSfcObstacle,checked:el.checked}));
+  });
+  finishFacePane.addEventListener('input',event=>{
+    const el=event.target;if(!finishFaceEntry||el.tagName!=='INPUT'||!el.dataset.smSfc)return;
+    void finishFaceEntry.update(el.dataset.smSfc,el.value,{quiet:true}).catch(error=>message(error.message,'error'));
+  });
+  dialog.addEventListener('close',()=>{void finishFaceEntry?.cancel().catch(error=>message(error.message,'error'));});
   $("smLibraryList").addEventListener("click",e=>{const open=e.target.closest("[data-sm-open-model]"),edit=e.target.closest("[data-sm-edit-height]")||e.target.closest("[data-sm-edit-model]"),remove=e.target.closest("[data-sm-remove-model]"),trial=e.target.closest("[data-sm-library-trial]");if(!(open||edit||remove||trial)||!libraryActionAllowed(remove?'remove':'view'))return;if(open)openRecord(open.dataset.smOpenModel);else if(edit)beginHeightEdit(edit.dataset.smEditHeight||edit.dataset.smEditModel);else if(remove){ReferenceWorkspace.removeSpaceModel(remove.dataset.smRemoveModel);refresh();}else if(trial)openExample();});
   window.addEventListener("space-models-changed",refresh);
   window.addEventListener("face-projections-changed",projectionChanged);
@@ -1152,6 +1230,7 @@ window.SpaceModelWorkspace = (() => {
   window.addEventListener("geometry-definition-changed",()=>invalidateLiveSource(true));
   syncModelReadPresentation();
   probeCapabilities();
+  void probeSpaceFinishCopy();
   if(["#space-model-v1","#timber-space-v1"].includes(location.hash)) { const deadline=Date.now()+30000; const autoOpen=()=>{if(connection.phase==="ready")openExample(location.hash==="#timber-space-v1"?"timber-frame":"rectangle");else if(Date.now()<deadline)setTimeout(autoOpen,150);};setTimeout(autoOpen,0); }
-  return {openCurrentFace,openReconstruction,openLibrary,openExample,close,refresh,snapshotRecord,authorizeSnapshotSchedule,selectSnapshotTimber,snapshot:()=>({phase:state.phase,sourceKind:state.source?.kind||null,reconstructionRecordId:state.reconstruction?.recordId||null,resultSummary:state.result?copy(state.result.summary):null,createdId:state.createdId,editingId:state.editing?.record.id||null,supportsTimbers,supportsProfileRuns,timberCandidates:copy(state.source?.timbers||[]),profileRunCandidates:copy(state.source?.profileRuns||[]),profileUnavailable:state.source?.profileUnavailable||0,stale:state.previewRevision!==state.revision,previewRevision:state.previewRevision,inputRevision:state.revision,viewer:state.viewer?.getState()||null})};
+  return {openCurrentFace,openReconstruction,openLibrary,openExample,close,refresh,settleSpaceFinishCopy,snapshotRecord,authorizeSnapshotSchedule,selectSnapshotTimber,snapshot:()=>({phase:state.phase,sourceKind:state.source?.kind||null,reconstructionRecordId:state.reconstruction?.recordId||null,resultSummary:state.result?copy(state.result.summary):null,createdId:state.createdId,editingId:state.editing?.record.id||null,supportsTimbers,supportsProfileRuns,timberCandidates:copy(state.source?.timbers||[]),profileRunCandidates:copy(state.source?.profileRuns||[]),profileUnavailable:state.source?.profileUnavailable||0,stale:state.previewRevision!==state.revision,previewRevision:state.previewRevision,inputRevision:state.revision,viewer:state.viewer?.getState()||null})};
 })();

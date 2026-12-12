@@ -9,13 +9,17 @@ unfilled/negative/non-integer retreat d or a non-boundary face is refused
 before any native candidate exists. Native then re-derives the source value
 fingerprint, allocates fresh ids and validates D3/D4/D41 in one candidate.
 
-Not wired to serve.py in this slice: the App flow and the project attachment
-(取值說明) that must share the confirm history step come later, and native keeps
-the capability undeclared until then (I52a).
+serve.py routes /space-finish-copy/read (zero-write) and
+/space-finish-copy/preview (recorded by operation id, so a lost reply is read
+back, never re-run). Confirm and cancel stay ordinary /api commands, but only
+through terminal_request: the exact candidate token, the current runtime
+version and the original service session with a request id (I52a: a lost
+confirm reply is recovered by the same operation id, never resent).
 """
 import hashlib
 import json
 from pathlib import Path
+import re
 import sys
 import tempfile
 
@@ -33,6 +37,8 @@ FACE_KIND = 'generated-face'
 MAX_BYTES = 16 * 1024 * 1024
 MODEL_ID_MAX = 128
 TARGET_KEYS = {'name', 'kind', 'fixity', 'structureSide', 'retreat', 'obstacles'}
+COORD_LIMIT = 100_000_000  # D1: input coordinates and sizes
+UUID = re.compile(r'[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}')
 
 
 def _fail(code, message, clause='I52a', status='INVALID'):
@@ -114,6 +120,8 @@ def _retreat(target):
         _fail('RETREAT_NOT_INTEGER', '退縮距離 d 必須是整數 mm。')
     if value < 0:
         _fail('RETREAT_NEGATIVE', '退縮距離 d 不得為負。')
+    if value > COORD_LIMIT:
+        _fail('RANGE', '退縮距離 d 是輸入尺寸，須在 D1 範圍內（不超過 100,000,000 mm）。', 'D1')
     return value
 
 
@@ -143,21 +151,48 @@ def build_transaction(request, *, base_executable=None):
             'operations': [{'op': OPERATION, 'value': value}]}
 
 
+def terminal_request(data, *, version, client_version, session, max_receipts):
+    """Only a receipt-recorded confirm/cancel of one exact candidate passes /api."""
+    match = re.fullmatch(r'space-finish-copy-(confirm|cancel) ([1-9][0-9]{0,9})', data.get('cmd') or '')
+    ack = data.get('ack', [])
+    if (not match or int(match.group(2)) > 0xFFFFFFFF or client_version != version
+            or type(data.get('requestId')) is not str or UUID.fullmatch(data['requestId']) is None
+            or data.get('session') != session or not {'cmd', 'requestId', 'session'} <= set(data)
+            or set(data) - {'cmd', 'requestId', 'session', 'ack'}
+            or type(ack) is not list or len(ack) > max_receipts or len(set(map(str, ack))) != len(ack)
+            or any(type(v) is not str or UUID.fullmatch(v) is None for v in ack) or data['requestId'] in ack):
+        raise ValueError('一次取值的確認／取消需目前版本、精確候選及原工作階段的回執識別。')
+
+
 def _error(error):
     return canonical_bytes({'ok': False, **error.as_dict()})
 
 
-def read_request(body, *, base_executable=None):
+def _native_read(ask_bridge):
+    """The World revision and capability declaration; a read-only bridge query."""
+    native = json.loads(ask_bridge('space-finish-copy-read'))
+    if (type(native) is not dict or native.get('ok') is not True or native.get('schema') != TRANSACTION_SCHEMA
+            or type(native.get('declared')) is not bool or type(native.get('revision')) is not int):
+        _fail('NATIVE_READ', '原生服務沒有回報一次取值的版本與能力；未產生候選。', 'I52a', 'UNSUPPORTED')
+    return {key: native[key] for key in ('capability', 'declared', 'revision', 'capacity')}
+
+
+def read_request(body, ask_bridge=None, *, base_executable=None):
+    """Zero-write read: the rebuilt source plus, with a bridge, its World revision."""
     try:
         if not isinstance(body, bytes) or len(body) > MAX_BYTES:
             _fail('INPUT_SCHEMA', '讀取請求必須是完整位元組且不超過 16 MiB。', 'R41a')
         data = strict_json_loads(body)
         if type(data) is not dict or set(data) != {'record', 'faceKey'}:
             _fail('INPUT_SCHEMA', '讀取請求只接受 record 與 faceKey。', 'R41a')
-        return canonical_bytes({'ok': True, 'source': read_source(data['record'], data['faceKey'],
-                                                                  base_executable=base_executable)})
+        reply = {'ok': True, 'source': read_source(data['record'], data['faceKey'], base_executable=base_executable)}
+        if ask_bridge is not None:
+            reply['native'] = _native_read(ask_bridge)
+        return canonical_bytes(reply)
     except ModelError as error:
         return _error(error)
+    except (ValueError, UnicodeError):
+        return _error(ModelError('UNSUPPORTED', 'NATIVE_READ', 'I52a', '原生服務回覆無法解讀；未產生候選。'))
 
 
 def preview_request(body, ask_bridge, *, base_executable=None):
