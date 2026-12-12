@@ -919,7 +919,11 @@ function verifySlotRun({receipt,plan,candidate,events,result},root=ROOT){
     'R386_CANVAS_SLOT_RUNTIME_SCOPE');
   requireThat(receipt.environment.GEOMETRY_CDP_SHARD===(receipt.mode==='full'?null:receipt.mode.slice(-1)+'/2'),'R386_CANVAS_SLOT_RUNTIME_SHARD');
   const inherited=archive(root),legacySet=new Set(inherited.ids),row=readJson(root,DIRECTORY+'/'+candidate.id+'.json');
-  requireThat(plan.golden.sections[candidate.id]===row.assertions&&inherited.ids.every(id=>plan.golden.sections[id]===inherited.golden.sections[id]),
+  // Position proofs exercise today's named counts. Unit costs still measure
+  // the archived blocks, and their exact historical check stays independent.
+  const amendments=legacyCountAmendments(inherited);
+  requireThat(plan.golden.sections[candidate.id]===row.assertions&&
+    inherited.ids.every(id=>plan.golden.sections[id]===(amendments[id]?.after??inherited.golden.sections[id])),
     'R386_CANVAS_SLOT_PROVEN_COUNT');
   requireThat(same(plan.numericPlan.shards.map(unit=>({index:unit.index,sections:unit.sections.filter(id=>legacySet.has(id))})),inherited.plan.shards)&&
     plan.numericPlan.boundaries?.length===1&&plan.numericPlan.boundaries[0].before==='P72'&&
