@@ -11,6 +11,10 @@
 與物件畫布 adapter 的接法，只多註冊 `#faceEditorViewport`；細節與證據見第 8.1 節。
 偏移準星、空間平面圖與三視圖觸控不在這一片。
 
+**2026-12-12 補記：空間平面圖與三視圖觸控切片在分支 `claude/r11-space-touch-1797032210`（L2，未合併）。**
+疊在面內切片分支之上，只多註冊 `#spacePlanSvg`、`#cv`（專案三視圖）與 `#spaceProjSvg`（空間三視圖）；
+長按開 #396 已有的 `#spaceCtxMenu`／`#viewCtxMenu` 的 sheet，細節與證據見第 8.2 節。偏移準星仍不在這一片。
+
 ## 1. 依據與範圍
 
 行為沿 [issue #116 完整設計 6436046251](https://github.com/ZhiQiYang/geometry-axiom/issues/116#issuecomment-6436046251)
@@ -27,9 +31,9 @@ B 視覺、長按數值和同面普通角材 A 的範圍不重開選項。
 | 項目 | 已有基礎 | 本次第一片 | 後續仍須接線／驗收 |
 |---|---|---|---|
 | 游標 v2 | 面內已有 v2 glyph、量測與 snap 顯示 | 重用既有長按環圖形，不重做游標系統 | 物件、空間、三視圖的完整 v2 typed hover 與六類標籤 |
-| 觸控長按 | #352 的物件選單與共用 ContextMenuShell | 物件畫布長按進同一動作模型的 sheet；面內長按進既有 `#feCtxMenu` 的 sheet（2026-12-11 分支） | 空間與三視圖的觸控 adapter |
+| 觸控長按 | #352 的物件選單與共用 ContextMenuShell | 物件畫布長按進同一動作模型的 sheet；面內長按進既有 `#feCtxMenu` 的 sheet（2026-12-11 分支）；空間平面圖長按進 `#spaceCtxMenu`、三視圖長按進 `#viewCtxMenu` 的 sheet（2026-12-12 分支） | 實機確認（第 9 節） |
 | 偏移準星 | `CursorV2.reticle` 圖形 | 不接精準幾何拖曳 | 56 CSS px 與 snap／候選／提交同點的真事件路徑 |
-| 雙指 | 原畫布 camera 與單指工具 | 物件畫布兩指 pan／zoom、自己的暫態取消；面內兩指 pan／zoom，草稿／底圖／校準／RoomOutline 由各自 owner 取消（2026-12-11 分支） | 空間、3D 的各自 owner 取消 |
+| 雙指 | 原畫布 camera 與單指工具 | 物件畫布兩指 pan／zoom、自己的暫態取消；面內兩指 pan／zoom，草稿／底圖／校準／RoomOutline 由各自 owner 取消（2026-12-11 分支）；專案三視圖兩指 pan／zoom，空間平面圖與空間三視圖只取消自己的暫態（2026-12-12 分支） | 實機確認（第 9 節） |
 
 第一片只在 `connection.phase === 'ready' && oc.on && !oc.focus && !view3` 的
 `#ocv`／畫布空白 `#canvasViewport` 接受手勢。連線未 ready（含離線）時不接手觸控，
@@ -138,7 +142,8 @@ tap、長按錨點、尚未跨過拖曳門檻的接觸，以及引用型角材�
 | 工作區 | 已定縮放範圍與驗收 | 本片狀態 |
 |---|---|---|
 | 物件畫布／面內 | 0.02..8；ratio 1.5±1%；中點誤差≤1px；平移 60±1px | 物件畫布已進 main；面內在 2026-12-11 分支，CDP 觸控 1400 px 通過 |
-| 3D | 0.05..20；先取消本手勢的原生 history 群組 | 後續 adapter |
+| 3D | 0.05..20；先取消本手勢的原生 history 群組 | 專案三視圖 `#cv` 在 2026-12-12 分支：參考線拖曳先送 `line history-abort`，再沿 `panX`／`panY`／`zoom` 縮放，起始 zoom 已出界時不被拉回 |
+| 空間平面圖／空間三視圖 | 滑鼠也沒有平移縮放（視框固定貼合） | 2026-12-12 分支：第二指只取消本手勢暫態，其餘手指放到抬起，不新增相機 |
 | 舊面內 zoom<0.02 | 縮小 k<1 不得被新下界抬高而反向放大 | 面內 adapter 的 `clampZoom` 以起始 zoom 為下界（2026-12-11 分支） |
 
 後續工作區接入必須保有下列原始工具語意，不能只安裝共用 listener 就記完成：
@@ -152,6 +157,7 @@ tap、長按錨點、尚未跨過拖曳門檻的接觸，以及引用型角材�
 | RoomOutline | 呼叫其 `cancelPointer`，只還原本次 owner | 不撤銷他人已確認操作 |
 | 網格標籤／證據框選 | 各 owner 公開取消自己的 pointer 操作 | 原標籤拖曳／框選 |
 | 空間平面圖 | 兩指不建柱／樑、清本次草稿 | tap 一柱、拖曳一樑與原生守門 |
+| 三視圖參考線／面選取 | 參考線拖曳送 `line history-abort`；面選取回 DOWN 前的選取 | 原拾取、拖曳與 `history-begin`／`drag`／`history-end` 一組 |
 
 純觸控仍保留 pan 工具與既有說明中的「雙指」提示；後續 K4 第 40 項優先於早期原稿的不設 pan 工具文字。
 保留 H／空白暫時平移、可聚焦的＋／−／100% 按鈕，以及 F 顯示全部／1 回到 100% 等既有操作。
@@ -238,6 +244,30 @@ pan／雙指說明合入原畫布提示，不增加常駐教學區；不把 #352
 CDP 段 P1164（12 案，118 項）全過：長按在 1400 與 390 px 各一案，其餘案在 1400 px；先紅是起點產品長按開成邊拖曳、沒有選單。
 具名撤回六項各自只紅在指定斷言：面內註冊、拖曳還原、草稿還原、底圖還原、校準還原、舊 zoom 下界。
 RoomOutline 的 `cancelPointer` 沒有 CDP 案例；P1164 仍是候選段，成本與 golden 待 CI 量測。
+
+### 8.2 空間平面圖與三視圖觸控切片（2026-12-12，分支 L2）
+
+分支 `claude/r11-space-touch-1797032210`，起點 `fbe38be65e4491e861528d52c98ea5f750b8407a`（面內切片分支）。
+**CDP 觸控不等於實機**：以下都是真 Chromium headless 以 `Input.dispatchTouchEvent` 派發的結果，
+實體裝置仍列第 9 節。
+
+接法：
+
+- 三個 adapter 都重播原滑鼠的 pointer 處理器，只關掉 pointer capture：平面圖是 `#spacePlanSvg` 的
+  `onpointerdown`／`onpointermove`／`onpointerup`（含 `SpaceContextMenu` 的放置草稿），專案三視圖是
+  `cvPointerDown`／`cvPointerMove`／`cvPointerUp`（只在檢視工具），空間三視圖是 `bindProjectedGuideDrag` 的處理器。
+- 長按沿原右鍵開 #396 的選單：平面圖 `SpaceContextMenu.show(..., presentation:'sheet')`，三視圖
+  `ViewContextMenu.openTouch`（同一 `attempt`，原生 `/view/pick` 拾取）。守門沿原右鍵：busy、拖曳中、
+  放置草稿未完、未 ready、專案／空間／修訂已變都不開。sheet 版面沿用物件畫布的 CSS（64px 方塊、44px 清單列）。
+- 第二指：平面圖撤掉本手勢的樑預覽，原本已在的放置草稿也取消（沿 W04 舊行為）；三視圖參考線拖曳送
+  `line history-abort`，面選取回 DOWN 前；空間三視圖參考線同樣 abort。
+- 平面圖與空間三視圖沒有相機（滑鼠也沒有），`touch-gestures.js` 對沒有 `getCamera` 的 adapter
+  在第二指只取消、不平移縮放；剩下的手指放到抬起，不補單指效果。專案三視圖縮放 0.05..20。
+
+CDP 段 P1165（17 案，199 項）全過：長按在平面圖與專案三視圖各 1400／390 px 一案，其餘在 1400 px。
+先紅是起點產品長按不開選單（17 案中 12 案紅）；起點已綠的 5 案是平面圖單擊建柱、平面圖 busy、三視圖單擊選取、兩個三視圖第二指取消參考線拖曳，留作滑鼠等價與零回歸守門。
+具名撤回十項各自只紅在指定斷言；node 測試 `test_r11_space_touch_controller.js` 3 案覆蓋無相機的第二指。
+P1165 仍是候選段，成本與 golden 待 CI 量測。
 
 ## 9. L5 待使用者實體裝置確認
 

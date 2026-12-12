@@ -775,7 +775,8 @@ busy 時仍依原滑鼠守門開啟檢視選單；單指正式工具同時檢查
 
 | 名稱／DOM | 契約 | 真事件驗收點 |
 |---|---|---|
-| `CanvasTouchGestures.attach(adapter)` | `touch-gestures.js` 共用辨識器；本片註冊 `#ocv`／空白 `#canvasViewport`，2026-12-11 面內切片（分支，見 R11-TOUCH 8.1）另註冊 `#faceEditorViewport`，DOWN 時由第一個 eligible adapter 取得整個手勢。`CanvasTouchGestures.cancel()`／`sync()` 供工具、導航與世代變更退役 | `Input.dispatchTouchEvent`；不能直接呼叫 helper 代替端到端入口 |
+| `CanvasTouchGestures.attach(adapter)` | `touch-gestures.js` 共用辨識器；本片註冊 `#ocv`／空白 `#canvasViewport`，2026-12-11 面內切片（分支，見 R11-TOUCH 8.1）另註冊 `#faceEditorViewport`，2026-12-12 空間／三視圖切片（分支，見 R11-TOUCH 8.2）再註冊 `#spacePlanSvg`、`#cv`、`#spaceProjSvg`（`#cv` 只在檢視工具接手；沒有 `getCamera` 的 adapter 第二指只取消），DOWN 時由第一個 eligible adapter 取得整個手勢。`CanvasTouchGestures.cancel()`／`sync()` 供工具、導航與世代變更退役 | `Input.dispatchTouchEvent`；不能直接呼叫 helper 代替端到端入口 |
+| `ViewContextMenu.openTouch(svg, element, x, y)` / `SpaceContextMenu.show(..., {presentation:'sheet'})` | 2026-12-12 分支：三視圖與空間平面圖長按沿原右鍵的 `attempt`／原生拾取與守門開同一選單的 sheet；`SpaceContextMenu.placing` 有放置草稿時不開 | 長按 1400／390 px 開 sheet；busy、草稿、過期 owner 不開；第二指不建柱／樑 |
 | `CanvasContextMenu.captureTouchTarget(element, x, y)` / `openTouch(pin)` | DOWN 保存 typed 目標、原 client 與世代；重繪不改取新 DOM。開啟與執行都沿原 `stamp`／`current`／`openingGeneration`／項目及寫入守門，失效 pin 不用新選取補位 | 按住期間重繪仍同一目標；切工具／專案或失效 pin 不開單、不寫入 |
 | `.r11-press-ring` | 150ms 顯示、500ms 環完成開選單；`aria-hidden="true"`、`data-progress` 與 `--r11-press-progress` 為圖形狀態，不取得焦點 | 未超過 8 CSS px 才可長按；移動 12px 取消環與計時，仍有原拖曳效果 |
 | `#canvasCtxMenu.fcm-sheet` | 同一選單以 bottom sheet 呈現；64px 常用方塊、至少 44px 清單列。開啟不自動 focus 搜尋輸入，不喚出軟鍵盤；桌面 card 保留原焦點流程 | 長按只開一次；TouchEnd 與合成 contextmenu 不補點選、建立或重開 |
