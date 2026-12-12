@@ -1440,7 +1440,7 @@ async function finishGuideDrag(cancel = false, sv = null, d = dragging) {
     document.body.classList.remove("oc-busy");
   }
 }
-cv.addEventListener("pointermove", async e => {
+async function cvPointerMove(e) {
   if (panning) {
     panX += e.clientX - panning.x; panY += e.clientY - panning.y;
     panning = { x: e.clientX, y: e.clientY };
@@ -1455,9 +1455,12 @@ cv.addEventListener("pointermove", async e => {
   }
   if (!sv || oc.busy) { hoverPickScheduler.cancel(); clearMainHover(); return; }
   refreshHover(sv);
-});
+}
+cv.addEventListener("pointermove", e => cvPointerMove(e));
 
-cv.addEventListener("pointerdown", async e => {
+/* R11 touch replays the same DOWN/MOVE/UP; only the pointer capture stays with
+   the touch controller for the whole sequence. */
+async function cvPointerDown(e, { capturePointer = true } = {}) {
   hoverPickScheduler.cancel();
   if (e.button === 1) {                     /* 中鍵平移 */
     panning = { x: e.clientX, y: e.clientY };
@@ -1468,7 +1471,7 @@ cv.addEventListener("pointerdown", async e => {
   const sv = screenToView(e.clientX, e.clientY);
   if (!sv) return;
   /* 先抓 pointer 再問 bridge：pointer 只在按住期間有效，await 之後可能已放開。 */
-  cv.setPointerCapture(e.pointerId);
+  if (capturePointer) cv.setPointerCapture(e.pointerId);
   if (tool !== "view") { canvasDown(e, sv); return; }
   const d = { guide: -1, view: sv.v, origin: sv, started: false, failed: false };
   dragging = d;                            /* await 前建立狀態，快速放開也能收尾 */
@@ -1491,8 +1494,9 @@ cv.addEventListener("pointerdown", async e => {
     if (pi) pi.textContent = selected ? (p.desc || "已選取")
       : "未選取物件（點選面/角材/參考線）";
   })().catch(err => { d.failed = true; toast(err.message || "選取失敗"); });
-});
-cv.addEventListener("pointerup", async e => {
+}
+cv.addEventListener("pointerdown", e => cvPointerDown(e));
+async function cvPointerUp(e) {
   // Retire a pending down synchronously, before any bridge continuation.
   const gesture = e.button === 0 ? retireCanvasGesture(e) : null;
   if (e.button === 1) panning = null;
@@ -1503,7 +1507,8 @@ cv.addEventListener("pointerup", async e => {
   }
   document.body.classList.toggle("v3-picked", !!selected);
   applyTransform();
-});
+}
+cv.addEventListener("pointerup", e => cvPointerUp(e));
 cv.addEventListener("pointerleave", () => { hoverPickScheduler.cancel(); clearMainHover(); });
 cv.addEventListener("pointercancel", e => { retireCanvasGesture(e, true); hoverPickScheduler.cancel(); panning = null; finishGuideDrag(true); });
 cv.addEventListener("lostpointercapture", e => { retireCanvasGesture(e, true); if (dragging) finishGuideDrag(true); });
@@ -4199,17 +4204,20 @@ function renderSpacePlan(sp) {
 
   let drag = null;
   svg.cancelSpaceGesture = () => {
-    if (drag?.pointerId != null && svg.hasPointerCapture(drag.pointerId)) svg.releasePointerCapture(drag.pointerId);
+    if (drag?.captured && svg.hasPointerCapture(drag.pointerId)) svg.releasePointerCapture(drag.pointerId);
     drag = null; svg.dataset.spMoved = ""; preview.setAttribute("visibility", "hidden");
   };
-  svg.onpointerdown = ev => {
-    if (window.SpaceContextMenu?.pointerDown(ev)) return;
+  /* R11 touch replays this same DOWN with capturePointer:false: the touch
+     controller already owns the capture for the whole sequence. */
+  svg.onpointerdown = (ev, options = {}) => {
+    if (window.SpaceContextMenu?.pointerDown(ev, options)) return;
     if (ev.button !== 0 || $("spacePlaceColumn").disabled) return;
     const target = ev.target.closest?.('[data-sp-kind]');
     if (target) { target.focus({preventScroll:true}); return; }
     if (ev.pointerType === 'touch' && !ev.isPrimary) { svg.cancelSpaceGesture(); return; }
-    svg.setPointerCapture(ev.pointerId);
-    drag = { p0: toRoom(ev), p1: toRoom(ev), moved: false, pointerId:ev.pointerId, current:presentationCurrent() };
+    const captured = options.capturePointer !== false;
+    if (captured) svg.setPointerCapture(ev.pointerId);
+    drag = { p0: toRoom(ev), p1: toRoom(ev), moved: false, pointerId:ev.pointerId, captured, current:presentationCurrent() };
     svg.dataset.spMoved = "";            /* 自訂游標讀取:按下未拖=點放柱 */
   };
   svg.onpointermove = ev => {
@@ -10217,11 +10225,11 @@ function bindProjectedGuideDrag(svg, locate, overlay, repaint, localOverlay) {
         replay(localOverlay ? p.hover.filter(o => o.op !== "begin" && o.op !== "end") : p.hover, overlay);
     });
   };
-  svg.onpointerdown = e => {
+  svg.onpointerdown = (e, options = {}) => {
     if (e.button !== 0 || oc.busy) return;
     const loc = locate(e); if (!loc) return;
     hoverPickScheduler.cancel(); clearHover();
-    svg.setPointerCapture(e.pointerId);
+    if (options.capturePointer !== false) svg.setPointerCapture(e.pointerId);
     const d = { guide: -1, view: loc.v, origin: loc, started: false, failed: false, repaint };
     active = d;
     oc.busy = true;
@@ -10242,6 +10250,9 @@ function bindProjectedGuideDrag(svg, locate, overlay, repaint, localOverlay) {
   };
   svg.onpointerup = e => { if (e.button === 0) finish(false, e); };
   svg.onpointercancel = e => finish(true, e);
+  // R11 touch: a second finger retires this one drag (aborting its history group).
+  svg.cancelProjectedGesture = () => finish(true, null);
+  svg.projectedGesture = () => active;
   svg.onlostpointercapture = e => finish(true, e);
   svg.onpointerleave = () => { hoverPickScheduler.cancel(); clearHover(); };
 }
@@ -12327,6 +12338,202 @@ const faceTouchAdapter = {
   onError:error => toast(error.message || '觸控操作未完成')
 };
 window.CanvasTouchGestures.attach(faceTouchAdapter);
+
+/* R11 space/three-view slice: the space plan, the project three-view (#cv) and
+   the space three-view (#spaceProjSvg) join the same touch controller. A single
+   finger replays each canvas's existing pointer handlers once classified (only
+   the pointer capture stays with the controller); a long press opens that
+   canvas's existing right-click menu model as a sheet. A second finger retires
+   only this gesture's own transient state: the plan's column/beam drag (and,
+   as the plan's second pointer already did, its placement draft), or a
+   three-view guide drag with its native history group and the selection its
+   DOWN replaced. Only #cv has a camera; the other two keep their fitted view. */
+function spaceTouchOwner(host) {
+  const project = ReferenceWorkspace.getProjectState(), rect = host.getBoundingClientRect();
+  return {context:ReferenceWorkspace.context(),frame:ReferenceWorkspace.history.frame,
+    session:connection.session,phase:connection.phase,navigation:oc.navigationSequence,
+    projectId:project.id,contextToken:project.contextToken,revision:project.revision,
+    nativeRevision:ReferenceWorkspace.getEvidenceState().nativeRevision,
+    focus:oc.focus,view3,tool,viewport:[rect.left,rect.top,rect.width,rect.height].join(',')};
+}
+const spaceTouchDialogs = () => !document.querySelector('dialog[open]') &&
+  ['box6Dialog','memberDialog','shapeDialog'].every(id => $(id).hidden);
+// A begun guide drag opens its own native history group; only that revision
+// change belongs to this gesture. Every other owner change retires it.
+function spaceTouchCurrent(pin, available, ownDrag = false) {
+  if (!available()) return false;
+  const now = spaceTouchOwner(pin.host);
+  return Object.keys(pin.owner).every(key => (ownDrag && (key === 'revision' || key === 'nativeRevision')) ||
+    now[key] === pin.owner[key]);
+}
+const spaceTouchSameWorld = pin => pin.owner.context === ReferenceWorkspace.context() &&
+  pin.owner.frame === ReferenceWorkspace.history.frame && pin.owner.session === connection.session &&
+  pin.owner.navigation === oc.navigationSequence && pin.owner.focus === oc.focus && pin.owner.view3 === view3;
+const spaceTouchError = error => toast(error.message || '觸控操作未完成');
+
+const spacePlanTouchSvg = $('spacePlanSvg'), spacePlanTouchPane = document.querySelector('[data-ss-pane="plan"]');
+const spacePlanTouchAvailable = () => oc.focus?.t === 'space' && !spacePlanTouchPane.hidden &&
+  !spacePlanTouchSvg.closest('[hidden]') && spaceTouchDialogs();
+const spacePlanTouchAdapter = {
+  surface:spacePlanTouchSvg,
+  contains:event => spacePlanTouchAvailable() && spacePlanTouchSvg.contains(event.target),
+  eligible(event) { return connection.phase === 'ready' && this.contains(event) && event.button === 0; },
+  captureDown(event) {
+    const hit = event.target.closest?.('[data-sp-kind][data-sp-id]'), menu = window.SpaceContextMenu;
+    // A pending placement is a tool: like a non-select face tool, its press
+    // stays a placement and never opens the menu.
+    return {host:spacePlanTouchSvg,owner:spaceTouchOwner(spacePlanTouchSvg),singleEligible:!oc.busy,
+      placing:!!menu?.placing,
+      menu:menu && !oc.busy && !menu.placing ? {x:event.clientX,y:event.clientY,
+        target:hit ? {kind:hit.dataset.spKind,id:Number(hit.dataset.spId)} : {}} : null};
+  },
+  current:pin => spaceTouchCurrent(pin,spacePlanTouchAvailable),
+  beginSingle(pin,event) {
+    if (!pin.singleEligible || oc.busy || connection.phase !== 'ready' || !this.current(pin)) return false;
+    pin.begun = true;
+    spacePlanTouchSvg.onpointerdown?.(event,{capturePointer:false});
+    return true;
+  },
+  moveSingle(pin,event) {
+    if (oc.busy || !this.current(pin)) { window.CanvasTouchGestures.cancel(); return; }
+    spacePlanTouchSvg.onpointermove?.(event);
+  },
+  endSingle(pin,event) {
+    if (oc.busy || !this.current(pin)) { this.cancelSingle(pin); return; }
+    return spacePlanTouchSvg.onpointerup?.(event);
+  },
+  cancelSingle(pin) {
+    const menu = window.SpaceContextMenu;
+    // The plan's existing second pointer / pointercancel also retire a
+    // placement draft that was pending when this finger went down.
+    if (pin.placing && menu?.placing) menu.cancelPlacement();
+    if (!pin.begun) return;
+    pin.begun = false;
+    spacePlanTouchSvg.cancelSpaceGesture?.();
+    cxHide('sp');
+  },
+  openMenu(pin) {
+    if (!pin.menu || !this.current(pin)) return false;
+    return !!window.SpaceContextMenu?.show(pin.menu.x,pin.menu.y,{...pin.menu.target,invocation:'pointer',
+      clientX:pin.menu.x,clientY:pin.menu.y,presentation:'sheet'});
+  },
+  // Hiding a closed shell would also retire its placement draft (onHide).
+  closeMenu:() => { if (window.SpaceContextMenu?.open) window.SpaceContextMenu.hide(); },
+  sheet:() => window.SpaceContextMenu?.sheet(),
+  clearPresentation:() => cxHide('sp'),
+  localPoint:(x,y) => ({x,y}),
+  onError:spaceTouchError
+};
+window.CanvasTouchGestures.attach(spacePlanTouchAdapter);
+
+const viewTouchAvailable = () => view3 && !oc.focus && !cv.closest('[hidden]') && spaceTouchDialogs() &&
+  window.WorkspaceView?.activeScope()?.kind === 'project';
+const viewTouchAdapter = {
+  surface:cv,
+  contains:event => viewTouchAvailable() && cv.contains(event.target),
+  eligible(event) {
+    return connection.phase === 'ready' && this.contains(event) && event.button === 0 && tool === 'view' && !dragging && !panning;
+  },
+  captureDown(event) {
+    return {host:cv,owner:spaceTouchOwner(cv),singleEligible:!oc.busy,selected,pickInfo:$('v3PickInfo')?.textContent,
+      menu:!oc.busy && window.ViewContextMenu ? {target:event.target,x:event.clientX,y:event.clientY} : null};
+  },
+  current(pin) { return spaceTouchCurrent(pin,viewTouchAvailable,pin.begun && !!pin.drag && dragging === pin.drag); },
+  beginSingle(pin,event) {
+    if (!pin.singleEligible || oc.busy || connection.phase !== 'ready' || !this.current(pin)) return false;
+    pin.begun = true;
+    cvPointerDown(event,{capturePointer:false}).catch(spaceTouchError);
+    pin.drag = dragging;
+    return true;
+  },
+  moveSingle(pin,event) {
+    if (dragging !== pin.drag || !this.current(pin)) { window.CanvasTouchGestures.cancel(); return; }
+    cvPointerMove(event).catch(spaceTouchError);
+  },
+  endSingle(pin,event) {
+    if (dragging !== pin.drag || !this.current(pin)) { this.cancelSingle(pin); return; }
+    return cvPointerUp(event);
+  },
+  cancelSingle(pin) {
+    if (!pin.begun) return;
+    pin.begun = false;
+    const d = pin.drag;
+    if (!d || dragging !== d) return;
+    // Abort this drag's native history group, then put back the selection and
+    // pick panel that its DOWN replay replaced (presentation only).
+    finishGuideDrag(true,null,d).then(() => {
+      if (!spaceTouchSameWorld(pin) || selected === pin.selected) return;
+      selected = pin.selected; overlay.textContent = '';
+      if (selected?.hover) replay(selected.hover,overlay);
+      const info = $('v3PickInfo'); if (info) info.textContent = pin.pickInfo;
+      document.body.classList.toggle('v3-picked',!!selected); applyTransform();
+    }).catch(spaceTouchError);
+  },
+  openMenu(pin) {
+    if (!pin.menu || !this.current(pin)) return false;
+    return !!window.ViewContextMenu?.openTouch(cv,pin.menu.target,pin.menu.x,pin.menu.y);
+  },
+  closeMenu:() => window.ViewContextMenu?.hide(),
+  sheet:() => window.ViewContextMenu?.sheet(),
+  clearPresentation:() => cxHide('oc'),
+  localPoint:(x,y) => { const r = cv.getBoundingClientRect(); return {x:x-r.left,y:y-r.top}; },
+  // screen = panX + zoom·(fit.ox + fit.s·world): the same linear camera as the
+  // other canvases. The 0.05..20 limit is the zoom buttons'; an older wheel
+  // zoom outside it is never pulled back toward the limit by a pinch.
+  getCamera:() => ({x:panX,y:panY,zoom}),
+  clampZoom:(value,from) => Math.max(Math.min(.05,from),Math.min(Math.max(20,from),value)),
+  setCamera(camera) { panX = camera.x; panY = camera.y; zoom = camera.zoom; applyTransform(); },
+  onError:spaceTouchError
+};
+window.CanvasTouchGestures.attach(viewTouchAdapter);
+
+const spaceProjTouchSvg = $('spaceProjSvg');
+const spaceProjTouchAvailable = () => oc.focus?.t === 'space' && !spaceProjTouchSvg.closest('[hidden]') &&
+  spaceTouchDialogs() && window.WorkspaceView?.activeScope()?.kind === 'space';
+const spaceProjTouchAdapter = {
+  surface:spaceProjTouchSvg,
+  contains:event => spaceProjTouchAvailable() && spaceProjTouchSvg.contains(event.target),
+  eligible(event) {
+    return connection.phase === 'ready' && this.contains(event) && event.button === 0 && !spaceProjTouchSvg.projectedGesture?.();
+  },
+  captureDown(event) {
+    return {host:spaceProjTouchSvg,owner:spaceTouchOwner(spaceProjTouchSvg),singleEligible:!oc.busy,
+      menu:!oc.busy && window.ViewContextMenu ? {target:event.target,x:event.clientX,y:event.clientY} : null};
+  },
+  current(pin) {
+    return spaceTouchCurrent(pin,spaceProjTouchAvailable,pin.begun && !!pin.drag && spaceProjTouchSvg.projectedGesture?.() === pin.drag);
+  },
+  beginSingle(pin,event) {
+    if (!pin.singleEligible || oc.busy || connection.phase !== 'ready' || !this.current(pin)) return false;
+    pin.begun = true;
+    spaceProjTouchSvg.onpointerdown?.(event,{capturePointer:false});
+    pin.drag = spaceProjTouchSvg.projectedGesture?.() || null;
+    return true;
+  },
+  moveSingle(pin,event) {
+    if ((spaceProjTouchSvg.projectedGesture?.() || null) !== pin.drag || !this.current(pin)) { window.CanvasTouchGestures.cancel(); return; }
+    spaceProjTouchSvg.onpointermove?.(event);
+  },
+  endSingle(pin,event) {
+    if ((spaceProjTouchSvg.projectedGesture?.() || null) !== pin.drag || !this.current(pin)) { this.cancelSingle(pin); return; }
+    return spaceProjTouchSvg.onpointerup?.(event);
+  },
+  cancelSingle(pin) {
+    if (!pin.begun) return;
+    pin.begun = false;
+    if (pin.drag && spaceProjTouchSvg.projectedGesture?.() === pin.drag) spaceProjTouchSvg.cancelProjectedGesture();
+  },
+  openMenu(pin) {
+    if (!pin.menu || !this.current(pin)) return false;
+    return !!window.ViewContextMenu?.openTouch(spaceProjTouchSvg,pin.menu.target,pin.menu.x,pin.menu.y);
+  },
+  closeMenu:() => window.ViewContextMenu?.hide(),
+  sheet:() => window.ViewContextMenu?.sheet(),
+  clearPresentation:() => {},
+  localPoint:(x,y) => ({x,y}),
+  onError:spaceTouchError
+};
+window.CanvasTouchGestures.attach(spaceProjTouchAdapter);
 
 /* ---- 啟動 ---- */
 (async () => {

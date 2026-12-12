@@ -1,6 +1,6 @@
 /* R11: arbitrate trusted touch pointers before legacy canvas down.
    Each adapter owns target identity, cancellation and existing tool operations
-   of its own canvas (object canvas, face canvas). The first eligible adapter
+   of its own canvas (object, face, space plan, three-view). The first eligible adapter
    owns one whole touch sequence; adapters never share a gesture.
    This controller never dispatches synthetic mouse/pointer events or commands. */
 (function () {
@@ -86,6 +86,9 @@
     // A menu owns a new selection generation. Starting another tool from its
     // still-held finger would borrow that generation, so drain this sequence.
     if (wasMenu || !adapter.current(g.pin)) { g.phase = 'cancelled'; return; }
+    // A canvas without its own camera (space plan, space three-view) only
+    // retires its single tool; the remaining fingers drain without a new effect.
+    if (!adapter.getCamera) { g.phase = 'cancelled'; return; }
     g.pair = [...g.points.keys()].slice(0,2);
     g.camera = adapter.getCamera(); g.origin = pair(g);
     if (!g.origin || g.origin.distance === 0) g.phase = 'cancelled';

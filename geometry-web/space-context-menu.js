@@ -141,7 +141,7 @@
     svg.querySelector('.space-plan-preview')?.setAttribute('visibility','hidden');
   }
   function cancelPlacement() {
-    if (pending?.pointerId != null && svg.hasPointerCapture(pending.pointerId)) svg.releasePointerCapture(pending.pointerId);
+    if (pending?.captured && pending.pointerId != null && svg.hasPointerCapture(pending.pointerId)) svg.releasePointerCapture(pending.pointerId);
     pending = null; resetPreview();
     if (formOwner) { formOwner = null; ++formGeneration; closeRcForm(); }
   }
@@ -185,7 +185,7 @@
     if (!current(pending.pin) || pending.generation !== formOwner?.generation || writable()) { cancelPlacement(); return false; }
     return true;
   }
-  function pointerDown(event) {
+  function pointerDown(event, options = {}) {
     if (event.pointerType === 'touch' && !event.isPrimary) { cancelPlacement(); return true; }
     if (!pending) return false;
     if (!validPending()) return true;
@@ -195,7 +195,9 @@
     pending.first = !pending.start;
     if (!pending.start) pending.start = p;
     pending.point = p; pending.pointerId = event.pointerId;
-    svg.setPointerCapture(event.pointerId);
+    // R11 touch replays this DOWN while the touch controller owns the capture.
+    pending.captured = options.capturePointer !== false;
+    if (pending.captured) svg.setPointerCapture(event.pointerId);
     return true;
   }
   function pointerMove(event) {
@@ -368,5 +370,6 @@
   window.addEventListener('blur',()=>{pointerEntry=null;keyboardEntry=null;composing=false;shell.hide();cancelPlacement();});
   window.addEventListener('resize',()=>{if(formOwner)positionForm(shell.isOpen?{left:menu.offsetLeft,top:menu.offsetTop,mw:menu.offsetWidth}:null);});
   window.SpaceContextMenu = {show:(x,y,target={})=>shell.open(x,y,target),hide:shell.hide,sync,stamp,current,
-    connectionChanged,startTool,pointerDown,pointerMove,pointerUp,cancelPlacement,get open(){return shell.isOpen;}};
+    connectionChanged,startTool,pointerDown,pointerMove,pointerUp,cancelPlacement,sheet:()=>menu,
+    get placing(){return !!pending||!!formOwner;},get open(){return shell.isOpen;}};
 })();
