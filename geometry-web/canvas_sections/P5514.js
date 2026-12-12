@@ -20,6 +20,11 @@ module.exports=async helpers=>{
   };
   const fill=async(selector,value)=>{await ctl(selector);await key('a','KeyA',65,2);await send('Input.insertText',{text:String(value)});await frames();
     if(await read(`document.querySelector(${JSON.stringify(selector)}).value`)!==String(value))throw Error('P5514 field input '+selector);};
+  const select=async(selector,value)=>{
+    const options=await read(`Array.from(document.querySelector(${JSON.stringify(selector)}).options).map(o=>o.value)`),index=options.indexOf(String(value));
+    if(index<0)throw Error('P5514 option '+selector+' '+value);await ctl(selector);
+    await key('Home','Home',36);for(let i=0;i<index;i++)await key('ArrowDown','ArrowDown',40);await key('Enter','Enter',13);await frames();
+    if(await read(`document.querySelector(${JSON.stringify(selector)}).value`)!==String(value))throw Error('P5514 select '+selector);};
   const api=cmd=>read(`apiRequest(${JSON.stringify(cmd)})`);
   const dump=async()=>{const r=await api('dump');if(!r.ok)throw Error('P5514 dump');return r.text;};
   const source=async()=>(await api('objects')).gridSystems.find(s=>s.id===31);
@@ -30,7 +35,9 @@ module.exports=async helpers=>{
     const lines=side=>[...o.querySelectorAll('line.ig-candidate-'+side)].map(l=>({axis:l.dataset.candidateAxis,index:+l.dataset.candidateIndex,c:+l.dataset.candidateCoordinate,
       seg:[+l.getAttribute('x1'),+l.getAttribute('y1'),+l.getAttribute('x2'),+l.getAttribute('y2')]}));
     const cell=o.querySelector('rect.ig-candidate-cell');
-    return {state:o.dataset.candidateState,token:+o.dataset.candidateToken,rule:o.dataset.candidateRule,cell:o.dataset.candidateCell,
+    const views=[...o.querySelectorAll('svg.ig-candidate-view')].map(v=>({sides:[...new Set([...v.querySelectorAll('line')].map(l=>l.dataset.candidateSide))].sort().join('+'),
+      rect:(r=>r?[+r.getAttribute('x'),+r.getAttribute('y'),+r.getAttribute('width'),+r.getAttribute('height')]:null)(v.querySelector('rect.ig-candidate-cell'))}));
+    return {state:o.dataset.candidateState,token:+o.dataset.candidateToken,rule:o.dataset.candidateRule,cell:o.dataset.candidateCell,beforeCell:o.dataset.candidateBeforeCell??null,views,
       text:o.querySelector('[data-candidate-status]').textContent,before:lines('before'),after:lines('after'),
       rect:cell?[+cell.getAttribute('x'),+cell.getAttribute('y'),+cell.getAttribute('width'),+cell.getAttribute('height')]:null,
       picks:o.querySelectorAll('[data-face-hit],[data-rule-line-key],[data-ig-rule-ref],button').length};})()`);
@@ -45,13 +52,20 @@ module.exports=async helpers=>{
       JSON.stringify(u.map(l=>l.index))==='[0,1,2,3,4,5]'&&JSON.stringify(v.map(l=>l.index))==='[0]',rows);
     check(label+'_FULL_CELL_SEGMENTS',u.every(l=>JSON.stringify(l.seg)===JSON.stringify([l.c,0,l.c,400]))&&v.every(l=>JSON.stringify(l.seg)===JSON.stringify([916,200,1833,200])),rows);
   };
+  // Same oracle at cell (i,0): pitch 917 shifts u; v splits 400 into n parts.
+  const at=(i,n)=>({u:U.map(c=>c+917*i),v:Array.from({length:n-1},(_,k)=>400/n*(k+1)),lo:916+917*i,hi:1833+917*i});
+  const geometryAt=(rows,{u,v,lo,hi},label)=>{
+    const ru=rows.filter(l=>l.axis==='u'),rv=rows.filter(l=>l.axis==='v');
+    check(label,JSON.stringify(ru.map(l=>[l.index,l.c]))===JSON.stringify(u.map((c,k)=>[k,c]))&&JSON.stringify(rv.map(l=>[l.index,l.c]))===JSON.stringify(v.map((c,k)=>[k,c]))&&
+      ru.every(l=>JSON.stringify(l.seg)===JSON.stringify([l.c,0,l.c,400]))&&rv.every(l=>JSON.stringify(l.seg)===JSON.stringify([lo,l.c,hi,l.c])),{rows,u,v,lo,hi});
+  };
   // Fixture only: isolated native scene. PANEL source 31; surface 3 + timber 0
   // exist solely so a foreign timber-edit candidate can be prepared later.
-  const seed=()=>read(`(async()=>{for(const d of document.querySelectorAll('dialog[open]'))d.close();
+  const seed=(extra=[])=>read(`(async()=>{for(const d of document.querySelectorAll('dialog[open]'))d.close();
     if(window.InfiniteGridWorkspace?.isOpen)InfiniteGridWorkspace.close(true,true);
     if(!(await apiRequest('reset')).ok)throw Error('P5514 reset');
     for(const line of ['grid-system 31 name-hex 5235 main-along none u repeat-panel 915 gap 2 from 0 v repeat 0 400',
-      'surface 3 origin 0 0 5000 u +x v +y outline 0,0 1000,0 1000,1000 0,1000','timber 0 27 20 role boundary','place 0 on 3 at-face e0 +u +n']){
+      'surface 3 origin 0 0 5000 u +x v +y outline 0,0 1000,0 1000,1000 0,1000','timber 0 27 20 role boundary','place 0 on 3 at-face e0 +u +n',...${JSON.stringify(extra)}]){
       let r=await apiRequest('line '+line);if(r.preview){if(!r.preview.valid)throw Error('P5514 seed preview '+line);r=await apiRequest('line confirm '+r.preview.token);}
       if(!r.ok)throw Error('P5514 seed '+JSON.stringify(r));}
     if(!await renderObjects())throw Error('P5514 render');setOcTool('select');return true;})()`);
@@ -82,6 +96,15 @@ module.exports=async helpers=>{
       // 1. Explicit preview → overlay from the same native candidate.
       await ctl('#igRulePreview');await waitForUI(dialogOpen,15000);
       await until(tag+'_OVERLAY_READY',ready);
+      // The overlay sits after the dialog's actions: opening it never pushes
+      // confirm/cancel out of reach (1400×900 needs no scroll to click them).
+      const layout=await read(`(()=>{const d=document.querySelector('dialog.reference-impact[open]');d.scrollTop=0;const r=d.getBoundingClientRect(),
+        a=d.querySelector('.impact-actions').getBoundingClientRect(),o=d.querySelector('.ig-candidate-overlay').getBoundingClientRect(),
+        box=id=>d.querySelector(id).getBoundingClientRect(),seen=b=>b.width>0&&b.top>=Math.max(0,r.top)&&b.bottom<=Math.min(innerHeight,r.bottom)&&b.left>=0&&b.right<=innerWidth;
+        return {actionsBeforeOverlay:o.top>=a.bottom-0.5,confirm:seen(box('#impact-confirm')),cancel:seen(box('#impact-cancel')),
+          confirmY:[box('#impact-confirm').top,box('#impact-confirm').bottom],dialog:[r.top,r.bottom],vh:innerHeight};})()`);
+      check(tag+'_ACTIONS_BEFORE_OVERLAY',layout.actionsBeforeOverlay,layout);
+      if(width===1400)check(tag+'_ACTIONS_VISIBLE_WITHOUT_SCROLL',layout.confirm&&layout.cancel,layout);
       let o=await overlay();const reads=candidateReads(await log());
       check(tag+'_OVERLAY_READS_OWN_TOKEN_ONCE',reads.length===1&&reads.at(0)===`grid-rule-candidate-query reference ${o.token} side after system 31 rule 1 cell 0 0`&&o.rule==='1'&&o.cell==='0,0',{reads,o});
       geometry(o.after,tag+'_OVERLAY');
@@ -174,6 +197,44 @@ module.exports=async helpers=>{
       if(await read(`!!$('igDiscardDraft')&&!$('igDiscardDraft').disabled`)){await ctl('#igDiscardDraft');await ctl('#igDiscardConfirm');}
       else await read('InfiniteGridWorkspace.close(true,true);true');
       await waitForUI(`!$('infiniteGridWorkspace').open`,15000);await frames();
+      // 8. Valid edits (I25a: a selector change is a legal edit). Fixture: the
+      // rule is seeded natively; the edit itself is real input. Each side is
+      // read in a cell its own rule covers; nothing is written.
+      const edit=async(name,rule,input,expect)=>{
+        await seed([rule]);await openSource();
+        await waitForUI(`${idle}&&!!document.querySelector('[data-ig-rule-key="1"] [data-ig-rule-action="edit"]')`,15000);
+        await ctl('[data-ig-rule-key="1"] [data-ig-rule-action="edit"]');await input();
+        const w=await dump();await read('window.__p5514.log.length=0;true');
+        await ctl('#igRulePreview');await waitForUI(dialogOpen,15000);
+        await until(tag+name+'_READY',ready);
+        const e=await overlay(),r=candidateReads(await log());
+        check(tag+name+'_READS_OWN_CELLS',r.length===2&&r[0]===`grid-rule-candidate-query reference ${e.token} side before system 31 rule 1 cell ${expect.before.join(' ')}`&&
+          r[1]===`grid-rule-candidate-query reference ${e.token} side after system 31 rule 1 cell ${expect.after.join(' ')}`&&
+          e.cell===expect.after.join(',')&&e.beforeCell===expect.before.join(','),{r,e});
+        geometryAt(e.before,at(+expect.before[0],expect.n[0]),tag+name+'_BEFORE_DASHED');
+        geometryAt(e.after,at(+expect.after[0],expect.n[1]),tag+name+'_AFTER_SOLID');
+        const split=expect.before.join()!==expect.after.join();
+        check(tag+name+'_VIEWS',JSON.stringify(e.views.map(v=>v.sides))===JSON.stringify(split?['before','after']:['after+before'])&&
+          e.views.every((v,k)=>JSON.stringify(v.rect)===JSON.stringify([at(+(split&&k===0?expect.before:expect.after)[0],2).lo,0,917,400])),e.views);
+        check(tag+name+'_TEXT',e.text.includes(`v：400 mm，${expect.n[1]} 等分，每份 ${400/expect.n[1]} mm`)&&
+          (split?e.text.includes(`原範圍 cell (${expect.before.join(', ')})`)&&e.text.includes(`候選範圍 cell (${expect.after.join(', ')})`):e.text.includes('虛線為目前子線，實線為候選子線'))&&
+          !/SELECTOR_MISS|I25a/.test(e.text),e.text);
+        if(width===390)check(tag+name+'_FITS_NARROW',await read(`(()=>{const d=document.querySelector('dialog.reference-impact[open]'),r=d.getBoundingClientRect();
+          return [...d.querySelectorAll('.ig-candidate-view')].every(v=>{const b=v.getBoundingClientRect();return b.width>0&&b.left>=r.left-1&&b.right<=r.right+1;})&&document.documentElement.scrollWidth<=innerWidth;})()`));
+        await cancelDialog();check(tag+name+'_ZERO_WRITE',(await dump())===w&&(await source()).rules.length===1);
+        await ctl('#igRuleCancel');
+        if(await read(`!!$('igDiscardDraft')&&!$('igDiscardDraft').disabled`)){await ctl('#igDiscardDraft');await ctl('#igDiscardConfirm');}
+        else await read('InfiniteGridWorkspace.close(true,true);true');
+        await waitForUI(`!$('infiniteGridWorkspace').open`,15000);await frames();
+      };
+      await edit('_EDIT_MOVE_CELL','grid-source-rule 31 create name-hex 41 selector cell 0 0 divide 7 2',
+        ()=>fill('#igRuleCellI','1'),{before:['0','0'],after:['1','0'],n:[2,2]});
+      await edit('_EDIT_CELL_TO_ALL','grid-source-rule 31 create name-hex 41 selector cell 1 0 divide 7 2',
+        async()=>{await select('#igRuleSelector','all-cells');await fill('#igRuleV','4');},{before:['1','0'],after:['1','0'],n:[2,4]});
+      await edit('_EDIT_ALL_TO_CELL','grid-source-rule 31 create name-hex 41 selector all-cells divide 7 2',
+        async()=>{await select('#igRuleSelector','cell');await fill('#igRuleCellI','1');await fill('#igRuleCellJ','0');await fill('#igRuleV','4');},{before:['1','0'],after:['1','0'],n:[2,4]});
+      await edit('_EDIT_DIVISIONS','grid-source-rule 31 create name-hex 41 selector cell 0 0 divide 7 2',
+        ()=>fill('#igRuleV','4'),{before:['0','0'],after:['0','0'],n:[2,4]});
       check(tag+'_NO_UNCAUGHT_EXCEPTIONS',exceptionCount()===exceptions);
     }
   }finally{

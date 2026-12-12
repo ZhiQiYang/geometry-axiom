@@ -66,6 +66,44 @@ test('R14CO_STALE_CODE: native refusals keep their code and never yield geometry
   }
 });
 
+/* I25a lists a selector change as a legal edit: each side is read in a cell its
+ * own rule covers. A cell selector names its own cell; all-cells borrows the
+ * other side's cell, else the explicitly selected main cell, else (0,0). */
+const cellRule=(i,j)=>({ruleKey:1,selector:{kind:'cell',cell:[i,j]}}),allRule={ruleKey:1,selector:{kind:'all-cells'}};
+test('R14CO_CELLS_SELECTOR_EDIT: each side of an edit is read in a cell its own rule covers (I25a)',()=>{
+  assert.equal(typeof lines.candidateCells,'function','shipped cell chooser must exist');
+  const c=args=>lines.candidateCells(args);
+  assert.deepEqual(c({intent:'edit',before:cellRule('0','0'),after:cellRule('1','0'),selected:null}),{before:['0','0'],after:['1','0']});
+  assert.deepEqual(c({intent:'edit',before:cellRule('1','0'),after:allRule,selected:null}),{before:['1','0'],after:['1','0']});
+  assert.deepEqual(c({intent:'edit',before:cellRule('1','0'),after:allRule,selected:['2','-2']}),{before:['1','0'],after:['2','-2']});
+  assert.deepEqual(c({intent:'edit',before:allRule,after:cellRule('1','0'),selected:['5','5']}),{before:['1','0'],after:['1','0']});
+  assert.deepEqual(c({intent:'edit',before:allRule,after:allRule,selected:['3','-4']}),{before:['3','-4'],after:['3','-4']});
+  assert.deepEqual(c({intent:'edit',before:allRule,after:allRule,selected:null}),{before:['0','0'],after:['0','0']});
+  assert.deepEqual(c({intent:'edit',before:cellRule('-9223372036854775808','9223372036854775807'),after:cellRule('0','0'),selected:null}),
+    {before:['-9223372036854775808','9223372036854775807'],after:['0','0']});
+});
+test('R14CO_CELLS_CREATE_DELETE: a new rule reads only after, a deleted rule only its own before cell',()=>{
+  const c=args=>lines.candidateCells(args);
+  assert.deepEqual(c({intent:'create',before:null,after:cellRule('-3','-2'),selected:['9','9']}),{after:['-3','-2']});
+  assert.deepEqual(c({intent:'create',before:null,after:allRule,selected:['1','1']}),{after:['1','1']});
+  assert.deepEqual(c({intent:'delete',before:cellRule('4','0'),after:null,selected:['1','1']}),{before:['4','0']});
+  assert.deepEqual(c({intent:'delete',before:allRule,after:null,selected:null}),{before:['0','0']});
+});
+test('R14CO_CELLS_REFUSE: a missing side, an unknown selector or an inexact cell draws nothing',()=>{
+  const c=args=>()=>lines.candidateCells(args);
+  for(const [name,args] of Object.entries({
+    editNoBefore:{intent:'edit',before:null,after:cellRule('0','0'),selected:null},
+    editNoAfter:{intent:'edit',before:cellRule('0','0'),after:null,selected:null},
+    createNoAfter:{intent:'create',before:null,after:null,selected:null},
+    deleteNoBefore:{intent:'delete',before:null,after:null,selected:null},
+    kind:{intent:'edit',before:{ruleKey:1,selector:{kind:'rows'}},after:allRule,selected:null},
+    leadingZero:{intent:'edit',before:cellRule('01','0'),after:allRule,selected:null},
+    overflow:{intent:'create',before:null,after:cellRule('9223372036854775808','0'),selected:null},
+    selected:{intent:'create',before:null,after:allRule,selected:['1.5','0']},
+    intent:{intent:'move',before:allRule,after:allRule,selected:null}}))
+    assert.throws(c(args),/候選/,name);
+});
+
 /* Load the existing boundary-pair fixture text unchanged, up to its first case. */
 function pairFixture(){
   const file=path.join(root,'tests/test_boundary_pair_ui.js'),source=fs.readFileSync(file,'utf8');
