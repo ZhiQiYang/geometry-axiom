@@ -1,0 +1,65 @@
+name: Isolate P420 slot census and missing-proof rejection
+on:
+  push:
+    branches: [codex/line4-593-slot-count-51c6bd7f]
+permissions:
+  contents: read
+jobs:
+  controls:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 3
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/evidence/
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: T must expose the archived-count rejection
+        run: |
+          set -euo pipefail
+          git switch --detach 606c3443827e4fb17dc74648323363fa7947dabd
+          mkdir "$RUNNER_TEMP/slot"
+          rc=0
+          node tests/diagnostics/slot_count_probe.cjs > "$RUNNER_TEMP/slot/first.txt" 2>&1 || rc=$?
+          cat "$RUNNER_TEMP/slot/first.txt"
+          test "$rc" = 1
+          grep -Fx 'SLOT_CONTROL CURRENT 1 full R386_CANVAS_SLOT_PROVEN_COUNT' "$RUNNER_TEMP/slot/first.txt"
+          grep -F 'AssertionError [ERR_ASSERTION]: R550_SLOT_CENSUS_CURRENT' "$RUNNER_TEMP/slot/first.txt"
+      - name: Candidate, removal and restoration
+        run: |
+          set -euo pipefail
+          git switch --detach f4800310fdef64af74505512700e5caa055a5428
+          node tests/diagnostics/slot_count_probe.cjs | tee "$RUNNER_TEMP/slot/after.txt"
+          git show 606c3443827e4fb17dc74648323363fa7947dabd:geometry-web/canvas_registry.js > geometry-web/canvas_registry.js
+          rc=0
+          node tests/diagnostics/slot_count_probe.cjs > "$RUNNER_TEMP/slot/withdraw.txt" 2>&1 || rc=$?
+          cat "$RUNNER_TEMP/slot/withdraw.txt"
+          test "$rc" = 1
+          grep -Fx 'SLOT_CONTROL CURRENT 1 full R386_CANVAS_SLOT_PROVEN_COUNT' "$RUNNER_TEMP/slot/withdraw.txt"
+          grep -F 'AssertionError [ERR_ASSERTION]: R550_SLOT_CENSUS_CURRENT' "$RUNNER_TEMP/slot/withdraw.txt"
+          git show f4800310fdef64af74505512700e5caa055a5428:geometry-web/canvas_registry.js > geometry-web/canvas_registry.js
+          git diff --exit-code
+          node tests/diagnostics/slot_count_probe.cjs | tee "$RUNNER_TEMP/slot/restored.txt"
+          cmp "$RUNNER_TEMP/slot/after.txt" "$RUNNER_TEMP/slot/restored.txt"
+      - name: Original contract checks on the isolated candidate
+        run: |
+          set -euo pipefail
+          node tests/diagnostics/r550_p420_contract_check.cjs
+          node --test tests/test_canvas_shards.js
+          python3 -B .github/scripts/test_canvas_slot_proof.py
+          python3 -B tests/test_canvas_evidence.py
+          node geometry-web/canvas_registry.js check
+          git diff --exit-code
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: slot-pure-controls
+          path: ${{ runner.temp }}/slot
+          if-no-files-found: error
+          retention-days: 14
