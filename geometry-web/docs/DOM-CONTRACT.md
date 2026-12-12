@@ -607,7 +607,7 @@ R16 v2 的 label／keyboard focus、實測捲軸頁尾與保留原密度契約�
 | `text[data-fs0]` | 三視圖文字反比縮放基準(D3;`v3FixText` 依 `transform().s` 換算 mm 字級,螢幕 px 恆定) | `font-size` 屬性 |
 | `#box6Dialog` / `#box6Submit` / `#box6W` / `#box6D` / `#box6H` / `#box6Floor` | 快速六面盒對話框 | `hidden`、`.click()`、`value`/`checked` |
 | `#memberDialog` / `#memberCheckList` / `#memberSubmit` / `#memberDialogTitle` | 編輯空間成員對話框 | `hidden`、`.click()`、勾選列 |
-| `#spEditMembers` | 空間檢視器動態鈕(非靜態 DOM) | `.click()` 開 `#memberDialog` |
+| `#spaceAddMembers` / `#spacePlanAddMembers` | 收成員入口:空間工作區左欄「成員面 ＋」(靜態);空空間平面圖空態「加入成員面」(動態)。R16 C5 已拿掉右欄 `#spEditMembers` | `.click()` 開 `#memberDialog` |
 | `#spaceWorkspaceLayout` | 空間工作區三欄容器(`#faceWorkspaceLayout` 互斥顯隱) | `hidden` 切換檢查 |
 | `#spaceMemberList` | 空間工作區左欄成員列 | 子列計數 |
 | `#spaceInspectorContent` | 空間工作區右欄檢視器(六槽列掛點) | 存在性 |
@@ -809,7 +809,7 @@ Esc 關單，以及 sheet 的 `home`／`fit`／`snap`／`grid`／`locate`／`cle
 
 - bridge:`obstacles <boundary_id>` → `{ok,face,kind:"plan"|"elevation",items:[{id,type:"column"|"beam",cls,rect:[u0,v0,u1,v1]}]}`;cls ∈ hole|notch|corner|split|strip|top_notch|top_drop;未放置面 `ok:false`(R9)。
 - 面內編輯器 `#faceEditorRoot` 畫 `.obstacle-ghost[data-cls]` 半透明矩形 + `.obstacle-ghost-label`;圖層列 `#faceLayerList` 追加「N 投影·鬼影」只讀列(無 ✕)。
-- 空間工作區左欄:`#spaceRcList`(本空間構件,列點擊=移出成游離)、`#spaceRcFreeList`(游離構件,列點擊=收進)、`#spaceRcCount`;每列附 `.face-layer-del` ✕ → `delete column|beam <id>`。
+- 空間工作區左欄:`#spaceRcList`(本空間構件,列點擊=移出成游離)、`#spaceRcFreeList`(全專案游離構件,列點擊=收進;R16 C6 起包在預設收合的 `details.space-free-rc` 內,`#spaceRcFreeCount` 為數量)、`#spaceRcCount`;每列附 `.face-layer-del` 垃圾桶圖示鈕 → `delete column|beam <id>`。
 - 中央 `#spacePlanSvg`:`.space-plan-floor` 地板輪廓、`.space-plan-col`、`.space-plan-beam` 足跡、`.space-plan-preview` 拖曳預覽;`.space-plan-label` 含 id+實際尺寸(如 `柱1 400×400`);尺寸選擇 `#planColSize`、`#planBeamSize`(值如 `350x600`,選 `custom` 顯示 `#planColCustom`/`#planBeamW`/`#planBeamD` 自訂輸入)。
 - 互動:點一下 → `column <newid> in <sid> at <x-s/2> <y-s/2> size s s`;水平/垂直拖 >60mm → `beam <newid> in <sid> along x|y from .. to .. at .. width w depth d`。
 
