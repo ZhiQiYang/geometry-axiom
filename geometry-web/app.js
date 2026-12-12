@@ -12241,6 +12241,24 @@ function faceTouchCurrent(pin) {
   const ownUnderlay = pin.begun && fe.ulDrag && fe.ulDrag !== pin.before.ulDrag;
   return Object.keys(pin.owner).every(key => (ownUnderlay && key === 'revision') || now[key] === pin.owner[key]);
 }
+// A face DOWN that writes at once must wait until the finger lifts: the 8px drag
+// classification happens before the gesture is known to be single, and a second
+// finger may still retire it. Mirrors the writing branches of fePointerDown/feDown:
+// timber placement, closing the outline draft on its first point, and a shared
+// room's underlay view (each change is formal room history).
+function faceTouchDownWrites(event) {
+  const e = oc.edit;
+  if (!e || feReadonly() || fe.ulCalib || fe.spaceDown || fe.tool === 'pan') return false;
+  if (fe.tool === 'timber') return true;
+  if (fe.tool === 'redraw') {
+    const outline = window.RoomOutlineWorkspace;
+    if (outline?.isPicking() || outline?.pending(e.bid)) return false;
+    const pts = fe.draft.pts, pt = fePoint(event);
+    return pts.length >= 3 && Math.hypot(pt.x - pts[0][0], pt.y - pts[0][1]) <= 12 / fe.zoom;
+  }
+  return fe.tool === 'select' && fe.fiTab === 'underlay' && !!event.target.closest?.('#feUnderlay') &&
+    !!window.RoomCollectionWorkspace?.roomForBoundary(e.bid);
+}
 const faceTouchSameWorld = pin => pin.owner.edit === oc.edit && pin.owner.focus === oc.focus &&
   pin.owner.context === ReferenceWorkspace.context() && pin.owner.frame === ReferenceWorkspace.history.frame &&
   pin.owner.session === connection.session;
@@ -12259,7 +12277,10 @@ const faceTouchAdapter = {
     // Transient owners as they were before this finger; a cancel restores only
     // what the replay of this one gesture replaced.
     const before = {drag:fe.drag,panHold:fe.panHold,work:fe.work,draft:fe.draft,draftPreview:fe.draftPreview,
-      ulDrag:fe.ulDrag,marquee:canvasMarquee,ulCalib:fe.ulCalib ? fe.ulCalib.pts.map(p => [...p]) : null};
+      ulDrag:fe.ulDrag,marquee:canvasMarquee,ulCalib:fe.ulCalib ? fe.ulCalib.pts.map(p => [...p]) : null,
+      sel:fe.sel,selFeat:fe.selFeat,op:fe.op,timberSelection:[...fe.timberSelection],
+      roomPointer:window.RoomOutlineWorkspace?.pointer() ?? null,
+      underlay:oc.edit ? ReferenceWorkspace.viewSnapshot(oc.edit.bid) : null};
     return {owner:faceTouchOwner(),down:event,time:Date.now(),singleEligible:!oc.busy,before,
       menu:fe.tool === 'select' && !oc.busy && !fe.drag && !!window.FaceContextMenu
         ? {hit,x:event.clientX,y:event.clientY,point:feSnap(fePoint(event))} : null};
@@ -12268,10 +12289,9 @@ const faceTouchAdapter = {
   beginSingle(pin,event,drag) {
     if (!pin.singleEligible || oc.busy || connection.phase !== 'ready' || !faceTouchCurrent(pin)) return false;
     fe.lastPD = drag ? null : fe.lastPD;
-    // The timber tool places on DOWN. A drag is only classified after 8px, so
-    // its placement waits for the finger to lift and a second finger can still
-    // retire it: nothing is placed before the gesture is a single gesture.
-    if (drag && fe.tool === 'timber') { pin.deferred = true; return true; }
+    // A DOWN that writes (timber, closing the draft, a shared room's underlay)
+    // waits for the finger to lift; a second finger can still retire it.
+    if (drag && faceTouchDownWrites(event)) { pin.deferred = true; return true; }
     pin.begun = true;
     Promise.resolve(fePointerDown(event,{capturePointer:false,time:pin.time})).catch(this.onError);
     return true;
@@ -12287,6 +12307,7 @@ const faceTouchAdapter = {
       if (oc.busy) return;
       pin.deferred = false; pin.begun = true;
       await fePointerDown(pin.down,{capturePointer:false,time:pin.time});
+      fePointerMove(event);
     }
     return fePointerUp(event);
   },
@@ -12298,14 +12319,27 @@ const faceTouchAdapter = {
     if (canvasMarquee && canvasMarquee !== before.marquee && canvasMarquee.scope === 'fe') cancelCanvasMarquee(false);
     if (fe.ulDrag && fe.ulDrag !== before.ulDrag) {
       const drag = fe.ulDrag; fe.ulDrag = null;
-      if (same && oc.underlays[drag.bid] === drag.page) feChangeUnderlay(drag.bid,drag.page,{x:drag.x0,y:drag.y0},true);
+      // Back to the DOWN page position and unsaved state, without a new change,
+      // revision, review flag or history (R11-TOUCH section 6).
+      if (same && oc.underlays[drag.bid] === drag.page && before.underlay?.page === drag.page)
+        try { ReferenceWorkspace.restoreView(drag.bid,before.underlay); } catch (error) { toast(error.message); }
     }
     if (fe.drag !== before.drag) { fe.drag = same ? before.drag : null; fe.panHold = same ? before.panHold : null; }
     if (fe.work !== before.work) fe.work = same ? before.work : null;
     if (same && fe.draft !== before.draft) { fe.draft = before.draft; fe.draftPreview = before.draftPreview; feSyncDraftMirror(); }
     if (same && fe.ulCalib && before.ulCalib && JSON.stringify(fe.ulCalib.pts) !== JSON.stringify(before.ulCalib))
       fe.ulCalib.pts = before.ulCalib.map(p => [...p]);
-    window.RoomOutlineWorkspace?.cancelPointer();
+    // The replayed DOWN may have changed the visible selection (timber selection
+    // cleared, a timber selected); that is this gesture's own change too.
+    const selection = [...fe.timberSelection];
+    if (same && (fe.sel !== before.sel || fe.selFeat !== before.selFeat || fe.op !== before.op ||
+        selection.length !== before.timberSelection.length || selection.some((id,i) => id !== before.timberSelection.at(i)))) {
+      fe.sel = before.sel; fe.selFeat = before.selFeat; fe.op = before.op;
+      fe.timberSelection.clear(); for (const id of before.timberSelection) fe.timberSelection.add(id);
+      feSyncOverlays(); renderFaceLayers(); renderSelectionSummary();
+    }
+    const box = window.RoomOutlineWorkspace?.pointer();
+    if (box && box !== before.roomPointer) window.RoomOutlineWorkspace.cancelPointer(box);
     if (oc.edit) { drawFaceEditor(); renderFaceInspector(); }
     feCursor();
   },
