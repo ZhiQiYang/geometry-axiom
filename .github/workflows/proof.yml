@@ -1,0 +1,36 @@
+name: Check the merged source, registry and mutation records after browser harness edits
+on:
+  push:
+    branches: ['codex/line4-593-bound-c5f458ce']
+permissions:
+  contents: read
+jobs:
+  suites:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: audit
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: product
+          ref: c5f458cea26cd6f649787e1f2ad8a3b53df0bd70
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Verify original canvas registry
+        working-directory: product
+        run: node geometry-web/canvas_registry.js check > "$RUNNER_TEMP/verified.txt"
+      - name: Census and source closure of the native suites
+        working-directory: product
+        if: always()
+        run: |
+          python3 -I ../audit/inventory.py . ../left.txt
+          test -z "$(cat ../left.txt)"
+      - name: Original mutation freshness
+        working-directory: product
+        if: always()
+        run: python3 -B .github/scripts/evidence_records.py check --root .
