@@ -12,9 +12,15 @@ import copy
 import json
 import os
 from pathlib import Path
+import socket
+import subprocess
 import sys
 import tempfile
+import time
 import unittest
+from urllib.error import URLError
+from urllib.request import Request, urlopen
+import uuid
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -293,17 +299,240 @@ class SavedSpaceFinishCopyNative(unittest.TestCase):
         self.assert_unconfirmable(self.native_preview(transaction), "SOURCE_ROLE", "SFC_NATIVE_BOUNDARY_ROLE_ONLY")
         self.assertEqual(before, self.state(), "SFC_EXPLICIT_CHOICES_ZERO_WRITE")
 
+    def forged(self, transaction, frame):
+        """Native defence: change the source frame and re-sign it (the transport would never produce this)."""
+        forged = copy.deepcopy(transaction)
+        value = forged["operations"][0]["value"]["source"]
+        value["frame"] = frame
+        value["sourceSha256"] = self.transport.source_fingerprint(value["frame"], {"outline": value["outline"], "holes": value["holes"]})
+        return forged
+
+    def test_retreat_and_every_coordinate_stay_within_d1(self):
+        # D1 (公理層.md:94-96): inputs and sizes lie in +-10^8 mm and are refused first;
+        # I52a: source or new-face coordinates out of range never yield a candidate.
+        record, face = self.model()
+        source = self.transport.read_source(record, face, base_executable=self.base)
+        before = self.state()
+        self.assertEqual(self.transport_error(self.request(record, face, source, retreat=100000001)), "RANGE", "SFC_T_RETREAT_ABOVE_D1")
+        valid = self.transport.build_transaction(self.request(record, face, source), base_executable=self.base)
+        high = {"origin": [0, 0, 99000000], "U": "+X", "V": "+Y", "N": "+Z"}
+        low = {"origin": [0, 0, -99000000], "U": "+X", "V": "+Y", "N": "+Z"}
+        edge = {"origin": [99999990, 0, 0], "U": "+X", "V": "+Y", "N": "+Z"}
+        for label, transaction, retreat in (
+                ("RETREAT_ABOVE_D1", copy.deepcopy(valid), 100000001),
+                ("RETREAT_150M_FROM_99M", self.forged(valid, frame=high), 150000000),
+                ("TARGET_ORIGIN_BELOW_D1", self.forged(valid, frame=low), 2000000),
+                ("SOURCE_VERTEX_OUTSIDE_D1", self.forged(valid, frame=edge), 0)):
+            # A target vertex differs from its source vertex only along N, so an out-of-range
+            # target vertex is caught by the O_t check or by the source vertex check.
+            transaction["operations"][0]["value"]["target"]["retreat"] = retreat
+            self.assert_unconfirmable(self.native_preview(transaction), "RANGE", "SFC_D1_" + label)
+            self.assertEqual(before, self.state(), "SFC_D1_ZERO_WRITE_" + label)
+        inside = self.native_preview(self.forged(valid, frame=high))
+        self.assertIs(inside["valid"], True, "SFC_D1_INSIDE_STILL_VALID: " + json.dumps(inside.get("violations"), ensure_ascii=False))
+        self.assertEqual(inside["targetFrame"]["origin"], [0, 0, 98999970], "SFC_D1_INSIDE_TARGET")
+        self.command("space-finish-copy-cancel " + str(inside["token"]))
+        self.assertEqual(before, self.state(), "SFC_D1_CANCEL_ZERO_WRITE")
+
+    def test_new_id_is_free_in_both_boundary_and_placement_spaces(self):
+        # AGENTS: surface N occupies the boundary and the placement id spaces;
+        # the candidate uses the bridge's newid rule, never an id free in one space only.
+        record, face = self.model()
+        source = self.transport.read_source(record, face, base_executable=self.base)
+        for lines, expected in ((["line boundary 40 outline 500,0 510,0 510,10 500,10",
+                                  "line placement 55 on boundary 40 origin 0 0 0 u +x v +y"], 56),
+                                (["line boundary 90 outline 600,0 610,0 610,10 600,10"], 91)):
+            for line in lines:
+                self.command(line)
+            before = self.state()
+            self.assertEqual(before["surfaces"][0], expected, "SFC_ID_SETUP_NEWID_" + str(expected))
+            preview = self.native_preview(self.transport.build_transaction(self.request(record, face, source), base_executable=self.base))
+            self.assertIs(preview["valid"], True, "SFC_ID_PREVIEW_VALID")
+            created = preview["created"]
+            self.assertEqual((created["boundary"]["id"], created["placement"]["id"]), (expected, expected), "SFC_ID_FREE_IN_BOTH_SPACES_" + str(expected))
+            self.assertEqual(before, self.state(), "SFC_ID_PREVIEW_ZERO_WRITE_" + str(expected))
+            self.command("space-finish-copy-cancel " + str(preview["token"]))
+
+    def test_other_confirm_kinds_cannot_take_this_candidate(self):
+        record, face = self.model()
+        source = self.transport.read_source(record, face, base_executable=self.base)
+        preview = self.native_preview(self.transport.build_transaction(self.request(record, face, source), base_executable=self.base))
+        token = str(preview["token"])
+        before = self.state()
+        for command in ("engineering-confirm", "panel-fill-confirm", "section-profile-confirm", "assembly-confirm", "timber-edit-confirm",
+                        "framing-template-confirm", "boundary-pair-confirm", "definition-import-confirm", "pf6-confirm", "line confirm"):
+            reply = self.bridge.command(command + " " + token)
+            self.assertIs(reply.get("ok"), False, "SFC_TOKEN_KIND_ISOLATED_" + command.replace(" ", "_").upper())
+            self.assertEqual(before, self.state(), "SFC_TOKEN_KIND_ZERO_WRITE_" + command.replace(" ", "_").upper())
+        for command in ("panel-fill-cancel", "section-profile-cancel", "assembly-cancel"):
+            self.bridge.command(command + " " + token)
+        confirmed = self.command("space-finish-copy-confirm " + token)
+        self.assertIs(confirmed["history_changed"], True, "SFC_TOKEN_STILL_OWNED_BY_KIND_4")
+
+    def test_tampered_saved_record_is_refused_by_replay(self):
+        # I52a: the saved model is rebuilt (D63/I31) before any face is read; a record
+        # whose input and result disagree is not a source, whatever its package says.
+        record, face = self.model()
+        before = self.state()
+        for label, mutate in (("INPUT_HEIGHT", lambda r: r["input"]["settings"].update(height=3100)),
+                              ("RESULT_LABEL", lambda r: next(f for f in r["result"]["summary"]["generated_faces"] if f["label"] == "頂面").update(label="天花"))):
+            tampered = copy.deepcopy(record)
+            mutate(tampered)
+            with self.assertRaises(Exception) as raised:
+                self.transport.read_source(tampered, face, base_executable=self.base)
+            self.assertEqual(getattr(raised.exception, "code", None), "SPACE_STORED_REPLAY", "SFC_TAMPERED_RECORD_REFUSED_" + label)
+        self.assertEqual(before, self.state(), "SFC_TAMPERED_RECORD_ZERO_WRITE")
+
     def test_calculation_cap_is_not_a_source(self):
         record, face = self.model("calculation-cap")
         with self.assertRaises(Exception) as raised:
             self.transport.read_source(record, face, base_executable=self.base)
         self.assertIn(raised.exception.code, ("SOURCE_ROLE", "SOURCE_FACE_MISSING"), "SFC_CAP_REFUSED")
 
-    def test_capability_is_not_declared_before_attachment_and_app_flow(self):
+    def test_capability_is_declared_with_attachment_and_app_flow(self):
+        # I52a: declared separately, in the same change as the project
+        # attachment (取值說明) and the App flow; the candidate carries it too.
         reply = self.command("space-finish-copy-read")
         self.assertEqual(reply["schema"], "saved-space-finish-copy-transaction/1", "SFC_READ_SCHEMA")
-        self.assertIsNone(reply["capability"], "SFC_CAPABILITY_NOT_DECLARED_UNTIL_ATTACHMENT")
-        self.assertIs(reply["declared"], False, "SFC_CAPABILITY_DECLARED_FLAG")
+        self.assertEqual(reply["capability"], "saved-space-finish-copy/1", "SFC_CAPABILITY_DECLARED_WITH_ATTACHMENT")
+        self.assertIs(reply["declared"], True, "SFC_CAPABILITY_DECLARED_FLAG")
+        record, face = self.model()
+        source = self.transport.read_source(record, face, base_executable=self.base)
+        preview = self.native_preview(self.transport.build_transaction(self.request(record, face, source), base_executable=self.base))
+        self.assertEqual(preview["capability"], "saved-space-finish-copy/1", "SFC_CANDIDATE_CARRIES_CAPABILITY")
+        self.command("space-finish-copy-cancel " + str(preview["token"]))
+
+
+class SavedSpaceFinishCopyHTTP(unittest.TestCase):
+    """The real host: read and preview routes, receipt recovery, one history step."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.binary = find_bridge()
+        info = binaries.inspect_one(binaries.BY_NAME["model-base"], path=os.environ.get("GEOMETRY_MODEL_BASE"))
+        if info.state != "fresh":
+            raise RuntimeError("SFC_MODEL_BASE_NOT_FRESH: " + info.reason)
+        cls.base = str(info.path)
+
+    def test_routes_recover_lost_replies_by_operation_id_without_second_candidate_or_commit(self):
+        if os.name != "nt":
+            import resource
+            soft, hard = resource.getrlimit(resource.RLIMIT_STACK)
+            resource.setrlimit(resource.RLIMIT_STACK, (max(soft, 16 * 1024 * 1024), hard))
+        scene = ["boundary 1 outline 0,0 120,0 120,100 0,100 hole 20,20 20,40 40,40 40,20",
+                 "placement 1 on boundary 1 origin 17 -23 9600 u +x v +y"]
+        inputs = {"mode": "plan", "base_scene": "\n".join(scene) + "\n", "placement_id": 1, "obstacles": [],
+                  "settings": {"bottom": -200, "height": 3000, "edges": [0, 1, 2, 3],
+                               "floor": "boundary", "ceiling": "boundary", "holes": "through", "wall_thickness": None}}
+        result = space_modeling.preview(inputs, base_executable=self.base)
+        record = {"id": "opaque-saved-model", "name": "真實頂面與貫通孔", "source": {"boundary_id": 1}, "input": inputs, "result": result}
+        face = next(face for face in result["summary"]["generated_faces"] if face["label"] == "頂面")
+        face_key = {"kind": "generated-face", "placementId": face["placement_id"]}
+        with tempfile.TemporaryDirectory(prefix="sfc-http-") as directory:
+            with socket.socket() as reserved:
+                reserved.bind(("127.0.0.1", 0))
+                port = reserved.getsockname()[1]
+            env = dict(os.environ, GEOMETRY_BRIDGE_EXECUTABLE=self.binary, GEOMETRY_MODEL_BASE=self.base,
+                       GEOMETRY_FEEDBACK_DIR=str(Path(directory) / "feedback"))
+            with open(Path(directory) / "serve.log", "wb") as log:
+                process = subprocess.Popen([sys.executable, str(ROOT / "geometry-web/serve.py"), str(port)],
+                                           env=env, stdout=log, stderr=log)
+                try:
+                    base = "http://127.0.0.1:%d" % port
+                    deadline = time.monotonic() + 15
+                    while True:
+                        try:
+                            with urlopen(base + "/runtime", timeout=1) as response:
+                                runtime = json.load(response)
+                            break
+                        except (URLError, OSError):
+                            if process.poll() is not None or time.monotonic() > deadline:
+                                self.fail("host did not start: " + (Path(directory) / "serve.log").read_text())
+                            time.sleep(.05)
+
+                    def post(route, data, headers=None):
+                        request = Request(base + route, json.dumps(data, ensure_ascii=False).encode("utf-8"),
+                                          {"Content-Type": "application/json", **(headers or {})})
+                        with urlopen(request, timeout=120) as response:
+                            return json.load(response)
+
+                    def command(text, version=True, **fields):
+                        return post("/api", dict(cmd=text, **fields), {"X-Geometry-Version": runtime["version"]} if version else None)
+
+                    session = runtime["session"]
+                    self.assertTrue(command("reset")["ok"])
+                    for line in scene:
+                        self.assertTrue(command("line " + line)["ok"], line)
+                    before = command("dump")["text"]
+                    read = post("/space-finish-copy/read", {"record": record, "faceKey": face_key})
+                    self.assertIs(read.get("ok"), True, "SFC_HTTP_READ: " + json.dumps(read, ensure_ascii=False)[:400])
+                    self.assertEqual(read["source"]["frame"], {"origin": [0, 0, 2800], "U": "+X", "V": "+Y", "N": "+Z"}, "SFC_HTTP_READ_REBUILT_SOURCE")
+                    self.assertEqual((read["native"]["capability"], read["native"]["declared"]), ("saved-space-finish-copy/1", True),
+                                     "SFC_HTTP_READ_DECLARED_CAPABILITY")
+                    self.assertIsInstance(read["native"]["revision"], int, "SFC_HTTP_READ_NATIVE_REVISION")
+                    self.assertIs(post("/space-finish-copy/read", {"record": record, "faceKey": face_key, "source": {}}).get("ok"), False,
+                                  "SFC_HTTP_READ_REFUSES_CLIENT_SOURCE")
+                    self.assertEqual(before, command("dump")["text"], "SFC_HTTP_READ_ZERO_WRITE")
+                    body = {"schema": "saved-space-finish-copy-request/1", "expectedRevision": read["native"]["revision"], "record": record,
+                            "faceKey": face_key, "expected": {key: read["source"][key] for key in ("inputSha256", "resultSha256", "sourceSha256")},
+                            "target": {"name": "頂面完成面", "kind": "room_plan",
+                                       "fixity": {"outline": ["FIXED", "FREE", "FIXED", "FIXED"], "holes": [["FIXED"] * 4]},
+                                       "structureSide": 1, "retreat": 30, "obstacles": []}}
+                    self.assertIs(post("/space-finish-copy/preview", body).get("ok"), False, "SFC_HTTP_PREVIEW_REQUIRES_OPERATION_ID")
+                    for label, text in (("PLAIN", "space-finish-copy-preview /tmp/x.json"), ("LEADING_SPACE", " space-finish-copy-preview /tmp/x.json"),
+                                        ("TAB", "space-finish-copy-preview\t/tmp/x.json")):
+                        refused = command(text)
+                        self.assertIs(refused.get("ok"), False, "SFC_HTTP_API_REFUSES_CLIENT_PATH_" + label)
+                        self.assertIn("伺服器重建", refused.get("error", ""), "SFC_HTTP_API_REFUSAL_REASON_" + label)
+                    self.assertIn("伺服器重建", post("/api", {"cmd": "space-finish-copy-preview /tmp/x.json", "receipt": str(uuid.uuid4()), "session": session}).get("error", ""),
+                                  "SFC_HTTP_API_REFUSES_CLIENT_PATH_WITH_RECEIPT")
+                    sealed = str(uuid.uuid4())
+                    self.assertIs(post("/api", {"receipt": sealed, "session": session})["result"]["ok"], False)
+                    self.assertIs(post("/space-finish-copy/preview", body, {"X-Geometry-Request-Id": sealed, "X-Geometry-Session": session}).get("ok"),
+                                  False, "SFC_HTTP_EARLY_LOOKUP_SEALS_PREVIEW")
+                    self.assertEqual(before, command("dump")["text"], "SFC_HTTP_REFUSED_PREVIEW_ZERO_WRITE")
+                    preview_id = str(uuid.uuid4())
+                    headers = {"X-Geometry-Request-Id": preview_id, "X-Geometry-Session": session}
+                    pending = post("/space-finish-copy/preview", body, headers)
+                    self.assertIs(pending.get("ok"), True, "SFC_HTTP_PREVIEW: " + json.dumps(pending, ensure_ascii=False)[:400])
+                    candidate = pending["preview"]
+                    self.assertIs(candidate["valid"], True)
+                    self.assertEqual(candidate["targetFrame"]["origin"], [0, 0, 2770], "SFC_HTTP_TARGET_FRAME")
+                    self.assertEqual(before, command("dump")["text"], "SFC_HTTP_PREVIEW_ZERO_WRITE")
+                    self.assertEqual(pending, post("/api", {"receipt": preview_id, "session": session})["result"], "SFC_HTTP_LOST_PREVIEW_READ_BACK")
+                    self.assertEqual(pending, post("/space-finish-copy/preview", body, headers), "SFC_HTTP_SAME_ID_NO_SECOND_CANDIDATE")
+                    changed = copy.deepcopy(body)
+                    changed["target"]["retreat"] = 40
+                    self.assertIs(post("/space-finish-copy/preview", changed, headers).get("ok"), False, "SFC_HTTP_ID_BINDS_EXACT_BODY")
+                    confirm_id = str(uuid.uuid4())
+                    text = "space-finish-copy-confirm " + str(candidate["token"])
+                    cancel = "space-finish-copy-cancel " + str(candidate["token"])
+                    # N4: /api passes this commit (and its cancel) only with the operation id,
+                    # the current runtime version and the original session.
+                    for label, reply in (("NO_OPERATION_ID", command(text)), ("NO_VERSION", command(text, version=False, requestId=str(uuid.uuid4()), session=session)),
+                                         ("OTHER_SESSION", command(text, requestId=str(uuid.uuid4()), session="0" * 32)),
+                                         ("EXTRA_FIELD", command(text, requestId=str(uuid.uuid4()), session=session, record={})),
+                                         ("TAB", command("space-finish-copy-confirm\t" + str(candidate["token"]), requestId=str(uuid.uuid4()), session=session)),
+                                         ("CANCEL_NO_OPERATION_ID", command(cancel))):
+                        self.assertIs(reply.get("ok"), False, "SFC_HTTP_API_TERMINAL_GATE_" + label)
+                        self.assertEqual(before, command("dump")["text"], "SFC_HTTP_API_TERMINAL_GATE_ZERO_WRITE_" + label)
+                    first = command(text, requestId=confirm_id, session=session)
+                    self.assertIs(first.get("ok"), True, "SFC_HTTP_CONFIRM: " + json.dumps(first, ensure_ascii=False)[:400])
+                    self.assertIs(first["history_changed"], True)
+                    self.assertEqual(str(first["transaction_id"]), str(candidate["token"]), "SFC_HTTP_RECEIPT_NAMES_CANDIDATE")
+                    self.assertEqual(first["provenance"], candidate["provenance"], "SFC_HTTP_RECEIPT_PROVENANCE")
+                    after = command("dump")["text"]
+                    self.assertEqual(first, post("/api", {"receipt": confirm_id, "session": session})["result"], "SFC_HTTP_LOST_CONFIRM_READ_BACK")
+                    self.assertEqual(first, command(text, requestId=confirm_id, session=session), "SFC_HTTP_SAME_ID_NO_SECOND_COMMIT")
+                    self.assertEqual(after, command("dump")["text"], "SFC_HTTP_NO_SECOND_COMMIT_WORLD")
+                    self.assertIs(command(text, requestId=str(uuid.uuid4()), session=session).get("ok"), False, "SFC_HTTP_CONSUMED_TOKEN_DEAD")
+                    self.assertTrue(command("line undo")["ok"])
+                    self.assertEqual(before, command("dump")["text"], "SFC_HTTP_ONE_HISTORY_STEP")
+                    self.assertTrue(command("line redo")["ok"])
+                    self.assertEqual(after, command("dump")["text"], "SFC_HTTP_REDO_EXACT")
+                finally:
+                    process.terminate()
+                    process.wait(timeout=10)
 
 
 if __name__ == "__main__":

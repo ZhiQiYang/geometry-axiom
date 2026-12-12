@@ -1,0 +1,24 @@
+{
+  "execution": {
+    "cmd": [
+      "--test",
+      "--test-reporter=spec",
+      "tests/test_space_finish_provenance.js"
+    ],
+    "extra_env": {},
+    "kind": "node-test",
+    "label": "tests/test_space_finish_provenance.js",
+    "needs": [],
+    "needs_node": true,
+    "timeout": 300
+  },
+  "expected": {
+    "mode": "pending-ci-census"
+  },
+  "files": [
+    "tests/test_space_finish_provenance.js"
+  ],
+  "name": "node:space_finish_provenance",
+  "order": "new/node__space_finish_provenance",
+  "schema": "geometry-native-suite/1"
+}

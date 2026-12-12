@@ -1,0 +1,157 @@
+'use strict';
+/* D41a / I52a: the explanation (取值說明) of one saved-space value take.
+ *
+ * It is written only by the matching native confirm receipt, in the same
+ * history step; the complete project saves it; an unknown explanation format
+ * or an undeclared capability is refused on load. Local Node checks with the
+ * real ReferenceWorkspace and project store; DOM, PDF and picker are fakes.
+ */
+const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const {fixture}=require('./fixtures/reference_workspace_vm.cjs');
+const P=require('../geometry-web/project-store.js'),zip=require('../geometry-web/vendor/fflate/umd/index.js');
+const S=P.Features.SpaceFinishProvenance,clone=value=>JSON.parse(JSON.stringify(value));
+const SCENE='boundary 2 outline 17,-23 137,-23 137,77 17,77 hole 37,-3 37,17 57,17 57,-3\nplacement 2 on boundary 2 origin 0 0 2770 u +x v +y\n';
+const SOURCE={origin:[0,0,2800],U:'+X',V:'+Y',N:'+Z'},TARGET={origin:[0,0,2770],U:'+X',V:'+Y',N:'+Z'};
+function native(change=null){
+  const value={schema:'saved-space-finish-provenance/1',modelId:'opaque-saved-model',inputSha256:'b'.repeat(64),resultSha256:'c'.repeat(64),
+    faceKey:{kind:'generated-face',placementId:902},sourceSha256:'a'.repeat(64),sourceFrame:clone(SOURCE),structureSide:1,retreat:30,targetFrame:clone(TARGET),
+    targets:[{type:'boundary',id:2,definitionSha256:'d'.repeat(64)},{type:'placement',id:2,definitionSha256:'e'.repeat(64)},{type:'finish-surface',id:5,definitionSha256:'f'.repeat(64)}]};
+  if(change)change(value);
+  return value;
+}
+const preview=(token=41,change=null)=>({token,valid:true,revision:8,schema:'saved-space-finish-copy-preview/1',capability:S.CAPABILITY,provenance:native(change),violations:[]});
+function manifest(records){
+  return {format:P.FORMAT,projectId:'sfc-project',name:'一次取值',sceneHash:'0'.repeat(64),sources:[],faces:[],featureAttachments:{schema:P.Features.SCHEMA,records}};
+}
+async function packed(){
+  const value=S.append(null,S.fromNative(native(),'sfc-project'));
+  return P.pack(SCENE,manifest([P.Features.record(S.KIND,value)]),new Map(),zip);
+}
+function tamper(bytes,change){
+  const entries=zip.unzipSync(bytes),m=JSON.parse(Buffer.from(entries['manifest.json']).toString('utf8'));
+  change(m);entries['manifest.json']=Buffer.from(JSON.stringify(m));return zip.zipSync(entries);
+}
+// A second, independent reader whose explanation module has not declared the capability.
+function undeclaredStore(){
+  const names=['space-finish-provenance.js','feature-attachments.js','project-store.js'].map(name=>require.resolve('../geometry-web/'+name));
+  const saved=names.map(name=>require.cache[name]);
+  for(const name of names)delete require.cache[name];
+  const real=require(names[0]);
+  require.cache[names[0]]={id:names[0],filename:names[0],loaded:true,exports:Object.freeze({...real,DECLARED:false})};
+  try{return require(names[2]);}
+  finally{names.forEach((name,i)=>{if(saved[i])require.cache[name]=saved[i];else delete require.cache[name];});}
+}
+
+test('I52A_CAPABILITY_DECLARED_TOGETHER: the reader and the native operation declare saved-space-finish-copy/1 in the same change',()=>{
+  assert.equal(S.CAPABILITY,'saved-space-finish-copy/1');
+  assert.equal(S.DECLARED,true,'I52A_READER_DECLARES_CAPABILITY');
+  const bridge=fs.readFileSync(path.join(__dirname,'../geometry-web/space_finish_copy_bridge.inc'),'utf8');
+  assert.equal(bridge.match(/^#define SFC_CAPABILITY_DECLARED (\d)$/m)?.[1],'1','I52A_NATIVE_DECLARES_CAPABILITY');
+});
+test('I52A_PROVENANCE_RECORD_EXACT: every D41a field, typed targets and O_t=O_s-d*n are required',()=>{
+  const record=S.fromNative(native(),'sfc-project');
+  assert.deepEqual(Object.keys(record),['schema','projectScope','modelId','inputSha256','resultSha256','faceKey','sourceSha256','sourceFrame','structureSide','retreat','targetFrame','targets'],'I52A_RECORD_FIELDS');
+  assert.equal(record.projectScope,'sfc-project','I52A_RECORD_PROJECT');
+  assert.ok(S.fromNative(native(v=>{v.retreat=0;v.targetFrame=clone(SOURCE);}),'p'),'I52A_EXPLICIT_ZERO_COPLANAR');
+  assert.ok(S.fromNative(native(v=>{v.structureSide=-1;v.targetFrame.origin=[0,0,2830];}),'p'),'I52A_NEGATIVE_SIDE');
+  for(const [label,change] of [
+    ['WRONG_DIRECTION',v=>{v.targetFrame.origin=[0,0,2830];}],['AXES',v=>{v.targetFrame={origin:[0,0,2770],U:'-X',V:'+Y',N:'-Z'};}],
+    ['NEGATIVE_D',v=>{v.retreat=-30;v.targetFrame.origin=[0,0,2830];}],['FRACTION',v=>{v.retreat=12.5;}],['SIDE_ZERO',v=>{v.structureSide=0;}],
+    ['MISSING_TARGET',v=>{v.targets.pop();}],['TARGET_ORDER',v=>{v.targets.reverse();}],['TARGET_ID_ZERO',v=>{v.targets[0].id=0;}],
+    ['FACE_KIND',v=>{v.faceKey.kind='placement';}],['HASH',v=>{v.sourceSha256='A'.repeat(64);}],['EXTRA',v=>{v.note='x';}],['SCHEMA',v=>{v.schema='saved-space-finish-provenance/2';}]])
+    assert.throws(()=>S.fromNative(native(change),'p'),/取值說明不合法/,'I52A_RECORD_REFUSED_'+label);
+  assert.throws(()=>S.fromNative(native(),''),/取值說明不合法/,'I52A_RECORD_PROJECT_REQUIRED');
+});
+test('I52A_PROJECT_SAVES_PROVENANCE: the complete project keeps the explanation and requires the capability; the scene does not carry it',async()=>{
+  const opened=await P.unpack(await packed(),zip);
+  assert.ok(['geometry-canvas/19','geometry-canvas/20','geometry-canvas/21'].includes(opened.manifest.format),'I52A_PROJECT_FORMAT_19_OR_LATER');
+  assert.ok(opened.manifest.requiredCapabilities.includes(S.CAPABILITY),'I52A_PROJECT_REQUIRES_CAPABILITY');
+  const records=opened.manifest.featureAttachments.records.filter(record=>record.kind===S.KIND);
+  assert.equal(records.length,1);
+  assert.deepEqual(records[0].value,{schema:S.SCHEMA,records:[S.fromNative(native(),'sfc-project')]},'I52A_PROJECT_EXACT_EXPLANATION');
+  assert.doesNotMatch(opened.scene,/opaque-saved-model|provenance|modelId/,'I52A_SCENE_HAS_NO_EXPLANATION');
+});
+test('I52A_UNKNOWN_PROVENANCE_FORMAT_REJECTED: a changed explanation version, field, capability or project format is refused on load',async()=>{
+  const bytes=await packed(),record=m=>m.featureAttachments.records.find(r=>r.kind===S.KIND);
+  for(const [label,change] of [
+    ['SET_VERSION',m=>{record(m).schema='saved-space-finish-provenance-set/2';record(m).value.schema='saved-space-finish-provenance-set/2';}],
+    ['VALUE_VERSION',m=>{record(m).value.schema='saved-space-finish-provenance-set/2';}],
+    ['RECORD_VERSION',m=>{record(m).value.records[0].schema='saved-space-finish-provenance/2';}],
+    ['RECORD_EXTRA_FIELD',m=>{record(m).value.records[0].followsModel=true;}],
+    ['RECORD_WRONG_FRAME',m=>{record(m).value.records[0].targetFrame.origin[2]=2800;}],
+    ['CAPABILITY_DROPPED',m=>{m.requiredCapabilities=m.requiredCapabilities.filter(c=>c!==S.CAPABILITY);}],
+    ['CAPABILITY_VERSION',m=>{m.requiredCapabilities=m.requiredCapabilities.map(c=>c===S.CAPABILITY?'saved-space-finish-copy/2':c);}],
+    ['OLD_FORMAT',m=>{m.format='geometry-canvas/18';}]])
+    await assert.rejects(()=>P.unpack(tamper(bytes,change),zip),Error,'I52A_UNKNOWN_FORMAT_REFUSED_'+label);
+  // The refusal names the explanation, not only a generic capability mismatch.
+  await assert.rejects(()=>P.unpack(tamper(bytes,m=>{m.requiredCapabilities=m.requiredCapabilities.filter(c=>c!==S.CAPABILITY);}),zip),
+    /空間面取值說明須使用第 19 版以上格式並保留 saved-space-finish-copy\/1 能力/,'I52A_EXPLANATION_WITHOUT_CAPABILITY_NAMED');
+  const unrelated=await P.pack(SCENE,manifest([]),new Map(),zip);
+  await assert.rejects(()=>P.unpack(tamper(unrelated,m=>{m.requiredCapabilities=[...(m.requiredCapabilities||[]),S.CAPABILITY];}),zip),Error,'I52A_CAPABILITY_WITHOUT_EXPLANATION_REFUSED');
+});
+test('I52A_UNDECLARED_READER_REFUSES: a reader without the declared capability neither opens nor saves an explanation',async()=>{
+  const old=undeclaredStore(),bytes=await packed();
+  assert.equal(old.Features.SpaceFinishProvenance.DECLARED,false);
+  await assert.rejects(()=>old.unpack(bytes,zip),Error,'I52A_UNDECLARED_READER_REFUSES_PROJECT');
+  const value=S.append(null,S.fromNative(native(),'sfc-project'));
+  await assert.rejects(async()=>old.pack(SCENE,manifest([old.Features.record(S.KIND,value)]),new Map(),zip),Error,'I52A_UNDECLARED_WRITER_REFUSES');
+});
+
+async function workspace(){
+  const f=await fixture();f.env.connection.session='sfc-session';
+  const w=f.w,state=()=>({attachments:clone(w.context().featureAttachments||[]),undo:w.history.undo.length,redo:w.history.redo.length,revision:w.getProjectState().revision});
+  return {f,w,state};
+}
+function confirm(w,token,result){
+  const cmd='space-finish-copy-confirm '+token,stamp=w.beginTimberConfirmation(String(token),cmd);
+  try{w.observe(cmd,result);}finally{w.finishAssemblyConfirmation(stamp,result);}
+}
+test('I52A_CONFIRM_ADDS_PROVENANCE_IN_SAME_HISTORY_STEP: prepare writes nothing; the matching receipt adds one undoable step with the explanation',async()=>{
+  const {w,state}=await workspace(),before=state(),lease=w.beginTimberPreview('space-finish-copy');
+  const record=w.prepareSpaceFinishCopy(lease,preview());
+  assert.equal(record.projectScope,w.getProjectState().id,'I52A_PROJECT_SCOPE_IS_CURRENT_PROJECT');
+  assert.deepEqual(state(),before,'I52A_PREPARE_ZERO_WRITE');
+  assert.equal(w.readFeatureAttachment(S.KIND),null);
+  confirm(w,41,{ok:true,history_changed:true,revision:9,transaction_id:'41',definition_sha256:'9'.repeat(64),provenance:native()});
+  const after=state();
+  assert.equal(after.undo,before.undo+1,'I52A_ONE_HISTORY_ENTRY');
+  assert.deepEqual(w.readFeatureAttachment(S.KIND),{schema:S.SCHEMA,records:[record]},'I52A_EXPLANATION_WRITTEN_WITH_COMMIT');
+  w.observe('line undo',{ok:true});
+  assert.equal(w.readFeatureAttachment(S.KIND),null,'I52A_ONE_UNDO_REMOVES_EXPLANATION');
+  assert.equal(w.history.undo.length,before.undo,'I52A_UNDO_SAME_STEP');
+  w.observe('line redo',{ok:true});
+  assert.deepEqual(w.readFeatureAttachment(S.KIND),{schema:S.SCHEMA,records:[record]},'I52A_REDO_RESTORES_EXPLANATION');
+});
+test('I52A_CANCEL_AND_REFUSAL_ZERO_WRITE: releasing the lease or a refused receipt leaves attachments and history unchanged',async()=>{
+  const {w,state}=await workspace(),before=state();
+  let lease=w.beginTimberPreview('space-finish-copy');w.prepareSpaceFinishCopy(lease,preview());w.finishTimberPreview(lease);
+  assert.deepEqual(state(),before,'I52A_CANCEL_ZERO_WRITE');
+  assert.throws(()=>w.beginTimberConfirmation('41','space-finish-copy-confirm 41'),/./,'I52A_CANCELLED_LEASE_CANNOT_CONFIRM');
+  lease=w.beginTimberPreview('space-finish-copy');w.prepareSpaceFinishCopy(lease,preview(42));
+  confirm(w,42,{ok:false,error:'STALE'});
+  assert.deepEqual(state(),before,'I52A_REFUSED_RECEIPT_ZERO_WRITE');
+  lease=w.beginTimberPreview('space-finish-copy');w.prepareSpaceFinishCopy(lease,preview(43));
+  confirm(w,43,{ok:true,history_changed:false,transaction_id:'43',provenance:native()});
+  assert.equal(w.readFeatureAttachment(S.KIND),null,'I52A_UNCHANGED_HISTORY_NO_EXPLANATION');
+});
+test('I52A_MISMATCHED_RECEIPT_REFUSED: a receipt for another token or explanation writes no attachment',async()=>{
+  for(const [label,result] of [
+    ['TOKEN',{ok:true,history_changed:true,transaction_id:'40',provenance:native()}],
+    ['PROVENANCE',{ok:true,history_changed:true,transaction_id:'41',provenance:native(v=>{v.retreat=0;v.targetFrame=clone(SOURCE);})}],
+    ['MISSING',{ok:true,history_changed:true,transaction_id:'41'}]]){
+    const {w,state}=await workspace(),before=state(),lease=w.beginTimberPreview('space-finish-copy');w.prepareSpaceFinishCopy(lease,preview());
+    assert.throws(()=>confirm(w,41,result),/一次取值候選不符/,'I52A_RECEIPT_MISMATCH_'+label);
+    assert.deepEqual(state().attachments,before.attachments,'I52A_RECEIPT_MISMATCH_NO_ATTACHMENT_'+label);
+    assert.equal(state().undo,before.undo,'I52A_RECEIPT_MISMATCH_NO_HISTORY_'+label);
+  }
+});
+test('I52A_EXPLANATION_ONLY_FROM_RECEIPT: the attachment cannot be edited directly and an invalid candidate is not bound',async()=>{
+  const {w,state}=await workspace(),before=state();
+  assert.throws(()=>w.setFeatureAttachment(S.KIND,S.append(null,S.fromNative(native(),w.getProjectState().id))),/確認回執/,'I52A_NO_DIRECT_EDIT');
+  const lease=w.beginTimberPreview('space-finish-copy');
+  assert.throws(()=>w.prepareSpaceFinishCopy(lease,{...preview(),valid:false}),/./,'I52A_INVALID_CANDIDATE_NOT_BOUND');
+  assert.throws(()=>w.prepareSpaceFinishCopy(lease,{...preview(),capability:null}),/./,'I52A_UNDECLARED_CANDIDATE_NOT_BOUND');
+  assert.throws(()=>w.prepareSpaceFinishCopy(lease,preview(41,v=>{v.targetFrame.origin[2]=2830;})),/取值說明不合法/,'I52A_WRONG_FRAME_NOT_BOUND');
+  assert.throws(()=>w.prepareSpaceFinishCopy(w.beginTimberPreview('pf6'),preview()),/./,'I52A_FOREIGN_LEASE_NOT_BOUND');
+  assert.deepEqual(state(),before);
+});

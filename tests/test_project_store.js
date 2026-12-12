@@ -103,7 +103,9 @@ test('rejects damaged scene, source, unknown version, duplicate paths and missin
   const priorReader=[...newer,'framing-template-recipes/1',P.Features.GRID_SCHEMA,P.Features.GRID_RULE_SCHEMA,P.Features.GRID_CARD_CAPABILITY,P.Features.GRID_DRAFTS_SCHEMA,P.Features.ROOM_CAPABILITY,P.Features.ROOM_HISTORY_CAPABILITY,P.Features.ROOM_DISPLAY_CAPABILITY,P.Features.ROOM_CANDIDATE_CAPABILITY,P.EVIDENCE_CAPABILITY,P.Features.Evidence.SCHEMA_V2,P.SCENARIO_CAPABILITY,P.CASE_CAPABILITY];
   assert.deepEqual(P.readerCapabilities(newer).slice(0,priorReader.length),priorReader,'R13_PRIOR_READER_CAPABILITIES_EXACT');
   assert.deepEqual(P.readerCapabilities(newer).slice(priorReader.length,priorReader.length+1),['reconstruction-data/1'],'R13_ONLY_READER_CAPABILITY_APPEND');
-  assert.deepEqual(P.readerCapabilities(newer).slice(priorReader.length+1),['model-carrier-edit/1','source-reassociation/1'],'H6_S2_EXACT_READER_CAPABILITY_APPEND');
+  assert.deepEqual(P.readerCapabilities(newer).slice(priorReader.length+1,priorReader.length+3),['model-carrier-edit/1','source-reassociation/1'],'H6_S2_EXACT_READER_CAPABILITY_APPEND');
+  // I52a: the saved-space finish copy reader capability is declared separately and only appended.
+  assert.deepEqual(P.readerCapabilities(newer).slice(priorReader.length+3),['saved-space-finish-copy/1'],'I52A_EXACT_READER_CAPABILITY_APPEND');
   assert.deepEqual(newer,[...supported,'grid-subdivision-rules/1']);
   assert.deepEqual(P.nativeReaderCapabilities(['grid-subdivision-rules/1']),['grid-subdivision-rules/1']);
   P.assertProjectCapabilities({requiredCapabilities:[P.PARAMETER_CAPABILITY]},P.nativeReaderCapabilities(newer));
