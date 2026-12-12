@@ -371,5 +371,5 @@
   window.addEventListener('resize',()=>{if(formOwner)positionForm(shell.isOpen?{left:menu.offsetLeft,top:menu.offsetTop,mw:menu.offsetWidth}:null);});
   window.SpaceContextMenu = {show:(x,y,target={})=>shell.open(x,y,target),hide:shell.hide,sync,stamp,current,
     connectionChanged,startTool,pointerDown,pointerMove,pointerUp,cancelPlacement,sheet:()=>menu,
-    get placing(){return !!pending||!!formOwner;},get open(){return shell.isOpen;}};
+    get placing(){return !!pending||!!formOwner;},get pointing(){return !!pending;},get open(){return shell.isOpen;}};
 })();

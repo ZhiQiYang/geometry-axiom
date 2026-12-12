@@ -12380,11 +12380,13 @@ const spacePlanTouchAdapter = {
   eligible(event) { return connection.phase === 'ready' && this.contains(event) && event.button === 0; },
   captureDown(event) {
     const hit = event.target.closest?.('[data-sp-kind][data-sp-id]'), menu = window.SpaceContextMenu;
-    // A pending placement is a tool: like a non-select face tool, its press
-    // stays a placement and never opens the menu.
+    // A placement still pointing its position is a tool: like a non-select
+    // face tool, its press stays a placement and never opens the menu. Once
+    // pointed, only the create form waits and the plan is back on its default
+    // tool, so a long press is the right click (whose menu retires the form).
     return {host:spacePlanTouchSvg,owner:spaceTouchOwner(spacePlanTouchSvg),singleEligible:!oc.busy,
-      placing:!!menu?.placing,
-      menu:menu && !oc.busy && !menu.placing ? {x:event.clientX,y:event.clientY,
+      pointing:!!menu?.pointing,
+      menu:menu && !oc.busy && !menu.pointing ? {x:event.clientX,y:event.clientY,
         target:hit ? {kind:hit.dataset.spKind,id:Number(hit.dataset.spId)} : {}} : null};
   },
   current:pin => spaceTouchCurrent(pin,spacePlanTouchAvailable),
@@ -12405,8 +12407,10 @@ const spacePlanTouchAdapter = {
   cancelSingle(pin) {
     const menu = window.SpaceContextMenu;
     // The plan's existing second pointer / pointercancel also retire a
-    // placement draft that was pending when this finger went down.
-    if (pin.placing && menu?.placing) menu.cancelPlacement();
+    // placement draft that was pointing when this finger went down. A form
+    // that only waits for confirmation is not this gesture's tool; the plan's
+    // own second-pointer listener still retires it as before.
+    if (pin.pointing && menu?.pointing) menu.cancelPlacement();
     if (!pin.begun) return;
     pin.begun = false;
     spacePlanTouchSvg.cancelSpaceGesture?.();
