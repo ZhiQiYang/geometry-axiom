@@ -402,6 +402,95 @@ class SavedSpaceFinishCopyNative(unittest.TestCase):
         self.assertEqual(preview["capability"], "saved-space-finish-copy/1", "SFC_CANDIDATE_CARRIES_CAPABILITY")
         self.command("space-finish-copy-cancel " + str(preview["token"]))
 
+    # ---- review follow-ups (wh49rev2) ----
+    def test_retreat_equal_to_d1_limit_is_accepted_by_transport_and_native(self):
+        # D1 (公理層.md:94-96): +100,000,000 mm is inside the input range; only above it is refused.
+        record, face = self.model()
+        source = self.transport.read_source(record, face, base_executable=self.base)
+        before = self.state()
+        transaction = self.transport.build_transaction(self.request(record, face, source, retreat=100000000), base_executable=self.base)
+        self.assertEqual(transaction["operations"][0]["value"]["target"]["retreat"], 100000000, "SFC_T_RETREAT_D1_LIMIT_ACCEPTED")
+        preview = self.native_preview(transaction)
+        self.assertIs(preview["valid"], True, "SFC_D1_RETREAT_LIMIT_VALID: " + json.dumps(preview.get("violations"), ensure_ascii=False))
+        self.assertEqual(preview["targetFrame"]["origin"], [0, 0, 2800 - 100000000], "SFC_D1_RETREAT_LIMIT_TARGET")
+        self.assertEqual(preview["provenance"]["retreat"], 100000000, "SFC_D1_RETREAT_LIMIT_EXPLANATION")
+        self.command("space-finish-copy-cancel " + str(preview["token"]))
+        self.assertEqual(before, self.state(), "SFC_D1_RETREAT_LIMIT_ZERO_WRITE")
+
+    def test_transport_refusal_carries_its_diagnostic_reason(self):
+        # I52a: a refusal is shown with its reason; the message is derived from the existing diagnostics.
+        record, face = self.model()
+        source = self.transport.read_source(record, face, base_executable=self.base)
+        body = json.dumps(self.request(record, face, source, retreat=150000000), ensure_ascii=False).encode("utf-8")
+        reply = json.loads(self.transport.preview_request(body, lambda command: self.fail("SFC_T_REFUSAL_NEVER_ASKS_NATIVE " + command),
+                                                          base_executable=self.base))
+        self.assertIs(reply["ok"], False, "SFC_T_REFUSAL_NOT_OK")
+        self.assertEqual(reply["diagnostics"][0]["code"], "RANGE", "SFC_T_REFUSAL_DIAGNOSTIC_KEPT")
+        self.assertEqual(reply["code"], "RANGE", "SFC_T_REFUSAL_CODE")
+        self.assertIn("100,000,000", reply["message"], "SFC_T_REFUSAL_MESSAGE")
+        self.assertIn("D1", reply["message"], "SFC_T_REFUSAL_CLAUSE")
+        faces = copy.deepcopy(record)
+        faces["input"]["mode"] = "faces"
+        read = json.loads(self.transport.read_request(json.dumps({"record": faces, "faceKey": face}, ensure_ascii=False).encode("utf-8"),
+                                                      base_executable=self.base))
+        self.assertEqual((read["ok"], read["code"]), (False, "SOURCE_ROLE"), "SFC_T_READ_REFUSAL_CODE")
+        self.assertIn("plan", read["message"], "SFC_T_READ_REFUSAL_MESSAGE")
+
+    def test_only_plan_models_are_sources(self):
+        # D41a (公理層.md:867): a D63 plan model; a faces model is not a source at the transport.
+        record, face = self.model()
+        source = self.transport.read_source(record, face, base_executable=self.base)
+        faces = copy.deepcopy(record)
+        faces["input"]["mode"] = "faces"
+        before = self.state()
+        with self.assertRaises(Exception) as raised:
+            self.transport.read_source(faces, face, base_executable=self.base)
+        self.assertEqual(getattr(raised.exception, "code", None), "SOURCE_ROLE", "SFC_FACES_MODEL_READ_REFUSED")
+        self.assertEqual(self.transport_error(self.request(faces, face, source)), "SOURCE_ROLE", "SFC_FACES_MODEL_PREVIEW_REFUSED")
+        self.assertEqual(before, self.state(), "SFC_FACES_MODEL_ZERO_WRITE")
+
+    def test_space_finish_copy_commands_never_take_engineering_or_panel_fill_tokens(self):
+        # Reverse isolation: kind 4 confirm cannot take a kind 0 or kind 3 candidate; kind 4 cancel leaves kind 0.
+        self.model()
+        material = {"id": "sfc-panel", "version": 1, "kind": "panel", "name": "面材", "width": 915, "length": 1830, "thickness": "6.50", "notes": None}
+        path = self.directory / "engineering.json"
+        path.write_text(json.dumps({"schema": "engineering-transaction/1", "expectedRevision": self.command("engineering-read")["revision"],
+                                    "operations": [{"op": "publish-material", "value": material}]}, ensure_ascii=False), encoding="utf-8")
+        engineering = self.command("engineering-preview " + str(path))["preview"]
+        self.assertIs(engineering["valid"], True, "SFC_KIND0_FIXTURE_VALID")
+        before = self.state()
+        reply = self.bridge.command("space-finish-copy-confirm " + str(engineering["token"]))
+        self.assertIs(reply.get("ok"), False, "SFC_KIND4_CONFIRM_REFUSES_KIND0")
+        self.assertEqual(before, self.state(), "SFC_KIND4_CONFIRM_KIND0_ZERO_WRITE")
+        self.assertIs(self.command("space-finish-copy-cancel " + str(engineering["token"]))["cancelled"], False, "SFC_KIND4_CANCEL_LEAVES_KIND0")
+        self.assertIs(self.command("engineering-confirm " + str(engineering["token"]))["history_changed"], True, "SFC_KIND0_STILL_OWNED_BY_KIND0")
+        finish = {"id": self.command("newid 1")["finishSurface"], "name": "隔離測試", "boundaryId": 1,
+                  "frame": {"origin": [0, 0, 9000], "U": "+X", "V": "+Y", "N": "+Z"}, "structureSide": 1, "obstacles": []}
+        path = self.directory / "panel-fill.json"
+        path.write_text(json.dumps({"schema": "panel-fill-transaction/1", "expectedRevision": self.command("panel-fill-read")["revision"],
+                                    "operations": [{"op": "put-finish-surface", "value": finish}]}, ensure_ascii=False), encoding="utf-8")
+        fill = self.command("panel-fill-preview " + str(path))["preview"]
+        self.assertIs(fill["valid"], True, "SFC_KIND3_FIXTURE_VALID: " + json.dumps(fill.get("violations"), ensure_ascii=False))
+        before = self.state()
+        reply = self.bridge.command("space-finish-copy-confirm " + str(fill["token"]))
+        self.assertIs(reply.get("ok"), False, "SFC_KIND4_CONFIRM_REFUSES_KIND3")
+        self.assertEqual(before, self.state(), "SFC_KIND4_CONFIRM_KIND3_ZERO_WRITE")
+        self.assertIs(self.command("space-finish-copy-cancel " + str(fill["token"]))["cancelled"], False, "SFC_KIND4_CANCEL_LEAVES_KIND3")
+        self.assertIs(self.command("panel-fill-confirm " + str(fill["token"]))["history_changed"], True, "SFC_KIND3_STILL_OWNED_BY_KIND3")
+
+    def test_full_world_never_yields_a_candidate(self):
+        # I52a (公理層.md:1889): capacity shortage yields no confirmable candidate and writes nothing.
+        record, face = self.model()
+        source = self.transport.read_source(record, face, base_executable=self.base)
+        for k in range(2, 17):
+            self.command("line boundary %d outline %d,0 %d,0 %d,10 %d,10" % (k, 1000 * k, 1000 * k + 10, 1000 * k + 10, 1000 * k))
+        snapshot = lambda: (self.command("dump")["text"], self.command("panel-fill-read")["revision"])
+        before = snapshot()
+        preview = self.native_preview(self.transport.build_transaction(self.request(record, face, source), base_executable=self.base))
+        self.assert_unconfirmable(preview, "CAPACITY", "SFC_WORLD_FULL")
+        self.assertEqual(preview["violations"][0]["status"], "UNSUPPORTED", "SFC_WORLD_FULL_STATUS")
+        self.assertEqual(before, snapshot(), "SFC_WORLD_FULL_ZERO_WRITE")
+
 
 class SavedSpaceFinishCopyHTTP(unittest.TestCase):
     """The real host: read and preview routes, receipt recovery, one history step."""

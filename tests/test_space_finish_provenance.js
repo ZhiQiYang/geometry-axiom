@@ -155,3 +155,64 @@ test('I52A_EXPLANATION_ONLY_FROM_RECEIPT: the attachment cannot be edited direct
   assert.throws(()=>w.prepareSpaceFinishCopy(w.beginTimberPreview('pf6'),preview()),/./,'I52A_FOREIGN_LEASE_NOT_BOUND');
   assert.deepEqual(state(),before);
 });
+
+// ---- Review follow-ups (wh49rev2) ----
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+test('D1_EXPLANATION_RETREAT_BOUND_IS_D1: an explanation with d above 100000000 is refused; d=100000000 is accepted (公理層.md:94-96)',()=>{
+  // Source z=2800, s=+1: O_t stays inside D1 for both, so only the d bound decides.
+  const at=d=>native(v=>{v.retreat=d;v.targetFrame.origin=[0,0,2800-d];});
+  assert.equal(S.fromNative(at(100000000),'p').retreat,100000000,'D1_EXPLANATION_LIMIT_ACCEPTED');
+  assert.throws(()=>S.fromNative(at(100000001),'p'),/取值說明不合法/,'D1_EXPLANATION_ABOVE_LIMIT_REFUSED');
+  // Source z=99000000: d=150000000 keeps O_t=-51000000 inside D1, so only the d bound refuses it.
+  const far=native(v=>{v.sourceFrame.origin=[0,0,99000000];v.retreat=150000000;v.targetFrame.origin=[0,0,-51000000];});
+  assert.throws(()=>S.fromNative(far,'p'),/取值說明不合法/,'D1_EXPLANATION_150M_REFUSED');
+  assert.throws(()=>S.validate({schema:S.SCHEMA,records:[{schema:far.schema,projectScope:'p',...Object.fromEntries(Object.entries(far).filter(([k])=>k!=='schema'))}]}),
+    /取值說明不合法/,'D1_EXPLANATION_ABOVE_LIMIT_REFUSED_ON_LOAD');
+});
+test('I52A_CAPACITY_MORE_THAN_MAX_EXPLANATIONS_REFUSED: the declared explanation capacity is reachable within the attachment budget; one more never yields a confirmable candidate and is refused on load (公理層.md:1889)',async()=>{
+  // Worst case for nodes and bytes: longest ids and D1-extreme coordinates.
+  const widest=S.fromNative(native(v=>{v.modelId='m'.repeat(128);v.faceKey.placementId=4294967295;v.sourceFrame.origin=[-100000000,-100000000,0];
+    v.retreat=100000000;v.targetFrame.origin=[-100000000,-100000000,-100000000];v.targets.forEach(t=>{t.id=4294967295;});}),'p'.repeat(256));
+  const at=(n,record)=>({schema:S.SCHEMA,records:Array.from({length:n},()=>clone(record))});
+  assert.ok(S.MAX_RECORDS>=1,'I52A_CAPACITY_DECLARED');
+  assert.ok(P.Features.record(S.KIND,at(S.MAX_RECORDS,widest)),'I52A_CAPACITY_REACHABLE_WITHIN_ATTACHMENT_BUDGET');
+  const record=S.fromNative(native(),'sfc-project'),full=at(S.MAX_RECORDS,record);
+  assert.ok(S.validate(full),'I52A_MAX_EXPLANATIONS_ACCEPTED');
+  assert.throws(()=>S.validate({...full,records:[...full.records,clone(record)]}),/容量/,'I52A_ONE_MORE_EXPLANATION_REFUSED');
+  assert.throws(()=>S.append(full,record),/容量/,'I52A_APPEND_ONE_MORE_REFUSED');
+  const {w,state}=await workspace();
+  w.context().featureAttachments=[P.Features.record(S.KIND,full)];
+  const before=state(),lease=w.beginTimberPreview('space-finish-copy');
+  assert.throws(()=>w.prepareSpaceFinishCopy(lease,preview()),/容量/,'I52A_FULL_PREPARE_REFUSED');
+  assert.deepEqual(state(),before,'I52A_FULL_ZERO_WRITE');
+  assert.throws(()=>w.beginTimberConfirmation('41','space-finish-copy-confirm 41'),/./,'I52A_FULL_NOT_CONFIRMABLE');
+});
+test('D41A_SAVED_EXPLANATION_PRESENTED_AS_HISTORY: the saved explanation is shown read-only for the same typed number, never as in sync with the model (公理層.md:877)',async()=>{
+  const value=S.append(null,S.fromNative(native(),'sfc-project')),models=[{id:'opaque-saved-model',input:{mode:'plan'}}];
+  const html=options=>S.render(S.presentation(value,{boundaryId:2,finishId:5,...options}),esc);
+  const present=html({models});
+  assert.match(present,/data-pf-sfc-provenance/,'D41A_PRESENTATION_SECTION');
+  assert.match(present,/取值說明（歷史，唯讀）/);
+  assert.match(present,/保存模型 opaque-saved-model 的一版（輸入 bbbbbbbbbbbb…、結果 cccccccccccc…）、生成面 #902/,'D41A_PRESENTATION_MODEL_VERSION');
+  assert.match(present,/沿 \+Z 的反方向退縮 30 mm（s＝\+1）/,'D41A_PRESENTATION_RETREAT');
+  assert.match(present,/來源框架：原點 0、0、2800 mm；U \+X、V \+Y、N \+Z/,'D41A_PRESENTATION_SOURCE_FRAME');
+  assert.match(present,/新面框架：原點 0、0、2770 mm；U \+X、V \+Y、N \+Z/,'D41A_PRESENTATION_TARGET_FRAME');
+  assert.match(present,/邊界 #2、承載面 #2、完成面 #5/,'D41A_PRESENTATION_HISTORICAL_TARGETS');
+  assert.match(present,/身分未證明/,'D41A_PRESENTATION_IDENTITY_UNPROVEN');
+  assert.match(present,/不隨模型變動，也不表示目前與來源同步/,'D41A_PRESENTATION_NOT_IN_SYNC');
+  assert.match(present,/目前專案仍有同 id 的保存模型，本說明不核對它是否仍為當時版本/,'D41A_PRESENTATION_MODEL_PRESENT_UNVERIFIED');
+  assert.doesNotMatch(present,/<button|<input|<select|<textarea|<a /,'D41A_PRESENTATION_READ_ONLY');
+  assert.equal(html({models:[{id:'opaque-saved-model',input:{mode:'plan',settings:{height:3100}},result:{changed:true}}]}),present,'D41A_PRESENTATION_IGNORES_MODEL_CONTENT');
+  const deleted=html({models:[]});
+  assert.match(deleted,/目前專案已沒有此保存模型/,'D41A_PRESENTATION_MODEL_DELETED');
+  assert.equal(deleted.replace(/目前專案[^<]*/,''),present.replace(/目前專案[^<]*/,''),'D41A_PRESENTATION_SAME_HISTORY_WHEN_DELETED');
+  assert.deepEqual(S.presentation(value,{boundaryId:3,finishId:5,models}),[],'D41A_PRESENTATION_OTHER_BOUNDARY');
+  assert.deepEqual(S.presentation(value,{boundaryId:2,finishId:6,models}),[],'D41A_PRESENTATION_OTHER_FINISH');
+  assert.deepEqual(S.presentation(null,{boundaryId:2,finishId:5,models}),[],'D41A_PRESENTATION_NO_ATTACHMENT');
+  assert.equal(S.render([],esc),'');
+  const zero=S.append(null,S.fromNative(native(v=>{v.retreat=0;v.targetFrame=clone(SOURCE);}),'sfc-project'));
+  assert.match(S.render(S.presentation(zero,{boundaryId:2,finishId:5,models}),esc),/d＝0，與來源面共面/,'D41A_PRESENTATION_EXPLICIT_ZERO');
+  // Save and reopen: the reopened explanation presents the same history.
+  const opened=await P.unpack(await packed(),zip),reopened=opened.manifest.featureAttachments.records.find(r=>r.kind===S.KIND).value;
+  assert.equal(S.render(S.presentation(reopened,{boundaryId:2,finishId:5,models:[]}),esc),deleted,'D41A_PRESENTATION_AFTER_REOPEN');
+});

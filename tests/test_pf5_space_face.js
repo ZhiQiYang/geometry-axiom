@@ -47,7 +47,7 @@ function previewReply(target,token=41,change=null){
 function environment(options={}){
   const state={context:{},session:'service',phase:'ready',frame:{},view:3,navigation:5,undo:{},redo:null,group:null,
     projectId:'project',contextToken:'context',projectRevision:1,nativeRevision:8};
-  const calls=[],e={record:record(),state,calls,leases:0,held:null,snapshots:[]};
+  const calls=[],e={record:record(),state,calls,leases:0,held:null,snapshots:[],worlds:[]};
   // Mirrors ReferenceWorkspace: an open candidate lease blocks ordinary edits
   // (assertAssemblyIdle); the native confirm takes the lease over.
   e.host={getRecord:()=>e.record,getState:()=>({...state}),assertEditable(){if(state.phase!=='ready')throw new Error('not ready');if(e.held)throw new Error('角材候選尚未結束，請先確認或取消。');},
@@ -59,7 +59,7 @@ function environment(options={}){
     prepareConfirmation:(lease,preview)=>calls.push(['prepare',lease.id,preview.token]),
     confirm:async token=>{calls.push(['confirm',token]);e.held=null;return options.confirm?options.confirm(token):{ok:true,history_changed:true,transaction_id:String(token)};},
     cancel:async token=>{calls.push(['cancel',token]);return options.cancel?options.cancel(token):{ok:true,cancelled:true};},
-    openCreated:async created=>{calls.push(['open',clone(created)]);return options.openCreated?options.openCreated(created):true;},
+    openCreated:async (created,world)=>{calls.push(['open',clone(created)]);e.worlds.push(world);return options.openCreated?options.openCreated(created):true;},
     onChange:snapshot=>e.snapshots.push(snapshot)};
   e.of=kind=>calls.filter(call=>call[0]===kind);
   return e;
@@ -78,12 +78,12 @@ async function confirmable(options={},values={}){
 }
 
 // ---- Entry, handler and 562-2 guards (rewritten from the H4-9 "no entry" guards) ----
-function renderFaces(declared){
+function renderFaces(declared,mode='plan'){
   const source=fs.readFileSync(path.join(web,'space-workspace.js'),'utf8');
   const start=source.indexOf('  function renderResult('),end=source.indexOf('  function drawResult(',start);
   assert.ok(start>=0&&end>start,'D41A_REAL_RENDERER_EXTRACTED');
   const nodes=new Map();const node=id=>{if(!nodes.has(id))nodes.set(id,{options:[],dataset:{},after(){},replaceChildren(){}});return nodes.get(id);};
-  const r=record(),state={input:{mode:'plan'},createdId:r.id,readonly:false,editing:null,spaceFinishCopyDeclared:declared};
+  const r=record(),state={input:{mode},createdId:r.id,readonly:false,editing:null,spaceFinishCopyDeclared:declared};
   const context={state,$:node,metric:()=>'',esc,drawResult(){},wallRequirementMissing:()=>false,
     dialog:{querySelector:()=>({append(){}})},PanelFillSpaceFace:product,window:{PanelFillSpaceFace:product}};
   vm.runInNewContext(source.slice(start,end)+'\nrenderResult(result);',{...context,result:{summary:{...r.result.summary,closed:true,face_count:2,bottom:0,top:2800},space:{}}});
@@ -99,6 +99,12 @@ test('D41A_SPACE_FACE_ENTRY_ORIGINAL_POSITION_ONLY_WHEN_DECLARED: the face list 
   assert.match(items[0],/#902[\s\S]*<button type="button" class="sm-button" data-sm-finish-face="902">完成面與鋪排…<\/button>$/,'D41A_ENTRY_IN_ORIGINAL_ROW_POSITION');
   assert.doesNotMatch(items[1],/data-sm-finish-face/,'D41A_CALCULATION_CAP_HAS_NO_ENTRY');
   assert.equal((shown.match(/<button/g)||[]).length,1,'D41A_NO_OTHER_NEW_ENTRY');
+});
+test('D41A_PLAN_MODEL_ONLY: the per-face entry is offered only for a D63 plan model (公理層.md:867); a faces model lists its faces without the entry',()=>{
+  const faces=renderFaces(true,'faces');
+  assert.match(faces,/#902/,'D41A_FACES_MODEL_STILL_LISTS_FACES');
+  assert.doesNotMatch(faces,/data-sm-finish-face|<button/,'D41A_FACES_MODEL_HAS_NO_ENTRY');
+  assert.match(renderFaces(true,'plan'),/data-sm-finish-face="902"/,'D41A_PLAN_MODEL_HAS_ENTRY');
 });
 test('D41A_ENTRY_CLICK_GATED_BY_DECLARATION: a forced click reaches the controller only when the capability is declared',()=>{
   const source=fs.readFileSync(path.join(web,'space-workspace.js'),'utf8');
@@ -155,10 +161,17 @@ test('D41A_PANE_DISCLOSES_VERSION_RETREAT_AND_INDEPENDENCE: the preview names th
   assert.match(html,/保存模型 opaque-saved-model 的此版（輸入 bbbbbbbbbbbb…、結果 cccccccccccc…）/,'D41A_DISCLOSES_MODEL_VERSION');
   assert.match(html,/沿 \+Z 的反方向退縮 30 mm（s＝\+1）/,'D41A_DISCLOSES_RETREAT_DIRECTION_AND_DISTANCE');
   assert.match(html,/新面框架：原點 0、0、2770 mm/,'D41A_DISCLOSES_TARGET_FRAME');
-  assert.match(html,/不隨此模型變動/,'D41A_DISCLOSES_INDEPENDENCE');
-  assert.match(html,/之後不隨模型變動/,'D41A_PREVIEW_REPEATS_INDEPENDENCE');
+  assert.match(html,/之後不隨模型變動/,'D41A_PREVIEW_DISCLOSES_INDEPENDENCE');
   assert.match(html,/placeholder="必填，可填 0" value="30"/,'D41A_RETREAT_FIELD_HAS_NO_DEFAULT');
-  assert.equal((html.match(/class="sm-help"/g)||[]).length,1,'UI_SLIM_ONE_RESIDENT_HELP_BLOCK');
+  // 🔒 UI 減重 2026-09-29: the pane adds no resident help block to the dialog; the
+  // formula sits in the collapsed 「操作說明與幾何定義」 and the receipt states independence.
+  assert.equal((html.match(/class="sm-help"/g)||[]).length,0,'UI_SLIM_PANE_ADDS_NO_RESIDENT_HELP');
+  assert.doesNotMatch(html,/新面是獨立定義/,'UI_SLIM_INDEPENDENCE_PARAGRAPH_MERGED_INTO_RECEIPT');
+  const none=clone(entry.snapshot());none.obstacles=[];
+  const empty=render(none).innerHTML;
+  assert.match(empty,/<legend class="sm-field-label">RC 障礙：目前場景沒有柱或樑（空集合）<\/legend>/,'UI_SLIM_RC_STATE_MERGED_INTO_LEGEND');
+  assert.equal((empty.match(/class="sm-help"/g)||[]).length,0,'UI_SLIM_NO_RC_HELP_LINE');
+  assert.match(html,/<legend class="sm-field-label">明選目前場景的 RC 障礙（未勾即空集合）<\/legend>/,'UI_SLIM_RC_CHOICES_KEEP_LEGEND');
   const zero=await confirmable({},{retreat:'0'});
   assert.match(render(zero.entry.snapshot()).innerHTML,/d＝0，新面與來源面共面/,'D41A_DISCLOSES_EXPLICIT_ZERO');
   const fresh=environment(),idle=product.create(fresh.host);await idle.prepare(902);
@@ -167,7 +180,7 @@ test('D41A_PANE_DISCLOSES_VERSION_RETREAT_AND_INDEPENDENCE: the preview names th
 test('D41A_OPEN_CREATED_NAVIGATION_OWNS_EVERY_AWAIT: late render, focus or form reads cannot navigate a different session',async()=>{
   const code=fs.readFileSync(path.join(web,'space-workspace.js'),'utf8'),start=code.indexOf('  async function openCreatedFinishFace('),end=code.indexOf('  async function settleSpaceFinishCopy(',start);
   assert.ok(start>=0&&end>start,'D41A_REAL_NAVIGATION_EXTRACTED');
-  for(const changeAt of ['none','render','focus','form']){
+  for(const changeAt of ['none','world','render','focus','form']){
     const r=record(),oc={navigationSequence:5,focus:null,edit:null},state={sequence:3},calls=[];
     const pin={context:{},session:'service',phase:'ready',frame:{},view:3,navigation:5,undo:{},redo:null,group:null,projectId:'p',contextToken:'c',projectRevision:4,nativeRevision:8};
     const context={state,oc,finishFaceOperationState:()=>({...pin,navigation:oc.navigationSequence}),finishFaceRecord:()=>r,ReferenceWorkspace:{getSpaceModels:()=>[r]},
@@ -177,8 +190,12 @@ test('D41A_OPEN_CREATED_NAVIGATION_OWNS_EVERY_AWAIT: late render, focus or form 
         assert.deepEqual(Object.keys(args[3]),['isCurrent'],'D41A_OPEN_CARRIES_NO_MODEL_VALUE');assert.ok(args[3].isCurrent());if(changeAt==='form')pin.session='changed';return true;}},
       innerWidth:390,openPanel:()=>calls.push('drawer'),$:()=>null};
     vm.runInNewContext(code.slice(start,end)+'\nglobalThis.run=openCreatedFinishFace;',context);
-    const result=await context.run({boundaryId:2,placementId:2,finishId:5,name:'頂面完成面'});
+    // D41a (公理層.md:877): the historical target id locates nothing unless the World
+    // is still the one the confirm produced (the pin taken when the receipt settled).
+    const world={...pin};if(changeAt==='world')world.nativeRevision=7;
+    const result=await context.run({boundaryId:2,placementId:2,finishId:5,name:'頂面完成面'},world);
     assert.equal(result,changeAt==='none','D41A_STALE_NAVIGATION_REJECTED_'+changeAt);
+    if(changeAt==='world')assert.deepEqual(calls,[],'D41A_CHANGED_WORLD_ZERO_NAVIGATION');
     if(changeAt==='none')assert.deepEqual(calls,['render','close',['focus','face',2],'tab','form','drawer'],'D41A_OPENS_CREATED_FACE');
     if(changeAt==='render')assert.deepEqual(calls,['render'],'D41A_LATE_RENDER_ZERO_NAVIGATION');
     if(changeAt==='focus')assert.deepEqual(calls,['render','close',['focus','face',2]],'D41A_LATE_FOCUS_ZERO_FORM');
@@ -341,28 +358,100 @@ test('I52A_LOST_PREVIEW_REPLY_RECOVERED_AND_CANCELLED: a recovered preview is ne
   assert.equal(e.of('confirm').length,0);
 });
 
+// ---- Review follow-ups (wh49rev2) ----
+test('D1_RETREAT_BOUND_IS_D1: d=100000000 is accepted; 100000001 and 200000000 are refused before any request (公理層.md:94-96)',async()=>{
+  const source=product.checkedSource(readReply(),record(),902);
+  const choices=retreat=>({name:'頂面完成面',kind:'room_plan',side:'1',retreat,obstacles:[],
+    fixity:{outline:source.region.outline.map(()=>'FIXED'),holes:source.region.holes.map(hole=>hole.map(()=>'FIXED'))}});
+  assert.equal(product.target(choices('100000000'),source).target?.retreat,100000000,'D1_RETREAT_LIMIT_ACCEPTED');
+  for(const d of ['100000001','200000000']){
+    const chosen=product.target(choices(d),source);
+    assert.equal(chosen.target,null,'D1_RETREAT_ABOVE_LIMIT_NO_TARGET_'+d);
+    assert.match(chosen.missing.join(''),/D1/,'D1_RETREAT_ABOVE_LIMIT_NAMES_D1_'+d);
+  }
+  const e=environment(),entry=product.create(e.host);await entry.prepare(902);await choose(entry,{retreat:'150000000'});
+  assert.equal(await entry.preview(),false);
+  assert.equal(e.of('preview').length,0,'D1_RETREAT_ABOVE_LIMIT_NEVER_SENT');assert.equal(e.held,null);
+});
+test('I52A_TRANSPORT_REFUSAL_SHOWS_REASON: a refused read or preview shows its diagnostic message and clause, not only the generic text',async()=>{
+  const diagnostic={root:null,path:[],code:'RANGE',clause:'D1',message:'退縮距離 d 是輸入尺寸，須在 D1 範圍內（不超過 100,000,000 mm）。'};
+  for(const [label,reply] of [['DIAGNOSTICS_ONLY',{ok:false,status:'INVALID',diagnostics:[diagnostic]}],
+    ['WITH_MESSAGE',{ok:false,status:'INVALID',diagnostics:[diagnostic],code:'RANGE',message:diagnostic.message+'（D1 RANGE）'}]]){
+    const e=environment({preview:()=>clone(reply)}),entry=product.create(e.host);await entry.prepare(902);await choose(entry);
+    assert.equal(await entry.preview(),false);
+    const snap=entry.snapshot();
+    assert.equal(snap.phase,'refused','I52A_REFUSED_'+label);
+    assert.match(snap.reason,/須在 D1 範圍內（不超過 100,000,000 mm）/,'I52A_REFUSAL_MESSAGE_SHOWN_'+label);
+    assert.match(snap.reason,/D1/,'I52A_REFUSAL_CLAUSE_SHOWN_'+label);
+    assert.equal(e.held,null,'I52A_REFUSAL_RELEASES_LEASE_'+label);
+  }
+  const read=environment({read:()=>({ok:false,status:'UNSUPPORTED',diagnostics:[{code:'SOURCE_ROLE',clause:'D41a',message:'本能力首版只接受 plan 空間模型的生成面。'}]})});
+  await assert.rejects(product.create(read.host).prepare(902),/只接受 plan 空間模型/,'I52A_READ_REFUSAL_MESSAGE_SHOWN');
+});
+test('D41A_REOPEN_REVERIFIES_WORLD: after a failed auto-open the created face opens only while the World is the one the confirm produced (公理層.md:877)',async()=>{
+  const once=()=>{let first=true;return {openCreated:()=>{if(first){first=false;return false;}return true;}};};
+  const same=await confirmable(once());
+  assert.equal(await same.entry.confirm(),false);assert.equal(same.entry.snapshot().phase,'created');
+  assert.deepEqual(same.e.worlds[0],same.e.host.getState(),'D41A_WORLD_PINNED_WHEN_RECEIPT_SETTLED');
+  assert.equal(await same.entry.open(),true,'D41A_REOPEN_SAME_WORLD');
+  assert.equal(same.e.of('open').length,2);assert.deepEqual(same.e.worlds[1],same.e.worlds[0],'D41A_REOPEN_CARRIES_CONFIRM_PIN');
+  for(const change of ['nativeRevision','undo','redo','projectId','contextToken','session']){
+    const {e,entry}=await confirmable(once());
+    await entry.confirm();
+    if(change==='nativeRevision')e.state.nativeRevision++;else if(change==='undo')e.state.undo={};else if(change==='redo')e.state.redo={};else e.state[change]+='-changed';
+    assert.equal(await entry.open(),false,'D41A_CHANGED_WORLD_NOT_OPENED_'+change);
+    assert.equal(e.of('open').length,1,'D41A_CHANGED_WORLD_ZERO_NAVIGATION_'+change);
+    const snap=entry.snapshot();
+    assert.equal(snap.phase,'unverified','D41A_CHANGED_WORLD_UNVERIFIED_'+change);
+    assert.match(snap.reason,/未證明/,'D41A_CHANGED_WORLD_SAYS_UNPROVEN_'+change);
+    assert.equal(snap.created.boundaryId,2,'D41A_HISTORY_STILL_SHOWN_'+change);
+  }
+});
+test('N9_CONNECTION_RETRY_REACHABLE_OVER_MODAL: while a modal dialog is open the connection notice joins it (top layer) and returns to the page afterwards',()=>{
+  const code=fs.readFileSync(path.join(web,'app.js'),'utf8'),start=code.indexOf('function placeConnectionNotice('),end=code.indexOf('\n}\n',start)+3;
+  assert.ok(start>=0&&end>start,'N9_REAL_PLACEMENT_EXTRACTED');
+  const show=code.slice(code.indexOf('function showConnectionState('),code.indexOf('function connectionFailed('));
+  assert.match(show,/placeConnectionNotice\(\);/,'N9_EVERY_CONNECTION_STATE_PLACES_NOTICE');
+  assert.match(code,/document\.addEventListener\("close", placeConnectionNotice, true\);/,'N9_DIALOG_CLOSE_RETURNS_NOTICE');
+  const notice={parentElement:null},body={prepend(n){n.parentElement=body;}},open=new Set();
+  const dialog=name=>({name,append(n){n.parentElement=this;},matches:selector=>selector===':modal'&&open.has(name)});
+  const space=dialog('space'),plain=dialog('plain');notice.parentElement=body;
+  const context={$:id=>id==='connectionNotice'?notice:null,connection:{phase:'ready'},
+    document:{body,querySelectorAll:selector=>selector==='dialog[open]'?[space,plain].filter(d=>open.has(d.name)||d.name==='plain'):[]}};
+  vm.runInNewContext(code.slice(start,end)+'\nglobalThis.place=placeConnectionNotice;',context);
+  open.add('space');context.place();
+  assert.equal(notice.parentElement,body,'N9_READY_NOTICE_STAYS_ON_PAGE');
+  context.connection.phase='error';context.place();
+  assert.equal(notice.parentElement,space,'N9_ERROR_NOTICE_JOINS_OPEN_MODAL');
+  context.connection.phase='loading';context.place();
+  assert.equal(notice.parentElement,space,'N9_RECOVERING_NOTICE_STAYS_VISIBLE');
+  open.delete('space');context.place();
+  assert.equal(notice.parentElement,body,'N9_NOTICE_RETURNS_WHEN_MODAL_CLOSES');
+});
+
 // ---- The finish form after creation (rewritten SPACE11 cases: navigation only, no copied frame) ----
 {
 const frame=expectedTarget(1,30);
 const placement={id:2,boundary:2,origin:frame.origin,u:[1,0,0],v:[0,1,0],normal:[0,0,1]};
 const finish={id:5,boundaryId:2,name:'頂面完成面',frame,structureSide:1,obstacles:[]};
-function fixture({placements=[],finishes=[finish]}={}) {
+function fixture({placements=[],finishes=[finish],attachment=null,models=null}={}) {
   const r=record(),state={sequence:3},oc={focus:null,edit:null,navigationSequence:5};
   const pin={context:{},projectId:'project',contextToken:'context',session:'bridge',phase:'ready',frame:{},view:state.sequence,undo:{},redo:null,group:null,projectRevision:4,nativeRevision:8};
   const sessions=[],requests=[],drawer=[],hooks={afterRead:null},incarnations=new Map([[2,{id:'first'}]]);
   let modelVisible=true,returned;
-  const api={context:()=>pin.context,getProjectState:()=>({id:pin.projectId,contextToken:pin.contextToken}),getSpaceModels:()=>[r],history:{frame:{ids:incarnations}}};
+  const api={context:()=>pin.context,getProjectState:()=>({id:pin.projectId,contextToken:pin.contextToken}),getSpaceModels:()=>models||[r],history:{frame:{ids:incarnations}},
+    readFeatureAttachment:kind=>{assert.equal(kind,'space-finish-provenance');return attachment===null?null:clone(attachment);}};
   class Session {
     constructor(boundaryId){this.boundaryId=boundaryId;this.owner={...pin,incarnation:incarnations.get(boundaryId)};this.phase='loading';
       this.ids={finishSurface:6,panelFill:2,placement:3};this.snapshot={finishSurfaces:clone(finishes),panelFills:[],derivedPlacements:[]};
-      this.placements=clone(placements);this.sources={parameters:[]};this.objects={};this.contract={};sessions.push(this);}
+      this.placements=clone(placements);this.sources={parameters:[]};this.objects={};this.contract={supportedActions:[]};sessions.push(this);}
     async read(){if(hooks.afterRead)await hooks.afterRead();this.phase='editing';}
     close(){this.retired=true;return true;}
     invalidate(reason){this.retired=true;this.phase='invalid';this.reason=reason;}
     assertCurrent(){assert.equal(this.owner.context,pin.context);}
     changed(){this.dirty=true;this.phase='editing';}
   }
-  const window={addEventListener(){},PanelFillAdapter:{clone,Session,canonical:JSON.stringify,definition:r=>r||null,isCurrent:owner=>owner.context===pin.context&&owner.session===pin.session},
+  const window={addEventListener(){},GeometrySpaceFinishProvenance:require('../geometry-web/space-finish-provenance.js'),PanelFillAdapter:{clone,Session,canonical:JSON.stringify,definition:r=>r||null,isCurrent:owner=>owner.context===pin.context&&owner.session===pin.session},
     EngineeringWorkspace:{open:async options=>{returned=options.onReturn;return true;}}};
   const common={window,oc,ReferenceWorkspace:api,document:{querySelector:()=>null,getElementById:()=>null},connection:pin,innerWidth:390,fiShowTab(){},openPanel:name=>drawer.push(name),
     async apiRequest(cmd){requests.push(cmd);return {ok:false,error:'unexpected '+cmd};}};
@@ -377,7 +466,10 @@ function fixture({placements=[],finishes=[finish]}={}) {
     renderObjects:async options=>{assert.ok(options.current());},close:()=>{modelVisible=false;},
     enterFocus:async(type,id)=>{oc.navigationSequence++;oc.focus={t:type,id};oc.edit={bid:id};}};
   vm.runInNewContext(spaceCode.slice(start,end)+'\nglobalThis.openCreated=openCreatedFinishFace;',space);
-  return {oc,pin,window,panel,sessions,requests,drawer,hooks,returned:()=>returned(),open:()=>space.openCreated({boundaryId:2,placementId:2,finishId:5,name:finish.name})};
+  const render=()=>{let html='';const region={addEventListener(){},querySelector:s=>s==='[data-face-product-mode]'?{addEventListener(){}}:null,querySelectorAll:()=>[]};
+    const pane={id:'test-pane',querySelector:()=>html?region:null,set innerHTML(value){html=value;},get innerHTML(){return html;}};
+    assert.equal(panel.render(pane,2,true),true,'SPACE11_REAL_INSPECTOR_RENDERED');return html;};
+  return {oc,pin,window,panel,sessions,requests,drawer,hooks,render,setModels:value=>{models=value;},returned:()=>returned(),open:()=>space.openCreated({boundaryId:2,placementId:2,finishId:5,name:finish.name},{...pin})};
 }
 test('SPACE11_CREATED_FACE_REACHES_REAL_FORM_WITH_WORLD_FRAME',async()=>{
   const f=fixture();
@@ -428,6 +520,31 @@ test('SPACE11_B183_STALE_SOURCE_RETURN_CANNOT_OPEN_ANOTHER_SESSION',async()=>{
   assert.equal(await f.panel.open(2,null),true);await f.window.materialAction();
   f.pin.session='different-bridge';await assert.rejects(f.returned(),/原專案或來源面已變更/);
   assert.equal(f.panel.isOpen,false);assert.equal(f.sessions.length,1);
+});
+test('D41A_SAVED_EXPLANATION_IN_FINISH_INSPECTOR: the created face inspector shows the saved 取值說明 read-only, as history, also after the model changed or was deleted (公理層.md:877)',async()=>{
+  const S=require('../geometry-web/space-finish-provenance.js');
+  const saved=S.append(null,S.fromNative(previewReply({name:finish.name,kind:'room_plan',structureSide:1,retreat:30,obstacles:[],
+    fixity:{outline:REGION.outline.map(()=>'FIXED'),holes:REGION.holes.map(h=>h.map(()=>'FIXED'))}}).preview.provenance,'project'));
+  // The face opens at confirm while the model is current; the model changes or is deleted later.
+  const shown=async later=>{const f=fixture({attachment:saved});assert.equal(await f.open(),true);if(later)f.setModels(later);return f.render();};
+  const current=await shown(null),section=current.match(/<section[^>]*data-pf-sfc-provenance[\s\S]*?<\/section>/)?.[0]||'';
+  assert.ok(section,'D41A_INSPECTOR_HAS_SAVED_EXPLANATION');
+  assert.match(section,/取值說明（歷史，唯讀）/,'D41A_EXPLANATION_IS_HISTORY');
+  assert.match(section,/保存模型 opaque-saved-model 的一版（輸入 bbbbbbbbbbbb…、結果 cccccccccccc…）/,'D41A_EXPLANATION_NAMES_MODEL_VERSION');
+  assert.match(section,/沿 \+Z 的反方向退縮 30 mm（s＝\+1）/,'D41A_EXPLANATION_NAMES_RETREAT');
+  assert.match(section,/不隨模型變動，也不表示目前與來源同步/,'D41A_EXPLANATION_NOT_IN_SYNC');
+  assert.match(section,/身分未證明/,'D41A_EXPLANATION_IDENTITY_UNPROVEN');
+  assert.doesNotMatch(section,/<button|<input|<select|<textarea|data-pf-action/,'D41A_EXPLANATION_READ_ONLY_NO_ENTRY');
+  const changed=await shown([{...record(),input:{mode:'plan',settings:{height:3100}}}]);
+  assert.match(changed,/不隨模型變動，也不表示目前與來源同步/,'D41A_MODEL_CHANGED_STILL_HISTORY');
+  assert.match(changed,/沿 \+Z 的反方向退縮 30 mm/,'D41A_MODEL_CHANGED_SAME_VALUES');
+  const deleted=await shown([]);
+  assert.match(deleted,/目前專案已沒有此保存模型/,'D41A_MODEL_DELETED_SAID');
+  assert.match(deleted,/沿 \+Z 的反方向退縮 30 mm/,'D41A_MODEL_DELETED_STILL_SHOWN');
+  const other=fixture({attachment:saved,finishes:[{...finish,id:6}]});assert.equal(await other.open(),true);
+  assert.doesNotMatch(other.render(),/data-pf-sfc-provenance/,'D41A_OTHER_FINISH_NUMBER_HAS_NO_EXPLANATION');
+  const none=fixture();assert.equal(await none.open(),true);
+  assert.doesNotMatch(none.render(),/data-pf-sfc-provenance/,'D41A_NO_EXPLANATION_NO_SECTION');
 });
 test('SPACE11_EXPIRED_WHILE_READING_CANNOT_ENTER_OR_OPEN_DRAWER',async()=>{
   const f=fixture();let observed=false;f.hooks.afterRead=()=>{observed=true;f.pin.session='different-bridge';};
