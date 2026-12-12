@@ -1,7 +1,7 @@
-name: H3 骨架與派生料單的雙寬走查
+name: L2 pre-merge diagnostic for PR 598 only (case12)
 on:
   push:
-    branches: [codex/line4-h3-schedule-seam-proof-20261205]
+    branches: [codex/line4-598-premerge-case12-51c6bd7ff846]
     paths: ['.github/workflows/scope.yml', 'run.sh', 'run.cjs', 'bom-scope.cjs']
 permissions:
   contents: read
@@ -14,9 +14,7 @@ jobs:
       matrix:
         width: [1400,390]
         target:
-          - {group: bom-scope, mode: before, sha: ab4517f8f80db5f0160969afcfa9d62783c7d774}
-          - {group: bom-scope, mode: after, sha: 9131f52caab5b374b4187eceea3f2ccd589073cb}
-          - {group: bom-scope, mode: withdrawn, sha: 32e85cdde088d724b4a5efa34d4e72466707c8d0}
+          - {group: bom-scope, mode: after, sha: '51c6bd7ff8467f4498ad96b3ec4f06503ab2954b'}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -41,10 +39,86 @@ jobs:
           GROUP: ${{ matrix.target.group }}
           TESTED_SHA: ${{ matrix.target.sha }}
         run: bash witness/run.sh
+      - name: Record the exact opened project fixture blobs
+        if: always()
+        env:
+          WIDTH: ${{ matrix.width }}
+        run: |
+          mkdir -p out
+          for sample in flow-B flow-A; do
+            project="$RUNNER_TEMP/line4/$sample-$WIDTH.gcanvas"
+            if test -f "$project"; then
+              printf '%s  %s-%s.gcanvas\n' "$(git hash-object "$project")" "$sample" "$WIDTH" >>out/fixture-oids.txt
+            fi
+          done
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
           name: ${{ matrix.target.group }}-${{ matrix.target.mode }}-${{ matrix.width }}-${{ matrix.target.sha }}
+          path: out/
+          if-no-files-found: error
+          retention-days: 30
+  vm:
+    name: case12-vm
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      PRODUCT: '51c6bd7ff8467f4498ad96b3ec4f06503ab2954b'
+      ORACLE: 'ab4517f8f80db5f0160969afcfa9d62783c7d774'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: product
+          ref: '51c6bd7ff8467f4498ad96b3ec4f06503ab2954b'
+          persist-credentials: false
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/evidence/
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: judges
+          ref: 'ab4517f8f80db5f0160969afcfa9d62783c7d774'
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /tests/test_source_schedule_app.js
+            /tests/_model_update_dom.js
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Run the original 16 checks against the selected App and schedule
+        run: |
+          set -euo pipefail
+          test "$(git -C judges rev-parse HEAD)" = "$ORACLE"
+          test "$(git -C product rev-parse HEAD)" = "$PRODUCT"
+          test "$(git hash-object judges/tests/test_source_schedule_app.js)" = fff5350b7c545e4237ef94f2d1db9a22b3ccd137
+          test "$(git hash-object judges/tests/_model_update_dom.js)" = 02e0075b347421b5f0fd35e7346443550e5b164a
+          mkdir -p out
+          product_blob() {
+            git -C product rev-parse --verify "HEAD:$1" 2>/dev/null || echo absent
+          }
+          printf '%s\n' "product=$PRODUCT" "runner=$GITHUB_SHA" "mode=after" "group=h3-vm" \
+            "scope=VM_NO_VIEWPORT" "oracle_commit=$ORACLE" "oracle_test_blob=fff5350b7c545e4237ef94f2d1db9a22b3ccd137" "oracle_dom_blob=02e0075b347421b5f0fd35e7346443550e5b164a" \
+            "product_test_blob=$(product_blob tests/test_source_schedule_app.js)" \
+            "product_dom_blob=$(product_blob tests/_model_update_dom.js)" \
+            "app_blob=$(product_blob geometry-web/app.js)" "schedule_blob=$(product_blob geometry-web/timber-schedule.js)" > out/source.txt
+          export U1_TEST_SOURCE_ROOT="$GITHUB_WORKSPACE/product"
+          status=0
+          node --test --test-reporter=tap judges/tests/test_source_schedule_app.js >out/protected.tap 2>out/protected.stderr || status=$?
+          printf '%s\n' "$status" >out/exit.txt
+          cat out/protected.tap
+          cat out/protected.stderr >&2
+          if test "$status" -ne 0; then exit "$status"; fi
+          grep -Fx '# tests 16' out/protected.tap
+          grep -Fx '# pass 16' out/protected.tap
+          grep -Fx '# fail 0' out/protected.tap
+          grep -Fx '# skipped 0' out/protected.tap
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: case12-vm-51c6bd7ff8467f4498ad96b3ec4f06503ab2954b
           path: out/
           if-no-files-found: error
           retention-days: 30
