@@ -1,5 +1,5 @@
 .project-bar { display:flex; align-items:center; gap:7px; min-width:0; }
-.project-bar-name { display:block; max-width:210px; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:13px; font-weight:600; color:var(--ink); }
+.project-bar-name { display:block; max-width:210px; min-width:0; overflow-x:hidden; overflow-y:auto; max-height:2lh; text-overflow:clip; white-space:normal; overflow-wrap:anywhere; font-size:13px; font-weight:600; color:var(--ink); }
 .project-info-button { display:inline-flex; align-items:center; justify-content:center; width:34px; min-width:34px; height:34px; border-radius:8px; background:transparent; color:var(--muted); cursor:pointer; }
 .project-info-button:hover, .project-info-button[aria-expanded="true"] { color:var(--accent-strong); background:var(--accent-soft); }
 .project-info-button svg { width:17px; height:17px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; }
@@ -29,7 +29,8 @@
 #fileMenuPop .menu-item.danger { color:#a83b32; }
 #fileMenuPop .menu-nested > .menu-pop { position:static; width:auto; min-width:0; max-height:none; border:0; border-radius:6px; margin:4px 4px 6px 12px; padding:4px; box-shadow:none; background:var(--panel-muted); }
 #fileMenuPop #sceneList .menu-pop { max-height:180px; overflow:auto; }
-#projectName { max-width:165px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; margin-left:auto; font-size:11px; color:var(--muted); }
+#projectName { max-width:165px; min-width:0; overflow:visible; text-overflow:clip; white-space:normal; overflow-wrap:anywhere; margin-left:auto; font-size:11px; color:var(--muted); }
+#fileMenuPop #btnProjectName { height:auto; white-space:normal; }
 .project-library-entry { padding:10px 12px; border-bottom:1px solid var(--border); }
 .project-library-entry button { justify-content:flex-start; width:100%; min-height:38px; color:var(--muted); font-size:12px; }
 .project-library-entry svg { width:17px; height:17px; }
@@ -48,7 +49,7 @@ body.canvas-library-collapsed .project-library-entry { padding:8px; }
 @media (max-width:680px) {
   .project-info-button { width:44px; min-width:44px; height:44px; }
   .project-bar { gap:2px; }
-  body.canvas-composition .topbar > .top-actions > #projectBar .project-bar-name { position:absolute; left:50px; top:10px; max-width:calc(100% - 195px); font-size:12px; }
+  body.canvas-composition .topbar > .top-actions > #projectBar .project-bar-name { position:absolute; left:50px; top:10px; max-width:calc(100% - 195px); max-height:1lh; font-size:12px; }
   body.canvas-composition .topbar > .top-actions > #projectBar .project-info-button { position:absolute; right:97px; top:4px; }
   body.canvas-composition .topbar > .top-actions > #projectBar .main-project-status { left:50px; top:31px; max-width:calc(100% - 155px); }
   #workspaceProjectActions #projectBar .main-project-status { position:static; max-width:34px; }

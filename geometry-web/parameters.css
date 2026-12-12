@@ -154,6 +154,8 @@ input[aria-readonly=true] { background: #f0eef8; color: #65528c; }
 .parameter-editor .param-chip:hover { border-color: var(--accent); background: var(--accent-soft); }
 .param-chip[hidden] { display: none; }
 .param-chip small { font-family: var(--param-mono); font-size: 11px; color: var(--muted); }
+.parameter-editor .param-chip { max-width: 100%; min-width: 0; text-align: left; }
+.param-chip > span { min-width: 0; overflow-wrap: anywhere; }
 .param-row-actions { display: flex; justify-content: flex-end; gap: 6px; }
 .parameter-editor .param-add {
   justify-content: flex-start;

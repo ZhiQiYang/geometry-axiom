@@ -250,7 +250,8 @@ svg { display: block; }
 .object-row .row-icon.face { background: var(--face-soft); color: var(--face); }
 .object-row .row-icon.space { background: var(--space-soft); color: var(--space); }
 .object-row .row-copy { min-width: 0; display: flex; flex-direction: column; }
-.object-row strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px; font-weight: 600; }
+.object-row strong { overflow-wrap: anywhere; font-size: 12.5px; font-weight: 600; }
+#inspectorContent > h3, .definition-import-dialog { overflow-wrap: anywhere; }
 .object-row small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; color: var(--muted); }
 .object-row .row-icon.column { background: #fdf3e3; color: var(--warning); }
 .object-row .row-icon.beam { background: #eef1ff; color: var(--accent-strong); }

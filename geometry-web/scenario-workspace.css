@@ -17,6 +17,7 @@
 .scenario-dialog label {display:block;margin:10px 0;}
 .scenario-dialog select,.scenario-dialog input {max-width:100%;min-width:0;box-sizing:border-box;}
 .scenario-selectors,.scenario-diff-columns {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;}
+.scenario-diff-columns h3,#scenarioEditorTitle {min-width:0;overflow-wrap:anywhere;}
 .scenario-diff-columns pre {white-space:pre-wrap;overflow-wrap:anywhere;max-height:320px;overflow:auto;}
 .scenario-editor-dialog {width:calc(100vw - 16px);max-width:none;height:calc(100dvh - 16px);max-height:none;padding:8px;box-sizing:border-box;}
 .scenario-editor-dialog[open] {display:flex;flex-direction:column;gap:6px;}

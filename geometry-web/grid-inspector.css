@@ -4,7 +4,7 @@
 .gi-header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:13px 22px 10px;border-bottom:1px solid #edf0f5;flex-shrink:0}
 .gi-heading{display:flex;align-items:baseline;gap:12px;min-width:0}
 .gi-eyebrow{font-size:12px;color:#61738a;white-space:nowrap}
-.gi-heading h2{margin:0;font-size:16px;line-height:1.35;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gi-heading h2{margin:0;font-size:16px;line-height:1.35;font-weight:650;overflow-wrap:anywhere}
 .gi-actions{display:flex;align-items:center;gap:8px;flex-shrink:0}
 .gi-actions .btn{min-height:30px;padding:4px 10px;font-size:12px}
 .gi-delete-section{margin-top:10px;padding-top:8px;border-top:1px solid #e8edf4}
