@@ -19,7 +19,8 @@ async function showFacePane(page){
 async function finishResultCase(h,label,name){
   const {page}=h,details=page.locator('.pf-results > details[data-pf5-source-details]');
   if(!await details.count()){
-    await h.runCase({label,selector:'.pf-results > details > summary',expected:name,match:'includes',owners:['.pf-results','[data-pf-workspace]']});
+    // 「鋪排 # 動作」的 details（data-pf-fill-actions）的 summary 不含名稱，排除。
+    await h.runCase({label,selector:'.pf-results > details:not([data-pf-fill-actions]) > summary',expected:name,match:'includes',owners:['.pf-results','[data-pf-workspace]']});
     return;
   }
   await details.evaluate(node=>{node.open=true;});

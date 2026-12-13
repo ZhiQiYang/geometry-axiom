@@ -117,6 +117,8 @@ async function seed(page,n) {
   },{n,ID});
 }
 
+const {TOPBAR_NEIGHBORS}=require('./user_name_layout_topbar.cjs');
+
 async function projectAndList(h,n) {
   const {page}=h;
   await page.locator('#fileMenuBtn').click();
@@ -124,7 +126,10 @@ async function projectAndList(h,n) {
   await page.locator('#btnProjectName').click();await answered;
   await wait(page,name=>ReferenceWorkspace.context().name===name,n.project);
   await page.evaluate(()=>closeMenus());
-  await h.runCase({label:'project.topbar',selector:'#projectBar [data-project-name]',expected:n.project+'.gcanvas',owners:['#projectBar']});
+  // ≤680 px 的頂列名稱槽只有一行高（見 project-ui.css），量「單行摘要槽」合約；全文的換行顯示由 project.file-menu 量。
+  // 兩種寬度都量相鄰控制項：名稱畫到的範圍不得蓋到保存狀態與按鈕。逐寬（含 681～767）的守門在 user_name_layout_topbar.cjs。
+  await h.runCase({label:'project.topbar',selector:'#projectBar [data-project-name]',expected:n.project+'.gcanvas',owners:['#projectBar'],
+    summarySlot:h.viewport.width<=680,neighbors:TOPBAR_NEIGHBORS});
   await h.captureShort('project.topbar',['#projectBar','#projectBar > *']);
   await openPanel(page,'left');
   for(const [kind,id,name] of [['grid-system',ID.grid,n.grid],['grid-system',ID.fieldGrid,n.grid2],

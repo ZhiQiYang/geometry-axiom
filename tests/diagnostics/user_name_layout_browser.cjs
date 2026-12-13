@@ -15,6 +15,8 @@
  * NAME_LAYOUT_CSS=/path/app.css       只替換 app.css；不能與 CSS_DIR 同時使用。
  * NAME_LAYOUT_MODULES=space,reference 只供分段診斷；raw 記錄 selected/omitted，不代表全域通過。
  * NAME_LAYOUT_FAMILIES=short,ascii    同上；完整模式不設此旗標。
+ * NAME_LAYOUT_SHOW_SCROLLBARS=1        顯示傳統捲軸再跑一輪。Playwright 預設帶 --hide-scrollbars，捲動盒的捲軸佔寬
+ *                                      （offsetWidth－clientWidth－邊框）只有在這個模式才量得到；完整驗證兩種模式都要跑。
  * NAME_LAYOUT_FIXTURE_TIMEOUT_MS=900000 單一 module×viewport×family 的總時限（預設 15 分鐘）；逾時記為夾具失敗。
  * Exit 0：所有選定量測通過且無未查證項；1：斷言或 fixture 失敗；2：仍有未查證項；3：瀏覽器環境受阻。
  * fixture 使用公開 API／附件注入處均留存說明；本檔不是純 UI L4 驗收宣告。
@@ -31,6 +33,7 @@ const FAMILIES = ['short', 'ascii', 'cjk', 'emoji'];
 const FIXED_DATE = '2026/1/1 上午10:00:00 · 來源範例';
 // 單一 module×viewport×family 的總時限；只供夾具卡住時收尾，不是放寬任何既有等待。
 const FIXTURE_TIMEOUT_MS = Number(process.env.NAME_LAYOUT_FIXTURE_TIMEOUT_MS) || 900000;
+const SHOW_SCROLLBARS = process.env.NAME_LAYOUT_SHOW_SCROLLBARS === '1';
 const sha = value => crypto.createHash('sha256').update(value).digest('hex');
 const list = value => (value || '').split(',').map(s => s.trim()).filter(Boolean);
 const statistics = value => ({utf8: Buffer.byteLength(value, 'utf8'), utf16: value.length, codepoints: [...value].length});
@@ -67,7 +70,7 @@ async function settled(page) {
 // All text nodes are measured, rather than treating an inline element's clientWidth=0 as a pass.
 async function measure(page, selector, options = {}) {
   await settled(page);
-  return page.evaluate(({selector, owners}) => {
+  return page.evaluate(({selector, owners, neighbors}) => {
     const node = document.querySelector(selector);
     if (!node) return {selector, missing: true};
     const rect = r => ({left:r.left, right:r.right, top:r.top, bottom:r.bottom, width:r.width, height:r.height});
@@ -89,9 +92,14 @@ async function measure(page, selector, options = {}) {
     };
     const box = n => {
       const r = n.getBoundingClientRect(), s = styles(n), allRects=[...n.getClientRects()];
+      const cs = getComputedStyle(n), px = v => parseFloat(v) || 0, isInline = s.display === 'inline' || s.display === 'contents';
       const sampledRects=allRects.length<=256?allRects:[...allRects.slice(0,128),...allRects.slice(-128)];
       return {node:identity(n), tag:n.tagName.toLowerCase(), rect:rect(r), rects:sampledRects.map(rect),clientRectCount:allRects.length,
         clientWidth:n.clientWidth, scrollWidth:n.scrollWidth, clientHeight:n.clientHeight, scrollHeight:n.scrollHeight,
+        offsetWidth:n.offsetWidth, offsetHeight:n.offsetHeight,
+        // 捲軸佔掉的寬／高：顯示傳統捲軸時 >0；覆蓋式捲軸或 --hide-scrollbars 時為 0。inline 盒沒有 client 尺寸，不計。
+        scrollbar:isInline ? null : {inline:n.offsetWidth-n.clientWidth-px(cs.borderLeftWidth)-px(cs.borderRightWidth),
+          block:n.offsetHeight-n.clientHeight-px(cs.borderTopWidth)-px(cs.borderBottomWidth)},
         scrollLeft:n.scrollLeft, scrollTop:n.scrollTop, styles:s,
         inline:s.display === 'inline' || s.display === 'contents',
         clientBox:{left:r.left+n.clientLeft, right:r.left+n.clientLeft+n.clientWidth,
@@ -145,13 +153,29 @@ async function measure(page, selector, options = {}) {
       a.rangeCheck=check;
     }
     const samples=allRanges.length<=256?allRanges:[...allRanges.slice(0,128),...allRanges.slice(-128)];
+    // 相鄰元素：名稱實際畫到的範圍不得蓋到它們。兩軸都裁切（或可捲動）時範圍就是盒本身；否則把畫出盒外的文字也算進去。
+    let paintBox=null, neighborCount=0; const neighborOverlaps=[];
+    if(neighbors.length){
+      const nr=node.getBoundingClientRect(), ns=getComputedStyle(node);
+      paintBox={left:nr.left,right:nr.right,top:nr.top,bottom:nr.bottom};
+      if(ns.overflowX==='visible' || ns.overflowY==='visible')for(const {rect:r} of allRanges)
+        paintBox={left:Math.min(paintBox.left,r.left),right:Math.max(paintBox.right,r.right),top:Math.min(paintBox.top,r.top),bottom:Math.max(paintBox.bottom,r.bottom)};
+      for(const other of new Set(neighbors.flatMap(q=>[...document.querySelectorAll(q)]))){
+        if(other===node || other.contains(node) || node.contains(other) || !visible(other))continue;
+        neighborCount++;
+        const r=other.getBoundingClientRect();
+        const width=Math.min(paintBox.right,r.right)-Math.max(paintBox.left,r.left),height=Math.min(paintBox.bottom,r.bottom)-Math.max(paintBox.top,r.top);
+        if(width>0.5 && height>0.5)neighborOverlaps.push({node:identity(other),rect:rect(r),overlap:{width,height}});
+      }
+    }
     return {selector, visible:visible(node), text:node.textContent, value:'value' in node ? node.value : null,
+      title:node.getAttribute('title'), paintBox, neighborCount, neighborOverlaps,
       ...box(node), textNodes:text.map(t=>({owner:t.owner,utf16:t.text.length,rectCount:t.rects.length})),
       rangeRectCount:allRanges.length,rangeSamplePolicy:'Every rect checked; at most first 128 and last 128 returned',
       textRanges:samples, ancestors,
       viewport:{width:innerWidth,height:innerHeight}, document:{scrollWidth:document.documentElement.scrollWidth,
         clientWidth:document.documentElement.clientWidth}, activeElement:document.activeElement?.id || null};
-  }, {selector, owners:options.owners || []});
+  }, {selector, owners:options.owners || [], neighbors:options.neighbors || []});
 }
 
 function measurementFailures(m, spec) {
@@ -166,6 +190,41 @@ function measurementFailures(m, spec) {
     if (!matches) add('USER_NAME_PRESENT_UNCHANGED', {expected:value, actual:m.text});
   }
   if (!m.rangeRectCount) add('USER_NAME_TEXT_PAINTED', 'No visible text range');
+  const userScroll = value => /^(auto|scroll)$/.test(value), clips = value => /^(hidden|clip)$/.test(value);
+  const overflowingScroller = (userScroll(m.styles.overflowY) && m.scrollHeight > m.clientHeight) ||
+    (userScroll(m.styles.overflowX) && m.scrollWidth > m.clientWidth);
+  // 捲軸佔寬以 2px 為界：offset／client 尺寸是整數，邊框可以是小數，1px 以內是進位誤差。
+  const gutter = m.scrollbar ? Math.max(m.scrollbar.inline, m.scrollbar.block) : 0;
+  const scrollDetail = {node:m.node, overflowX:m.styles.overflowX, overflowY:m.styles.overflowY, clientWidth:m.clientWidth,
+    offsetWidth:m.offsetWidth, scrollWidth:m.scrollWidth, clientHeight:m.clientHeight, offsetHeight:m.offsetHeight,
+    scrollHeight:m.scrollHeight, scrollbar:m.scrollbar};
+  if (spec.neighbors && !m.neighborCount) add('USER_NAME_NEIGHBORS_PRESENT', spec.neighbors);
+  for (const overlap of m.neighborOverlaps || []) add('USER_NAME_NO_NEIGHBOR_OVERLAP', {...overlap, paintBox:m.paintBox});
+  if (spec.summarySlot) {
+    // 單行摘要槽（例：≤680 px 的頂列專案名）：槽只有一行高，連預設名稱都放不下，所以不要求全文在原位顯示。
+    // 改驗：不是捲動盒（不多 Tab 停點、捲軸不吃槽寬）、畫出的文字不出槽、截短時有省略號、全文在 title、
+    // 盒本身在各包含塊之內且不撐寬它們。全文的換行顯示由呼叫端另外量（頂列是「檔案」選單的專案名稱）。
+    const complete = expected.length === 1 ? expected[0] : null;
+    if (m.title !== complete) add('USER_NAME_SUMMARY_TITLE_FULL', {expected:complete, actual:m.title});
+    if (!clips(m.styles.overflowX) || !clips(m.styles.overflowY) || gutter >= 2) add('USER_NAME_SUMMARY_NOT_SCROLLER', scrollDetail);
+    const lines = new Set(m.textRanges.map(range => Math.round(range.rect.top))).size;
+    if (lines !== 1) add('USER_NAME_SUMMARY_SINGLE_LINE', {lines, whiteSpace:m.styles.whiteSpace});
+    if (m.scrollWidth > m.clientWidth && m.styles.textOverflow !== 'ellipsis')
+      add('USER_NAME_SUMMARY_TRUNCATION_MARKED', {textOverflow:m.styles.textOverflow, scrollWidth:m.scrollWidth, clientWidth:m.clientWidth});
+    for (const a of m.ancestors.slice(1)) {
+      if (a.missingOwner) { add('USER_NAME_OWNER_PRESENT', a.missingOwner); continue; }
+      if (a.notContainingBlock || a.inline || !(a.clientWidth > 0)) continue;
+      if (a.scrollWidth > a.clientWidth) add('USER_NAME_NO_HORIZONTAL_OVERFLOW',
+        {node:a.node, scrollWidth:a.scrollWidth, clientWidth:a.clientWidth, overflow:a.scrollWidth-a.clientWidth});
+      const leftOverflow = Math.max(0, a.clientBox.left - m.rect.left), rightOverflow = Math.max(0, m.rect.right - a.clientBox.right);
+      if (leftOverflow > 0.5 || rightOverflow > 0.5) add('USER_NAME_SUMMARY_BOX_INSIDE_OWNER', {node:a.node, leftOverflow, rightOverflow, clientBox:a.clientBox});
+    }
+    return bad;
+  }
+  // 短名稱本身不需要捲動：只顯示名稱的盒在 short 字族不得是有溢出的捲動盒，也不得被捲軸佔寬。
+  // （match:'includes' 的盒另有其他內容，例如結果 JSON，本來就可能捲動，不在此列。）
+  if (spec.family === 'short' && spec.match !== 'includes' && !Array.isArray(spec.expected) && (overflowingScroller || gutter >= 2))
+    add('USER_NAME_SHORT_NOT_SCROLLER', scrollDetail);
   let insideVerticalScroller = false;
   for (const a of m.ancestors) {
     if (a.missingOwner) { add('USER_NAME_OWNER_PRESENT', a.missingOwner); continue; }
@@ -222,11 +281,12 @@ function harness(page, viewport, family, moduleId, output) {
       if (!spec.label || !spec.selector) throw Error('NAME_CASE_ID_REQUIRED');
       const key = `${prefix}/${spec.label}`;
       if (output.measurements.some(item => item.key === key)) throw Error('NAME_CASE_DUPLICATE: '+key);
-      const m = await measure(page,spec.selector,{owners:spec.owners || []});
-      const failures = measurementFailures(m,{...spec,noPseudoText:spec.noPseudoText ?? moduleId==='space'});
+      const m = await measure(page,spec.selector,{owners:spec.owners || [],neighbors:spec.neighbors || []});
+      const failures = measurementFailures(m,{...spec,family,noPseudoText:spec.noPseudoText ?? moduleId==='space'});
       const row = {key, module:moduleId, viewport, family, label:spec.label, selector:spec.selector,
         expected:spec.expected, expectedStats:(Array.isArray(spec.expected)?spec.expected:[spec.expected]).map(statistics),
-        match:spec.match || (Array.isArray(spec.expected)?'includes':'equal'), measurement:m, failures};
+        match:spec.match || (Array.isArray(spec.expected)?'includes':'equal'),
+        ...(spec.summarySlot?{summarySlot:true}:{}), ...(spec.neighbors?{neighbors:spec.neighbors}:{}), measurement:m, failures};
       output.measurements.push(row);
       for (const failure of failures) output.failures.push({key,...failure});
       const overflows = failures.flatMap(f => [f.detail?.overflow || 0,f.detail?.leftOverflow || 0,f.detail?.rightOverflow || 0]);
@@ -416,14 +476,16 @@ async function main() {
   const output={schema:'geometry-user-name-layout/1',baseHead:'972a9675deef2a8eda12f9626878e45646cfd606',url,
     startedAt:new Date().toISOString(),sourceSha256:sha(fs.readFileSync(__filename)),
     scope:{selectedModules:selected,omittedModules:modules.filter(m=>!selected.includes(m.id)).map(m=>m.id),
-      selectedFamilies:families,omittedFamilies:FAMILIES.filter(f=>!families.includes(f)),viewports:VIEWPORTS},
+      selectedFamilies:families,omittedFamilies:FAMILIES.filter(f=>!families.includes(f)),viewports:VIEWPORTS,
+      scrollbars:SHOW_SCROLLBARS?'visible':'hidden'},
     fixtures:modules.map(({id,path,sha256})=>({id,path,sha256})),
     cssReplacements:[...css].map(([asset,{filename,sha256}])=>({asset,filename,sha256})),cssRequests:[],
     measurements:[],short:{},failures:[],limitations:[],fixtureNotes:[],fixtureErrors:[],pageErrors:[]};
   const args=list(process.env.NAME_LAYOUT_CHROME_ARGS);
   let browser;
   try{
-    browser=await chromium.launch({...(process.env.GEOMETRY_CHROME?{executablePath:process.env.GEOMETRY_CHROME}:{}),...(args.length?{args}:{})});
+    browser=await chromium.launch({...(process.env.GEOMETRY_CHROME?{executablePath:process.env.GEOMETRY_CHROME}:{}),...(args.length?{args}:{}),
+      ...(SHOW_SCROLLBARS?{ignoreDefaultArgs:['--hide-scrollbars']}:{})});
   }catch(error){
     output.result='blocked';output.completedAt=new Date().toISOString();
     output.blocker={phase:'browser-launch',message:error.message,stack:error.stack};
@@ -485,7 +547,7 @@ async function main() {
       failed:output.measurements.filter(m=>m.failures.length).length,assertionFailures:output.failures.length,
       limitations:output.limitations.length,fixtureErrors:output.fixtureErrors.length,shortSnapshots:Object.keys(output.short).length};
     writeOutput(output);
-    console.log('USER_NAME_LAYOUT_TOTALS '+JSON.stringify(output.totals));
+    console.log('USER_NAME_LAYOUT_TOTALS '+JSON.stringify({...output.totals,scrollbars:output.scope.scrollbars}));
     console.log('USER_NAME_LAYOUT_RESULT '+output.result);
     process.exitCode=output.result==='fail'?1:output.result==='partial'?2:0;
   }
