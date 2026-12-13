@@ -119,8 +119,12 @@ class RuntimeVersionTests(unittest.TestCase):
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(b'private bytes')
         snapshot = runtime_version.RuntimeSnapshot(self.root)
+        # X5 explicitly publishes the existing W N1 converter. This is one
+        # named route addition, not a templates directory exposure; all prior
+        # neighbour/private negative controls and immutable-byte tests remain.
         self.assertEqual({route for route in snapshot.static if route.startswith('/templates/')},
-                         {'/templates/woodworking.js', '/templates/woodworking-cutting.js'})
+                         {'/templates/woodworking.js', '/templates/woodworking-cutting.js',
+                          '/templates/reconstruction-rc.js'}, 'X5_N1_EXPLICIT_TEMPLATE_ROUTE_ONLY')
         for relative in paths:
             self.assertNotIn('/' + relative, snapshot.static)
         self.assertNotIn('/templates/private.js', snapshot.static)

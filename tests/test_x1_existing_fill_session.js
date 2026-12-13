@@ -47,8 +47,10 @@ test('X1_HOST_REUSE_ONLY_FOR_RECTANGLE_PROFILES the beam template never takes or
  const S=require('../geometry-web/framing-template-session.js'),v=version=>F.resolveTemplate({id:'flat-ceiling',version});
  assert.deepEqual([1,2,7].map(n=>S.profile(v(n)).reuse),[true,true,false],'X1_BEAM_PROFILE_HAS_NO_REUSE');
  const {s}=await ready();s.template={...v(7)};
- s.readResult={...read(),sources:{...read().sources,beams:[]}};
+ s.readResult={...read(),generator:{...v(7),scope:'single-through-beam',defaults:{...F.DEFAULTS}},sources:{...read().sources,beams:[]}};
  assert.equal(s.validateRead({...s.readResult,schema:'framing-template-read-result/7'}),false,'X1_BEAM_READ_WITH_EXISTING_REJECTED');
+ const createRead={...structuredClone(s.readResult),schema:'framing-template-read-result/7'};delete createRead.source.existing;
+ assert.equal(s.validateRead(createRead),true,'X1_BEAM_READ_WITHOUT_EXISTING_VALID');
  assert.throws(()=>s.selectSource(1,{boundary:'rc',timber:'literal'},{...sources,obstacles:[]},existing),/FT_EXISTING_SOURCE_REQUIRED/,'X1_BEAM_SELECT_REFUSES_EXISTING');
  assert.equal(s.selectedSource,null);
  // Negative control: an incomplete identity or a forged fingerprint is refused by name, before any reuse decision.

@@ -22,6 +22,7 @@ def application_assets(root):
         '/kernel/reconstruction-values.js': root / 'geometry-core/reconstruction-values.js',
         '/templates/woodworking.js': root / 'geometry-templates/woodworking/frontend.js',
         '/templates/woodworking-cutting.js': root / 'geometry-templates/woodworking/cutting.js',
+        '/templates/reconstruction-rc.js': root / 'geometry-templates/woodworking/reconstruction-rc.js',
         '/application.js': root / 'geometry-app/application.js',
     }
 

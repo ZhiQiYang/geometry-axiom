@@ -47,7 +47,7 @@ const ReferenceWorkspace = (() => {
       nativeRevision = BigInt(nativeDefinitionRevision) <= BigInt(Number.MAX_SAFE_INTEGER) ? Number(nativeDefinitionRevision) : null;
   }
   function beginNativeOperation(command) {
-    if (command !== "preview-recover-exclusive" && !/^(boundary-pair|framing-template|pf6)-confirm /.test(command))
+    if (command !== "preview-recover-exclusive" && !/^(boundary-pair|framing-template|framing-template-batch|pf6)-confirm /.test(command))
       if (!/^(line |drag |reset$|default$|undo$|redo$|loadfile |engineering-confirm |assembly-confirm |section-profile-confirm |panel-fill-confirm |definition-import-confirm |timber-edit-confirm )/.test(command)) return null;
     nativePending++;
     let ended = false;
@@ -121,7 +121,7 @@ const ReferenceWorkspace = (() => {
     assemblyConfirmation={context:context(),frame:history.frame};schedulePresentation();return assemblyConfirmation;
   }
   function assemblyConfirmationCurrent(stamp){return context()===stamp.context && history.frame===stamp.frame;}
-  const externalPreviewKinds=new Set(['timber-edit','boundary-pair','framing-template','pf6','pf4b']);
+  const externalPreviewKinds=new Set(['timber-edit','boundary-pair','framing-template','framing-template-batch','pf6','pf4b']);
   function assertExternalPreviewKind(kind){
     if(!externalPreviewKinds.has(kind))throw new Error('預覽來源無法核對，未取得編輯權限。');
   }
@@ -203,7 +203,7 @@ const ReferenceWorkspace = (() => {
     if(kind==='pf4b')assemblyConfirmation.pf4bPreview=timberPreview;
     // R03 keeps the same preview lease until its exact terminal result or cancellation.
     // A rejected HTTP/preflight confirmation has not consumed the native candidate.
-    if(!command.startsWith('framing-template-confirm '))timberPreview=null; // Z3_R03_LEASE_UNTIL_TERMINAL
+    if(!/^framing-template(-batch)?-confirm /.test(command))timberPreview=null; // Z3_R03_LEASE_UNTIL_TERMINAL (W8 batch too)
     schedulePresentation();return assemblyConfirmation;
   }
   function finishTimberPreview(owner){if(owner&&timberPreview===owner){timberPreview=null;schedulePresentation();}}
@@ -652,9 +652,9 @@ const ReferenceWorkspace = (() => {
     // their scene notification; existing import and other native observers
     // retain their refresh contract.
     if(result.ok && !result.preview && /^(line |drag |reset$|default$|loadfile |engineering-confirm |assembly-confirm |section-profile-confirm |panel-fill-confirm |definition-import-confirm |timber-edit-confirm )/.test(cmd) && !/^line (history-|preview|cancel-preview)/.test(cmd) && (!/^timber-edit-confirm /.test(cmd) || result.history_changed !== false) && !(cmd.startsWith("panel-fill-confirm ") && result.history_changed === false))notifySceneChange();
-    if(result.ok && !result.preview && /^(boundary-pair|framing-template|pf6)-confirm /.test(cmd) && result.history_changed !== false)notifySceneChange();
+    if(result.ok && !result.preview && /^(boundary-pair|framing-template|framing-template-batch|pf6)-confirm /.test(cmd) && result.history_changed !== false)notifySceneChange();
     if (result.ok && /^(engineering-confirm|assembly-confirm|section-profile-confirm|panel-fill-confirm|definition-import-confirm|timber-edit-confirm) /.test(cmd) && result.history_changed !== false) dirty();
-    if (result.ok && /^(boundary-pair|framing-template|pf6)-confirm /.test(cmd) && result.history_changed !== false) dirty();
+    if (result.ok && /^(boundary-pair|framing-template|framing-template-batch|pf6)-confirm /.test(cmd) && result.history_changed !== false) dirty();
     if (previousProjections !== context().faceProjections && context().faceProjectionsDirty) dirty();
     if(result.ok&&!result.preview&&isTimberPresentationCommand(cmd)&&timberPreview.nativeDefinitionRevision!==null&&
        timberPreview.nativeDefinitionRevision===getEvidenceState().nativeDefinitionRevision)

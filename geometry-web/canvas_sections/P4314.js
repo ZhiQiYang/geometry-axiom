@@ -201,6 +201,17 @@ module.exports=async helpers=>{
       // derived confirmations, and scene, not the allocation watermark.
       const restored=await capture();
       check('R13_N1_DELETE_UNDO_RESTORES_RECORDS'+suffix,JSON.stringify(restored.value.records)===JSON.stringify(deleteBefore.value.records)&&restored.scene===deleteBefore.scene&&restored.models.length===0);
+      if(!shared){
+        // The ordinary source can be removed. The independent manual RC owner
+        // must survive in its original attachment slot with every raw byte.
+        await inspector();
+        const attachmentBefore=await read('structuredClone(ReferenceWorkspace.context().featureAttachments)');
+        check('R13_N1_UNDERLAY_REMOVAL_HAS_NONEMPTY_RC_WITNESS'+suffix,attachmentBefore.some(row=>row.kind==='reconstruction-data'&&row.value.records.length===2)&&await read("document.querySelectorAll('[data-underlay-controls]').length===1&&document.querySelectorAll('#rdSourceGroup #rdPanel').length===1"));
+        await ctl('#ulRemove');
+        await waitForUI("!oc.underlays[4314]&&!document.querySelector('[data-underlay-controls]')");
+        const attachmentAfter=await read('structuredClone(ReferenceWorkspace.context().featureAttachments)');
+        check('R13_N1_UNDERLAY_REMOVAL_PRESERVES_FULL_ORDERED_ATTACHMENTS'+suffix,JSON.stringify(attachmentAfter)===JSON.stringify(attachmentBefore)&&await read("document.querySelectorAll('#rdSourceGroup').length===1&&document.querySelectorAll('#rdPanel').length===1&&document.querySelectorAll('#rdSourceGroup #rdPanel').length===1&&[...document.querySelectorAll('#rdSelect option')].filter(option=>option.value).length===2"),{before:attachmentBefore,after:attachmentAfter});
+      }
     }
     check('R13_N1_NO_BROWSER_EXCEPTION',exceptionCount()===initialExceptions);
   }finally{

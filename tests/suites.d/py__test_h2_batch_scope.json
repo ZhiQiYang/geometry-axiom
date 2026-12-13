@@ -1,0 +1,26 @@
+{
+  "execution": {
+    "cmd": [
+      "{python}",
+      "{root}/tests/_unittest_runner.py",
+      "{root}/tests/test_h2_batch_scope.py"
+    ],
+    "extra_env": {},
+    "kind": "unittest",
+    "label": "tests/test_h2_batch_scope.py",
+    "needs": [
+      "bridge"
+    ],
+    "needs_node": true,
+    "timeout": 1200
+  },
+  "expected": {
+    "mode": "pending-ci-census"
+  },
+  "files": [
+    "tests/test_h2_batch_scope.py"
+  ],
+  "name": "py:test_h2_batch_scope",
+  "order": "new/py__test_h2_batch_scope",
+  "schema": "geometry-native-suite/1"
+}

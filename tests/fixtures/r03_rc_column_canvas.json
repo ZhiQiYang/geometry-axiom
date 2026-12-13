@@ -1,0 +1,1408 @@
+{
+  "adapter": {
+    "input": {
+      "ceiling_z": 2500,
+      "layout": {
+        "A": "x",
+        "a_start": "min",
+        "b_start": "min"
+      },
+      "obstacles": [
+        {
+          "bottom_z": 0,
+          "id": "rd-1",
+          "rect": [
+            1200,
+            600,
+            1650,
+            1050
+          ],
+          "top_z": 3000,
+          "type": "column"
+        }
+      ],
+      "outer": [
+        [
+          0,
+          0
+        ],
+        [
+          3740,
+          0
+        ],
+        [
+          3740,
+          3301
+        ],
+        [
+          0,
+          3301
+        ]
+      ],
+      "params": {
+        "L": 1830,
+        "M": 367,
+        "P": 915,
+        "X": 8,
+        "gap": 2,
+        "h": 33,
+        "min_piece": 27,
+        "t": 6,
+        "w": 27
+      }
+    },
+    "provenance": [
+      {
+        "recordId": "rd-1",
+        "revision": 9,
+        "spaceId": null,
+        "status": "research-candidate",
+        "worldIdentity": "unproven"
+      }
+    ]
+  },
+  "independent_failures": [],
+  "memberCount": 74,
+  "members": [
+    {
+      "axis": "x",
+      "kind": "boundary",
+      "length": 3740,
+      "priority": 1,
+      "rect": [
+        0,
+        0,
+        3740,
+        27
+      ],
+      "role": "boundary",
+      "z0": 2506,
+      "z1": 2539
+    },
+    {
+      "axis": "x",
+      "kind": "boundary",
+      "length": 3740,
+      "priority": 1,
+      "rect": [
+        0,
+        3274,
+        3740,
+        3301
+      ],
+      "role": "boundary",
+      "z0": 2506,
+      "z1": 2539
+    },
+    {
+      "axis": "x",
+      "kind": "boundary",
+      "length": 450,
+      "priority": 3,
+      "rect": [
+        1200,
+        1050,
+        1650,
+        1077
+      ],
+      "role": "secondary",
+      "z0": 2506,
+      "z1": 2539
+    },
+    {
+      "axis": "x",
+      "kind": "boundary",
+      "length": 450,
+      "priority": 3,
+      "rect": [
+        1200,
+        573,
+        1650,
+        600
+      ],
+      "role": "secondary",
+      "z0": 2506,
+      "z1": 2539
+    },
+    {
+      "axis": "x",
+      "kind": "secondary",
+      "length": 143,
+      "priority": 3,
+      "rect": [
+        1677,
+        1084,
+        1820,
+        1111
+      ],
+      "role": "secondary",
+      "z0": 2506,
+      "z1": 2539
+    },
+    {
+      "axis": "x",
+      "kind": "secondary",
+      "length": 143,
+      "priority": 3,
+      "rect": [
+        1677,
+        1451,
+        1820,
+        1478
+      ],
+      "role": "secondary",
+      "z0": 2506,
+      "z1": 2539
+    },
+    {
+      "axis": "x",
+      "kind": "secondary",
+      "length": 143,
+      "priority": 3,
+      "rect": [
+        1677,
+        1818,
+        1820,
+        1845
+      ],
+      "role": "secondary",
+      "z0": 2506,
+      "z1": 2539
+    },
+    {
+      "axis": "x",
+      "kind": "secondary",
+      "length": 143,
+      "priority": 3,
+      "rect": [
+        1677,
+        2185,
+        1820,
+        2212
+      ],
+      "role": "secondary",
+      "z0": 2506,
+      "z1": 2539
+    },
+    {
+      "axis": "x",
+      "kind": "secondary",
+      "length": 143,
+      "priority": 3,
+      "rect": [
+        1677,
+        2552,
+        1820,
+        2579
+      ],
+      "role": "secondary",
+      "z0": 2506,
+      "z1": 2539
+    },
+    {
+      "axis": "x",
+      "kind": "secondary",
+      "length": 143,
+      "priority": 3,
+      "rect": [
+        1677,
+        2919,
+        1820,
+        2946
+      ],
+      "role": "secondary",
+      "z0": 2506,
+      "z1": 2539
+    },
+    {
+      "axis": "x",
+      "kind": "secondary",
+      "length": 143,
+      "priority": 3,
+      "rect": [
+        1677,
+        3104,
+        1820,
+        3131
+      ],
+      "role": "secondary",
+      "z0": 2506,
+      "z1": 2539
+    },
+    {
+      "axis": "x",
+      "kind": "secondary",
+      "length": 143,
+      "priority": 3,
+      "rect": [
+        1677,
+        350,
+        1820,
+        377
+      ],
+      "role": "secondary",
+      "z0": 2506,
+      "z1": 2539
+    },
+    {
+      "axis": "x",
+      "kind": "secondary",
+      "length": 143,
+      "priority": 3,
+      "rect": [
+        1677,
+        717,
+        1820,
+        744
+      ],
+      "role": "secondary",
+      "z0": 2506,
+      "z1": 2539
+    },
+    {
+      "axis": "x",
+      "kind": "secondary",
+      "length": 243,
+      "priority": 3,
+      "rect": [
+        930,
+        1084,
+        1173,
+        1111
+      ],
+      "role": "secondary",
+      "z0": 2506,
+      "z1": 2539
+    },
+    {
+      "axis": "x",
+      "kind": "secondary",
+      "length": 243,
+      "priority": 3,
+      "rect": [
+        930,
+        1451,
+        1173,
+        1478
+      ],
+      "role": "secondary",
+      "z0": 2506,
+      "z1": 2539
+    },
+    {
+      "axis": "x",
+      "kind": "secondary",
+      "length": 243,
+      "priority": 3,
+      "rect": [
+        930,
+        1818,
+        1173,
+        1845
+      ],
+      "role": "secondary",
+      "z0": 2506,
+      "z1": 2539
+    },
+    {
+      "axis": "x",
+      "kind": "secondary",
+      "length": 243,
+      "priority": 3,
+      "rect": [
+        930,
+        2185,
+        1173,
+        2212
+      ],
+      "role": "secondary",
+      "z0": 2506,
+      "z1": 2539
+    },
+    {
+      "axis": "x",
+      "kind": "secondary",
+      "length": 243,
+      "priority": 3,
+      "rect": [
+        930,
+        2552,
+        1173,
+        2579
+      ],
+      "role": "secondary",
+      "z0": 2506,
+      "z1": 2539
+    },
+    {
+      "axis": "x",
+      "kind": "secondary",
+      "length": 243,
+      "priority": 3,
+      "rect": [
+        930,
+        2919,
+        1173,
+        2946
+      ],
+      "role": "secondary",
+      "z0": 2506,
+      "z1": 2539
+    },
+    {
+      "axis": "x",
+      "kind": "secondary",
+      "length": 243,
+      "priority": 3,
+      "rect": [
+        930,
+        3104,
+        1173,
+        3131
+      ],
+      "role": "secondary",
+      "z0": 2506,
+      "z1": 2539
+    },
+    {
+      "axis": "x",
+      "kind": "secondary",
+      "length": 243,
+      "priority": 3,
+      "rect": [
+        930,
+        350,
+        1173,
+        377
+      ],
+      "role": "secondary",
+      "z0": 2506,
+      "z1": 2539
+    },
+    {
+      "axis": "x",
+      "kind": "secondary",
+      "length": 243,
+      "priority": 3,
+      "rect": [
+        930,
+        717,
+        1173,
+        744
+      ],
+      "role": "secondary",
+      "z0": 2506,
+      "z1": 2539
+    },
+    {
+      "axis": "x",
+      "kind": "secondary",
+      "length": 32,
+      "priority": 3,
+      "rect": [
+        3681,
+        1084,
+        3713,
+        1111
+      ],
+      "role": "secondary",
+      "z0": 2506,
+      "z1": 2539
+    },
+    {
+      "axis": "x",
+      "kind": "secondary",
+      "length": 32,
+      "priority": 3,
+      "rect": [
+        3681,
+        1451,
+        3713,
+        1478
+      ],
+      "role": "secondary",
+      "z0": 2506,
+      "z1": 2539
+    },
+    {
+      "axis": "x",
+      "kind": "secondary",
+      "length": 32,
+      "priority": 3,
+      "rect": [
+        3681,
+        1818,
+        3713,
+        1845
+      ],
+      "role": "secondary",
+      "z0": 2506,
+      "z1": 2539
+    },
+    {
+      "axis": "x",
+      "kind": "secondary",
+      "length": 32,
+      "priority": 3,
+      "rect": [
+        3681,
+        2185,
+        3713,
+        2212
+      ],
+      "role": "secondary",
+      "z0": 2506,
+      "z1": 2539
+    },
+    {
+      "axis": "x",
+      "kind": "secondary",
+      "length": 32,
+      "priority": 3,
+      "rect": [
+        3681,
+        2552,
+        3713,
+        2579
+      ],
+      "role": "secondary",
+      "z0": 2506,
+      "z1": 2539
+    },
+    {
+      "axis": "x",
+      "kind": "secondary",
+      "length": 32,
+      "priority": 3,
+      "rect": [
+        3681,
+        2919,
+        3713,
+        2946
+      ],
+      "role": "secondary",
+      "z0": 2506,
+      "z1": 2539
+    },
+    {
+      "axis": "x",
+      "kind": "secondary",
+      "length": 32,
+      "priority": 3,
+      "rect": [
+        3681,
+        3104,
+        3713,
+        3131
+      ],
+      "role": "secondary",
+      "z0": 2506,
+      "z1": 2539
+    },
+    {
+      "axis": "x",
+      "kind": "secondary",
+      "length": 32,
+      "priority": 3,
+      "rect": [
+        3681,
+        350,
+        3713,
+        377
+      ],
+      "role": "secondary",
+      "z0": 2506,
+      "z1": 2539
+    },
+    {
+      "axis": "x",
+      "kind": "secondary",
+      "length": 32,
+      "priority": 3,
+      "rect": [
+        3681,
+        717,
+        3713,
+        744
+      ],
+      "role": "secondary",
+      "z0": 2506,
+      "z1": 2539
+    },
+    {
+      "axis": "x",
+      "kind": "secondary",
+      "length": 450,
+      "priority": 3,
+      "rect": [
+        1200,
+        1084,
+        1650,
+        1111
+      ],
+      "role": "secondary",
+      "z0": 2506,
+      "z1": 2539
+    },
+    {
+      "axis": "x",
+      "kind": "secondary",
+      "length": 450,
+      "priority": 3,
+      "rect": [
+        1200,
+        1451,
+        1650,
+        1478
+      ],
+      "role": "secondary",
+      "z0": 2506,
+      "z1": 2539
+    },
+    {
+      "axis": "x",
+      "kind": "secondary",
+      "length": 450,
+      "priority": 3,
+      "rect": [
+        1200,
+        1818,
+        1650,
+        1845
+      ],
+      "role": "secondary",
+      "z0": 2506,
+      "z1": 2539
+    },
+    {
+      "axis": "x",
+      "kind": "secondary",
+      "length": 450,
+      "priority": 3,
+      "rect": [
+        1200,
+        2185,
+        1650,
+        2212
+      ],
+      "role": "secondary",
+      "z0": 2506,
+      "z1": 2539
+    },
+    {
+      "axis": "x",
+      "kind": "secondary",
+      "length": 450,
+      "priority": 3,
+      "rect": [
+        1200,
+        2552,
+        1650,
+        2579
+      ],
+      "role": "secondary",
+      "z0": 2506,
+      "z1": 2539
+    },
+    {
+      "axis": "x",
+      "kind": "secondary",
+      "length": 450,
+      "priority": 3,
+      "rect": [
+        1200,
+        2919,
+        1650,
+        2946
+      ],
+      "role": "secondary",
+      "z0": 2506,
+      "z1": 2539
+    },
+    {
+      "axis": "x",
+      "kind": "secondary",
+      "length": 450,
+      "priority": 3,
+      "rect": [
+        1200,
+        3104,
+        1650,
+        3131
+      ],
+      "role": "secondary",
+      "z0": 2506,
+      "z1": 2539
+    },
+    {
+      "axis": "x",
+      "kind": "secondary",
+      "length": 450,
+      "priority": 3,
+      "rect": [
+        1200,
+        350,
+        1650,
+        377
+      ],
+      "role": "secondary",
+      "z0": 2506,
+      "z1": 2539
+    },
+    {
+      "axis": "x",
+      "kind": "secondary",
+      "length": 876,
+      "priority": 3,
+      "rect": [
+        27,
+        1084,
+        903,
+        1111
+      ],
+      "role": "secondary",
+      "z0": 2506,
+      "z1": 2539
+    },
+    {
+      "axis": "x",
+      "kind": "secondary",
+      "length": 876,
+      "priority": 3,
+      "rect": [
+        27,
+        1451,
+        903,
+        1478
+      ],
+      "role": "secondary",
+      "z0": 2506,
+      "z1": 2539
+    },
+    {
+      "axis": "x",
+      "kind": "secondary",
+      "length": 876,
+      "priority": 3,
+      "rect": [
+        27,
+        1818,
+        903,
+        1845
+      ],
+      "role": "secondary",
+      "z0": 2506,
+      "z1": 2539
+    },
+    {
+      "axis": "x",
+      "kind": "secondary",
+      "length": 876,
+      "priority": 3,
+      "rect": [
+        27,
+        2185,
+        903,
+        2212
+      ],
+      "role": "secondary",
+      "z0": 2506,
+      "z1": 2539
+    },
+    {
+      "axis": "x",
+      "kind": "secondary",
+      "length": 876,
+      "priority": 3,
+      "rect": [
+        27,
+        2552,
+        903,
+        2579
+      ],
+      "role": "secondary",
+      "z0": 2506,
+      "z1": 2539
+    },
+    {
+      "axis": "x",
+      "kind": "secondary",
+      "length": 876,
+      "priority": 3,
+      "rect": [
+        27,
+        2919,
+        903,
+        2946
+      ],
+      "role": "secondary",
+      "z0": 2506,
+      "z1": 2539
+    },
+    {
+      "axis": "x",
+      "kind": "secondary",
+      "length": 876,
+      "priority": 3,
+      "rect": [
+        27,
+        3104,
+        903,
+        3131
+      ],
+      "role": "secondary",
+      "z0": 2506,
+      "z1": 2539
+    },
+    {
+      "axis": "x",
+      "kind": "secondary",
+      "length": 876,
+      "priority": 3,
+      "rect": [
+        27,
+        350,
+        903,
+        377
+      ],
+      "role": "secondary",
+      "z0": 2506,
+      "z1": 2539
+    },
+    {
+      "axis": "x",
+      "kind": "secondary",
+      "length": 876,
+      "priority": 3,
+      "rect": [
+        27,
+        717,
+        903,
+        744
+      ],
+      "role": "secondary",
+      "z0": 2506,
+      "z1": 2539
+    },
+    {
+      "axis": "x",
+      "kind": "secondary",
+      "length": 890,
+      "priority": 3,
+      "rect": [
+        1847,
+        1084,
+        2737,
+        1111
+      ],
+      "role": "secondary",
+      "z0": 2506,
+      "z1": 2539
+    },
+    {
+      "axis": "x",
+      "kind": "secondary",
+      "length": 890,
+      "priority": 3,
+      "rect": [
+        1847,
+        1451,
+        2737,
+        1478
+      ],
+      "role": "secondary",
+      "z0": 2506,
+      "z1": 2539
+    },
+    {
+      "axis": "x",
+      "kind": "secondary",
+      "length": 890,
+      "priority": 3,
+      "rect": [
+        1847,
+        1818,
+        2737,
+        1845
+      ],
+      "role": "secondary",
+      "z0": 2506,
+      "z1": 2539
+    },
+    {
+      "axis": "x",
+      "kind": "secondary",
+      "length": 890,
+      "priority": 3,
+      "rect": [
+        1847,
+        2185,
+        2737,
+        2212
+      ],
+      "role": "secondary",
+      "z0": 2506,
+      "z1": 2539
+    },
+    {
+      "axis": "x",
+      "kind": "secondary",
+      "length": 890,
+      "priority": 3,
+      "rect": [
+        1847,
+        2552,
+        2737,
+        2579
+      ],
+      "role": "secondary",
+      "z0": 2506,
+      "z1": 2539
+    },
+    {
+      "axis": "x",
+      "kind": "secondary",
+      "length": 890,
+      "priority": 3,
+      "rect": [
+        1847,
+        2919,
+        2737,
+        2946
+      ],
+      "role": "secondary",
+      "z0": 2506,
+      "z1": 2539
+    },
+    {
+      "axis": "x",
+      "kind": "secondary",
+      "length": 890,
+      "priority": 3,
+      "rect": [
+        1847,
+        3104,
+        2737,
+        3131
+      ],
+      "role": "secondary",
+      "z0": 2506,
+      "z1": 2539
+    },
+    {
+      "axis": "x",
+      "kind": "secondary",
+      "length": 890,
+      "priority": 3,
+      "rect": [
+        1847,
+        350,
+        2737,
+        377
+      ],
+      "role": "secondary",
+      "z0": 2506,
+      "z1": 2539
+    },
+    {
+      "axis": "x",
+      "kind": "secondary",
+      "length": 890,
+      "priority": 3,
+      "rect": [
+        1847,
+        717,
+        2737,
+        744
+      ],
+      "role": "secondary",
+      "z0": 2506,
+      "z1": 2539
+    },
+    {
+      "axis": "x",
+      "kind": "secondary",
+      "length": 890,
+      "priority": 3,
+      "rect": [
+        2764,
+        1084,
+        3654,
+        1111
+      ],
+      "role": "secondary",
+      "z0": 2506,
+      "z1": 2539
+    },
+    {
+      "axis": "x",
+      "kind": "secondary",
+      "length": 890,
+      "priority": 3,
+      "rect": [
+        2764,
+        1451,
+        3654,
+        1478
+      ],
+      "role": "secondary",
+      "z0": 2506,
+      "z1": 2539
+    },
+    {
+      "axis": "x",
+      "kind": "secondary",
+      "length": 890,
+      "priority": 3,
+      "rect": [
+        2764,
+        1818,
+        3654,
+        1845
+      ],
+      "role": "secondary",
+      "z0": 2506,
+      "z1": 2539
+    },
+    {
+      "axis": "x",
+      "kind": "secondary",
+      "length": 890,
+      "priority": 3,
+      "rect": [
+        2764,
+        2185,
+        3654,
+        2212
+      ],
+      "role": "secondary",
+      "z0": 2506,
+      "z1": 2539
+    },
+    {
+      "axis": "x",
+      "kind": "secondary",
+      "length": 890,
+      "priority": 3,
+      "rect": [
+        2764,
+        2552,
+        3654,
+        2579
+      ],
+      "role": "secondary",
+      "z0": 2506,
+      "z1": 2539
+    },
+    {
+      "axis": "x",
+      "kind": "secondary",
+      "length": 890,
+      "priority": 3,
+      "rect": [
+        2764,
+        2919,
+        3654,
+        2946
+      ],
+      "role": "secondary",
+      "z0": 2506,
+      "z1": 2539
+    },
+    {
+      "axis": "x",
+      "kind": "secondary",
+      "length": 890,
+      "priority": 3,
+      "rect": [
+        2764,
+        3104,
+        3654,
+        3131
+      ],
+      "role": "secondary",
+      "z0": 2506,
+      "z1": 2539
+    },
+    {
+      "axis": "x",
+      "kind": "secondary",
+      "length": 890,
+      "priority": 3,
+      "rect": [
+        2764,
+        350,
+        3654,
+        377
+      ],
+      "role": "secondary",
+      "z0": 2506,
+      "z1": 2539
+    },
+    {
+      "axis": "x",
+      "kind": "secondary",
+      "length": 890,
+      "priority": 3,
+      "rect": [
+        2764,
+        717,
+        3654,
+        744
+      ],
+      "role": "secondary",
+      "z0": 2506,
+      "z1": 2539
+    },
+    {
+      "axis": "y",
+      "kind": "main",
+      "length": 3247,
+      "priority": 2,
+      "rect": [
+        1820,
+        27,
+        1847,
+        3274
+      ],
+      "role": "primary",
+      "z0": 2506,
+      "z1": 2539
+    },
+    {
+      "axis": "y",
+      "kind": "main",
+      "length": 3247,
+      "priority": 2,
+      "rect": [
+        2737,
+        27,
+        2764,
+        3274
+      ],
+      "role": "primary",
+      "z0": 2506,
+      "z1": 2539
+    },
+    {
+      "axis": "y",
+      "kind": "main",
+      "length": 3247,
+      "priority": 2,
+      "rect": [
+        3654,
+        27,
+        3681,
+        3274
+      ],
+      "role": "primary",
+      "z0": 2506,
+      "z1": 2539
+    },
+    {
+      "axis": "y",
+      "kind": "main",
+      "length": 3247,
+      "priority": 2,
+      "rect": [
+        903,
+        27,
+        930,
+        3274
+      ],
+      "role": "primary",
+      "z0": 2506,
+      "z1": 2539
+    },
+    {
+      "axis": "y",
+      "kind": "rc_parallel",
+      "length": 3247,
+      "priority": 2,
+      "rect": [
+        0,
+        27,
+        27,
+        3274
+      ],
+      "role": "primary",
+      "z0": 2506,
+      "z1": 2539
+    },
+    {
+      "axis": "y",
+      "kind": "rc_parallel",
+      "length": 3247,
+      "priority": 2,
+      "rect": [
+        1173,
+        27,
+        1200,
+        3274
+      ],
+      "role": "primary",
+      "z0": 2506,
+      "z1": 2539
+    },
+    {
+      "axis": "y",
+      "kind": "rc_parallel",
+      "length": 3247,
+      "priority": 2,
+      "rect": [
+        1650,
+        27,
+        1677,
+        3274
+      ],
+      "role": "primary",
+      "z0": 2506,
+      "z1": 2539
+    },
+    {
+      "axis": "y",
+      "kind": "rc_parallel",
+      "length": 3247,
+      "priority": 2,
+      "rect": [
+        3713,
+        27,
+        3740,
+        3274
+      ],
+      "role": "primary",
+      "z0": 2506,
+      "z1": 2539
+    }
+  ],
+  "originalSources": [
+    {
+      "bytes": 26629,
+      "path": "obstacle_oracle.py",
+      "sha256": "40458176160c02a1c119bf791f1466512e9ba096965f79292cabb14c35c73f55"
+    },
+    {
+      "bytes": 46374,
+      "path": "obstacle_check.py",
+      "sha256": "e5a906eb986cab31485287235b838c51c829f3a1d976b4c5fcc02f9ec170ef26"
+    },
+    {
+      "bytes": 2804,
+      "path": "fixtures.py",
+      "sha256": "7f3b3ace0dfbc9dcc8e0a009c3519bf264df2dad2af63c70b1fe877695c2eb07"
+    },
+    {
+      "bytes": 139970,
+      "path": "geometry-core/framing-template/oracle/framing_oracle.py",
+      "sha256": "7aa56990aa36abab695aee816c64710ffa60974cf1880879634885259406b359"
+    }
+  ],
+  "producer": "tests/diagnostics/generate_r03_rc_column_canvas.py",
+  "record": {
+    "fields": {
+      "bottom": {
+        "basis": {
+          "kind": "world-z",
+          "note": ""
+        },
+        "confirmation": {
+          "input": {
+            "basis": {
+              "kind": "world-z",
+              "note": ""
+            },
+            "raw": "0",
+            "source": {
+              "kind": "manual"
+            },
+            "unit": "mm"
+          },
+          "kind": "direct",
+          "revision": 7,
+          "value": 0
+        },
+        "raw": "0",
+        "revision": 7,
+        "source": {
+          "kind": "manual"
+        },
+        "unit": "mm"
+      },
+      "depth": {
+        "basis": {
+          "kind": "distance",
+          "note": ""
+        },
+        "confirmation": {
+          "input": {
+            "basis": {
+              "kind": "distance",
+              "note": ""
+            },
+            "raw": "450",
+            "source": {
+              "kind": "manual"
+            },
+            "unit": "mm"
+          },
+          "kind": "direct",
+          "revision": 6,
+          "value": 450
+        },
+        "raw": "450",
+        "revision": 6,
+        "source": {
+          "kind": "manual"
+        },
+        "unit": "mm"
+      },
+      "height": {
+        "basis": {
+          "kind": "distance",
+          "note": ""
+        },
+        "confirmation": {
+          "input": {
+            "basis": {
+              "kind": "distance",
+              "note": ""
+            },
+            "raw": "3000",
+            "source": {
+              "kind": "manual"
+            },
+            "unit": "mm"
+          },
+          "kind": "direct",
+          "revision": 9,
+          "value": 3000
+        },
+        "raw": "3000",
+        "revision": 9,
+        "source": {
+          "kind": "manual"
+        },
+        "unit": "mm"
+      },
+      "top": {
+        "basis": {
+          "kind": "world-z",
+          "note": ""
+        },
+        "confirmation": {
+          "input": {
+            "basis": {
+              "kind": "world-z",
+              "note": ""
+            },
+            "raw": "3000",
+            "source": {
+              "kind": "manual"
+            },
+            "unit": "mm"
+          },
+          "kind": "direct",
+          "revision": 8,
+          "value": 3000
+        },
+        "raw": "3000",
+        "revision": 8,
+        "source": {
+          "kind": "manual"
+        },
+        "unit": "mm"
+      },
+      "width": {
+        "basis": {
+          "kind": "distance",
+          "note": ""
+        },
+        "confirmation": {
+          "input": {
+            "basis": {
+              "kind": "distance",
+              "note": ""
+            },
+            "raw": "450",
+            "source": {
+              "kind": "manual"
+            },
+            "unit": "mm"
+          },
+          "kind": "direct",
+          "revision": 5,
+          "value": 450
+        },
+        "raw": "450",
+        "revision": 5,
+        "source": {
+          "kind": "manual"
+        },
+        "unit": "mm"
+      },
+      "x": {
+        "basis": {
+          "kind": "world-x",
+          "note": ""
+        },
+        "confirmation": {
+          "input": {
+            "basis": {
+              "kind": "world-x",
+              "note": ""
+            },
+            "raw": "1200",
+            "source": {
+              "kind": "manual"
+            },
+            "unit": "mm"
+          },
+          "kind": "direct",
+          "revision": 3,
+          "value": 1200
+        },
+        "raw": "1200",
+        "revision": 3,
+        "source": {
+          "kind": "manual"
+        },
+        "unit": "mm"
+      },
+      "y": {
+        "basis": {
+          "kind": "world-y",
+          "note": ""
+        },
+        "confirmation": {
+          "input": {
+            "basis": {
+              "kind": "world-y",
+              "note": ""
+            },
+            "raw": "600",
+            "source": {
+              "kind": "manual"
+            },
+            "unit": "mm"
+          },
+          "kind": "direct",
+          "revision": 4,
+          "value": 600
+        },
+        "raw": "600",
+        "revision": 4,
+        "source": {
+          "kind": "manual"
+        },
+        "unit": "mm"
+      }
+    },
+    "id": "rd-1",
+    "kind": "rc-column",
+    "name": "人工測試資料",
+    "revision": 9,
+    "spaceId": null
+  },
+  "schema": "x5-rc-column-g-browser-fixture/1",
+  "status": "geometry_ok"
+}
