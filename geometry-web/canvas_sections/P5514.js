@@ -36,8 +36,11 @@ module.exports=async helpers=>{
       seg:[+l.getAttribute('x1'),+l.getAttribute('y1'),+l.getAttribute('x2'),+l.getAttribute('y2')]}));
     const cell=o.querySelector('rect.ig-candidate-cell');
     const views=[...o.querySelectorAll('svg.ig-candidate-view')].map(v=>({sides:[...new Set([...v.querySelectorAll('line')].map(l=>l.dataset.candidateSide))].sort().join('+'),
+      title:v.querySelector(':scope > title')?.textContent??null,aria:v.getAttribute('aria-label'),
       rect:(r=>r?[+r.getAttribute('x'),+r.getAttribute('y'),+r.getAttribute('width'),+r.getAttribute('height')]:null)(v.querySelector('rect.ig-candidate-cell'))}));
+    const defs=(o.closest('dialog').querySelector('.impact-definitions')?.textContent||'').replace(/\\s+/g,' ');
     return {state:o.dataset.candidateState,token:+o.dataset.candidateToken,rule:o.dataset.candidateRule,cell:o.dataset.candidateCell,beforeCell:o.dataset.candidateBeforeCell??null,views,
+      region:o.getAttribute('aria-label'),candidateDefs:defs.slice(defs.lastIndexOf('候選來源')),
       text:o.querySelector('[data-candidate-status]').textContent,before:lines('before'),after:lines('after'),
       rect:cell?[+cell.getAttribute('x'),+cell.getAttribute('y'),+cell.getAttribute('width'),+cell.getAttribute('height')]:null,
       picks:o.querySelectorAll('[data-face-hit],[data-rule-line-key],[data-ig-rule-ref],button').length};})()`);
@@ -52,13 +55,17 @@ module.exports=async helpers=>{
       JSON.stringify(u.map(l=>l.index))==='[0,1,2,3,4,5]'&&JSON.stringify(v.map(l=>l.index))==='[0]',rows);
     check(label+'_FULL_CELL_SEGMENTS',u.every(l=>JSON.stringify(l.seg)===JSON.stringify([l.c,0,l.c,400]))&&v.every(l=>JSON.stringify(l.seg)===JSON.stringify([916,200,1833,200])),rows);
   };
-  // Same oracle at cell (i,0): pitch 917 shifts u; v splits 400 into n parts.
-  const at=(i,n)=>({u:U.map(c=>c+917*i),v:Array.from({length:n-1},(_,k)=>400/n*(k+1)),lo:916+917*i,hi:1833+917*i});
-  const geometryAt=(rows,{u,v,lo,hi},label)=>{
+  // Same oracle at cell (i,j): pitch 917 shifts u, pitch 400 shifts v; v splits 400 into n parts.
+  const at=(i,n,j=0)=>({u:U.map(c=>c+917*i),v:Array.from({length:n-1},(_,k)=>400*j+400/n*(k+1)),lo:916+917*i,hi:1833+917*i,top:400*j,bottom:400*j+400});
+  const geometryAt=(rows,{u,v,lo,hi,top,bottom},label)=>{
     const ru=rows.filter(l=>l.axis==='u'),rv=rows.filter(l=>l.axis==='v');
     check(label,JSON.stringify(ru.map(l=>[l.index,l.c]))===JSON.stringify(u.map((c,k)=>[k,c]))&&JSON.stringify(rv.map(l=>[l.index,l.c]))===JSON.stringify(v.map((c,k)=>[k,c]))&&
-      ru.every(l=>JSON.stringify(l.seg)===JSON.stringify([l.c,0,l.c,400]))&&rv.every(l=>JSON.stringify(l.seg)===JSON.stringify([lo,l.c,hi,l.c])),{rows,u,v,lo,hi});
+      ru.every(l=>JSON.stringify(l.seg)===JSON.stringify([l.c,top,l.c,bottom]))&&rv.every(l=>JSON.stringify(l.seg)===JSON.stringify([lo,l.c,hi,l.c])),{rows,u,v,lo,hi,top,bottom});
   };
+  // D19a: a selector is all-cells or one cell. Literal wording the overlay must use for each.
+  const ALL=c=>`每個主格（以 cell (${c.join(', ')}) 為例）`,ONE=c=>`指定 cell (${c.join(', ')})`;
+  // Text, <title> and aria-label of every figure must name the same range.
+  const named=(e,names,kinds)=>JSON.stringify(e.views.map(v=>[v.title,v.aria]))===JSON.stringify(names.map((name,k)=>[name,`來源 31／rule 1 · ${name} · ${kinds.at(k)}`]));
   // Fixture only: isolated native scene. PANEL source 31; surface 3 + timber 0
   // exist solely so a foreign timber-edit candidate can be prepared later.
   const seed=(extra=[])=>read(`(async()=>{for(const d of document.querySelectorAll('dialog[open]'))d.close();
@@ -111,6 +118,9 @@ module.exports=async helpers=>{
       check(tag+'_OVERLAY_CELL_RECT',JSON.stringify(o.rect)==='[916,0,917,400]'&&o.before.length===0,o);
       check(tag+'_OVERLAY_NATIVE_METRICS',o.text.includes('u：917 mm，7 等分，每份 131 mm；v：400 mm，2 等分，每份 200 mm')&&o.text.includes('不能用來放材或建立參考線'),o.text);
       check(tag+'_OVERLAY_NO_FORMAL_PICK',o.picks===0,o);
+      check(tag+'_OVERLAY_REGION_NAMED',o.region==='候選子線 · 尚未寫入',o.region);
+      check(tag+'_CREATE_ALL_CELLS_NAMED_AS_EXAMPLE',(await log()).some(c=>c.startsWith('line preview grid-source-rule 31 create ')&&c.includes(' selector all-cells '))&&
+        o.text.startsWith(ALL(['0','0'])+'：實線為候選子線；')&&named(o,[ALL(['0','0'])],['候選子線'])&&o.candidateDefs.includes('每個主格'),o);
       check(tag+'_PREVIEW_AND_READ_ZERO_WRITE',(await dump())===world&&(await source()).nextRuleKey===1&&(await source()).rules.length===0&&(await historyCount())===counts);
       const held=await hook();
       check(tag+'_HOLD_REFUSES_EXTERNAL_PREVIEW',held?.ok===false&&held.code==='PENDING'&&held.pendingOwner==='grid-rule-preview'&&/網格工作區有候選待確認/.test(held.error),held);
@@ -191,6 +201,8 @@ module.exports=async helpers=>{
       o=await overlay();const deleteReads=candidateReads(await log());
       geometry(o.before,tag+'_DELETE_BEFORE');
       check(tag+'_DELETE_SHOWS_REMOVAL',o.after.length===0&&o.text.includes('確認後移除')&&deleteReads.length===2&&deleteReads.at(0).includes(' side before ')&&deleteReads.at(1).includes(' side after '),{o,deleteReads});
+      check(tag+'_DELETE_ALL_CELLS_NAMED_AS_EXAMPLE',(await source()).rules[0].selector.kind==='all-cells'&&
+        o.text.startsWith(ALL(['0','0'])+'：確認後移除虛線所示的子線。')&&named(o,[ALL(['0','0'])],['目前子線']),o);
       await cancelDialog();
       check(tag+'_DELETE_CANCEL_KEEPS_RULE',(await source()).rules.length===1);
       await ctl('#igRuleCancel');
@@ -200,9 +212,22 @@ module.exports=async helpers=>{
       // 8. Valid edits (I25a: a selector change is a legal edit). Fixture: the
       // rule is seeded natively; the edit itself is real input. Each side is
       // read in a cell its own rule covers; nothing is written.
+      // expect.before/after: the cell each side is read in ('PICK' = the main cell
+      // clicked on the canvas); expect.scope: literal range wording of each side.
       const edit=async(name,rule,input,expect)=>{
         await seed([rule]);await openSource();
         await waitForUI(`${idle}&&!!document.querySelector('[data-ig-rule-key="1"] [data-ig-rule-action="edit"]')`,15000);
+        let picked=null;
+        if(expect.pick){
+          // Real pointer click on another main cell of the workspace canvas.
+          const p=await read(`(()=>{const v=$('igGridView');v.scrollIntoView({block:'center',inline:'nearest'});const r=v.getBoundingClientRect();return {x:r.left+r.width*.62,y:r.top+r.height*.58};})()`);
+          await frames();await click(p.x,p.y);await sleep(200);await frames();
+          picked=(await read(`document.querySelector('#igGridView [data-ig-selected]')?.dataset.igSelected??null`))?.split(',')??null;
+          check(tag+name+'_FIXTURE_PICKED_ANOTHER_MAIN_CELL',!!picked&&picked.length===2&&picked.join()!==expect.pick.not.join(),picked);
+          if(expect.before==='PICK')expect.before=picked;
+          if(expect.after==='PICK')expect.after=picked;
+          expect.scope=expect.scope(picked);
+        }
         await ctl('[data-ig-rule-key="1"] [data-ig-rule-action="edit"]');await input();
         const w=await dump();await read('window.__p5514.log.length=0;true');
         await ctl('#igRulePreview');await waitForUI(dialogOpen,15000);
@@ -211,14 +236,21 @@ module.exports=async helpers=>{
         check(tag+name+'_READS_OWN_CELLS',r.length===2&&r[0]===`grid-rule-candidate-query reference ${e.token} side before system 31 rule 1 cell ${expect.before.join(' ')}`&&
           r[1]===`grid-rule-candidate-query reference ${e.token} side after system 31 rule 1 cell ${expect.after.join(' ')}`&&
           e.cell===expect.after.join(',')&&e.beforeCell===expect.before.join(','),{r,e});
-        geometryAt(e.before,at(+expect.before[0],expect.n[0]),tag+name+'_BEFORE_DASHED');
-        geometryAt(e.after,at(+expect.after[0],expect.n[1]),tag+name+'_AFTER_SOLID');
+        geometryAt(e.before,at(+expect.before[0],expect.n[0],+expect.before[1]),tag+name+'_BEFORE_DASHED');
+        geometryAt(e.after,at(+expect.after[0],expect.n[1],+expect.after[1]),tag+name+'_AFTER_SOLID');
         const split=expect.before.join()!==expect.after.join();
         check(tag+name+'_VIEWS',JSON.stringify(e.views.map(v=>v.sides))===JSON.stringify(split?['before','after']:['after+before'])&&
-          e.views.every((v,k)=>JSON.stringify(v.rect)===JSON.stringify([at(+(split&&k===0?expect.before:expect.after)[0],2).lo,0,917,400])),e.views);
+          e.views.every((v,k)=>{const c=split&&k===0?expect.before:expect.after;return JSON.stringify(v.rect)===JSON.stringify([at(+c[0],2).lo,400*+c[1],917,400]);}),e.views);
+        // The range is named from each side's selector (D19a), never from the
+        // cell that happened to be queried; "範圍改變" follows the selectors.
+        const [was,now]=expect.scope,changed=was!==now;
+        const lead=changed?`範圍改變：原範圍為${was}，候選範圍為${now}；`:`${now}：`;
         check(tag+name+'_TEXT',e.text.includes(`v：400 mm，${expect.n[1]} 等分，每份 ${400/expect.n[1]} mm`)&&
-          (split?e.text.includes(`原範圍 cell (${expect.before.join(', ')})`)&&e.text.includes(`候選範圍 cell (${expect.after.join(', ')})`):e.text.includes('虛線為目前子線，實線為候選子線'))&&
-          !/SELECTOR_MISS|I25a/.test(e.text),e.text);
+          e.text.startsWith(lead+(split?'左圖虛線為目前子線，右圖實線為候選子線；':'虛線為目前子線，實線為候選子線；'))&&
+          e.text.includes('範圍改變')===changed&&!/範圍 cell \(|SELECTOR_MISS|I25a/.test(e.text),{text:e.text,lead});
+        check(tag+name+'_FIGURES_NAMED_BY_SELECTOR',named(e,split?[`原範圍：${was}`,`候選範圍：${now}`]:[changed?`原範圍：${was}；候選範圍：${now}`:now],
+          split?['目前子線','候選子線']:['目前與候選子線']),e.views);
+        check(tag+name+'_AGREES_WITH_DEFINITIONS',e.candidateDefs.includes(now.startsWith('每個主格')?'：每個主格；':`：${now}；`),e.candidateDefs);
         if(width===390)check(tag+name+'_FITS_NARROW',await read(`(()=>{const d=document.querySelector('dialog.reference-impact[open]'),r=d.getBoundingClientRect();
           return [...d.querySelectorAll('.ig-candidate-view')].every(v=>{const b=v.getBoundingClientRect();return b.width>0&&b.left>=r.left-1&&b.right<=r.right+1;})&&document.documentElement.scrollWidth<=innerWidth;})()`));
         await cancelDialog();check(tag+name+'_ZERO_WRITE',(await dump())===w&&(await source()).rules.length===1);
@@ -228,15 +260,45 @@ module.exports=async helpers=>{
         await waitForUI(`!$('infiniteGridWorkspace').open`,15000);await frames();
       };
       await edit('_EDIT_MOVE_CELL','grid-source-rule 31 create name-hex 41 selector cell 0 0 divide 7 2',
-        ()=>fill('#igRuleCellI','1'),{before:['0','0'],after:['1','0'],n:[2,2]});
+        ()=>fill('#igRuleCellI','1'),{before:['0','0'],after:['1','0'],n:[2,2],scope:[ONE(['0','0']),ONE(['1','0'])]});
       await edit('_EDIT_CELL_TO_ALL','grid-source-rule 31 create name-hex 41 selector cell 1 0 divide 7 2',
-        async()=>{await select('#igRuleSelector','all-cells');await fill('#igRuleV','4');},{before:['1','0'],after:['1','0'],n:[2,4]});
+        async()=>{await select('#igRuleSelector','all-cells');await fill('#igRuleV','4');},{before:['1','0'],after:['1','0'],n:[2,4],scope:[ONE(['1','0']),ALL(['1','0'])]});
       await edit('_EDIT_ALL_TO_CELL','grid-source-rule 31 create name-hex 41 selector all-cells divide 7 2',
-        async()=>{await select('#igRuleSelector','cell');await fill('#igRuleCellI','1');await fill('#igRuleCellJ','0');await fill('#igRuleV','4');},{before:['1','0'],after:['1','0'],n:[2,4]});
+        async()=>{await select('#igRuleSelector','cell');await fill('#igRuleCellI','1');await fill('#igRuleCellJ','0');await fill('#igRuleV','4');},{before:['1','0'],after:['1','0'],n:[2,4],scope:[ALL(['1','0']),ONE(['1','0'])]});
       await edit('_EDIT_DIVISIONS','grid-source-rule 31 create name-hex 41 selector cell 0 0 divide 7 2',
-        ()=>fill('#igRuleV','4'),{before:['0','0'],after:['0','0'],n:[2,4]});
+        ()=>fill('#igRuleV','4'),{before:['0','0'],after:['0','0'],n:[2,4],scope:[ONE(['0','0']),ONE(['0','0'])]});
+      // 8b. Another main cell is selected on the canvas first. It is only a
+      // display sample: a cell that a selector names outranks it, and an
+      // all-cells side shown in it is still called 每個主格 (D19a, R32).
+      await edit('_PICKED_CELL_TO_ALL','grid-source-rule 31 create name-hex 41 selector cell 1 0 divide 7 2',
+        ()=>select('#igRuleSelector','all-cells'),{pick:{not:['1','0']},before:['1','0'],after:['1','0'],n:[2,2],scope:()=>[ONE(['1','0']),ALL(['1','0'])]});
+      await edit('_PICKED_ALL_TO_CELL','grid-source-rule 31 create name-hex 41 selector all-cells divide 7 2',
+        async()=>{await select('#igRuleSelector','cell');await fill('#igRuleCellI','1');await fill('#igRuleCellJ','0');},{pick:{not:['1','0']},before:['1','0'],after:['1','0'],n:[2,2],scope:()=>[ALL(['1','0']),ONE(['1','0'])]});
+      await edit('_PICKED_ALL_DIVISIONS','grid-source-rule 31 create name-hex 41 selector all-cells divide 7 2',
+        ()=>fill('#igRuleV','4'),{pick:{not:['0','0']},before:'PICK',after:'PICK',n:[2,4],scope:picked=>[ALL(picked),ALL(picked)]});
       check(tag+'_NO_UNCAUGHT_EXCEPTIONS',exceptionCount()===exceptions);
     }
+    // 9. A viewport tall enough that the dialog is not height-capped (at 900 the
+    // 85vh cap alone hides a growing box): only the overlay's fixed height keeps
+    // the buttons still when the lines and the longer status text arrive.
+    await send('Emulation.setDeviceMetricsOverride',{width:1400,height:1400,deviceScaleFactor:1,mobile:false});
+    await seed();await recorder();await openSource();
+    await ctl('#igRuleAdd');await fill('#igRuleName','R14 疊圖');await fill('#igRuleU','7');await fill('#igRuleV','2');
+    await gate();await ctl('#igRulePreview');await waitForUI(dialogOpen,15000);
+    await until('TALL_LAYOUT_LOADING',`document.querySelector('dialog.reference-impact[open] .ig-candidate-overlay')?.dataset.candidateState==='loading'`);
+    const tallRect=`(()=>{const d=document.querySelector('dialog.reference-impact[open]'),r=d.getBoundingClientRect(),o=d.querySelector('.ig-candidate-overlay').getBoundingClientRect(),
+      box=id=>{const b=d.querySelector(id).getBoundingClientRect();return [b.left,b.top,b.right,b.bottom];},seen=b=>b[2]>b[0]&&b[1]>=Math.max(0,r.top)&&b[3]<=Math.min(innerHeight,r.bottom);
+      return {confirm:box('#impact-confirm'),cancel:box('#impact-cancel'),overlay:[o.top,o.bottom],dialog:[r.top,r.bottom],vh:innerHeight,scroll:[d.scrollHeight,d.clientHeight],
+        uncapped:d.scrollHeight<=d.clientHeight+1&&r.top>0&&r.bottom<innerHeight,visible:seen(box('#impact-confirm'))&&seen(box('#impact-cancel'))};})()`;
+    const t0=await read(tallRect);await release();await until('TALL_LAYOUT_READY',ready);await frames();const t1=await read(tallRect);
+    check('TALL_FIXTURE_DIALOG_NOT_HEIGHT_CAPPED',t0.uncapped&&t1.uncapped&&t1.vh===1400,{t0,t1});
+    check('TALL_LINES_DO_NOT_MOVE_ACTIONS',JSON.stringify([t0.confirm,t0.cancel,t0.overlay,t0.dialog])===JSON.stringify([t1.confirm,t1.cancel,t1.overlay,t1.dialog]),{t0,t1});
+    check('TALL_ACTIONS_VISIBLE_WITHOUT_SCROLL',t0.visible&&t1.visible,{t0,t1});
+    await cancelDialog();await ctl('#igRuleCancel');
+    if(await read(`!!$('igDiscardDraft')&&!$('igDiscardDraft').disabled`)){await ctl('#igDiscardDraft');await ctl('#igDiscardConfirm');}
+    else await read('InfiniteGridWorkspace.close(true,true);true');
+    await waitForUI(`!$('infiniteGridWorkspace').open`,15000);await frames();
+    check('TALL_NO_UNCAUGHT_EXCEPTIONS',exceptionCount()===exceptions);
   }finally{
     await release().catch(()=>{});await restore().catch(()=>{});
     await send('Emulation.clearDeviceMetricsOverride').catch(()=>{});

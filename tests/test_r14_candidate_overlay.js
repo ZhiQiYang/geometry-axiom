@@ -68,14 +68,17 @@ test('R14CO_STALE_CODE: native refusals keep their code and never yield geometry
 
 /* I25a lists a selector change as a legal edit: each side is read in a cell its
  * own rule covers. A cell selector names its own cell; all-cells borrows the
- * other side's cell, else the explicitly selected main cell, else (0,0). */
+ * other side's cell, else the explicitly selected main cell, else (0,0). The
+ * order is the same for both sides: a cell a selector names outranks the canvas
+ * selection, which is only a display sample (R32), so the two sides differ in
+ * cell only when both selectors name different cells. */
 const cellRule=(i,j)=>({ruleKey:1,selector:{kind:'cell',cell:[i,j]}}),allRule={ruleKey:1,selector:{kind:'all-cells'}};
 test('R14CO_CELLS_SELECTOR_EDIT: each side of an edit is read in a cell its own rule covers (I25a)',()=>{
   assert.equal(typeof lines.candidateCells,'function','shipped cell chooser must exist');
   const c=args=>lines.candidateCells(args);
   assert.deepEqual(c({intent:'edit',before:cellRule('0','0'),after:cellRule('1','0'),selected:null}),{before:['0','0'],after:['1','0']});
   assert.deepEqual(c({intent:'edit',before:cellRule('1','0'),after:allRule,selected:null}),{before:['1','0'],after:['1','0']});
-  assert.deepEqual(c({intent:'edit',before:cellRule('1','0'),after:allRule,selected:['2','-2']}),{before:['1','0'],after:['2','-2']});
+  assert.deepEqual(c({intent:'edit',before:cellRule('1','0'),after:allRule,selected:['2','-2']}),{before:['1','0'],after:['1','0']});
   assert.deepEqual(c({intent:'edit',before:allRule,after:cellRule('1','0'),selected:['5','5']}),{before:['1','0'],after:['1','0']});
   assert.deepEqual(c({intent:'edit',before:allRule,after:allRule,selected:['3','-4']}),{before:['3','-4'],after:['3','-4']});
   assert.deepEqual(c({intent:'edit',before:allRule,after:allRule,selected:null}),{before:['0','0'],after:['0','0']});
@@ -88,6 +91,8 @@ test('R14CO_CELLS_CREATE_DELETE: a new rule reads only after, a deleted rule onl
   assert.deepEqual(c({intent:'create',before:null,after:allRule,selected:['1','1']}),{after:['1','1']});
   assert.deepEqual(c({intent:'delete',before:cellRule('4','0'),after:null,selected:['1','1']}),{before:['4','0']});
   assert.deepEqual(c({intent:'delete',before:allRule,after:null,selected:null}),{before:['0','0']});
+  assert.deepEqual(c({intent:'delete',before:allRule,after:null,selected:['2','-2']}),{before:['2','-2']});
+  assert.deepEqual(c({intent:'create',before:null,after:allRule,selected:null}),{after:['0','0']});
 });
 test('R14CO_CELLS_REFUSE: a missing side, an unknown selector or an inexact cell draws nothing',()=>{
   const c=args=>()=>lines.candidateCells(args);
@@ -101,6 +106,86 @@ test('R14CO_CELLS_REFUSE: a missing side, an unknown selector or an inexact cell
     overflow:{intent:'create',before:null,after:cellRule('9223372036854775808','0'),selected:null},
     selected:{intent:'create',before:null,after:allRule,selected:['1.5','0']},
     intent:{intent:'move',before:allRule,after:allRule,selected:null}}))
+    assert.throws(c(args),/候選/,name);
+});
+
+/* D19a: a selector is all-cells or one cell. The overlay names each side by its
+ * selector; the cell it queried for an all-cells rule is only an example (R32:
+ * a display sample never stands in for the selector). "Range changed" compares
+ * the two selectors, never the queried cells. */
+const ALL=(i,j)=>`每個主格（以 cell (${i}, ${j}) 為例）`,ONE=(i,j)=>`指定 cell (${i}, ${j})`;
+const labelsOf=(intent,before,after,selected=null)=>{
+  const cells=lines.candidateCells({intent,before,after,selected});
+  return {cells,...lines.candidateLabels({intent,before,after,cells})};
+};
+const spoken=l=>[l.what,...l.figures.flatMap(f=>[f.name,f.kind])].join('\n');
+test('R14CO_LABELS_CELL_TO_ALL_PICKED: an all-cells candidate is never named as the picked cell',()=>{
+  assert.equal(typeof lines.candidateLabels,'function','shipped label composer must exist');
+  const l=labelsOf('edit',cellRule('1','0'),allRule,['1','1']);
+  assert.deepEqual(l.cells,{before:['1','0'],after:['1','0']});
+  assert.equal(l.changed,true);assert.equal(l.split,false);
+  assert.equal(l.what,`範圍改變：原範圍為${ONE(1,0)}，候選範圍為${ALL(1,0)}；虛線為目前子線，實線為候選子線`);
+  assert.deepEqual(l.figures,[{sides:['before','after'],name:`原範圍：${ONE(1,0)}；候選範圍：${ALL(1,0)}`,kind:'目前與候選子線'}]);
+  assert.doesNotMatch(spoken(l),/範圍 cell \(|cell \(1, 1\)/);
+});
+test('R14CO_LABELS_BY_SELECTOR: whatever cell was queried, the name comes from the selector',()=>{
+  // The chooser is not consulted here: an all-cells side sampled in another cell is still "每個主格".
+  const l=lines.candidateLabels({intent:'edit',before:cellRule('1','0'),after:allRule,cells:{before:['1','0'],after:['1','1']}});
+  assert.equal(l.changed,true);assert.equal(l.split,true);
+  assert.deepEqual(l.figures,[{sides:['before'],name:`原範圍：${ONE(1,0)}`,kind:'目前子線'},{sides:['after'],name:`候選範圍：${ALL(1,1)}`,kind:'候選子線'}]);
+  assert.equal(l.what,`範圍改變：原範圍為${ONE(1,0)}，候選範圍為${ALL(1,1)}；左圖虛線為目前子線，右圖實線為候選子線`);
+  assert.doesNotMatch(spoken(l),/指定 cell \(1, 1\)|範圍 cell \(/);
+  // Same selectors sampled in two cells are not a range change.
+  const same=lines.candidateLabels({intent:'edit',before:allRule,after:allRule,cells:{before:['0','0'],after:['3','-4']}});
+  assert.equal(same.changed,false);assert.equal(same.split,true);assert.doesNotMatch(same.what,/範圍改變/);
+  assert.match(same.what,/^範圍未變：/);
+});
+test('R14CO_LABELS_RANGE_CHANGE: cell→all and all→cell say the range changes even in one shared cell',()=>{
+  const toAll=labelsOf('edit',cellRule('1','0'),allRule);
+  assert.equal(toAll.changed,true);assert.equal(toAll.split,false);
+  assert.equal(toAll.what,`範圍改變：原範圍為${ONE(1,0)}，候選範圍為${ALL(1,0)}；虛線為目前子線，實線為候選子線`);
+  const toCell=labelsOf('edit',allRule,cellRule('2','-1'),['5','5']);
+  assert.deepEqual(toCell.cells,{before:['2','-1'],after:['2','-1']});
+  assert.equal(toCell.changed,true);assert.equal(toCell.split,false);
+  assert.equal(toCell.what,`範圍改變：原範圍為${ALL(2,-1)}，候選範圍為${ONE(2,-1)}；虛線為目前子線，實線為候選子線`);
+  assert.deepEqual(toCell.figures,[{sides:['before','after'],name:`原範圍：${ALL(2,-1)}；候選範圍：${ONE(2,-1)}`,kind:'目前與候選子線'}]);
+  const moved=labelsOf('edit',cellRule('0','0'),cellRule('1','0'),['7','7']);
+  assert.equal(moved.changed,true);assert.equal(moved.split,true);
+  assert.equal(moved.what,`範圍改變：原範圍為${ONE(0,0)}，候選範圍為${ONE(1,0)}；左圖虛線為目前子線，右圖實線為候選子線`);
+  assert.deepEqual(moved.figures.map(f=>f.name),[`原範圍：${ONE(0,0)}`,`候選範圍：${ONE(1,0)}`]);
+});
+test('R14CO_LABELS_SAME_RANGE: an unchanged selector is not announced as a range change',()=>{
+  const cell=labelsOf('edit',cellRule('-3','-2'),cellRule('-3','-2'),['1','1']);
+  assert.equal(cell.changed,false);assert.equal(cell.split,false);
+  assert.equal(cell.what,`${ONE(-3,-2)}：虛線為目前子線，實線為候選子線`);
+  assert.deepEqual(cell.figures,[{sides:['before','after'],name:ONE(-3,-2),kind:'目前與候選子線'}]);
+  const all=labelsOf('edit',allRule,allRule,['3','-4']);
+  assert.equal(all.changed,false);assert.equal(all.split,false);
+  assert.equal(all.what,`${ALL(3,-4)}：虛線為目前子線，實線為候選子線`);
+  assert.deepEqual(all.figures,[{sides:['before','after'],name:ALL(3,-4),kind:'目前與候選子線'}]);
+});
+test('R14CO_LABELS_CREATE_DELETE: a new or deleted all-cells rule is shown in an example cell and says so',()=>{
+  const created=labelsOf('create',null,allRule);
+  assert.equal(created.what,`${ALL(0,0)}：實線為候選子線`);
+  assert.deepEqual(created.figures,[{sides:['after'],name:ALL(0,0),kind:'候選子線'}]);
+  assert.equal(labelsOf('create',null,allRule,['1','1']).what,`${ALL(1,1)}：實線為候選子線`);
+  assert.equal(labelsOf('create',null,cellRule('-3','-2'),['9','9']).what,`${ONE(-3,-2)}：實線為候選子線`);
+  const deleted=labelsOf('delete',allRule,null);
+  assert.equal(deleted.what,`${ALL(0,0)}：確認後移除虛線所示的子線`);
+  assert.deepEqual(deleted.figures,[{sides:['before'],name:ALL(0,0),kind:'目前子線'}]);
+  assert.equal(labelsOf('delete',allRule,null,['2','-2']).what,`${ALL(2,-2)}：確認後移除虛線所示的子線`);
+  assert.equal(labelsOf('delete',cellRule('4','0'),null,['1','1']).what,`${ONE(4,0)}：確認後移除虛線所示的子線`);
+  for(const l of [created,deleted])assert.equal(l.changed,false);
+});
+test('R14CO_LABELS_REFUSE: labels are composed only for a complete, exact target',()=>{
+  const c=args=>()=>lines.candidateLabels(args);
+  for(const [name,args] of Object.entries({
+    noCells:{intent:'edit',before:allRule,after:allRule},
+    missingSide:{intent:'edit',before:allRule,after:allRule,cells:{after:['0','0']}},
+    inexact:{intent:'create',before:null,after:allRule,cells:{after:['01','0']}},
+    kind:{intent:'create',before:null,after:{ruleKey:1,selector:{kind:'rows'}},cells:{after:['0','0']}},
+    foreignCell:{intent:'create',before:null,after:cellRule('1','0'),cells:{after:['2','0']}},
+    intent:{intent:'move',before:allRule,after:allRule,cells:{before:['0','0'],after:['0','0']}}}))
     assert.throws(c(args),/候選/,name);
 });
 
