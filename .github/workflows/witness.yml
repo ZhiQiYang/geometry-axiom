@@ -1,7 +1,7 @@
-name: L2 pre-merge diagnostic for P77, H4-9 and BR12 on PR 606
+name: L2 pre-merge diagnostic for BR12 with registered canvas inputs on PR 606
 on:
   push:
-    branches: [codex/line4-606-verify-1-ae8f32177383]
+    branches: [codex/line4-606-br12-canvas-ae8f32177383]
 permissions:
   contents: read
 jobs:
@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [assembly, notice1400, notice390, joint-br12]
+        suite: [joint-br12]
     env:
       SUITE: ${{ matrix.suite }}
       APP_URL: http://127.0.0.1:18839/
@@ -39,42 +39,16 @@ jobs:
           export OUT="$(realpath ../out)"
           git rev-parse HEAD | tee "$OUT/head"
           test "$(cat "$OUT/head")" = "f3557e7dbad0a5ceca557df79f89e354d60172b3"
-          if [ "$SUITE" = joint-br12 ]; then
-            git fetch --no-tags --depth=1 https://github.com/ZhiQiYang/geometry-axiom.git 87842a9619066504046dad5f89f035a035881f1a 51c6bd7ff8467f4498ad96b3ec4f06503ab2954b
-            git diff --binary 87842a9619066504046dad5f89f035a035881f1a 51c6bd7ff8467f4498ad96b3ec4f06503ab2954b > "$RUNNER_TEMP/line4.patch"
-            git diff --exit-code 87842a9619066504046dad5f89f035a035881f1a 51c6bd7ff8467f4498ad96b3ec4f06503ab2954b -- 公理層.md
-            git apply --index "$RUNNER_TEMP/line4.patch"
-            git diff --cached --name-status > "$OUT/joint.txt"
-            git write-tree > "$OUT/probe-tree"
-            node geometry-web/canvas_registry.js check > "$OUT/registry.json"
-            python3 tests/bay_repeat_mutation_check.py --check
-            python3 -u tests/bay_repeat_mutation_check.py --kind node --case r06_main_accept_unowned_format19 --out "$OUT/named"
-            exit 0
-          fi
-          node --test tests/test_connection_recovery.js | tee "$OUT/recovery.log"
-          if ! fc-list :lang=zh | grep . >/dev/null; then
-            sudo apt-get update -qq
-            sudo apt-get install -y fonts-noto-cjk
-          fi
-          mkdir -p "$GEOMETRY_FEEDBACK_DIR"
-          python3 -B geometry-web/start_local.py --build-only > "$OUT/build.log" 2>&1
-          python3 -Bu geometry-web/start_local.py --port 18839 > "$OUT/server.log" 2>&1 &
-          server_pid=$!
-          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
-          for attempt in {1..120}; do
-            if curl -fsS "${APP_URL}runtime" > "$OUT/runtime.json"; then break; fi
-            kill -0 "$server_pid"
-            sleep 1
-          done
-          python3 -B geometry-web/runtime_version.py --probe 18839 > "$OUT/probe.txt"
-          if [ "$SUITE" = assembly ]; then
-            GEOMETRY_CDP_PORT=9367 GEOMETRY_ASSEMBLY_ONLY=1 node geometry-web/cdp_test.js | tee "$OUT/assembly.log"
-          else
-            npm install --prefix "$RUNNER_TEMP/witness-node" --no-audit --no-fund --ignore-scripts playwright@1.55.0
-            export NODE_PATH="$RUNNER_TEMP/witness-node/node_modules"
-            if [ "$SUITE" = notice390 ]; then export VW=390 VH=844; else export VW=1400 VH=900; fi
-            node tests/diagnostics/h49_connection_notice_browser.cjs --out "$OUT/notice" | tee "$OUT/notice.log"
-          fi
+          git fetch --no-tags --depth=1 https://github.com/ZhiQiYang/geometry-axiom.git 87842a9619066504046dad5f89f035a035881f1a 51c6bd7ff8467f4498ad96b3ec4f06503ab2954b
+          inputs=(geometry-web/canvas-registry/costs geometry-web/cdp_sections.d geometry-web/canvas_sections geometry-web/cdp_test.js)
+          git diff --exit-code 87842a9619066504046dad5f89f035a035881f1a HEAD -- "${inputs[@]}"
+          git restore --source=51c6bd7ff8467f4498ad96b3ec4f06503ab2954b --staged --worktree -- "${inputs[@]}"
+          git diff --exit-code 51c6bd7ff8467f4498ad96b3ec4f06503ab2954b -- "${inputs[@]}"
+          git diff --cached --name-status > "$OUT/canvas-only.txt"
+          git write-tree > "$OUT/probe-tree"
+          node geometry-web/canvas_registry.js check > "$OUT/registry.json"
+          python3 tests/bay_repeat_mutation_check.py --check
+          python3 -u tests/bay_repeat_mutation_check.py --kind node --case r06_main_accept_unowned_format19 --out "$OUT/named"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
