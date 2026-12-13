@@ -38,7 +38,7 @@
   - 連線提示的重試鈕用鍵盤 Tab 走不到（既有行為，有沒有 modal 都一樣，`b8ea801e0` 也一樣；審查方指出是 `app.js` 阻擋期間對提示以外的目標 `preventDefault`，Tab 進不了提示，我沒有另外查證原因）。`h49_connection_notice_browser.cjs` 用程式聚焦，量不到這點。要另開一項處理，這一輪沒修。
   - 兩支真 Chromium 診斷腳本仍不在 CI 的瀏覽器矩陣（要動固定檢查數與三處釘，交維護方）。
   - `space-workspace.css` 裡 `.sm-gesture`、`.sm-metrics small`、`.sm-display-options small` 的規則已無對象，可清。
-- 層級：L1（分支，PR 未開）。
+- 層級：L2（draft PR #606，head `677a28983`，疊在整疊 #593 上；第五輪獨立審查沒有阻擋，結果貼在 PR）。以下各節寫的「L1（分支，PR 未開）」是當時的狀態，現在都在這張 PR 裡。
 
 ## 2026-12-13 H4-9 第三輪審查：連線提示不離開文件（B3）、常駐說明改用新口徑收斂（B2）
 
