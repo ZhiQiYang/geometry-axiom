@@ -78,7 +78,7 @@ function harness() {
     connection:{phase:'ready',session:'session-one'},TimberSchedule:Schedule,
     ReferenceWorkspace:{context:()=>context,getProjectState:()=>({id:context.id,contextToken,revision}),history,
       getEvidenceState:()=>({nativeRevision:1,revision,contextToken,session:env.connection.session}),escape:String},
-    $:id=>document.getElementById(id),faceInspectorField:id=>faceInspector.querySelector('#'+id),icon:()=>'',feSid:()=>1,feSurf:()=>({id:1,boundary:9}),feProjectionDraft:()=>null,
+    $:id=>document.getElementById(id),faceInspectorField:id=>faceInspector.querySelector('#'+id),inspectorStep:step=>step(),icon:()=>'',feSid:()=>1,feSurf:()=>({id:1,boundary:9}),feProjectionDraft:()=>null,
     feReadonly:()=>false,feTimberLayerSub:()=>'',feTimberSelected:id=>env.fe.timberSelection.has(id),
     feSelectTimber:(id,additive)=>{calls.selected.push([id,!!additive]);env.fe.sel={kind:'timber',id};env.fe.timberSelection=new Set([id]);},
     feTimberRect:()=>[0,0,27,1197],feApplyZoom:()=>{calls.transforms++;},
