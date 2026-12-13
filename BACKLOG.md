@@ -1,5 +1,42 @@
 # BACKLOG — current_geometry.c 工單庫
 
+## 2026-12-13 H4-9 第三輪審查：連線提示不離開文件（B3）、常駐說明改用新口徑收斂（B2）
+
+- 依據：🔒 UI 減重 2026-09-29（AGENTS.md）；D41a／I52a（`公理層.md` LF 行號 :865–877、:1887–1893）。分支 `claude/space-finish-copy-1797026372`，接在 `b8ea801e0` 之後；先測試、再產品、再文件。沒有新增可見入口或按鈕。
+- **B3 連線提示（上一輪 (e) 的回歸）**：上一輪把 `#connectionNotice` 搬進最上層 modal，但十個關閉點是 `dialog.close(); dialog.remove();`，提示跟著被移出文件，之後 `showConnectionState()` 丟 TypeError、`#app` 維持 inert，只能重新載入。
+  - 修法是一個集中機制，十個關閉點都沒改（`geometry-web/app.js` `connectionNoticeParts`／`placeConnectionNotice`／`connectionNoticeWatch`）：
+    1. 提示與其標題、訊息、重試鈕的元素參照留在模組層，不再用 id 查。
+    2. 放置位置每次都從「目前文件裡開著的 modal」重新導出；宿主永遠是 `body` 或文件裡查得到的 modal，所以留在已移除對話框裡的提示一定被判為「沒放好」而接回。
+    3. 一個 `MutationObserver` 看整份文件的 `open` 屬性變動；提示在 modal 裡時另看所有節點移除。
+  - 為何所有關閉路徑都涵蓋：對話框的每一種開與關（`showModal()`、`close()`、Esc、`<form method=dialog>`）都會改 `open` 屬性；不改 `open` 的只剩把對話框或其祖先直接移出文件，這由節點移除的觀察涵蓋；觀察者還沒收到通知前就同步呼叫 `showConnectionState()` 的情形由第 2 點涵蓋。關閉點不需要配合，之後新增的對話框也不必知道這件事。
+  - 疊兩層 modal 時依 `showModal()` 的先後決定最上層（top layer 的順序），不依 DOM 順序；上層關掉落到下一層，都關掉回 `body`。
+  - 鍵盤：提示內的焦點（重試鈕）在宿主關閉後跟著提示回到重試鈕。
+  - 390：提示在宿主 modal 裡時，宿主加 class `connection-notice-host`，900px 以下整個下移到提示下方（`app.css`），宿主自己的關閉鈕不被蓋住。改前 390 的共用基準與空間建模兩個對話框，關閉鈕都被提示蓋住、點不到。
+- **B2 常駐說明，計數法改為協調者裁定的口徑**：常駐說明＝該畫面不需操作就一直看得到的說明性文字塊，不論 class。隨狀態變動的讀數算狀態，不計；空態提示計入；狀態列、錯誤與警告不計（🔒 原文）；捲動後才看得到的照算；收合的 `<details>` 裡的不算。上一節的「實際有字的 `.sm-help`」數字是舊口徑，作廢。
+  - 逐塊算或不算（真 Chromium 列出對話框每一個有字的塊，逐一分類；沒分類到的塊會讓量測失敗）：
+    - 計入（說明）：模型庫標題下「模型保存在目前專案中…」；歡迎區兩句（「輪廓、牆高與牆厚已填好…」「範例獨立預覽…」）；`#smProjectionHelp`；已保存模型摘要的「可用『修改牆高』更新此模型…」；`#smHeightEditSummary`；任何 `.sm-help`、投影框內的 `<p>`。
+    - 計入（空態）：「尚未選擇來源…」、模型庫「選一個範例…它就會出現在這裡」、`#smTimberEmpty`、RC 欄位標題「RC 障礙：目前場景沒有柱或樑（空集合）」。
+    - 不計（讀數／狀態）：來源名稱與來源讀數、`#smProjectionSummary`（已保存的投影定義）、`#smBoundarySummary`（句尾隨選取在「保留未選處的開口」與「預覽時再檢查是否封閉」間變）、`#smCommitSummary`、`#smPreviewDescription`、`#smViewDirection`（目前視角）、`#smTimberReview` 與清單、四個量體讀數、各面清單、面板的來源讀數、模型卡資料、`#smSaveNotice`（存檔狀態，三種文字隨專案是否已保存而變）。
+    - 不計（操作結果）：按下「預覽新面」後才出現的候選內容（含「確認後…之後不隨模型變動」，D41a 揭露，受 `D41A_PREVIEW_DISCLOSES_INDEPENDENCE` 釘住）。
+    - 不計（狀態列／警告）：`#smStatus`、面板的 `role=status` 階段句、`.sm-missing`。
+    - 不計（名稱）：標題、步驟名、欄位與按鈕文字。
+    - 其中 `#smSaveNotice`、`#smBoundarySummary` 與候選內容是我的判斷；即使把 `#smSaveNotice` 也算進去，走過的狀態最大仍是 3。
+  - 改前（`b8ea801e0`，新口徑）：1400 最大 5 塊（12 個狀態超過 3）；390 最大 4 塊（19 個狀態／分頁超過 3，其中 3D 預覽分頁 4 塊都是量體讀數下的定義句）。
+  - 改後：1400 最大 3 塊（只有「尚未選來源」是 3，其餘 0–2）；390 兩個分頁最大 2 塊。完成面面板開與不開都在內。
+  - **拿掉／合併**：
+    - 刪：投影框已定義時重複的「輪廓內為室內淨空，材料牆朝外側加厚；圖面高度與牆高獨立。」（收合區已有同義句）。讀數行改成「空間邊界平面投影 · 俯視（沿 −Z）· 輪廓內淨空 · 牆朝外側」。
+    - 移進收合的「操作說明與幾何定義」（預設不展開）：3D 手勢提示（原 `.sm-gesture`，現 `#smGestureHelp`）；四個量體讀數下的定義句（現 `#smMetricHelp`，各讀數格另有 `title`）；身分追蹤提示 `#smIdentityNote`（按鈕以 `aria-describedby`／`title` 指向它）；角材核對句的說明尾巴（現 `#smTimberReviewHelp`；`#smTimberReview` 只留「本次納入 N 支角材。」／「本次未納入角材。」）。
+    - 還沒選來源時不再顯示 `#smTimberEmpty` 與「返回面內放置角材」（那時沒有「此放置面」可言）；選了來源照舊。
+    - 上一輪搬的六段（牆底、牆高、牆厚、角材、頁尾重開句、頂面顯示句）不變。
+  - 沒走到、未查證：組合既有面模式、重建入口（R13 房間重建）、含拉伸件的模型（`#smProfileReview` 的限定句受測試與白話條文釘住，分類為讀數）、舊模型未保存投影定義的框、非水平面的警告框。
+- 順手收：
+  - 原生候選的拒絕句是英文。面板先用中文說原因，再附原碼與原句（`panel-fill-space-face.js` `NATIVE_REFUSALS`，原生 14 個代碼全有對照，測試由原生來源讀出代碼清單比對）；原句已是中文或代碼不在表內時原樣顯示。原生與轉接沒有改。
+  - `space-finish-provenance.js` 的容量註解改正：64 筆裝得下只對 ASCII id 成立；id 上限以字元計，最長 id 全用 3-byte UTF-8 時只裝得下 61 筆，第 62 筆由通用功能附件上限擋下（訊息是通用的）。測試釘住這兩件事與 64 這個值。
+  - 補釘：取值說明無法顯示時的警示（`D41A_UNREADABLE_EXPLANATION_IS_SAID`）、`unverified`／`opening`／`opened` 階段不給預覽與確認鈕（`D41A_NO_PREVIEW_OR_CONFIRM_WHEN_*`）、容量值（`I52A_CAPACITY_IS_64_EXPLANATIONS`）、常駐說明收斂（`SPACE_RESIDENT_HELP_COLLAPSED`）。
+- 測試：`tests/test_pf5_space_face.js`（CI 的 node 層：`N9_*` 三個用小型文件模型跑真的 `showConnectionState`／`placeConnectionNotice`；`SPACE_RESIDENT_HELP_COLLAPSED`）、`tests/test_space_finish_provenance.js`。真 Chromium 是作者診斷腳本，不在 CI：`tests/diagnostics/h49_connection_notice_browser.cjs`（真斷網；共用基準、Esc、guide-editor 上疊 reference-impact、網格草稿選擇框的按鈕與 Esc、房間集合確認框的取消與 Esc、空間建模）、`tests/diagnostics/h49_space_resident_help_browser.cjs`（16 個狀態逐塊分類與計數）。
+- 後續（沒做）：把這兩支真 Chromium 檢查接進 CI 的瀏覽器矩陣（要動固定的檢查數與三處釘，交維護方）；原生與轉接其餘英文診斷是否統一改中文；`space-workspace.css` 裡 `.sm-gesture`、`.sm-metrics small` 的規則已無對象，可清。
+- 層級：L1（分支，PR 未開）。
+
 ## 2026-12-12 H4-9 審查缺口（取值說明唯讀顯示、D1 上限、拒絕原因、再開啟核對、重新連線、常駐說明收斂）
 
 - 依據（`公理層.md` LF 行號）：D41a :865–877（:867 D63 plan 模型、:871 d 必填非負、:877 取值說明只作歷史）、D1 :94–96、I52a :1887–1893、D62（只能說「同編號」）。分支 `claude/space-finish-copy-1797026372`，接在 `297f187c9` 之後；先測試、再產品、再文件。
@@ -8,10 +45,10 @@
 - (b) d＝100,000,000 在轉接與原生都接受（新測試 `test_retreat_equal_to_d1_limit_is_accepted_by_transport_and_native`）；轉接 `>` 改 `>=` 或原生 `retreat+1` 都轉紅。
 - (c) 拒絕原因：轉接 `_error` 由既有診斷組出 `code` 與 `message`（訊息＋條文＋代碼）；面板 `refusalText` 顯示 message，沒有就 error，再沒有就逐條診斷。
 - (d) 再開啟核對：確認時記下 World（專案、工作階段、場景修訂、復原／重做深度、無未結群組），開啟前再比一次；不同就不依編號開啟，寫「同一性未證明，請由場景自行選取」。
-- (e) 重新連線：`#connectionNotice` 在連線未就緒時移進最上層的 modal 對話框（top layer），就緒或對話框關閉時移回 body。1400／390 在空間模型對話框開著時，`#connectionRetry` 都點得到。
+- (e) 重新連線：`#connectionNotice` 在連線未就緒時移進最上層的 modal 對話框（top layer），就緒或對話框關閉時移回 body。1400／390 在空間模型對話框開著時，`#connectionRetry` 都點得到。（2026-12-13：這個做法在對話框 `close()` 後 `remove()` 時會把提示帶離文件，已由上一節 B3 取代。）
 - (f) 補測試：kind 4 確認收不到 kind 0／kind 3 候選、kind 4 取消不動 kind 0；只收 plan 模型（轉接與 JS 兩層）；World 滿時不產生候選（原生 CAPACITY → UNSUPPORTED）；取值說明超過容量拒絕且零寫入。
 - 容量：原 `MAX_RECORDS=128` 實際到不了。每筆約 41 個節點、918 bytes，通用功能附件上限 4096 節點／128 KiB，約 99 筆就先被「功能附件過大或巢狀過深」擋下。改為 64，並用最壞情況的記錄（長 id、D1 極值座標）驗證 64 筆裝得下、第 65 筆以「容量」拒絕。I52a 沒有寫定數字，64 是實作上限。
-- **拿掉／合併（UI 減重 🔒 2026-09-29）**：空間模型對話框的常駐說明，真 Chromium 量測（實際有字的 `.sm-help`）：
+- **拿掉／合併（UI 減重 🔒 2026-09-29）**：空間模型對話框的常駐說明，真 Chromium 量測（實際有字的 `.sm-help`；2026-12-13 起這個計數法作廢，下面三行的塊數是舊口徑，新口徑與數字見上一節 B2）：
   - 改前：1400 與 390 都是 8 塊；開著「完成面與鋪排…」面板時 10 塊。
   - 改後：1400 與 390 都是 3 塊（身分追蹤提示（條件顯示）、`smTimberEmpty`（GEO208 要求在設定頁可見）、`smPreviewDescription`）；開著面板時仍 3 塊。
   - 拿掉：`space-workspace.js:44` 的「新面是獨立定義…」段，併入收合的「操作說明與幾何定義」；「目前場景沒有 RC 柱或樑。」併進 RC 欄位標題「RC 障礙：目前場景沒有柱或樑（空集合）」。

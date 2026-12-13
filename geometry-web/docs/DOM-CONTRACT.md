@@ -1200,6 +1200,10 @@ centerline, length, u, v, dir, side, A, B, origin, axes}}`(`json_reference_geome
 ## GEO-197：連線、草稿與放材前置條件
 
 - `#connectionNotice`：載入／錯誤狀態提示，位於工作區之外，`role="status"`。
+  連線未就緒且有 modal 對話框開著時，它暫時放進最後 `showModal()` 的那個對話框（top layer），
+  對話框關閉或被移除（按鈕、Esc、程式 `close()`、`remove()`）後落到下一個開著的 modal，沒有就回到 `body`；
+  它是整頁唯一的元素，任何關閉路徑都不會把它帶離文件。宿主對話框有 class `connection-notice-host`；
+  900px 以下宿主整個下移到提示下方，自己的關閉鈕不被蓋住。
   `#connectionRetry` 重新讀取場景；不重送失敗操作。載入與錯誤期間主工作區
   使用 `inert`，文件快捷鍵也停用。未讀到場景的計數顯示 `—`，不顯示建立第一物件的空狀態。
   已讀到過則保留最後完整快取，明示可能過期。HTTP 403 不放寬來源驗證。
@@ -1294,6 +1298,7 @@ centerline, length, u, v, dir, side, A, B, origin, axes}}`(`json_reference_geome
 - `#smCommitReview` 與建立按鈕同在 footer，包含 `#smCommitSummary`、`#smReviewJump`、既有 `#smConfirmFaces`。`#smReviewFaces` 是可展開的完整面清單；修改設定即撤銷舊預覽及核對，建立守門不變。footer 可捲動且保留設定區；窄且短的視窗省略非互動步驟列，操作目標仍至少 44px。
 - 單一記憶體草稿只復用同專案、面 UID、放置、frame、投影、完整 dump 及未變歷史的控制值；不復用預覽或確認勾選。場景相同但經 undo/redo 也不可復用，不跨重整或分頁保存，已保存模型／修改牆高不覆蓋新建草稿。
 - `#smSaveNotice` 區分加入目前專案、真正寫檔成功與下載待確認；GEO-218 統一使用 `#projectBar [data-project-action="save"]`，使用者點擊直接呼叫保存以維持原生選檔器手勢。
+- 常駐說明（🔒 UI 減重 2026-09-29，每個狀態與分頁最多 3 塊）：`details.sm-guide`「操作說明與幾何定義」預設收合，內含 `#smGuideNotes`：`#smBottomHelp`、`#smHeightHelp`、`#smWallThicknessHelp`、`#smTimberHelp`、頁尾重開說明、頂面顯示說明、`#smIdentityNote`（只在可啟用身分追蹤時有字，`#smActivateIdentity` 以 `aria-describedby`／`title` 指向它）、`#smGestureHelp`（3D 手勢）、`#smMetricHelp`（四個量體讀數的定義；各讀數格另有 `title`）、`#smTimberReviewHelp`。`#smProjectionSummary` 在已定義時只有一行讀數（投影、俯仰、輪廓內淨空、牆朝外側），`#smTimberReview` 只有納入支數。`#smTimberEmpty`／`#smBackToTimbers` 在選定來源前隱藏。
 - `space_model_test.js` 的 GEO-210 分支驗證流程、草稿與延遲回覆；完整建模及角材回歸沿用相同按鈕、API 與核心。操作說明見 `SPACE-MODELING.md`。
 
 ## GEO-211 正式工程規格與缺口修补
