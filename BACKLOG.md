@@ -7,11 +7,28 @@
 - 不帶入：凍結在原基底 CI 執行的特徵採集、覆蓋 JSON、pane-ID 驗證器與其 workflow、成本／突變／架構證據、文件型報告（`7a66e4b73` 之後 7 個提交全部）。六支 `dom_id_*_audit.cjs` 起點已有，衝突取起點版。
 - 衝突（P）：`app.js` 三處（「下一步：放置」回焦保留起點 8ac8785d1 的只回焦面檢查器、改用 `faceInspectorField`；`renderFaceLayers` 保留起點骨架唯讀分支；角材區保留起點「裁切與採購…」標記）、`parameters.js`、`grid-rule-lines.js`、`reference-workspace.js`。逐檔解法寫在該提交訊息。
 - 測具接合（另一提交）：整疊在 #577 原基底之後新增、把產品碼切進 VM 的測具，只提供全域 `$()`，接上後 8 個套件紅；改測具的 DOM 替身讓欄位掛在面檢查器之下，斷言不動。另含 `diagnostics/r356_timber_preflight.cjs`（`node:evidence_stack_merge` 會載入）與 `diagnostics/r355_merge_contracts.cjs`。
-- 本分支修正（同名欄位守門的副作用）：`renderFaceInspector`／`renderInspectorBody` 先 `disarmEdgeInputs` 才做重複 id 檢查；被拒後舊邊長欄位留在 suppress，之後改邊長的 change 會被靜默忽略。改為擷取被拒時撤回 suppress 再拋出（`app.js:461–474`、`:9660–9666`、`:10803–10806`），`++fe.gridPreviewSeq` 移到擷取成功之後。
-- 依據：D56（`公理層.md:1169–1176`，LF）原始輸入照原樣保存；D53（`:1137–1144`）表單原字串；I65（`:2104–2116`）重畫不是寫入時點。條文沒有規定焦點、捲動或 `draftRevision`；`draftRevision` 照委託表第 2 項維持 C，未動。
-- 測試：VM `tests/test_inspector_scoped_restore.cjs`（起點 27 過 21 紅 → 48/48；登記 `node:inspector_scoped_restore`，`--init-suite` 產生，exit-code-only）。獨立 Playwright `tests/integration/inspector_duplicate_guard_browser.cjs`（34 項，1400／390；起點 20/34、#577 產品 30/34、本分支 34/34）。R07 瀏覽器 139/139、DQ-550-04 58/58、R07 VM 33/33。
-- **拿掉／合併（UI 減重）**：沒有新增入口、按鈕或常駐說明；只改檢查器欄位的查找與還原。兩寬無水平溢出。
-- 未做：#577 原 PR 的 27 類工作畫面×兩寬完整採集沒有在整疊重跑；`faceField`／`paramField`（`boundary-pair-workspace.js:6`、`grid-rule-lines.js:57`、`timber-edit.js:6`、`parameters.js:9`）取第一個符合者，沒有像 `inspectorField` 一樣拒絕同窗格重複；整疊其他 `tests/diagnostics` VM 腳本沒有逐支跑。
+- 本分支第一版修正（`ed5bfb5c5`，已由下一條取代）：擷取被拒時撤回邊長欄位的 suppress 再拋出。獨立審查（2026-12-12）指出「拒絕並丟例外」本身會鎖死窗格，這個做法已拿掉。
+- 審查後修正（2026-12-13）。獨立審查阻擋 B1：守門失敗時使用者打的原值遺失、窗格凍結到重新整理、主檢查器取消選取後留下可操作的過期表單，錯誤只走自動回報。改法（都在 `geometry-web/app.js`）：
+  - 擷取與還原不再丟例外（`inspectorIndex` `:400`、`inspectorState` `:465`、`restoreInspectorState` `:489`、`captureDirtyInputs` `:585`、`restoreDirtyInputs` `:599`）。只略過有歧義的 id，兩份都不供值、也不被寫；其餘草稿、details、焦點照常。innerHTML 重建清掉重複，下一次正常重畫恢復。
+  - `inspectorStep`（`:391`）：重畫或畫布重畫的一個步驟遇到歧義 id，只跳過這一步。逐 id 掃描另找到同型鎖死：`faceProjectionEditor` 一重複，`feProjectionDraft`（`:8429`）就在重建前丟例外，窗格同樣凍結；已一併改掉。圖層與投影區、畫布定位預示、參考線來源接線、角材建議、空間與網格物件檢查器的接線也改用這一步。
+  - 錯誤訊息（`showInspectorDuplicates` `:439`）：重畫後在窗格頂端用既有的 `.grid-field-error` 區塊列出 id 與沒有寫回的內容，並用既有的錯誤 toast 顯示一次；同一缺陷持續時 toast 不重複。寫入路徑（`inspectorField` `:378`、邊長送出）照舊拒絕，拒絕時也顯示。
+  - 主檢查器留著重複時取消選取：窗格照常重建並隱藏，不留下過期表單。
+  - 角材「建立」模式（審查非阻擋 4，起點就有）：TimberEdit 接手重畫、窗格不重建時，留在窗格裡的邊長欄位會停在 suppress。改由 `timberEditKeepsInspector`（`:553`）把這次 disarm 的欄位恢復。
+  - 取捨：有歧義的 id，內容不寫回欄位（寫哪一份都可能蓋掉使用者打的那一份），只列在訊息裡。訊息區塊在下一次重畫消失，toast 約 3.6 秒。
+  - 合併：2026-12-13 以 merge commit 併入 R07 後續分支新 head `732241cfa`。`需求帳.md` R07 列兩邊都改同一行，兩邊文字都保留。
+- 依據：D56（`公理層.md:1169–1176`，LF）「原始輸入照原樣保存」。條文沒有規定檢查器怎麼重畫、焦點與捲動怎麼還原、id 怎麼守門、錯誤怎麼顯示；這些都是工程選擇，不是條文要求。原先這裡另引 D53 與 I65，兩條規定的是房間候選草稿和它的寫入時點，不適用於一般檢查器重畫，已更正。`draftRevision` 照委託表第 2 項維持 C，未動。
+- 測試：
+  - VM `tests/test_inspector_scoped_restore.cjs`（登記 `node:inspector_scoped_restore`，`--init-suite` 產生，exit-code-only）：起點 27 過 21 紅 → #577 產品 48/48；審查後改寫成 60 項，修正前 39 過 21 紅 → 60/60。
+  - 獨立 Playwright `tests/integration/inspector_duplicate_guard_browser.cjs`（不是 CI suite，1400／390）：審查後 54 項，修正前 22 過 24 紅另 2 個階段中斷 → 54/54。重畫從 `setTimeout` 呼叫，檢查真的未攔截錯誤；含窗格內每個 id 逐一當成重複的掃描、角材建立模式。
+  - 具名撤回 24 個，VM 全部變紅；其中 13 個另在真瀏覽器跑過，也全部變紅。
+  - 合併後：R07 瀏覽器 139/139、DQ-550-04 80/80、R07 VM 33/33。
+- **拿掉／合併（UI 減重）**：沒有新增入口、按鈕、常駐說明或樣式；只改檢查器欄位的查找與還原。錯誤訊息用既有的欄位錯誤區塊與錯誤 toast，只在缺陷發生時出現，不是常駐說明。兩寬無水平溢出。
+- 未做：
+  - #577 原 PR 的 27 類工作畫面×兩寬完整採集沒有在整疊重跑。
+  - `faceField`／`paramField`（`boundary-pair-workspace.js:6`、`grid-rule-lines.js:57`、`timber-edit.js:6`、`parameters.js:9`）取第一個符合者，沒有像 `inspectorField` 一樣拒絕同窗格重複；這幾處的窗格化也沒有測試鎖住（審查非阻擋 3）。
+  - 事件處理中的查找（例如打字時更新角材提示、按鈕送出）遇到歧義 id 仍丟例外：拒絕寫入、顯示訊息、走自動回報。
+  - 空間檢查器與網格物件檢查器的接線只有 VM 來源釘，沒有在真瀏覽器逐 id 掃描。
+  - 整疊其他 `tests/diagnostics` VM 腳本沒有逐支跑。
 - 層級：L2（分支未合併，疊在 R07 後續分支與整疊上；#593 落地前不能進 main）。
 
 ## 2026-12-11 R07 後續八輪接到整疊＋DQ-550-04 B（明選「取得同頁候選」即展開唯一核對區）
