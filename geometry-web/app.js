@@ -253,6 +253,7 @@ const ICON_PATHS = {
   line: '<path d="M4 18 20 6"/><circle cx="4" cy="18" r="1.8"/><circle cx="20" cy="6" r="1.8"/>',
   rectangle: '<rect x="4" y="5" width="16" height="14" rx="1.5"/><path d="m4 5 16 14M20 5 4 19"/>',
   trash: '<path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6"/>',
+  close: '<path d="M6 6l12 12M18 6 6 18"/>',
   guide: '<path d="M4 20 20 4"/><path d="M4 20h16M4 20V4" stroke-dasharray="2 3"/>',
   hole: '<rect x="4" y="5" width="16" height="14" rx="1.5"/><rect x="9" y="9" width="6" height="6" fill="currentColor" stroke="none"/>',
   notch: '<path d="M4 19V5h16v14h-6v-5h-4v5z"/>',
@@ -4079,7 +4080,7 @@ function renderSpaceRc(sp) {
     const del = document.createElement("button");
     del.type = "button"; del.className = "face-layer-del"; del.title = `刪除${k === "column" ? "柱" : "樑"} ${o.id}`;
     del.setAttribute("aria-label",del.title);
-    del.textContent = "✕";
+    del.innerHTML = icon("trash");
     del.addEventListener("click", async ev => {
       ev.stopPropagation();
       if (await emitLine(`delete ${k} ${o.id}`)) {
@@ -4102,7 +4103,9 @@ function renderSpaceRc(sp) {
     free.appendChild(rcRow(k, o, "收進", async () => {
       if (await emitLine(redecl(k, o, sp.id))) await renderSpaceWorkspace();
     }));
-  if (!free.children.length)
+  const freeCount = free.children.length;
+  $("spaceRcFreeCount").textContent = freeCount;
+  if (!freeCount)
     free.innerHTML = `<div class="kv"><span>無游離構件</span></div>`;
 }
 
@@ -4324,9 +4327,7 @@ function renderSpaceInspector(sp) {
     if (key) slotMember[key] = m;
   }
   pane.innerHTML =
-    `<div class="inspector-block"><div class="ib-title">空間 ${sp.id}` +
-    `<span class="tag">${sp.closed ? "封閉" : "開放"}</span></div>` +
-    `<div class="kv"><span>id</span><b>${sp.id}</b></div>` +
+    `<div class="inspector-block"><div class="ib-title">空間 ${sp.id}</div>` +
     `<div class="kv"><span>狀態</span><b>${sp.closed ? "封閉（六面齊）" : "開放（尚未閉合）"}</b></div>` +
     `<div class="kv"><span>成員</span><b>${sp.members.length} 面</b></div></div>` +
     `<div class="inspector-block"><div class="ib-title">六面槽位` +
@@ -4343,11 +4344,8 @@ function renderSpaceInspector(sp) {
                 `data-slot-label="${label}" aria-label="放置${label}"><span class="slot-idle">未放置</span><span class="slot-action">＋放置</span></button>`) +
             `</div>`;
         }).join("") + `</div>`) +
-    `</div>` +
-    `<div class="inspector-block"><div class="ib-title">操作</div><div class="btn-col">` +
-    `<button class="btn" id="spEditMembers">編輯成員</button>` +
-    `</div></div>`;
-  $("spEditMembers").addEventListener("click", () => openMemberDialog(sp.id));
+    `</div>`;
+  /* R16 C5:收成員只留左欄「成員面 ＋」(#spaceAddMembers);空空間的平面空態另給同一對話框入口。 */
   /* 佔用槽 → 進該面;空槽 → 找游離面(未放置的邊界面)直達放置區,
      預設帶入該槽對應方位(Q4 六預設表);多個游離面時取清單第一個(最早建立)並在狀態列說明。 */
   for (const b of pane.querySelectorAll("[data-slot-face]"))
@@ -6101,9 +6099,9 @@ function drawFaceEditor() {
   /* B5:原點標(GEO-190:加 fe-origin-mark,和 .fe-grid-line 一起在 CSS 設 pointer-events:none——
      這兩種線本來就沒有任何點擊處理,但底圖插在最底層時,滑鼠按在線上會讓事件目標變成這條線
      而不是 #feUnderlay,底圖就拖不動) */
-  el("line", { x1: -6 / z, y1: 0, x2: 6 / z, y2: 0, stroke: "#98a1b2",
+  el("line", { x1: -6 / z, y1: 0, x2: 6 / z, y2: 0,
     "stroke-width": 1.2 / z, class: "fe-origin-mark" }, root);
-  el("line", { x1: 0, y1: -6 / z, x2: 0, y2: 6 / z, stroke: "#98a1b2",
+  el("line", { x1: 0, y1: -6 / z, x2: 0, y2: 6 / z,
     "stroke-width": 1.2 / z, class: "fe-origin-mark" }, root);
   /* Origin and local axes are available in the property details. Keep the
      origin cross here; a permanent technical caption competes with dimensions. */
@@ -8350,7 +8348,7 @@ function renderFaceLayers(projectionDraft = feProjectionDraft()) {
       const b = document.createElement("button");
       b.className = "face-layer-del"; b.title = `刪除${name}`;
       b.setAttribute("aria-label",b.title);
-      b.textContent = "✕";
+      b.innerHTML = icon("trash");
       b.addEventListener("click", onDel);
       r.appendChild(b);
     }
@@ -8475,7 +8473,7 @@ function renderFaceLayers(projectionDraft = feProjectionDraft()) {
       details.append(title,text);copy.append(details);
       const symbol=document.createElement('span');symbol.className='face-layer-icon';symbol.innerHTML=icon('timber');r.append(symbol,copy);
       if(t2){const del = document.createElement("button");
-      del.className = "face-layer-del"; del.title = `刪除角材 ${t2.id}`; del.textContent = "✕";
+      del.className = "face-layer-del"; del.title = `刪除角材 ${t2.id}`; del.innerHTML = icon("trash");
       del.setAttribute("aria-label", del.title); del.disabled = fe.timberSelection.size > 1;
       del.addEventListener("click", async ev => { ev.stopPropagation(); await feDeleteTimber(t2.id); });
       r.appendChild(del);
@@ -8509,7 +8507,7 @@ function renderFaceLayers(projectionDraft = feProjectionDraft()) {
       open.innerHTML = `<span class="face-layer-icon">${icon("grid")}</span><span class="face-layer-copy"><strong>${g.kind === "subgrid" ? `子網格 ${g.id} · 主格 ${g.parentId}` : `主網格 ${g.id}`}</strong><small>${g.kind === "subgrid" ? "局部等分 · 副支 3" : g.mainAlong ? `主支沿 ${g.mainAlong}` : "角色預設未設定"} · u×${g.u.length} v×${g.v.length} · ${g.references?.length || 0} 支角材引用</small></span>`;
       open.onclick = () => GridEditor.open(g.id); r.append(open);
       const del = document.createElement("button"); del.type = "button"; del.className = "face-layer-del";
-      del.title = `刪除網格 ${g.id}`; del.setAttribute("aria-label", del.title); del.textContent = "✕";
+      del.title = `刪除網格 ${g.id}`; del.setAttribute("aria-label", del.title); del.innerHTML = icon("trash");
       del.onclick = async () => {
         if (oc.busy) return;
         const dependencies=g.dependencies || {children:fe.grids.filter(c=>c.parentId===g.id).map(c=>c.id),guides:[],timbers:(g.references || []).map(r=>r.timber)};

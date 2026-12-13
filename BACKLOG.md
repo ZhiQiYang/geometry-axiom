@@ -1,5 +1,25 @@
 # BACKLOG — current_geometry.c 工單庫
 
+## 2026-12-12 R16 缺口片：圖示、柱色、原點、空間檢查器減重、3D 控制（#123 留言 7172928440）
+
+- 依據：需求帳 R16（43 項對帳已採納，2026-10-27 九題選項採納）；#123 留言 7172928440 的 18 項缺口逐項在整疊 `87842a9619066504046dad5f89f035a035881f1a` 用真 Chromium 1400／390 重查。G1、G2 的標籤／焦點／頁尾已由上面「H5／R16」承接，扣除不做。
+- 本片做 9 項（產品提交 `5a2658ceaeeed3fe75f0f92230d5f2f637f2fb65`）：
+  - X5：圖層與構件列刪除鈕由「✕」字元改 `ICON_PATHS.trash`（`geometry-web/app.js:4083,8351,8476,8510`）；成員／形狀庫／RC 三個對話框關閉鈕改新增的 `close` 圖示並補「關閉」可存取名稱（`app.js:256`、`index.html:590,604,629`）。
+  - X7：平面柱 `.space-plan-col` 接既有 `--column-soft`／`--column`（`app.css:921`），不新增色票。
+  - B8：原點十字改由 CSS 取 `--muted`（`app.css:1815`），移除寫死的 `#98a1b2`；對畫布 5.57:1（原 2.49:1），位置、尺寸、`pointer-events:none` 不變，不重加文字。
+  - C4：槽列內槽名 650／ink、軸向 400／muted，蓋過舊 `.slot span`（`app.css:1464-1466`）。
+  - C5、C6、C7：見下方拿掉／合併。
+  - F5：3D 核取框 `accent-color` 改 `--accent`；按鈕／輸入焦點改走全域 2px 半透明 accent，summary 同規格（`space-workspace.css:2,12`）。
+  - F6：3D 提交摘要、角材核對與清單 11→12px，短 metadata 維持 11px（`space-workspace.css:42,62`）。
+- **拿掉／合併（GEO-219）**：
+  - C5：三個收成員入口合併成兩個情境入口。拿掉右欄空間檢查器「操作」區塊與其中的「編輯成員」鈕（`#spEditMembers`，`app.js:4347` 原處）；保留左欄「成員面 ＋」（`#spaceAddMembers`）為唯一常駐入口，空空間的平面圖空態「加入成員面」（`#spacePlanAddMembers`）只在沒有成員時出現。三者原本都開同一 `openMemberDialog`，交易不變。
+  - C6：常展開的「游離構件」標題與全專案清單合併成一個預設收合的原生 `details`，標題「可收進的游離構件（全專案）」附數量（`index.html:510-513`、`app.js:4106-4108`、`app.css:431-437`）；集合仍是全專案，不改成距離篩選。
+  - C7：空間檢查器拿掉重複的 `id` 列與標題旁的封閉／開放徽章（`app.js:4330`）；id 留在標題「空間 N」，狀態只留「狀態」列一次，成員數保留。
+  - 沒有新增入口、按鈕或常駐說明。
+- 不在本片（理由寫在交付報告）：X1、X3、X4、B2、B3、B5、G4。X3／B5／G2 桌面密度與 X1 字級取捨需要先定選項；B2＋B3 依對帳順序與派生宿主左樹合片，且 B3 會動到 P5341 canvas 段與「五個常駐群組」守門；X4 是共同狀態契約，不是 CSS 小片；G4 是三入口詞彙表。
+- 測試：`tests/test_r16_gaps_slice.js`（9 項，`node:r16_gaps_slice` 待量測）先紅後綠；`tests/diagnostics/r16_gaps_withdrawals.py` 16 組具名撤回各 0／1／0；`tests/diagnostics/r16_gaps_chromium.cjs` 真 Chromium 1400／390 逐項裁判。`geometry-web/cdp_test.js` P4-3 改點保留的左欄入口。
+- 層級 L2（分支未合併）。正式 census／成本、canvas 全序列、Mutation／Architecture 收據與 L4 未做。
+
 ## 2026-12-10 NSN：native 分片六片改十二片（時間預算；疊在列車三上）
 
 - 依據：`決策佇列.md` 🔒 2026-11-02「native job 拆成並行、不放寬時限」：每個 job 仍 35 分鐘，片數屬實作細節。

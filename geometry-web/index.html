@@ -507,8 +507,10 @@
           <section class="inner-section">
             <div class="inner-section-title"><span>構件（柱/樑）</span><span id="spaceRcCount">0</span></div>
             <div id="spaceRcList" class="space-boundary-list"></div>
-            <div class="inner-section-title"><span>游離構件</span></div>
-            <div id="spaceRcFreeList" class="space-boundary-list"></div>
+            <details class="space-free-rc">
+              <summary>可收進的游離構件（全專案）<span id="spaceRcFreeCount">0</span></summary>
+              <div id="spaceRcFreeList" class="space-boundary-list"></div>
+            </details>
           </section>
         </aside>
         <section class="space-workspace-stage">
@@ -585,7 +587,7 @@
 <section id="memberDialog" class="dialog" role="dialog" aria-modal="true" hidden>
   <header class="dialog-header">
     <div><span class="dialog-eyebrow">空間成員</span><h2 id="memberDialogTitle">編輯成員</h2></div>
-    <button id="memberClose" class="dialog-close text-button" type="button">✕</button>
+    <button id="memberClose" class="dialog-close text-button" type="button" aria-label="關閉" title="關閉"><span data-icon="close"></span></button>
   </header>
   <div class="dialog-body">
     <div id="memberCheckList" class="member-check-list"></div>
@@ -599,7 +601,7 @@
 <section id="shapeDialog" class="dialog" role="dialog" aria-modal="true" hidden>
   <header class="dialog-header">
     <div><span class="dialog-eyebrow">形狀庫</span><h2>預設外環</h2></div>
-    <button id="shapeClose" class="dialog-close text-button" type="button">✕</button>
+    <button id="shapeClose" class="dialog-close text-button" type="button" aria-label="關閉" title="關閉"><span data-icon="close"></span></button>
   </header>
   <div class="dialog-body">
     <div class="member-check-list">
@@ -624,7 +626,7 @@
 <section id="rcDialog" class="dialog" role="dialog" aria-modal="true" hidden>
   <header class="dialog-header">
     <div><span class="dialog-eyebrow">RC 構件</span><h2 id="rcTitle">建立柱</h2></div>
-    <button id="rcClose" class="dialog-close text-button" type="button">✕</button>
+    <button id="rcClose" class="dialog-close text-button" type="button" aria-label="關閉" title="關閉"><span data-icon="close"></span></button>
   </header>
   <div class="dialog-body">
     <div id="rcPresets" class="member-check-list"></div>
