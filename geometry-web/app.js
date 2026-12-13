@@ -963,7 +963,12 @@ document.addEventListener("keydown", e => {
     if (gridWorkspace && e.target === $("igClose") && !e.target.disabled &&
         !gridWorkspace.querySelector("#igDiscardConfirmation") && (e.key === "Enter" || e.key === " ")) return;
     if (e.key === "Escape" && window.AssemblyWorkspace?.canCloseForRecovery) {
-      e.preventDefault();AssemblyWorkspace.close();connectionNoticeParts.retry.focus();return;
+      e.preventDefault();
+      AssemblyWorkspace.close();
+      // The closed dialog can still own the notice until the mutation observer runs.
+      placeConnectionNotice();
+      connectionNoticeParts.retry.focus();
+      return;
     }
     if (!e.target.closest?.("#connectionNotice")) e.preventDefault();
   }
