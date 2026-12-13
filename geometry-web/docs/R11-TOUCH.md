@@ -299,7 +299,8 @@ CDP 段 P1164（28 案，271 項）全過。390 px：長按、單擊選取、she
 
 ### 8.2 空間平面圖與三視圖觸控切片（2026-12-12，分支 L2）
 
-分支 `claude/r11-space-touch-1797032210`，起點 `fbe38be65e4491e861528d52c98ea5f750b8407a`（面內切片分支）。
+分支 `claude/r11-space-touch-1797032210`，起點 `fbe38be65e4491e861528d52c98ea5f750b8407a`（面內切片分支）；
+2026-12-13 合入面內分支第二輪審查後的 head `94f79e1cd3e65fcdf59690a39b3b942ae71e3666`。
 **CDP 觸控不等於實機**：以下都是真 Chromium headless 以 `Input.dispatchTouchEvent` 派發的結果，
 實體裝置仍列第 9 節。
 
@@ -309,19 +310,64 @@ CDP 段 P1164（28 案，271 項）全過。390 px：長按、單擊選取、she
   `onpointerdown`／`onpointermove`／`onpointerup`（含 `SpaceContextMenu` 的放置草稿），專案三視圖是
   `cvPointerDown`／`cvPointerMove`／`cvPointerUp`（只在檢視工具），空間三視圖是 `bindProjectedGuideDrag` 的處理器。
 - 長按沿原右鍵開 #396 的選單：平面圖 `SpaceContextMenu.show(..., presentation:'sheet')`，三視圖
-  `ViewContextMenu.openTouch`（同一 `attempt`，原生 `/view/pick` 拾取）。守門沿原右鍵：busy、拖曳中、
+  `ViewContextMenu.openTouch`（同一 `attempt`，原生 `/view/pick` 拾取）。守門沿原右鍵：拖曳中、
   未 ready、專案／空間／修訂已變都不開。平面圖放置草稿還在指定位置時（`SpaceContextMenu.pointing`），
   長按只指定位置、不開選單；位置已指定、只剩建立表單時，平面圖已回到預設工具，長按和右鍵一樣開 sheet
   並取消表單，不補單擊建柱（§3.1）。sheet 版面沿用物件畫布的 CSS（64px 方塊、44px 清單列）。
-- 第二指：平面圖撤掉本手勢的樑預覽，原本已在的放置草稿也取消（沿 W04 舊行為）；三視圖參考線拖曳送
-  `line history-abort`，面選取回 DOWN 前；空間三視圖參考線同樣 abort。
+- busy：這三張畫布的右鍵在 busy 時照樣開選單，寫入項由選單殼的守門停用。長按相同：同一標題、同一組項目、
+  同樣的停用，零寫入（§8 滑鼠等價）。實測平面圖的柱是 `size`／`delete` 停用、`reuse` 可用；空白是 `column`／`beam` 停用、
+  `reuse`／`view` 可用；兩個三視圖是 `open` 停用，`align`／`hide`／`props` 可用。busy 只擋單指工具
+  （單擊建柱、拖曳建樑、三視圖選取與參考線拖曳），adapter 的 `singleEligible` 與重播時的 busy 檢查不變。
+- busy 在面內畫布不一樣，原因在右鍵本身：`FaceContextMenu` 的 `begin` 遇 busy 直接不開（`face-context-menu.js`），
+  所以面內長按在 busy 時也不開（§8.1 的 `BUSY` 案）；`SpaceContextMenu` 與 `ViewContextMenu` 的 `begin` 沒有這一條，
+  busy 交給項目守門。兩邊都是「長按跟自己那張畫布的右鍵」，觸控沒有另訂規則。2026-12-13 在合併後的產品各實測一次：
+  面內 busy 右鍵不開、長按不開；平面圖與兩個三視圖 busy 右鍵開、長按開。
+- 第二指與 pointercancel：平面圖撤掉本手勢的樑預覽；DOWN 當時已在的放置也取消，不論是還在指定位置的草稿，
+  或只剩確認的建立表單（沿 W04 舊行為，零寫入）。三視圖參考線拖曳送 `line history-abort`，面選取回 DOWN 前；
+  空間三視圖參考線同樣 abort。
+- 過期：參考線拖曳開始後，本手勢自己的 `line history-begin` 不改專案 revision 與原生 revision。拖曳途中任一個變了，
+  就是世界被別處改動，這次拖曳中止（`line history-abort`），不送 `drag`（§3.1、§8 取消／新鮮度）。
 - 平面圖與空間三視圖沒有相機（滑鼠也沒有），`touch-gestures.js` 對沒有 `getCamera` 的 adapter
   在第二指只取消、不平移縮放；剩下的手指放到抬起，不補單指效果。專案三視圖縮放 0.05..20。
 
-CDP 段 P1165（19 案，215 項）全過：長按在平面圖與專案三視圖各 1400／390 px 一案，其餘在 1400 px。
-先紅是起點產品長按不開選單（17 案中 12 案紅）；起點已綠的 5 案是平面圖單擊建柱、平面圖 busy、三視圖單擊選取、兩個三視圖第二指取消參考線拖曳，留作滑鼠等價與零回歸守門。
-審查修正加兩案：`PLAN_DRAFT_LONG_PRESS`（草稿還在指定位置，長按只指定位置）與 `PLAN_FORM_LONG_PRESS`（只剩建立表單，長按照右鍵開 sheet、零寫入）；修正前產品 `a72081fc0` 紅在 `PLAN_FORM_LONG_PRESS_OPENS_SHEET`，抬起後退回單擊、多寫一根柱。
-具名撤回十二項各自只紅在指定斷言；node 測試 `test_r11_space_touch_controller.js` 3 案覆蓋無相機的第二指。
+更正（2026-12-13，第二輪審查）：
+
+- 本節原先寫「守門沿原右鍵：busy…都不開」，和實測相反：這三張畫布的右鍵在 busy 時是開的。
+  當時三個 adapter 多擋了 busy，已拿掉；原案 `PLAN_BUSY_HOLD_OPENS_NO_MENU` 釘的是不等價的那一邊，已改寫。
+- 提交 `ecd6f8d2d` 的訊息與註解寫「只剩表單時第二指仍由平面圖原有的第二指監聽取消表單」，不成立：
+  第一指在平面圖上時，第二指的 pointerdown 在 `touch-gestures.js` 的 window capture 就被攔下，傳不到那個 document 監聽，
+  那一版第二指與 pointercancel 之後表單留著。現在由平面圖 adapter 自己取消，結果回到起點 `fbe38be65` 與 `a72081fc0`。
+  adapter 的取消也包含其他讓本手勢中止的事件（手指還按著時的 Esc、視窗縮放、捲動），這一點和 `a72081fc0` 相同；
+  這三種只讀程式，沒有案例。
+- `spaceTouchCurrent` 原有的 ownDrag 豁免（參考線拖曳開始後不比 revision）已拿掉。它假設自己的 history-begin 會改 revision，
+  實際不會：原生 `history-begin` 不動定義 revision，`VIEW_OWN_HISTORY_GROUP_KEEPS_REVISIONS` 釘住這一點；
+  修正前的產品跑單擊、參考線拖曳、面拖曳共六案，帶豁免的檢查 43 次，命中 0 次。
+  豁免只在世界被別處改動時生效（同一輪量到 6 次），讓過期的拖曳照樣送 `drag` 與 `line history-end`。
+
+CDP 段 P1165（28 案，320 項）全過。390 px：平面圖、專案三視圖、空間三視圖的長按各一案；其餘在 1400 px。
+先紅：起點產品長按不開選單（第一版 17 案中 12 案紅）；第一輪審查修正前 `a72081fc0` 紅在 `PLAN_FORM_LONG_PRESS_OPENS_SHEET`，
+抬起後退回單擊、多寫一根柱；第二輪審查修正前 `6778b7beb` 紅在 `PLAN_BUSY_COLUMN_LONG_PRESS_OPENS_SHEET`、
+`VIEW_BUSY_LONG_PRESS_OPENS_SHEET`、`PROJ_BUSY_LONG_PRESS_OPENS_SHEET`（busy 長按不開）、
+`PLAN_FORM_SECOND_FINGER_CLOSES_FORM`（表單留著）、`VIEW_STALE_OWNER_ABORTS_GUIDE_GROUP`（過期拖曳沒有中止）。
+第二輪另補五個原產品已綠的缺口案，靠下表的撤回證明會紅：`PLAN_DRAFT_SECOND_FINGER`、`VIEW_NON_VIEW_TOOL`、
+`VIEW_PINCH_LOWER_CLAMP`、`PROJ_GUIDE_DRAG`、`PROJ_LONG_PRESS_390`（最後一案沒有專屬撤回）。
+
+第二輪具名撤回（合併後的產品，每項跑完整 P1165，只紅在指定斷言，還原後同案綠）：
+
+| 撤回 | 紅在 |
+|---|---|
+| 平面圖 `menu:` 加回 `!oc.busy` | `PLAN_BUSY_COLUMN_LONG_PRESS_OPENS_SHEET` |
+| `#cv` `menu:` 加回 `!oc.busy`（審查 M09 的反向） | `VIEW_BUSY_LONG_PRESS_OPENS_SHEET` |
+| 空間三視圖 `menu:` 加回 `!oc.busy`（審查 M13 的反向） | `PROJ_BUSY_LONG_PRESS_OPENS_SHEET` |
+| 取消時只退還在指定位置的草稿，不退表單（修正前的產品） | `PLAN_FORM_SECOND_FINGER_CLOSES_FORM` |
+| 取消時不退放置（審查 M04） | `PLAN_DRAFT_SECOND_FINGER_RETIRES_DRAFT_AND_FORM` |
+| `#cv` 拿掉 `tool === 'view'`（審查 M06） | `VIEW_NON_VIEW_TOOL_HOLD_SHOWS_NO_RING_OR_MENU` |
+| `#cv` 縮放下界 0.05→0.02（審查 M08） | `VIEW_PINCH_LOWER_CLAMP_0_05` |
+| 加回 ownDrag 的 revision 豁免（修正前的產品） | `VIEW_STALE_OWNER_ABORTS_GUIDE_GROUP` |
+| 空間三視圖抬手不重播 UP | `PROJ_TOUCH_GUIDE_DRAG_SAME_COMMANDS` |
+
+第一輪實作紀錄的十二項具名撤回這一輪沒有重跑。空間三視圖 DOWN 的 capture 選項（第二輪審查的 M10）是等價突變：
+控制器已經 capture 在同一個元素，沒有案例能分辨。node 測試 `test_r11_space_touch_controller.js` 3 案覆蓋無相機的第二指。
 P1165 仍是候選段，成本與 golden 待 CI 量測。
 
 ## 9. L5 待使用者實體裝置確認
