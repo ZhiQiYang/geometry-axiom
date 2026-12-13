@@ -16,7 +16,9 @@
     "timeout": 1200
   },
   "expected": {
-    "mode": "pending-ci-census"
+    "count": 20,
+    "mode": "count",
+    "unit": "test"
   },
   "files": [
     "tests/test_saved_space_finish_copy_native.py"
