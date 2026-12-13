@@ -13,10 +13,20 @@
 - 測試：`tests/test_r14_candidate_overlay.js`（第一版 7 項，`node:r14_candidate_overlay`，pending-ci-census）；canvas 新段 `P5514`（真 Chromium 1400／390，本機 75／0，含 `LINES_DO_NOT_MOVE_ACTIONS`：子線到達時取消鈕不得位移；candidate 片段，count／cost 待 CI 量測導入）。原碼：node 0／7、P5514 第一個斷言 `1400_OVERLAY_READY` 紅。具名撤回 6 組皆 0／1／0；疊圖改固定高度前，既有 P87 會因按鈕下移 231 px 點到疊圖而逾時，修後 GEOMETRY_GRID_SYSTEM_ONLY 357／0。
 - 審查修正（2026-12-12，獨立審查兩項阻擋）：
   1. 改 selector 的編輯（I25a `:1628` 登記為合法編輯）原本 before 側沿用 after 的 cell，合法候選被標成 `SELECTOR_MISS · I25a`。新增 `GridRuleLines.candidateCells`：兩側各用自己規則涵蓋的 cell（cell selector 用自己的 cell；all-cells 借另一側的 cell，其次明選主格，最後代表格 (0,0)）；兩側 cell 不同時分兩張圖，標「原範圍／候選範圍」。
-  2. 疊圖原本插在 `.impact-actions` 之前，1400×900 把確認／取消推到 y 906–1056、畫面外；改放在操作列之後（固定高度保留，回覆到達不移動按鈕）。1400×900 確認鈕 y 574–606，不捲動可點；390×844 與 base 同為 846–878（base 就要捲）。
+  2. 疊圖原本插在 `.impact-actions` 之前，1400×900 把確認／取消推到 y 906–1056、畫面外；改放在操作列之後（固定高度保留，回覆到達不移動按鈕）。1400×900 確認鈕 y 574–606，不捲動可點；390×844 自然開窗（不強制 `scrollTop`）確認鈕 y 658–690，base 723–755，兩者都不用捲（對話框把焦點放在取消鈕，瀏覽器自動捲到它）。先前這裡寫的「與 base 同為 846–878（base 就要捲）」是強制 `scrollTop=0` 後的數字，2026-12-13 更正。
   - 拿掉／合併：沒有新增入口或常駐說明；疊圖仍只在暫時性影響對話框內。
   - 測試：node 10 項（新增 3：`R14CO_CELLS_*`）；P5514 本機 138／0（新增四個有效編輯 ×1400／390、`ACTIONS_BEFORE_OVERLAY`、`1400_ACTIONS_VISIBLE_WITHOUT_SCROLL`）。原產品對新測試：`1400_ACTIONS_BEFORE_OVERLAY` 紅；只修版位時 `1400_EDIT_MOVE_CELL_READY`、`1400_EDIT_CELL_TO_ALL_READY` 紅。具名撤回 6 組皆紅。架構釘 P5514 sha256 照實重算。
+- 第二輪審查修正（2026-12-13，阻擋 B3：規則從指定 cell 改成每個主格、畫布另有選中主格時，all-cells 候選被標成「候選範圍 cell (i, j)」，與同一對話框的定義清單矛盾）：
+  1. 標示改由 selector 組字（D19a `:498` selector 只有 all-cells 或單一 cell；I8a `:1385` 預覽列舊／新定義；R32 `:2585` 顯示抽樣不能替代實際 cell 命中）。新增 `GridRuleLines.candidateLabels`，狀態文字、圖的 `<title>`、`aria-label` 同一來源：all-cells 寫「每個主格（以 cell (i, j) 為例）」，cell 寫「指定 cell (i, j)」。「範圍改變」只比兩側 selector，不比查詢用的 cell：cell→每個主格、每個主格→cell 即使畫在同一格，也寫「範圍改變：原範圍為…，候選範圍為…」。新增／刪除 all-cells 規則同樣標明是代表格。
+  2. 回退順序兩側統一為「selector 指名的 cell → 畫布明選主格 → 代表格 (0,0)」。先前程式的 after 側是「明選主格 → 另一側」，與 `candidateCells` 註解、測試註解、上面第 1 點寫的不一致；這次改程式去對文件。理由：借來的 cell 兩條規則都涵蓋，同一張圖就能直接比較；明選主格只是顯示取樣（R32），不該壓過 selector 指名的 cell；改後兩側 cell 只在兩個 selector 指名不同 cell 時才不同，取樣格不會再自己成為一張「範圍」圖。四處一致：`grid-rule-lines.js` `candidateCells` 的程式與註解、`tests/test_r14_candidate_overlay.js` 的註解與 `R14CO_CELLS_SELECTOR_EDIT`、本條。
+  3. 疊圖區 `<section>` 加 `aria-label`「候選子線 · 尚未寫入」（390 寬時它是可捲動的 Tab 停駐點，原本沒有名稱）。
+  - 拿掉／合併：沒有新增入口、按鈕或常駐說明；只改暫時性影響對話框內既有狀態文字的措辭。
+  - 測試：node 16 項（新增 6：`R14CO_LABELS_*`）；P5514 本機 229／0。每個編輯案加 `_FIGURES_NAMED_BY_SELECTOR`、`_AGREES_WITH_DEFINITIONS`；新增三個先點畫布主格再編輯的案例（`_PICKED_CELL_TO_ALL`、`_PICKED_ALL_TO_CELL`、`_PICKED_ALL_DIVISIONS`）、新增與刪除 all-cells 的 `_NAMED_AS_EXAMPLE`、`_OVERLAY_REGION_NAMED`；另在 1400×1400 量 `TALL_LINES_DO_NOT_MOVE_ACTIONS`（900 高時對話框頂到 85vh 上限，拿掉疊圖固定高度也量不到；1400 高時不頂，拿掉後按鈕上移 11 px）。原產品對新測試：node 9／7；P5514 第一條紅 `1400_OVERLAY_REGION_NAMED`，不中止時共 41 條紅。具名撤回 9 組皆紅。架構釘 P5514 sha256 照實重算。
 - 剩下：來源欄位變更（有規則的來源）與配置畫面的候選疊圖；`gridCardUnbind`（EngineeringAdapter）與面內 `grid-inspector.js` 的預覽未納入持有旗標；設計 §6 減項。
+- 後續（第二輪審查列出、本輪未做）：
+  - 仍存活的撤回，缺倉庫內負控：讀取回來後不核持有（M1）、持有檢查不看對話框是否還開著（M2）、`finish()` 不核持有（N9）三者同類；拿掉 `candidateHold` 重入守門（M4，產品路徑走不到）；刪除分支不核 `QUERY_NOT_FOUND`（M10，需要能竄改回覆的 fixture）；佔位 SVG 不先隱藏（N22，外觀）。
+  - 疊圖在操作列之後：1280×720 與 390×844 開窗時圖不在可視範圍，要捲對話框才看得到；390 疊圖區內容高於框（巢狀捲動）。
+  - 規則 cell 遠到無法求值時，疊圖只顯示原生拒絕原文，沒有白話。
 - 層級：L2（未進 main）。
 
 ## 2026-12-10 NSN：native 分片六片改十二片（時間預算；疊在列車三上）
