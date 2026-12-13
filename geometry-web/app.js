@@ -373,14 +373,18 @@ function showCommand(open) {
    invalid view, not a second value allowed to overwrite the first field.
    A lookup that writes or submits refuses an ambiguous id. A redraw does not
    stop: it skips only what needs the ambiguous id, keeps every unique draft
-   and shows the defect with the field contents it did not write back. Its
-   rebuild replaces the duplicated nodes, so the next clean redraw recovers. */
+   and shows the defect. Its rebuild replaces the duplicated nodes, so the
+   next clean redraw recovers.
+   While any id in a pane is duplicated the pane sends no write: the form may
+   look normal and still hold another value than the one on screen. A raw
+   value that a redraw could not write back is held and shown, and keeps the
+   pane closed until the user edits that field or a redraw can place it. */
 function inspectorField(pane, id) {
   if (!pane) return null;
   if (pane === document || pane.nodeType === 9) throw new Error('INSPECTOR_PANE_REQUIRED');
   const fields = pane.querySelectorAll('#' + CSS.escape(id));
   if (fields.length > 1 || (id === pane.id && fields.length)) {
-    reportInspectorDuplicates(pane, [[id, []]]);
+    reportInspectorDuplicates(pane, [id]);
     throw new Error(`INSPECTOR_DUPLICATE_ID: ${pane.id} / ${id}`);
   }
   return fields[0] || null;
@@ -395,65 +399,164 @@ function inspectorStep(step, fallback = null) {
     return fallback;
   }
 }
-/* Unique ids only. An id used twice, or reusing the pane's own id, maps to
-   no element: neither copy may receive or supply a restored value. */
+const INSPECTOR_PANES = '#inspectorContent,#faceInspectorContent,#spaceInspectorContent';
+const inspectorPaneOf = node => node?.closest?.(INSPECTOR_PANES) || null;
+const inspectorControl = field => /^(INPUT|SELECT|TEXTAREA)$/.test(field.tagName);
+/* Ids that name one element. An id whose copies include exactly one form
+   control still names that control: the other copies can neither hold nor
+   take a value, so its draft is kept. Two or more controls are contested:
+   neither may receive or supply a restored value. Every repeated id, and a
+   child reusing the pane's own id, is a duplicate and closes the write gate. */
 function inspectorIndex(pane) {
-  const fields = new Map(), duplicates = new Set();
+  const groups = new Map(), fields = new Map(), duplicates = new Set(), contested = new Map();
   for (const field of pane.querySelectorAll('[id]')) {
-    if (field.id === pane.id || fields.has(field.id)) duplicates.add(field.id);
-    else fields.set(field.id, field);
+    if (!field.id) continue;
+    const group = groups.get(field.id);
+    if (group) group.push(field); else groups.set(field.id, [field]);
   }
-  for (const id of duplicates) fields.delete(id);
-  return { fields, duplicates };
+  for (const [id, group] of groups) {
+    if (id !== pane.id && group.length === 1) { fields.set(id, group[0]); continue; }
+    duplicates.add(id);
+    const controls = id === pane.id ? [] : group.filter(inspectorControl);
+    if (controls.length === 1) fields.set(id, controls[0]);
+    else if (controls.length > 1) contested.set(id, controls);
+  }
+  return { fields, duplicates, contested };
 }
-/* Capture time: the user's raw strings are in the duplicated fields, and the
-   rebuild is about to replace them. */
+/* Capture time: the rebuild is about to replace the pane, with the block
+   that shows what is held. Removing a focused field fires change on it; until
+   the rebuild is over such an event is the redraw, not the user. */
+const inspectorRebuilding = new WeakSet();
 function inspectorElements(pane) {
-  const { fields, duplicates } = inspectorIndex(pane);
-  if (duplicates.size) reportInspectorDuplicates(pane, [...duplicates].map(id =>
-    [id, [...pane.querySelectorAll('#' + CSS.escape(id))].filter(e => /^(INPUT|SELECT|TEXTAREA)$/.test(e.tagName)).map(e => String(e.value))]));
+  const index = inspectorIndex(pane);
+  inspectorRebuilding.add(pane); Promise.resolve().then(() => inspectorRebuilding.delete(pane));
+  if (index.duplicates.size) reportInspectorDuplicates(pane, index.duplicates);
+  else if (inspectorHeld.has(pane)) queueInspectorNotice(pane);
   else inspectorDuplicateShown.delete(pane);
-  return fields;
+  return index;
 }
-const inspectorDuplicateReports = new Map(), inspectorDuplicateShown = new Map();
-function reportInspectorDuplicates(pane, entries) {
-  console.error(`INSPECTOR_DUPLICATE_ID: ${pane.id} / ${entries.map(([id]) => id).join(', ')}`);
-  let pending = inspectorDuplicateReports.get(pane);
-  if (!pending) {
-    pending = new Map(); inspectorDuplicateReports.set(pane, pending);
-    // Shown after the current redraw has rebuilt the pane, so the rebuild
-    // cannot erase the message about the values it did not restore.
-    Promise.resolve().then(() => showInspectorDuplicates(pane));
-  }
-  for (const [id, values] of entries) {
-    const seen = pending.get(id) || []; pending.set(id, seen);
-    for (const value of values) if (!seen.includes(value)) seen.push(value);
+const inspectorNoticeQueued = new WeakSet(), inspectorDuplicateShown = new WeakMap();
+/* Shown after the current redraw has rebuilt the pane, so the rebuild cannot
+   erase the message. */
+function queueInspectorNotice(pane) {
+  if (inspectorNoticeQueued.has(pane)) return;
+  inspectorNoticeQueued.add(pane);
+  Promise.resolve().then(() => showInspectorDuplicates(pane));
+}
+function reportInspectorDuplicates(pane, ids) {
+  console.error(`INSPECTOR_DUPLICATE_ID: ${pane.id} / ${[...ids].join(', ')}`);
+  queueInspectorNotice(pane);
+}
+/* Raw values a redraw could not write back: the contents of contested
+   controls, and a saved draft whose field came back contested. They belong
+   to their pane, boundary and redraw owner as drafts do. */
+const inspectorHeld = new WeakMap();
+function inspectorHeldValues(pane, create = false) {
+  let held = inspectorHeld.get(pane);
+  const owner = pane.dataset.redrawOwner || '';
+  if (held && !(ownsInspectorState(pane, held) && held.owner === owner)) { inspectorHeld.delete(pane); held = null; }
+  if (!held && create) { held = { scope: inspectorScope(pane), owner, entries: new Map() }; inspectorHeld.set(pane, held); }
+  return held ? held.entries : null;
+}
+/* An entry that is still held has not been edited since: the contested
+   copies of a later redraw hold nothing newer from the user. */
+function holdInspectorValues(pane, id, kind, values, context) {
+  const entries = inspectorHeldValues(pane, true);
+  if (!entries.has(id)) entries.set(id, { kind, values: [...new Set(values.map(String))], context });
+}
+function markInspectorHeld(field, held) {
+  if (held) { field.setAttribute('aria-invalid', 'true'); field.dataset.inspectorHeld = '1'; field.classList?.add('invalid'); }
+  else if (field.dataset.inspectorHeld) { field.removeAttribute('aria-invalid'); delete field.dataset.inspectorHeld; field.classList?.remove('invalid'); }
+}
+/* After a rebuild: place what is held where its field is one control again.
+   One candidate is the user's own draft and is written back. Several cannot
+   be told apart: the field keeps what the rebuild shows, is marked, and
+   waits for the user. */
+function settleInspectorHeld(pane, kind, fields) {
+  const entries = inspectorHeldValues(pane);
+  if (!entries) return;
+  for (const [id, entry] of [...entries]) {
+    if (entry.kind !== kind) continue;
+    const field = fields.get(id), control = field && inspectorControl(field);
+    if (kind === 'draft' ? inspectorDraftSuperseded(id, entry.context, pane) : control && field.defaultValue !== entry.context.model) { entries.delete(id); continue; }
+    if (!control || entry.values.length !== 1) continue;
+    if (kind === 'draft') writeInspectorDraft(field, entry.values[0], entry.context.label);
+    else field.value = entry.values[0];
+    entries.delete(id);
   }
 }
-/* Show what the user must know after this redraw: field contents that were
-   not written back, and duplicates still present. A duplicate that the rebuild
-   removed and that held no input needs no message: the redraw has recovered.
-   The message uses the existing field-error block and error toast. The block
-   goes with the next rebuild; the toast outlives it and is not repeated while
-   the same defect stays. */
-function showInspectorDuplicates(pane) {
-  const pending = inspectorDuplicateReports.get(pane); inspectorDuplicateReports.delete(pane);
-  if (!pending?.size || pane.hidden) return;
-  const remaining = inspectorIndex(pane).duplicates;
-  const shown = [...pending].filter(([id, values]) => values.length || remaining.has(id));
-  if (!shown.length) return;
-  const text = '畫面錯誤：檢查器內有重複的 id：' + shown.map(([id, values]) =>
-    id + (values.length ? `（內容${values.map(v => `「${v}」`).join('、')}沒有寫回欄位）` : '')).join('；') +
-    '。其餘輸入已保留；請核對這些欄位。';
-  let note = pane.querySelector('[data-inspector-duplicate]');
+/* Why this pane sends no write now, or null. A held field that left the pane
+   with its form has nothing to wait for. */
+function inspectorWriteRefusal(pane) {
+  const { fields, duplicates } = inspectorIndex(pane), held = inspectorHeldValues(pane) || new Map();
+  for (const id of [...held.keys()]) if (!duplicates.has(id) && !fields.has(id)) held.delete(id);
+  return duplicates.size || held.size ? { fields, duplicates, held } : null;
+}
+/* Every handler that sends a write from an inspector pane asks here first:
+   the click gate below for controls inside a pane, and by a direct call the
+   functions that read a pane's form from elsewhere. */
+function inspectorWriteAllowed(pane) {
+  if (!pane || !inspectorWriteRefusal(pane)) return true;
+  console.error(`INSPECTOR_WRITE_REFUSED: ${pane.id}`);
+  showInspectorDuplicates(pane, true);
+  return false;
+}
+/* The message is the pane's state, not an event: duplicates still present
+   and values still held. It uses the existing field-error block and error
+   toast. A rebuild removes the block and this puts it back; the toast is not
+   repeated while the text stays the same. A refused write is always
+   announced. */
+function showInspectorDuplicates(pane, refused = false) {
+  inspectorNoticeQueued.delete(pane);
+  const state = inspectorWriteRefusal(pane), shown = pane.querySelector('[data-inspector-duplicate]');
+  if (!state) { shown?.remove(); inspectorDuplicateShown.delete(pane); return; }
+  const text = '畫面錯誤：' +
+    (state.duplicates.size ? `檢查器內有重複的 id：${[...state.duplicates].join('、')}。` : '') +
+    (state.held.size ? '沒有寫回欄位的內容：' + [...state.held].map(([id, entry]) =>
+      `${id}（${entry.values.map(value => `「${value}」`).join('、')}）`).join('；') + '；請重新輸入這些欄位。' : '') +
+    '其餘輸入已保留。問題排除前，這個檢查器不會送出變更。';
+  if (refused) toast('這次操作沒有送出。' + text);
+  if (pane.hidden) return;
+  for (const id of state.held.keys()) {
+    const field = state.fields.get(id);
+    if (field && inspectorControl(field)) markInspectorHeld(field, true);
+  }
+  let note = shown;
   if (!note) {
     note = pane.ownerDocument.createElement('p'); note.className = 'grid-field-error';
     note.setAttribute('role', 'alert'); note.setAttribute('data-inspector-duplicate', ''); pane.prepend(note);
   }
   note.textContent = text;
   if (inspectorDuplicateShown.get(pane) === text) return;
-  inspectorDuplicateShown.set(pane, text); toast(text);
+  inspectorDuplicateShown.set(pane, text);
+  if (!refused) toast(text);
 }
+/* Clicks that only edit this form or move inside the pane. Any other click
+   in an inspector pane may send a write, in any module that renders there. */
+const INSPECTOR_FORM_CLICK = 'select,textarea,option,label,summary,[data-inspector-duplicate],[data-component-tab],#inspEnter,#inspLocate,' +
+  'input:not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="image"]):not([type="file"])';
+/* Controls that send their own write when their value changes and whose
+   unsent text survives a redraw. */
+const INSPECTOR_COMMITS_ON_CHANGE = 'input[data-edge-len]';
+function inspectorClickGate(event) {
+  const pane = inspectorPaneOf(event.target);
+  if (!pane) return;
+  const control = event.target.closest('button,a,input,select,textarea,option,label,summary,[role="button"],[tabindex],[data-inspector-duplicate]');
+  if (control && pane.contains(control) && control.matches(INSPECTOR_FORM_CLICK)) return;
+  if (!inspectorWriteRefusal(pane)) return;
+  event.preventDefault(); event.stopImmediatePropagation();
+  if (control && pane.contains(control)) inspectorWriteAllowed(pane); else showInspectorDuplicates(pane);
+}
+/* Editing a held field is how the user handles it. */
+function inspectorFieldEvent(event) {
+  const field = event.target, pane = inspectorPaneOf(field);
+  if (!pane) return;
+  if (field.id && !inspectorRebuilding.has(pane) && inspectorHeldValues(pane)?.delete(field.id)) { markInspectorHeld(field, false); showInspectorDuplicates(pane); }
+  if (event.type === 'change' && field.matches(INSPECTOR_COMMITS_ON_CHANGE) && field.dataset.edgeSuppress !== '1' &&
+      !inspectorWriteAllowed(pane)) event.stopImmediatePropagation();
+}
+document.addEventListener('click', inspectorClickGate, true);
+for (const type of ['input', 'change']) document.addEventListener(type, inspectorFieldEvent, true);
 function inspectorScope(pane) { return { pane: pane.id, bid: pane.dataset.bid }; }
 function ownsInspectorState(pane, state) {
   return !!pane && !!state && state.scope?.pane === pane.id && state.scope.bid === pane.dataset.bid;
@@ -464,52 +567,63 @@ function inspectorElement(pane, key, fields) {
 }
 function inspectorState(pane, bid) {
   if (pane.dataset.bid !== String(bid)) return null;
-  const fields = inspectorElements(pane), unique = e => fields.get(e.id) === e;
+  const { fields, contested } = inspectorElements(pane), unique = e => fields.get(e.id) === e;
   const a = document.activeElement;
-  return { scope: inspectorScope(pane), focus: pane.contains(a) && a.id && unique(a) ? inspectorKey(pane, a.id) : null,
+  const draft = e => e.matches("input,select") && !e.matches("[data-room-edge-length]") && /^(tb|ref|grid|subgrid|place[OUV]|ulCalib)/.test(e.id);
+  const state = { scope: inspectorScope(pane), focus: pane.contains(a) && a.id && unique(a) ? inspectorKey(pane, a.id) : null,
     scroll: pane.parentElement.scrollTop, ownScroll: pane.scrollTop,
     placement: pane.dataset.placement, timberRoleManual: pane.dataset.tbRoleManual,
     timberDirManual: pane.dataset.tbDirManual, timberSectionManual:pane.dataset.tbSectionManual,
     referencePage: pane.dataset.referencePage, calibrationPoints: pane.dataset.calibrationPoints,
     gridIdentity: pane.dataset.gridIdentity,
     drafts: [...pane.querySelectorAll("input[id],select[id]")]
-      .filter(e => unique(e) && !e.matches("[data-room-edge-length]") && /^(tb|ref|grid|subgrid|place[OUV]|ulCalib)/.test(e.id))
+      .filter(e => unique(e) && draft(e))
       .map(e => [inspectorKey(pane, e.id), e.value, e.selectedOptions?.[0]?.textContent]),
     details: [...pane.querySelectorAll("details[id]")].filter(unique).map(e => [inspectorKey(pane, e.id), e.open]) };
+  for (const [id, controls] of contested)
+    if (controls.some(draft)) holdInspectorValues(pane, id, 'draft', controls.filter(draft).map(e => e.value), state);
+  return state;
 }
-/* Restore time: the duplicate came from this rebuild. Report the saved raw
-   values it could not place; write every unique field and let the caller
-   finish binding the rebuilt pane. */
-function restoredInspectorElements(pane, saved) {
-  const { fields, duplicates } = inspectorIndex(pane);
-  if (duplicates.size) reportInspectorDuplicates(pane, [...duplicates].map(id =>
-    [id, saved.filter(([key]) => key?.pane === pane.id && key.id === id).map(([, value]) => String(value))]));
-  return fields;
+/* Restore time: a duplicate here came from this rebuild. Write every field
+   that is one control, hold the saved raw value of a contested one, and let
+   the caller finish binding the rebuilt pane. */
+function restoredInspectorElements(pane) {
+  const index = inspectorIndex(pane);
+  inspectorRebuilding.delete(pane);
+  if (index.duplicates.size) reportInspectorDuplicates(pane, index.duplicates);
+  return index;
+}
+/* A model change (including undo) replaces placement values; ordinary
+   redraws still preserve an unfinished placement draft. */
+function inspectorDraftSuperseded(id, state, pane) {
+  return (/^place[OUV]/.test(id) && state.placement !== pane.dataset.placement) ||
+    (/^tb/.test(id) && state.placement === "null" && pane.dataset.placement !== "null") ||
+    (/^(ref|ulCalib)/.test(id) && state.referencePage !== pane.dataset.referencePage) ||
+    (/^ulCalib/.test(id) && state.calibrationPoints !== pane.dataset.calibrationPoints) ||
+    (/^(grid|subgrid)/.test(id) && state.gridIdentity !== pane.dataset.gridIdentity);
+}
+function writeInspectorDraft(e, value, label) {
+  // A native rollback publishes metadata before its reference snapshot is
+  // reloaded. Retain the full typed raw reference as unavailable, rather
+  // than silently clearing it when rebuilding the select in that interval.
+  if(e.tagName==='SELECT'&&(GridRuleLines.parseAnchor(value)||GridRuleLines.parseExpression(value))&&![...e.options].some(o=>o.value===value)){
+    const pending=new Option((label||value)+'（等待原生核對）',value);pending.disabled=true;e.add(pending);
+  }
+  e.value = value;
 }
 function restoreInspectorState(pane, state) {
   if (!ownsInspectorState(pane, state)) return;
-  const fields = restoredInspectorElements(pane, state.drafts);
+  const { fields, contested } = restoredInspectorElements(pane);
   pane.dataset.tbRoleManual = state.timberRoleManual || "false";
   pane.dataset.tbDirManual = state.timberDirManual || "false";
   pane.dataset.tbSectionManual = state.timberSectionManual || "false";
   for (const [key, value, label] of state.drafts) {
-    const id = key.id;
-    /* A model change (including undo) replaces placement values; ordinary
-       redraws still preserve an unfinished placement draft. */
-    if (/^place[OUV]/.test(id) && state.placement !== pane.dataset.placement) continue;
-    if (/^tb/.test(id) && state.placement === "null" && pane.dataset.placement !== "null") continue;
-    if (/^(ref|ulCalib)/.test(id) && state.referencePage !== pane.dataset.referencePage) continue;
-    if (/^ulCalib/.test(id) && state.calibrationPoints !== pane.dataset.calibrationPoints) continue;
-    if (/^(grid|subgrid)/.test(id) && state.gridIdentity !== pane.dataset.gridIdentity) continue;
+    if (inspectorDraftSuperseded(key.id, state, pane)) continue;
     const e = inspectorElement(pane, key, fields);
-    // A native rollback publishes metadata before its reference snapshot is
-    // reloaded. Retain the full typed raw reference as unavailable, rather
-    // than silently clearing it when rebuilding the select in that interval.
-    if(e?.tagName==='SELECT'&&(GridRuleLines.parseAnchor(value)||GridRuleLines.parseExpression(value))&&![...e.options].some(o=>o.value===value)){
-      const pending=new Option((label||value)+'（等待原生核對）',value);pending.disabled=true;e.add(pending);
-    }
-    if (e) e.value = value;
+    if (e) writeInspectorDraft(e, value, label);
+    else if (key.pane === pane.id && contested.has(key.id)) holdInspectorValues(pane, key.id, 'draft', [value], { ...state, label });
   }
+  settleInspectorHeld(pane, 'draft', fields);
   for (const [key, open] of state.details) {
     if (/^ref/.test(key.id) && state.referencePage !== pane.dataset.referencePage) continue;
     const e = inspectorElement(pane, key, fields); if (e) e.open = open;
@@ -584,24 +698,32 @@ function finishEdgeSubmission(submitted, rejected = false) {
 }
 function captureDirtyInputs(pane) {
   if (!pane) return null;
-  const fields = inspectorElements(pane);
+  const { fields, contested } = inspectorElements(pane);
   const active = document.activeElement;
-  const edits = [];
+  const edits = [], owner = pane.dataset.redrawOwner || "";
+  const dirty = input => /^[A-Za-z][\w-]*$/.test(input.id) && (input.value !== input.defaultValue || !!input.dataset.edgeSubmission);
+  if (owner) for (const [id, controls] of contested) {
+    const edges = controls.filter(e => e.matches("input[data-edge-len]"));
+    if (edges.some(dirty)) holdInspectorValues(pane, id, 'edge', edges.map(e => e.value), { model: edges.find(dirty).defaultValue });
+  }
   for (const input of pane.querySelectorAll("input[data-edge-len][id]")) {
     if (fields.get(input.id) !== input) continue;
-    if (!/^[A-Za-z][\w-]*$/.test(input.id) || (input.value === input.defaultValue && !input.dataset.edgeSubmission)) continue;
+    if (!dirty(input)) continue;
     edits.push({ key: inspectorKey(pane, input.id), value: input.value, model: input.defaultValue,
       pending: input.dataset.edgePending || "", submission: input.dataset.edgeSubmission || "",
       revision: input.dataset.edgeRevision || "", focus: active === input });
   }
-  return { scope: inspectorScope(pane), owner: pane.dataset.redrawOwner || "", edits };
+  return { scope: inspectorScope(pane), owner, edits };
 }
 function restoreDirtyInputs(pane, snap) {
   if (!ownsInspectorState(pane, snap) || !snap.owner || pane.dataset.redrawOwner !== snap.owner) return;
-  const fields = restoredInspectorElements(pane, snap.edits.map(edit => [edit.key, edit.value]));
+  const { fields, contested } = restoredInspectorElements(pane);
   for (const edit of snap.edits) {
     const input = inspectorElement(pane, edit.key, fields);
-    if (!input) continue;
+    if (!input) {
+      if (edit.key.pane === pane.id && contested.has(edit.key.id)) holdInspectorValues(pane, edit.key.id, 'edge', [edit.value], { model: edit.model });
+      continue;
+    }
     const modelUnchanged = input.value === edit.model;
     const appliedPending = edit.pending !== "" && input.value === edit.pending && edit.value !== edit.pending;
     if (!modelUnchanged && !appliedPending) continue;
@@ -613,6 +735,7 @@ function restoreDirtyInputs(pane, snap) {
     }
     if (edit.focus && !pane.contains(document.activeElement)) input.focus({ preventScroll: true });
   }
+  settleInspectorHeld(pane, 'edge', fields);
 }
 
 /* DrawStyle 外觀表：與 STYLE_SPEC + SVG 後端的 CSS 同一份值。 */
@@ -5897,6 +6020,7 @@ function faceReferenceOperation(bid,inputIds) {
 }
 async function fePlaceTimberFromForm(bid) {
   if (oc.edit?.readonly || fe.sel?.kind === "skeleton") return;
+  if (!inspectorWriteAllowed($("faceInspectorContent"))) return false;
   if (globalThis.BoundaryPairWorkspace?.active(bid)) return BoundaryPairWorkspace.preview();
   if (globalThis.TimberEdit?.usingCreate(bid)) return TimberEdit.previewCreate();
   if (oc.busy) return false;
@@ -8426,9 +8550,20 @@ async function feExportTimberSchedule() {
   } catch(error) {toast(error.message);return false;}
 }
 const faceProjectionDrafts = new WeakMap();
+/* Two editors that both hold this edit's checks cannot be read: the caller
+   keeps them as they are instead of rebuilding from a guess. */
+const FACE_PROJECTION_UNREADABLE = Object.freeze({});
+/* The checks to carry over a rebuild. renderFaceLayers marks the editor it
+   fills; a stray copy of its id is not marked, so the marked one is read. The
+   stored draft is used only while no editor shows this edit's checks: with
+   one on screen it may be older than what the user ticked last. */
 function feProjectionDraft() {
-  const pane=inspectorStep(()=>faceInspectorField('faceProjectionEditor'));
-  if (!pane || pane._projectionEdit !== oc.edit) return faceProjectionDrafts.get(oc.edit) || null;
+  const editors=[...($('faceInspectorContent')?.querySelectorAll('#faceProjectionEditor')||[])];
+  if (editors.length>1) inspectorStep(()=>faceInspectorField('faceProjectionEditor'));
+  const current=editors.filter(editor=>editor._projectionEdit===oc.edit);
+  if (current.length>1) return FACE_PROJECTION_UNREADABLE;
+  if (!current.length) return faceProjectionDrafts.get(oc.edit) || null;
+  const pane=current[0];
   const draft={edit:oc.edit,checks:new Map([...pane.querySelectorAll('.fe-ob-check')].map(c=>[c.dataset.itemType+':'+c.dataset.itemId,c.checked])),cut:!!pane.querySelector('#feCutStrip')?.checked};
   faceProjectionDrafts.set(oc.edit,draft);return draft;
 }
@@ -8717,6 +8852,7 @@ function feSyncObApply() {
 async function feApplyProj() {
   const e = oc.edit;
   if (!e || !fe.obstacles) return;
+  if (!inspectorWriteAllowed($("faceInspectorContent"))) return;
   const owner=presentationCurrent(),work=fe.work,drag=fe.drag,panHold=fe.panHold,faceTool=fe.tool,draft=fe.draft;
   const sameDraft=()=>fe.tool===faceTool && fe.draft===draft;
   const ids = [...(faceInspectorField("faceProjectionEditor")?.querySelectorAll(".fe-ob-check:checked") || [])]
@@ -9871,7 +10007,10 @@ function renderFaceInspector() {
   /* GEO-190:底圖頁 */
   html += feUnderlayPaneHTML(bid);
   pane.dataset.redrawOwner = "boundary:" + bid;
+  const keptProjection = projectionDraft === FACE_PROJECTION_UNREADABLE
+    ? [...pane.querySelectorAll('#faceProjectionEditor')].filter(editor => editor._projectionEdit === e) : null;
   pane.innerHTML = html;
+  if (keptProjection) pane.querySelector('#faceProjectionEditor')?.replaceWith(...keptProjection);
   const editTimber = fe.sel?.kind === 'timber' && fe.timbers.find(t => t.id === fe.sel.id);
   if (editTimber?.definition && pane.querySelector('#tbEditAnchor')) {
     const anchor = pane.querySelector('#tbEditAnchor'), definition = editTimber.definition;
@@ -10032,6 +10171,7 @@ function renderFaceInspector() {
   restoreInspectorState(pane, saved);
   if (guideCreate) inspectorStep(() => {
     const source = faceInspectorField("refGuideSource"), axis = faceInspectorField("refGuideAxis"), mode = faceInspectorField("refGuideMode"), ratio = faceInspectorField("refGuideRatio");
+    const expr = faceInspectorField("refGuideExpr");
     const updateGuideSource = (rebuild = false, preferred = source.value) => {
       if (rebuild) {
         source.replaceChildren(...referenceGuideSources(bid,axis.value).map(([value,label]) => {
@@ -10040,12 +10180,14 @@ function renderFaceInspector() {
         if ([...source.options].some(o => o.value === preferred)) source.value = preferred;
       }
       const advanced = mode.value === "advanced";
-      faceInspectorField("refGuideSourceFields").hidden = advanced;
-      faceInspectorField("refGuideExprLabel").hidden = !advanced;
-      if (!advanced) faceInspectorField("refGuideExpr").value = source.value ? `${ratio.value === "1" ? "" : ratio.value + "*"}${source.value}` : "";
-      faceInspectorField("refGuideSourceSummary").textContent = advanced ? "由核心檢查引用關係與連動影響。" :
-        source.value ? `位置取自：${source.selectedOptions[0].textContent}${ratio.value === "1" ? "" : ` × ${ratio.value}`}` : "此方向尚無可用來源，請先儲存具名規格。";
-      faceInspectorField("refGuideParameterLinks").replaceChildren();appendParameterSourceLinks(faceInspectorField("refGuideParameterLinks"),source.value);
+      // What Create sends is written first. The lookups below only present
+      // it; one that fails must not leave the expression behind the form.
+      if (!advanced) expr.value = source.value ? `${ratio.value === "1" ? "" : ratio.value + "*"}${source.value}` : "";
+      inspectorStep(() => { faceInspectorField("refGuideSourceFields").hidden = advanced; });
+      inspectorStep(() => { faceInspectorField("refGuideExprLabel").hidden = !advanced; });
+      inspectorStep(() => { faceInspectorField("refGuideSourceSummary").textContent = advanced ? "由核心檢查引用關係與連動影響。" :
+        source.value ? `位置取自：${source.selectedOptions[0].textContent}${ratio.value === "1" ? "" : ` × ${ratio.value}`}` : "此方向尚無可用來源，請先儲存具名規格。"; });
+      inspectorStep(() => { const links = faceInspectorField("refGuideParameterLinks"); links.replaceChildren(); appendParameterSourceLinks(links, source.value); });
     };
     axis.onchange = () => updateGuideSource(true);
     source.onchange = mode.onchange = ratio.onchange = () => updateGuideSource();

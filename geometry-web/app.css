@@ -1225,6 +1225,7 @@ body.oc-busy .face-layer-row { pointer-events: none; }
 .grid-panel-source { display: grid; gap: 10px; min-width: 0; }
 .grid-manual-label { color: var(--grid-muted); font-size: 12px; }
 .grid-field-error { color: #ac2639; background: #fff0f2; padding: 8px; border-radius: 6px; font-size: 12px; line-height: 1.6; }
+.grid-field-error[data-inspector-duplicate] { overflow-wrap: anywhere; }
 .grid-editor [aria-invalid=true] { border-color: #ac2639; }
 .grid-line-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .grid-line-chip { min-height: 30px; padding: 4px 8px; background: var(--panel); border: 1px solid var(--border); border-radius: 6px; font-size: 12px; font-variant-numeric: tabular-nums; color: var(--ink); cursor: pointer; }
