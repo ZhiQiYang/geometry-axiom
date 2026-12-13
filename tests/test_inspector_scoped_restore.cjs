@@ -6,9 +6,14 @@
  * say how an inspector redraws, focuses or guards ids; the rest is an
  * engineering choice. A same-pane duplicate id is a renderer defect: write
  * paths refuse it; a redraw skips only what needs the ambiguous id, keeps
- * every unique draft, does not throw, and shows the field contents it did not
- * write back in the existing field-error block and error toast. A redraw that
- * keeps the pane's fields re-arms the edge inputs it disarmed.
+ * every unique draft, does not throw, and shows the defect in the existing
+ * field-error block and error toast. A redraw that keeps the pane's fields
+ * re-arms the edge inputs it disarmed.
+ * While any id in a pane is duplicated the pane sends no write, whichever id
+ * the handler reads (the form can look normal and hold another value). An id
+ * whose copies include one form control still names that control, so its
+ * draft is written back. Two controls are contested: their contents are held,
+ * shown until the user edits that field, and keep the pane closed.
  * These tests do not choose a draftRevision storage/equality policy.
  */
 'use strict';
@@ -69,12 +74,12 @@ class Element {
       const s = part.trim();
       if (s.startsWith('#')) return this.id === s.slice(1);
       if (s.startsWith('.')) return String(this.className || '').split(/\s+/).includes(s.slice(1));
-      const match = /^([a-z]*)?((?:\[[\w-]+(?:="[^"]*")?\])*)$/.exec(s);
+      const match = /^([a-z]*)?((?:(?::not\()?\[[\w-]+(?:="[^"]*")?\]\)?)*)$/.exec(s);
       assert.ok(match && s, 'unsupported DOM test selector: ' + s);
       if (match[1] && this.tagName !== match[1].toUpperCase()) return false;
-      for (const attribute of match[2].matchAll(/\[([\w-]+)(?:="([^"]*)")?\]/g)) {
-        if (!this.hasAttribute(attribute[1])) return false;
-        if (attribute[2] !== undefined && this.getAttribute(attribute[1]) !== attribute[2]) return false;
+      for (const attribute of match[2].matchAll(/(:not\()?\[([\w-]+)(?:="([^"]*)")?\]/g)) {
+        const has = this.hasAttribute(attribute[2]) && (attribute[3] === undefined || this.getAttribute(attribute[2]) === attribute[3]);
+        if (has === !!attribute[1]) return false;
       }
       return true;
     });
@@ -102,6 +107,10 @@ class Element {
   setSelectionRange(start, end, direction = 'none') { this.selectionStart = start; this.selectionEnd = end; this.selectionDirection = direction; }
   addEventListener(name, fn) { this.listeners.set(name, [...this.listeners.get(name) || [], fn]); }
   dispatchEvent(event) { for (const fn of this.listeners.get(event.type) || []) fn(event); return true; }
+  remove() { const p = this.parentElement; if (p) { p.children.splice(p.children.indexOf(this), 1); this.parentElement = null; } }
+  removeAttribute(key) { if (key.startsWith('data-')) delete this.dataset[key.slice(5).replace(/-([a-z])/g, (_, c) => c.toUpperCase())]; else delete this.attrs[key]; }
+  set innerHTML(html) { assert.equal(html, '', 'this double only empties a pane'); this.replaceChildren(); }
+  get innerHTML() { return this.children.length ? '<children>' : ''; }
 }
 
 function harness() {
@@ -112,6 +121,18 @@ function harness() {
   doc.createElement = tag => new Element(doc, tag);
   doc.querySelector = selector => doc.body.querySelector(selector);
   doc.querySelectorAll = selector => doc.body.querySelectorAll(selector);
+  // Capture-phase listeners on the document. The baseline registers none.
+  const captured = [];
+  doc.addEventListener = (type, fn, capture) => captured.push([type, fn, capture]);
+  // Deliver an event as the browser does: document capture first, then the
+  // target's own listeners unless a capture listener stopped it.
+  const deliver = (type, target) => {
+    const event = { type, target, prevented: false, stopped: false,
+      preventDefault() { this.prevented = true; }, stopImmediatePropagation() { this.stopped = true; } };
+    for (const [name, fn, capture] of captured) if (name === type && capture === true && !event.stopped) fn(event);
+    if (!event.stopped) target.dispatchEvent(event);
+    return event;
+  };
   const record = name => (...args) => sideEffects.push([name, ...args]);
   const ReferenceWorkspace = {
     setFeatureAttachment: record('setFeatureAttachment'), sync: record('sync'),
@@ -137,7 +158,10 @@ function harness() {
       placement: 'placed-a', referencePage: 'page-a', calibrationPoints: 'points-a', gridIdentity: 'grid-a' });
     parent.append(p); doc.body.append(parent); return p;
   };
-  return { doc, context, sideEffects, errors, toasts, pane, field,
+  return { doc, context, sideEffects, errors, toasts, pane, field, deliver, captured,
+    // The baseline has no write gate: every write goes through. Answer that, so a
+    // red test says 'this write was allowed', not 'the function is missing'.
+    allowed: p => typeof context.inspectorWriteAllowed === 'function' ? context.inspectorWriteAllowed(p) : true,
     capture: (p, bid = p.dataset.bid) => context.inspectorState(p, bid),
     restore: (p, state) => context.restoreInspectorState(p, state),
     reapply: (p, state) => context.reapplyInspectorFocus(p, state),
@@ -336,7 +360,8 @@ regression('CAPTURE_SKIPS_CHILD_REUSING_ITS_PANE_ROOT_ID_AND_REPORTS_IT', () => 
   const before = image(p, h.doc); let state;
   assert.doesNotThrow(() => { state = h.capture(p); });
   assert.equal(image(p, h.doc), before); assert.ok(!savedIds(state).includes(p.id));
-  assert.equal(state.drafts.length, 6); noticeNames(h, p, p.id, ['child-value']);
+  assert.equal(state.drafts.length, 6); noticeNames(h, p, p.id);
+  nothingLost(h, p); // not a draft field: an ordinary redraw would not have written it back either
 });
 regression('RESTORE_WRITES_UNIQUE_FIELDS_AND_LEAVES_DUPLICATE_TARGET_UNWRITTEN', () => {
   const h = harness(), { p, f } = fixture(h); p.dataset.tbRoleManual = 'true'; const state = h.capture(p);
@@ -383,16 +408,182 @@ regression('CLEAN_REDRAW_REPORTS_NOTHING', () => {
   assert.equal(h.notice(p), null); assert.deepEqual(h.toasts, []);
 });
 regression('DUPLICATE_IS_ANNOUNCED_BY_ONE_ERROR_TOAST_UNTIL_A_CLEAN_REDRAW', () => {
-  const h = harness(), { p } = fixture(h), second = h.field('input', 'tbA', 'second'); p.append(second);
+  const h = harness(), { p } = fixture(h), second = h.field('button', 'refDuplicate', ''); p.append(h.field('button', 'refDuplicate', ''), second);
   h.capture(p); const note = h.notice(p);
   assert.deepEqual(h.toasts, [[note.textContent, 'error']], 'the existing error toast carries the same text');
   // The rebuild removes the block; the same defect on the next redraw shows the block again, not a second toast.
-  p.children.splice(p.children.indexOf(note), 1); h.capture(p);
+  note.remove(); h.capture(p);
   assert.ok(h.notice(p), 'the block is shown again'); assert.equal(h.toasts.length, 1, 'the same defect is not toasted on every redraw');
   // A clean redraw ends it. If the defect comes back it is announced again.
-  p.children.splice(p.children.indexOf(h.notice(p)), 1); p.children.splice(p.children.indexOf(second), 1);
+  h.notice(p).remove(); second.remove();
   h.capture(p); assert.equal(h.notice(p), null); assert.equal(h.toasts.length, 1);
   p.append(second); h.capture(p); assert.ok(h.notice(p)); assert.equal(h.toasts.length, 2);
+});
+// B3. Only a form control can hold or take a value: a stray element with the
+// same id does not make the user's field ambiguous.
+function rebuilt(h, p, tag, id, value, data = {}) {
+  const fresh = h.field(tag, id, value, data); h.notice(p)?.remove();
+  for (const old of p.querySelectorAll('[id="' + id + '"]')) old.remove();
+  p.append(fresh); return fresh;
+}
+for (const [when, strayAfterRebuild] of [['BEFORE_THE_REDRAW', false], ['MADE_BY_EVERY_REBUILD', true]]) {
+  regression('DRAFT_IS_WRITTEN_BACK_WHEN_THE_OTHER_COPY_OF_ITS_ID_IS_NOT_A_CONTROL_' + when, () => {
+    const h = harness(), { p, f } = fixture(h); f.placeOX.value = '2600';
+    if (!strayAfterRebuild) p.append(h.field('span', 'placeOX', ''));
+    const state = h.capture(p);
+    assert.ok(state.drafts.some(([key, value]) => key.id === 'placeOX' && value === '2600'), 'the only control with this id supplies its draft');
+    const fresh = rebuilt(h, p, 'input', 'placeOX', '0');
+    if (strayAfterRebuild) p.append(h.field('span', 'placeOX', ''));
+    h.restore(p, state);
+    assert.equal(fresh.value, '2600', 'the typed value is written back, not replaced by the model value');
+    if (strayAfterRebuild) { noticeNames(h, p, 'placeOX'); nothingLost(h, p); assert.equal(h.allowed(p), false, 'the defect is still there: no write'); }
+    else { assert.equal(h.notice(p), null, 'the stray is gone and nothing was lost'); assert.equal(h.allowed(p), true); }
+  });
+}
+regression('TWO_CONTROLS_WITH_ONE_ID_ARE_HELD_SHOWN_AND_CLOSE_THE_PANE_UNTIL_THE_USER_EDITS_THE_FIELD', () => {
+  const h = harness(), { p, f } = fixture(h); f.tbA.value = '41';
+  p.append(h.field('input', 'tbA', '999')); const state = h.capture(p);
+  assert.ok(!savedIds(state).includes('tbA'), 'neither control supplies the draft');
+  const fresh = rebuilt(h, p, 'input', 'tbA', '27'); h.restore(p, state);
+  assert.equal(fresh.value, '27', 'neither candidate is written: the field shows what the rebuild produced');
+  noticeNames(h, p, 'tbA', ['41', '999']);
+  assert.equal(fresh.getAttribute('aria-invalid'), 'true', 'the field is marked as waiting for the user');
+  assert.equal(h.allowed(p), false, 'the form cannot be sent with a value the user did not choose');
+  assert.ok(h.errors.some(line => line.includes('INSPECTOR_WRITE_REFUSED') && line.includes(p.id)));
+  assert.ok(h.toasts.at(-1)[0].includes('沒有送出') && h.toasts.at(-1)[0].includes('「41」') && h.toasts.at(-1)[1] === 'error', 'a refused write is announced');
+  // Two clean redraws later the message, the mark and the refusal are still there.
+  for (let i = 0; i < 2; i++) {
+    const again = h.capture(p), next = rebuilt(h, p, 'input', 'tbA', '27'); h.restore(p, again);
+    assert.equal(next.value, '27'); noticeNames(h, p, 'tbA', ['41', '999']);
+    assert.equal(next.getAttribute('aria-invalid'), 'true'); assert.equal(h.allowed(p), false);
+  }
+  // The user handles it by editing that field: any other field does not count.
+  const other = p.querySelector('[id="tbA"]'); f.gridU.value = '9'; h.deliver('input', f.gridU);
+  assert.equal(h.allowed(p), false, 'editing another field does not confirm this one');
+  // Removing a focused field with an uncommitted value fires `change` at it
+  // while the pane is being rebuilt. That is the redraw, not the user.
+  h.capture(p); h.deliver('change', other);
+  const kept = rebuilt(h, p, 'input', 'tbA', '27'); h.restore(p, h.capture(p));
+  noticeNames(h, p, 'tbA', ['41', '999']); assert.equal(kept.getAttribute('aria-invalid'), 'true');
+  assert.equal(h.allowed(p), false, 'a change fired by the rebuild does not confirm the field');
+  const typed = p.querySelector('[id="tbA"]'); typed.value = '41'; h.deliver('input', typed);
+  assert.equal(h.notice(p), null, 'handled: the message goes'); assert.equal(typed.getAttribute('aria-invalid'), null);
+  assert.equal(h.allowed(p), true); assert.equal(typed.value, '41');
+});
+regression('DRAFT_WHOSE_FIELD_CAME_BACK_CONTESTED_IS_HELD_AND_WRITTEN_BACK_WHEN_THE_FIELD_IS_ONE_CONTROL_AGAIN', () => {
+  const h = harness(), { p, f } = fixture(h); f.tbA.value = '41'; const state = h.capture(p);
+  const a = rebuilt(h, p, 'input', 'tbA', '27'), b = h.field('input', 'tbA', '27'); p.append(b); h.restore(p, state);
+  assert.equal(a.value, '27'); assert.equal(b.value, '27', 'neither copy is written');
+  noticeNames(h, p, 'tbA', ['41']); assert.equal(h.allowed(p), false);
+  const again = h.capture(p), fresh = rebuilt(h, p, 'input', 'tbA', '27'); h.restore(p, again);
+  assert.equal(fresh.value, '41', 'one candidate is the user\'s own draft: it goes back without asking');
+  assert.equal(h.notice(p), null); assert.equal(h.allowed(p), true);
+});
+regression('HELD_VALUE_FOLLOWS_THE_SAME_RULES_AS_ITS_DRAFT_AND_LEAVES_WITH_ITS_FORM', () => {
+  let h = harness(), { p, f } = fixture(h); p.append(h.field('input', 'placeOX', '999')); let state = h.capture(p);
+  rebuilt(h, p, 'input', 'placeOX', '0'); p.dataset.placement = 'placed-b'; h.restore(p, state);
+  assert.equal(h.notice(p), null, 'a model change replaces placement values, held or not'); assert.equal(h.allowed(p), true);
+  h = harness(); ({ p, f } = fixture(h)); p.append(h.field('input', 'tbA', '999')); state = h.capture(p);
+  rebuilt(h, p, 'input', 'tbA', '27'); h.restore(p, state); assert.equal(h.allowed(p), false);
+  p.dataset.bid = '8'; assert.equal(h.allowed(p), true, 'another boundary does not inherit what was held');
+  p.dataset.bid = '7'; assert.equal(h.allowed(p), true, 'and it does not come back');
+  h = harness(); ({ p, f } = fixture(h)); p.append(h.field('input', 'tbA', '999')); state = h.capture(p);
+  for (const old of p.querySelectorAll('[id="tbA"]')) old.remove();
+  assert.equal(h.allowed(p), true, 'the form with that field is gone: nothing to wait for');
+});
+regression('DIRTY_EDGE_HELD_VALUE_WAITS_FOR_ITS_FIELD_AND_GOES_BACK_ONLY_WHEN_THE_MODEL_IS_UNCHANGED', () => {
+  let h = harness(), { p, e } = edgeFixture(h); e.value = '4010'; let state = h.captureDirty(p);
+  let a = rebuilt(h, p, 'input', e.id, '100', { edgeLen: '0' }), b = h.field('input', e.id, '100', { edgeLen: '0' }); p.append(b);
+  h.restoreDirty(p, state); assert.equal(a.value, '100'); assert.equal(b.value, '100');
+  noticeNames(h, p, e.id, ['4010']); assert.equal(h.allowed(p), false);
+  state = h.captureDirty(p); let fresh = rebuilt(h, p, 'input', e.id, '100', { edgeLen: '0' }); h.restoreDirty(p, state);
+  assert.equal(fresh.value, '4010', 'same model length: the typed length goes back'); assert.equal(h.allowed(p), true);
+  h = harness(); ({ p, e } = edgeFixture(h)); e.value = '4010'; state = h.captureDirty(p);
+  a = rebuilt(h, p, 'input', e.id, '100', { edgeLen: '0' }); p.append(h.field('input', e.id, '100', { edgeLen: '0' })); h.restoreDirty(p, state);
+  state = h.captureDirty(p); fresh = rebuilt(h, p, 'input', e.id, '250', { edgeLen: '0' }); h.restoreDirty(p, state);
+  assert.equal(fresh.value, '250', 'a changed model length replaces the held draft'); assert.equal(h.allowed(p), true);
+  h = harness(); ({ p, e } = edgeFixture(h)); e.value = '4010'; p.append(h.field('input', e.id, '100', { edgeLen: '0' }));
+  state = h.captureDirty(p); fresh = rebuilt(h, p, 'input', e.id, '100', { edgeLen: '0' }); h.restoreDirty(p, state);
+  assert.equal(fresh.value, '100', 'two candidates: neither is written'); noticeNames(h, p, e.id, ['4010', '100']);
+  assert.equal(fresh.getAttribute('aria-invalid'), 'true'); assert.equal(h.allowed(p), false);
+});
+// The write gate. Any duplicate id closes the pane, whether or not the
+// handler would have looked that id up (B1: a display-only id; placeSubmit:
+// a first-match query).
+regression('WRITE_GATE_REFUSES_WHILE_ANY_ID_IN_THE_PANE_IS_DUPLICATED_AND_SAYS_SO', () => {
+  const h = harness(), { p } = fixture(h);
+  assert.equal(h.allowed(p), true); assert.deepEqual(h.toasts, []); assert.equal(h.notice(p), null);
+  const stray = h.field('span', 'refGuideSourceFields', ''); p.append(h.field('div', 'refGuideSourceFields', ''), stray);
+  assert.equal(h.allowed(p), false, 'a display-only id that no write path reads still closes the pane');
+  const note = p.querySelector('[data-inspector-duplicate]');
+  assert.ok(note && note === p.children[0] && note.textContent.includes('refGuideSourceFields'), 'the reason is shown in the pane');
+  assert.equal(note.className, 'grid-field-error'); assert.equal(note.getAttribute('role'), 'alert');
+  assert.deepEqual(h.toasts, [['這次操作沒有送出。' + note.textContent, 'error']], 'and announced by the existing error toast');
+  assert.equal(h.allowed(p), false); assert.equal(h.toasts.length, 2, 'every refused write is announced');
+  assert.ok(h.errors.some(line => line.includes('INSPECTOR_WRITE_REFUSED') && line.includes(p.id)));
+  stray.remove(); assert.equal(h.allowed(p), true, 'the pane opens as soon as the duplicate is gone');
+  h.notice(p); assert.equal(p.querySelector('[data-inspector-duplicate]'), null);
+  const child = h.field('input', p.id, ''); p.append(child); assert.equal(h.allowed(p), false, 'a child reusing the pane id is a duplicate too');
+  child.remove(); const other = fixture(h, 'inspectorContent'); other.p.append(h.field('span', 'tbA', ''));
+  assert.equal(h.allowed(p), true, 'another pane\'s duplicate does not close this one'); assert.equal(h.allowed(other.p), false);
+  assert.equal(h.allowed(null), true, 'no pane, no form to guard');
+});
+function gatedPane(h, id = 'faceInspectorContent') {
+  const { p, f } = fixture(h, id), clicks = [];
+  const add = (tag, name, attrs = {}) => { const e = h.field(tag, name, ''); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+    e.addEventListener('click', () => clicks.push(name || tag)); p.append(e); return e; };
+  return { p, f, clicks, add };
+}
+regression('CLICK_GATE_STOPS_EVERY_CLICK_THAT_MAY_SEND_A_WRITE_BEFORE_ITS_HANDLER_RUNS', () => {
+  const h = harness(), { p, f, clicks, add } = gatedPane(h);
+  assert.ok(h.captured.some(([type, , capture]) => type === 'click' && capture === true), 'the gate listens on the document in the capture phase');
+  const submit = add('button', 'placeSubmit'), inner = h.field('span', '', ''); submit.append(inner);
+  const link = add('a', 'refLink'), row = add('div', 'rowLike', { tabindex: '0' }), plain = add('div', 'plainRow');
+  const file = add('input', 'ulFile', { type: 'file' }), push = add('input', 'pushButton', { type: 'button' });
+  // Clean pane: nothing is stopped and nothing is said.
+  for (const target of [submit, inner, link, row, plain, file, push]) { const event = h.deliver('click', target); assert.ok(!event.stopped && !event.prevented); }
+  assert.deepEqual(clicks, ['placeSubmit', 'refLink', 'rowLike', 'plainRow', 'ulFile', 'pushButton']); assert.deepEqual(h.toasts, []);
+  clicks.length = 0; p.append(h.field('span', 'refGuideExprLabel', ''), h.field('span', 'refGuideExprLabel', ''));
+  for (const target of [submit, inner, link, row, file, push]) {
+    const before = h.toasts.length, event = h.deliver('click', target);
+    assert.ok(event.stopped && event.prevented, 'stopped before the handler: ' + (target.id || 'child of placeSubmit'));
+    assert.equal(h.toasts.length, before + 1, 'and announced'); assert.ok(h.toasts.at(-1)[0].startsWith('這次操作沒有送出。'));
+  }
+  const quiet = h.toasts.length, event = h.deliver('click', plain);
+  assert.ok(event.stopped && event.prevented, 'an element with a click handler of its own is stopped too');
+  assert.equal(h.toasts.length, quiet, 'without a toast for a click on plain content'); assert.ok(p.querySelector('[data-inspector-duplicate]'));
+  assert.deepEqual(clicks, [], 'no handler ran');
+});
+regression('CLICK_GATE_LEAVES_FORM_EDITING_AND_MOVING_INSIDE_THE_PANE_ALONE', () => {
+  const h = harness(), { p, f, clicks, add } = gatedPane(h);
+  const passive = [add('select', 'tbSide'), add('textarea', 'refRoomVertices'), add('summary', ''), add('label', ''),
+    add('input', 'feCutStrip', { type: 'checkbox' }), add('input', 'tbB', { type: 'number' }), add('button', '', { 'data-component-tab': 'timber' }),
+    add('button', 'inspEnter'), add('button', 'inspLocate')];
+  const inLabel = h.field('span', '', ''); passive[3].append(inLabel);
+  p.append(h.field('span', 'tbA', '')); const note = h.notice(p), toasts = h.toasts.length;
+  assert.ok(note, 'the duplicate is shown in the pane');
+  for (const target of [...passive, inLabel, note]) { const event = h.deliver('click', target); assert.ok(!event.stopped && !event.prevented, (target.id || target.tagName) + ' is not a write'); }
+  assert.equal(clicks.length, passive.length); assert.equal(h.toasts.length, toasts, 'nothing was refused');
+  // Outside an inspector pane the gate does not look at all.
+  const outside = h.field('button', 'outsideButton', ''); outside.addEventListener('click', () => clicks.push('outside')); h.doc.body.append(outside);
+  assert.ok(!h.deliver('click', outside).stopped); assert.equal(clicks.at(-1), 'outside');
+  for (const id of ['inspectorContent', 'spaceInspectorContent']) {
+    const g = gatedPane(h, id), b = g.add('button', 'paneButton'); g.p.append(h.field('span', 'paneButton', ''));
+    assert.ok(h.deliver('click', b).stopped, id + ' is gated');
+  }
+});
+regression('EDGE_LENGTH_CHANGE_IS_GATED_AND_KEEPS_WHAT_WAS_TYPED', () => {
+  const h = harness(), { p, a } = edgePane(h), seen = []; a.addEventListener('change', () => seen.push('commit'));
+  a.value = '4010'; assert.ok(!h.deliver('change', a).stopped); assert.deepEqual(seen, ['commit'], 'clean pane: the change reaches its handler');
+  p.append(h.field('span', 'tbA', ''), h.field('span', 'tbA', ''));
+  const event = h.deliver('change', a);
+  assert.ok(event.stopped, 'an unrelated duplicate closes the edge-length commit as well'); assert.equal(seen.length, 1);
+  assert.equal(a.value, '4010', 'the typed length stays in the field'); assert.ok(h.toasts.at(-1)[0].startsWith('這次操作沒有送出。'));
+  const state = h.captureDirty(p); assert.ok(state.edits.some(edit => edit.key.id === a.id && edit.value === '4010'), 'and stays a dirty edit for the next redraw');
+  a.dataset.edgeSuppress = '1'; const toasts = h.toasts.length;
+  assert.ok(!h.deliver('change', a).stopped, 'a change fired by removing the field is the redraw, not a submission'); assert.equal(h.toasts.length, toasts);
+  const other = h.field('input', 'tbB', '1'); other.addEventListener('change', () => seen.push('tbB')); p.append(other);
+  assert.ok(!h.deliver('change', other).stopped, 'a field that only edits the form still gets its change'); assert.equal(seen.at(-1), 'tbB');
 });
 regression('HIDDEN_PANE_SHOWS_NO_NOTICE_AND_NO_TOAST', () => {
   const h = harness(), { p } = fixture(h); p.append(h.field('input', 'tbA', 'second'));
@@ -411,19 +602,45 @@ regression('REDRAW_STEP_SKIPS_ONLY_THE_AMBIGUOUS_LOOKUP_AND_SHOWS_IT', () => {
     'only the duplicate-id refusal is absorbed');
   assert.throws(() => step(() => lookup(h.doc, 'tbA')), error => /INSPECTOR_PANE_REQUIRED/.test(error?.message));
 });
-regression('PROJECTION_DRAFT_READ_BEFORE_REBUILD_DOES_NOT_STOP_ON_AN_AMBIGUOUS_EDITOR', () => {
-  const h = harness(), p = h.pane(), edit = { bid: 7 };
+function projectionPane(h) {
+  const p = h.pane(), edit = { bid: 7 };
   vm.runInContext('var oc = { edit: null };\n' + projectionDraftSource, h.context, { filename: appFile });
   h.context.oc.edit = edit;
-  assert.equal(h.context.feProjectionDraft(), null, 'no editor, no draft');
-  const editor = h.field('div', 'faceProjectionEditor', ''), box = h.field('input', '', 'on', { itemType: 'timber', itemId: '3' });
-  editor._projectionEdit = edit; box.className = 'fe-ob-check'; box.checked = true; editor.append(box); p.append(editor);
-  const draft = h.context.feProjectionDraft();
-  assert.equal(draft.checks.get('timber:3'), true, 'the unique editor supplies the draft');
-  const stray = h.field('span', 'faceProjectionEditor', ''); p.append(stray); box.checked = false; let kept;
-  assert.doesNotThrow(() => { kept = h.context.feProjectionDraft(); }, 'a redraw must reach its rebuild to remove the duplicate');
-  assert.ok(kept === draft, 'the ambiguous editor supplies nothing; the stored draft is kept');
-  assert.equal(kept.checks.get('timber:3'), true); noticeNames(h, p, 'faceProjectionEditor');
+  const editor = (checked, owner = edit) => {
+    const e = h.field('section', 'faceProjectionEditor', ''), box = h.field('input', '', 'on', { itemType: 'timber', itemId: '3' });
+    e._projectionEdit = owner; box.className = 'fe-ob-check'; box.checked = checked; e.append(box); p.append(e); return { e, box };
+  };
+  return { p, edit, editor, draft: () => h.context.feProjectionDraft() };
+}
+// B2. A stored draft is older than the screen as soon as the user ticks a box.
+regression('PROJECTION_DRAFT_READS_THE_EDITOR_OF_THIS_EDIT_WHEN_A_STRAY_COPY_SHARES_ITS_ID', () => {
+  const h = harness(), { p, editor, draft } = projectionPane(h);
+  assert.equal(draft(), null, 'no editor, no draft');
+  const { box } = editor(true);
+  assert.equal(draft().checks.get('timber:3'), true, 'the unique editor supplies the draft');
+  p.append(h.field('section', 'faceProjectionEditor', '')); box.checked = false; let read;
+  assert.doesNotThrow(() => { read = draft(); }, 'a redraw must reach its rebuild to remove the duplicate');
+  assert.equal(read.checks.get('timber:3'), false, 'what the user ticked last, not the draft stored before it');
+  noticeNames(h, p, 'faceProjectionEditor');
+});
+regression('PROJECTION_DRAFT_USES_THE_STORED_ONE_ONLY_WHILE_NO_EDITOR_SHOWS_THIS_EDIT', () => {
+  const h = harness(), { p, edit, editor, draft } = projectionPane(h);
+  const first = editor(false), stored = draft(); assert.equal(stored.checks.get('timber:3'), false);
+  first.e.remove(); const fresh = h.field('section', 'faceProjectionEditor', ''); p.append(fresh);
+  assert.ok(draft() === stored, 'the rebuilt, still empty editor: the draft read before the rebuild');
+  p.append(h.field('section', 'faceProjectionEditor', ''));
+  assert.ok(draft() === stored, 'two empty copies made by a faulty rebuild: nothing on screen can be newer');
+  h.context.oc.edit = { bid: 7 }; assert.equal(draft(), null, 'another edit of the same face does not inherit it');
+  h.context.oc.edit = edit; editor(true, { bid: 9 });
+  assert.ok(draft() === stored, 'an editor left by another edit is not read');
+});
+regression('PROJECTION_DRAFT_IS_UNREADABLE_WHEN_TWO_EDITORS_HOLD_THIS_EDIT', () => {
+  const h = harness(), { p, editor, draft } = projectionPane(h);
+  editor(false); const stored = draft(); editor(true);
+  const read = draft();
+  assert.ok(read && read !== stored && read.edit === undefined && !read.checks, 'neither copy and not the stored draft: the caller must not rebuild from it');
+  assert.ok(read === vm.runInContext('FACE_PROJECTION_UNREADABLE', h.context)); noticeNames(h, p, 'faceProjectionEditor');
+  assert.equal(h.allowed(p), false, 'and nothing can be applied meanwhile');
 });
 function edgePane(h) {
   const p = h.pane(), a = h.field('input', 'edgeLength0', '100', { edgeLen: '0' });
@@ -473,6 +690,39 @@ regression('REDRAW_AND_CANVAS_LOOKUPS_OUTSIDE_THIS_SECTION_STOP_ONLY_THEIR_OWN_S
   const face = topLevelFunction('renderFaceInspector');
   assert.ok(face.includes('if (guideCreate) inspectorStep(() => {'), 'guide source wiring is one step');
   assert.ok(/inspectorStep\(\(\) => \{\r?\n\s+if \(!saved \|\| [^\n]+\) feTimberSuggestForm\(\);/.test(face), 'timber suggestion is one step');
+});
+// A10. The main inspector empties its pane when nothing is selected, also
+// when the pane still holds a duplicate. Runs the product function.
+regression('MAIN_INSPECTOR_WITHOUT_A_SELECTION_EMPTIES_ITS_PANE_EVEN_WITH_A_DUPLICATE_INSIDE', () => {
+  const h = harness(), p = h.pane('inspectorContent'), empty = h.field('div', 'inspectorEmpty', ''); empty.hidden = true; h.doc.body.append(empty);
+  p.append(h.field('input', 'mainEdgeLength0', '100', { edgeLen: '0' }), h.field('button', 'inspDelete', ''), h.field('span', 'inspDelete', ''));
+  vm.runInContext('var oc = { selection: [], sel: null, parameterCreating: false, gridSystemCreating: false };\nfunction syncCompositionLayout() {}\nf' +
+    topLevelFunction('renderInspectorBody'), h.context, { filename: appFile });
+  assert.doesNotThrow(() => h.context.renderInspectorBody());
+  assert.equal(p.children.length, 0, 'no form of the deselected object is left'); assert.equal(p.hidden, true);
+  assert.equal(empty.hidden, false, 'the empty state is shown'); assert.equal(p.dataset.redrawOwner, '');
+  assert.equal(h.allowed(p), true, 'an emptied pane has nothing to refuse');
+});
+// Write paths outside the presentation section cannot run in this VM. These
+// pins keep CI red if one loses its gate; the real-browser suite
+// (inspector_duplicate_guard_browser.cjs W*) sends the writes.
+regression('WRITE_PATHS_OUTSIDE_THIS_SECTION_ASK_THE_GATE_BEFORE_THEY_READ_THE_FORM', () => {
+  const gate = 'if (!inspectorWriteAllowed($("faceInspectorContent"))) return';
+  for (const [name, firstRead] of [['fePlaceTimberFromForm', 'faceInspectorField("tbA")'], ['feApplyProj', 'faceInspectorField("faceProjectionEditor")']]) {
+    const body = topLevelFunction(name), at = body.indexOf(gate), read = body.indexOf(firstRead);
+    assert.ok(at >= 0 && read > at, name + ' asks the gate before ' + firstRead);
+    assert.ok(!/await /.test(body.slice(0, at)), name + ' asks before anything asynchronous');
+  }
+  const face = topLevelFunction('renderFaceInspector');
+  const wiring = face.slice(face.indexOf('if (guideCreate) inspectorStep(() => {'), face.indexOf('GridEditor.bind(pane, bid, currentGrid, surf);'));
+  const written = wiring.indexOf('if (!advanced) expr.value = ');
+  assert.ok(written >= 0, 'the guide expression is written from the form');
+  for (const id of ['refGuideSourceFields', 'refGuideExprLabel', 'refGuideSourceSummary', 'refGuideParameterLinks']) {
+    const line = wiring.split('\n').find(text => text.includes('faceInspectorField("' + id + '")'));
+    assert.ok(line && line.trim().startsWith('inspectorStep(() => {'), id + ' is presented in a step of its own');
+    assert.ok(wiring.indexOf(line) > written, 'after the expression that Create sends has been written');
+  }
+  assert.ok(face.includes('projectionDraft === FACE_PROJECTION_UNREADABLE'), 'an unreadable projection editor is kept, not rebuilt');
 });
 regression('FACE_REDRAW_REACHES_TIMBER_EDIT_ONLY_THROUGH_THE_REARMING_STEP', () => {
   assert.equal(outsideSection.split('if (timberEditKeepsInspector(pane)) return;').length - 1, 1);
