@@ -76,23 +76,51 @@
   /* I25a lists a selector change as a legal edit, so each side is read in a
    * cell its own rule covers: a cell selector names its own cell; all-cells
    * borrows the other side's cell, else the explicitly selected main cell,
-   * else the representative cell (0,0). Never one cell for both sides. */
+   * else the representative cell (0,0). The order is the same on both sides:
+   * a borrowed cell is covered by both rules, so one figure compares them in
+   * place, and a cell that a selector names outranks the canvas selection,
+   * which is only a display sample (R32). The two sides therefore differ in
+   * cell only when both selectors name different cells. */
+  const ownCell=rule=>{const k=rule?.selector?.kind;
+    if(k==='all-cells')return null;
+    if(k!=='cell'||!Array.isArray(rule.selector.cell)||rule.selector.cell.length!==2)throw Error('候選規則範圍不完整，未顯示子線。');
+    const cell=rule.selector.cell.map(String);if(!cell.every(signed))throw Error('候選規則 cell 不是精確的 signed 64 位元整數，未顯示子線。');return cell;};
   function candidateCells({intent,before=null,after=null,selected=null}){
-    const own=rule=>{const k=rule?.selector?.kind;
-      if(k==='all-cells')return null;
-      if(k!=='cell'||!Array.isArray(rule.selector.cell)||rule.selector.cell.length!==2)throw Error('候選規則範圍不完整，未顯示子線。');
-      const cell=rule.selector.cell.map(String);if(!cell.every(signed))throw Error('候選規則 cell 不是精確的 signed 64 位元整數，未顯示子線。');return cell;};
     const pick=selected==null?null:Array.from(selected,String);
     if(pick&&(pick.length!==2||!pick.every(signed)))throw Error('候選所選主格不完整，未顯示子線。');
     const fallback=pick||['0','0'];
-    if(intent==='create'){if(!after)throw Error('候選缺少新規則，未顯示子線。');return {after:own(after)||fallback};}
-    if(intent==='delete'){if(!before)throw Error('候選缺少原規則，未顯示子線。');return {before:own(before)||fallback};}
+    if(intent==='create'){if(!after)throw Error('候選缺少新規則，未顯示子線。');return {after:ownCell(after)||fallback};}
+    if(intent==='delete'){if(!before)throw Error('候選缺少原規則，未顯示子線。');return {before:ownCell(before)||fallback};}
     if(intent!=='edit')throw Error('候選操作不明，未顯示子線。');
     if(!before||!after)throw Error('候選缺少原規則或新規則，未顯示子線。');
-    const b=own(before),a=own(after)||pick||b||['0','0'];
-    return {before:b||a,after:a};
+    const b=ownCell(before),a=ownCell(after),shared=a||b||fallback;
+    return {before:b||shared,after:a||shared};
   }
-  const api={ref,key,anchor,expression,parseAnchor,parseExpression,expressionRefs,label,rows,usage,signed,candidateCommand,candidateRows,candidateCells};
+  /* D19a: a selector is all-cells or one cell. Every label (status text, figure
+   * title, aria-label) names a side by its selector; the cell queried for an
+   * all-cells rule is called an example, never the range (R32: a display
+   * sample does not stand in for the selector; I8a: the preview lists the old
+   * and new definitions). "Range changed" compares the two selectors, not the
+   * queried cells. */
+  function candidateLabels({intent,before=null,after=null,cells=null}){
+    const scope=(rule,cell)=>{
+      if(!rule||!Array.isArray(cell)||cell.length!==2||!cell.every(signed))throw Error('候選標示的 cell 不完整，未顯示子線。');
+      const own=ownCell(rule);if(!own)return `每個主格（以 cell (${cell.join(', ')}) 為例）`;
+      if(own.join()!==cell.join())throw Error('候選標示的 cell 不是規則指定的 cell，未顯示子線。');
+      return `指定 cell (${own.join(', ')})`;};
+    if(intent==='create'){const now=scope(after,cells?.after);
+      return {changed:false,split:false,what:`${now}：實線為候選子線`,figures:[{sides:['after'],name:now,kind:'候選子線'}]};}
+    if(intent==='delete'){const was=scope(before,cells?.before);
+      return {changed:false,split:false,what:`${was}：確認後移除虛線所示的子線`,figures:[{sides:['before'],name:was,kind:'目前子線'}]};}
+    if(intent!=='edit')throw Error('候選操作不明，未顯示子線。');
+    const was=scope(before,cells?.before),now=scope(after,cells?.after),b=ownCell(before),a=ownCell(after);
+    const changed=!b!==!a||!!b&&b.join()!==a.join(),split=cells.before.join()!==cells.after.join();
+    const lead=changed?`範圍改變：原範圍為${was}，候選範圍為${now}；`:split?`範圍未變：原為${was}，候選為${now}；`:`${now}：`;
+    return {changed,split,what:lead+(split?'左圖虛線為目前子線，右圖實線為候選子線':'虛線為目前子線，實線為候選子線'),
+      figures:split?[{sides:['before'],name:`原範圍：${was}`,kind:'目前子線'},{sides:['after'],name:`候選範圍：${now}`,kind:'候選子線'}]
+        :[{sides:['before','after'],name:changed?`原範圍：${was}；候選範圍：${now}`:now,kind:'目前與候選子線'}]};
+  }
+  const api={ref,key,anchor,expression,parseAnchor,parseExpression,expressionRefs,label,rows,usage,signed,candidateCommand,candidateRows,candidateCells,candidateLabels};
   if(typeof module!=='undefined')module.exports=api;
   if(typeof window==='undefined')return;
   window.GridRuleLines=api;
