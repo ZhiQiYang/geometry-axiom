@@ -169,10 +169,13 @@ module.exports = async function ({L,S,mode,group,check,snap,enterSourceFace}) {
   const nativeFinish=finishRead.state.finishSurfaces.find(f=>f.id===finish.id);
   must('ONE_STEP_DEFINITIONS',after.undo===before.undo+1 && after.redo===0 && after.sceneSha!==before.sceneSha &&
     done.models===first.models && done.project===first.project && records.length===(first.attachment?.records?.length||0)+1 &&
-    rec?.projectId===first.project && Object.keys(v).every(k=>eq(v[k],rec[k])) &&
+    rec?.projectScope===first.project && Object.keys(v).every(k=>eq(v[k],rec[k])) &&
     eq(shape.loops.map(l=>l.verts),loops) && eq(nativeFinish.frame,target) && nativeFinish.boundaryId===boundary.id &&
     nativeFinish.name===name && nativeFinish.structureSide===side &&
-    changes.some(l=>l.startsWith('boundary '+boundary.id+' ')) && changes.some(l=>l.startsWith('placement '+placement.id+' ')),
+    changes.length===3 && after.lines===before.lines+3 && before.scene.split(/\r?\n/).every(l=>after.scene.split(/\r?\n/).includes(l)) &&
+    changes.some(l=>l.startsWith('boundary '+boundary.id+' ')) &&
+    changes.some(l=>l.startsWith('placement '+placement.id+' on boundary '+boundary.id+' origin '+target.origin.join(' ')+' ')) &&
+    changes.some(l=>l.startsWith('finish-surface '+finish.id+' on boundary '+boundary.id+' origin '+target.origin.join(' ')+' ')),
     {before:L.strip(before),after:L.strip(after),changes,model:hash(done.models),record:rec,nativeFinish});
   const form=async()=>page.evaluate(()=>{
     const fields=Object.fromEntries([...document.querySelectorAll('[data-pf-field]')].map(x=>[x.dataset.pfField,x.value]));
