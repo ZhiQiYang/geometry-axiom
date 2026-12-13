@@ -40,7 +40,8 @@ B 視覺、長按數值和同面普通角材 A 的範圍不重開選項。
 保留既有 document 層 blocker。忙碌時的檢視選單沿原滑鼠守門；
 單指正式工具同時檢查 DOWN 當下與重播時的 busy，辨識途中遇 busy 即取消自己的暫態，
 不因忙碌稍後解除或較早攔到事件而繞過原封鎖。
-表單、選單與其他互動控制項保有原來的輸入；其他工作區不因本片加上全域攔截而失去原工具。
+表單、選單與其他互動控制項保有原來的輸入（空間平面圖的建立表單有一個例外，見第 6 節）；
+其他工作區不因本片加上全域攔截而失去原工具。
 物件畫布單指仍使用同一 `ocPointerDown`／`ocPointerMove`／`ocPointerUp` 路徑；
 這些處理器不因滑鼠或觸控而各保存一份正式狀態。
 
@@ -170,6 +171,11 @@ tap、長按錨點、尚未跨過拖曳門檻的接觸，以及引用型角材�
 只有本手勢擁有且仍屬原上下文的暫態可以回復；不將舊專案狀態寫進新專案，
 不 abort 別的工作區，也不清掉已存在的整份草稿。controller 的 `cancel()`／`sync()`
 供工具與導航退役使用；正式 World、dirty、配號與 history 不因取消增加變更。
+
+例外：空間平面圖的位置已指定、只剩建立表單時（放置已不在指定位置的階段），第二指或 touchcancel 會關掉這張表單，
+已填的值不保留。這張表單在手勢之前就在，不屬於上一段「本手勢擁有的暫態」，第 1 節「表單……保有原來的輸入」在這裡也不適用。
+理由：沿用起點行為（觸控切片之前，第二指與 pointercancel 就會關這張表單），而且和滑鼠的 Esc、右鍵、切分頁、pointercancel 一致。
+零寫入，World 不變（第 8.2 節，`PLAN_FORM_SECOND_FINGER`）。
 
 物件畫布的 ContextMenu／Shift+F10 與滑鼠右鍵、長按共用同一 target／action model。
 鍵盤沿 shell 的 ↑↓、Home／End、←→、Enter。Esc 關選單後返回原宿主焦點；
@@ -323,10 +329,13 @@ CDP 段 P1164（28 案，271 項）全過。390 px：長按、單擊選取、she
   busy 交給項目守門。兩邊都是「長按跟自己那張畫布的右鍵」，觸控沒有另訂規則。2026-12-13 在合併後的產品各實測一次：
   面內 busy 右鍵不開、長按不開；平面圖與兩個三視圖 busy 右鍵開、長按開。
 - 第二指與 pointercancel：平面圖撤掉本手勢的樑預覽；DOWN 當時已在的放置也取消，不論是還在指定位置的草稿，
-  或只剩確認的建立表單（沿 W04 舊行為，零寫入）。三視圖參考線拖曳送 `line history-abort`，面選取回 DOWN 前；
+  或只剩確認的建立表單（沿 W04 舊行為，零寫入；已填的值不保留，見第 6 節的例外）。三視圖參考線拖曳送 `line history-abort`，面選取回 DOWN 前；
   空間三視圖參考線同樣 abort。
 - 過期：參考線拖曳開始後，本手勢自己的 `line history-begin` 不改專案 revision 與原生 revision。拖曳途中任一個變了，
   就是世界被別處改動，這次拖曳中止（`line history-abort`），不送 `drag`（§3.1、§8 取消／新鮮度）。
+  中止是整組回滾：落在同一個歷史群組內的別處寫入也一併收回，World 回到拖曳開始前
+  （兩個三視圖各一案釘住 `line spec`；第三輪審查另實測 `line canvas-pos` 也被收回）。
+  滑鼠在同一情境沒有這項檢查，仍照舊提交（`drag`＋`line history-end`，別處寫入留著）；本片不改滑鼠。
 - 平面圖與空間三視圖沒有相機（滑鼠也沒有），`touch-gestures.js` 對沒有 `getCamera` 的 adapter
   在第二指只取消、不平移縮放；剩下的手指放到抬起，不補單指效果。專案三視圖縮放 0.05..20。
 
@@ -344,7 +353,7 @@ CDP 段 P1164（28 案，271 項）全過。390 px：長按、單擊選取、she
   修正前的產品跑單擊、參考線拖曳、面拖曳共六案，帶豁免的檢查 43 次，命中 0 次。
   豁免只在世界被別處改動時生效（同一輪量到 6 次），讓過期的拖曳照樣送 `drag` 與 `line history-end`。
 
-CDP 段 P1165（28 案，320 項）全過。390 px：平面圖、專案三視圖、空間三視圖的長按各一案；其餘在 1400 px。
+CDP 段 P1165（31 案，356 項）全過。390 px：平面圖、專案三視圖、空間三視圖的長按各一案；其餘在 1400 px。
 先紅：起點產品長按不開選單（第一版 17 案中 12 案紅）；第一輪審查修正前 `a72081fc0` 紅在 `PLAN_FORM_LONG_PRESS_OPENS_SHEET`，
 抬起後退回單擊、多寫一根柱；第二輪審查修正前 `6778b7beb` 紅在 `PLAN_BUSY_COLUMN_LONG_PRESS_OPENS_SHEET`、
 `VIEW_BUSY_LONG_PRESS_OPENS_SHEET`、`PROJ_BUSY_LONG_PRESS_OPENS_SHEET`（busy 長按不開）、
@@ -365,6 +374,25 @@ CDP 段 P1165（28 案，320 項）全過。390 px：平面圖、專案三視圖
 | `#cv` 縮放下界 0.05→0.02（審查 M08） | `VIEW_PINCH_LOWER_CLAMP_0_05` |
 | 加回 ownDrag 的 revision 豁免（修正前的產品） | `VIEW_STALE_OWNER_ABORTS_GUIDE_GROUP` |
 | 空間三視圖抬手不重播 UP | `PROJ_TOUCH_GUIDE_DRAG_SAME_COMMANDS` |
+
+第三輪審查沒有阻擋，列了三個測試缺口；2026-12-14 補三案（只動測試與文件，產品不變，三案在現有產品上都綠）：
+
+- `PROJ_GUIDE_STALE_OWNER`：空間三視圖參考線拖曳途中別處寫入，送 `line history-abort`、不送 `drag` 與 `line history-end`，
+  World 與拖曳前相同。和 `VIEW_GUIDE_STALE_OWNER` 共用同一段案例，兩個 adapter 各跑一次。
+- `PLAN_BUSY_DOWN_THEN_IDLE`、`PROJ_BUSY_DOWN_THEN_IDLE`：手指按下當時 busy、之後 busy 解除才移動或抬起，
+  單擊與拖曳都不啟動工具、不開選單、零寫入（第 1 節「同時檢查 DOWN 當下與重播時的 busy」）。
+  觸控在這裡比滑鼠嚴：第三輪審查實測滑鼠同序列會建一根柱。
+
+第三輪具名撤回（每項跑完整 P1165，只紅在指定斷言，還原後 356／0）：
+
+| 撤回 | 紅在 |
+|---|---|
+| 只在空間三視圖加回 ownDrag 的 revision 豁免（上表那一項紅在 `#cv` 的案例） | `PROJ_STALE_OWNER_ABORTS_GUIDE_GROUP` |
+| 平面圖 `singleEligible` 改成恆為 true | `PLAN_BUSY_DOWN_THEN_IDLE_TAP_NO_COMMIT_WORLD`；只留拖曳那一腿時紅在 `PLAN_BUSY_DOWN_THEN_IDLE_DRAG_NO_COMMIT_WORLD` |
+| 空間三視圖 `singleEligible` 改成恆為 true | `PROJ_BUSY_DOWN_THEN_IDLE_TAP_NO_COMMIT_ZERO_WRITES`（多送 `line history-begin`／`line history-end`）；只留拖曳那一腿時紅在 `PROJ_BUSY_DOWN_THEN_IDLE_DRAG_NO_COMMIT_WORLD` |
+
+過期防線有四層（移動、抬手、三個 change 事件、body 的 MutationObserver），案例只能證明至少一層有效；
+第三輪審查把其中幾層單獨拿掉仍綠，屬重複防線，沒有補案。
 
 第一輪實作紀錄的十二項具名撤回這一輪沒有重跑。空間三視圖 DOWN 的 capture 選項（第二輪審查的 M10）是等價突變：
 控制器已經 capture 在同一個元素，沒有案例能分辨。node 測試 `test_r11_space_touch_controller.js` 3 案覆蓋無相機的第二指。
