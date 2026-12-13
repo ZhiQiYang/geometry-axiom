@@ -221,7 +221,8 @@ test('SPACE_RESIDENT_HELP_COLLAPSED: definitions live in the collapsed 「操作
   // Everything handed to notes.append(...): the original nodes (ids and aria-describedby stay valid) and the derived lines.
   const moved=[...setup.matchAll(/\n    notes\.append\(([\s\S]*?)\);\n/g)].map(m=>m[1]).join(',');
   for(const [label,piece] of [['BOTTOM',"$('smBottomHelp')"],['HEIGHT',"$('smHeightHelp')"],['WALL_THICKNESS',"$('smWallThicknessHelp')"],['TIMBER','timberHelp'],['REOPEN','reopenNote'],['ROOF','roofNote'],
-    ['IDENTITY',"$('smIdentityNote')"],['GESTURE',"noteLine('smGestureHelp','3D 預覽：'+gesture.textContent+'。')"],['METRICS',"noteLine('smMetricHelp','讀數定義——'+metrics.join('；')+'。')"],['TIMBER_REVIEW',"noteLine('smTimberReviewHelp',"]])
+    ['IDENTITY',"$('smIdentityNote')"],['GESTURE',"noteLine('smGestureHelp','3D 預覽：'+gesture.textContent+'。切換視角只改視角，不改幾何。')"],
+    ['METRICS',"noteLine('smMetricHelp','讀數定義——'+metrics.join('；')+'。空間體積、扣除後淨空與材料量分別呈現。')"],['TIMBER_REVIEW',"noteLine('smTimberReviewHelp',"],['HOLES',"$('smHolesHelp')"]])
     assert.ok(moved.includes(piece),'SPACE_RESIDENT_HELP_IN_COLLAPSED_GUIDE_'+label);
   // The resident originals of the derived lines are taken out of the stage, not copied.
   assert.match(setup,/const gesture=dialog\.querySelector\('\.sm-gesture'\);gesture\.remove\(\);/,'SPACE_RESIDENT_HELP_GESTURE_LEAVES_TOOLBAR');
@@ -241,6 +242,214 @@ test('SPACE_RESIDENT_HELP_COLLAPSED: definitions live in the collapsed 「操作
   assert.equal(review(3,'plan'),'本次納入 3 支角材。','SPACE_RESIDENT_HELP_TIMBER_REVIEW_IS_A_READING');
   assert.equal(review(0,'plan'),'本次未納入角材。','SPACE_RESIDENT_HELP_NO_TIMBER_REVIEW_IS_A_READING');
   assert.equal(review(0,'faces'),'本次組合已有面，未納入角材。','SPACE_RESIDENT_HELP_FACES_REVIEW_IS_A_READING');
+});
+// ---- 🔒 UI 減重 2026-09-29: every state keeps at most 3 resident explanation blocks -------------------------
+// A finite document for the shipped dialog template: structure, hidden/open flags and text. No layout, no CSS:
+// "rendered" means no hidden ancestor and no closed <details> between the node and the dialog. The real-Chromium
+// count (both widths, with CSS) is tests/diagnostics/h49_space_resident_help_browser.cjs.
+function spaceDialogDocument(){
+  const decode=v=>String(v).replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&');
+  const VOID=new Set(['input','br','img','hr','path','circle']),FLAGS=['hidden','open','disabled','checked'];
+  const compound=token=>{const c={tag:null,id:null,classes:[],attrs:[]};let rest=token;
+    for(const m of token.matchAll(/^[a-zA-Z][\w-]*|^\*|#[\w-]+|\.[\w-]+|\[([\w-]+)(?:=(?:"([^"]*)"|'([^']*)'|([^\]]*)))?\]/g)){const t=m[0];rest=rest.replace(t,'');
+      if(t[0]==='#')c.id=t.slice(1);else if(t[0]==='.')c.classes.push(t.slice(1));else if(t[0]==='[')c.attrs.push([m[1],m[2]??m[3]??m[4]]);else if(t!=='*')c.tag=t.toLowerCase();}
+    assert.equal(rest,'','SPACE_DIALOG_DOCUMENT_SELECTOR_SUPPORTED '+token);return c;};
+  const parse=selector=>selector.split(',').map(one=>{const parts=[];let comb=' ';
+    for(const token of one.trim().match(/\s*>\s*|\s+|[^\s>]+/g)){if(token.trim()==='>')comb='>';else if(!token.trim())comb=' ';else{parts.push({comb,...compound(token)});comb=' ';}}return parts;});
+  const one=(e,c)=>(!c.tag||e.tag===c.tag)&&(!c.id||e.id===c.id)&&c.classes.every(x=>e.classes.includes(x))&&c.attrs.every(([n,v])=>e.attributes[n]!==undefined&&(v===undefined||e.attributes[n]===v));
+  const chain=(e,parts,i=parts.length-1)=>{if(!e||!one(e,parts[i]))return false;if(i===0)return true;
+    if(parts[i].comb==='>')return chain(e.parentElement,parts,i-1);
+    for(let a=e.parentElement;a;a=a.parentElement)if(chain(a,parts,i-1))return true;return false;};
+  class Element{
+    constructor(tag){this.tag=tag.toLowerCase();this.tagName=tag.toUpperCase();this.nodes=[];this.parentElement=null;this.attributes={};this.dataset={};this.title='';this.type='';this.style={};
+      for(const flag of FLAGS)this[flag]=false;
+      this.classList={add:(...names)=>{this.className=[...new Set([...this.classes,...names])].join(' ');},remove:(...names)=>{this.className=this.classes.filter(x=>!names.includes(x)).join(' ');},
+        contains:name=>this.classes.includes(name),toggle:(name,on=!this.classes.includes(name))=>{this.classList[on?'add':'remove'](name);return on;}};}
+    get id(){return this.attributes.id||'';} set id(v){this.attributes.id=String(v);}
+    get className(){return this.attributes.class||'';} set className(v){this.attributes.class=String(v);}
+    get classes(){return this.className.split(/\s+/).filter(Boolean);}
+    get children(){return this.nodes.filter(n=>n instanceof Element);}
+    get firstElementChild(){return this.children[0]||null;}
+    get nextElementSibling(){const all=this.parentElement.children;return all[all.indexOf(this)+1]||null;}
+    get options(){return this.querySelectorAll('option');}
+    get value(){if(this.current!==undefined)return this.current;if(this.tag==='select'){const first=this.querySelector('option');return first?first.attributes.value??first.textContent:'';}return this.attributes.value??'';}
+    set value(v){this.current=String(v);}
+    setAttribute(name,value=''){this.attributes[name]=String(value);if(name.startsWith('data-'))this.dataset[name.slice(5).replace(/-([a-z])/g,(_,c)=>c.toUpperCase())]=decode(value);
+      if(FLAGS.includes(name))this[name]=true;if(name==='title'||name==='type')this[name]=decode(value);}
+    getAttribute(name){return this.attributes[name]??null;} hasAttribute(name){return this.attributes[name]!==undefined;} removeAttribute(name){delete this.attributes[name];if(FLAGS.includes(name))this[name]=false;}
+    get textContent(){return this.nodes.map(n=>typeof n==='string'?n:n.textContent).join('');}
+    set textContent(v){for(const child of this.children)child.parentElement=null;this.nodes=[String(v)];}
+    get ownText(){return this.nodes.filter(n=>typeof n==='string').join('').trim();}
+    get innerHTML(){return this.html||'';}
+    set innerHTML(html){this.textContent='';this.nodes=[];this.html=String(html);const stack=[this];
+      for(const [token] of this.html.matchAll(/<!--[\s\S]*?-->|<[^>]+>|[^<]+/g)){
+        if(token.startsWith('<!--'))continue;
+        if(token.startsWith('</')){assert.equal(stack.at(-1).tag,token.slice(2,-1).trim().toLowerCase(),'SPACE_DIALOG_DOCUMENT_WELL_NESTED '+token);stack.pop();continue;}
+        if(!token.startsWith('<')){stack.at(-1).nodes.push(decode(token));continue;}
+        const m=/^<([\w-]+)\s*([\s\S]*?)\/?\s*>$/.exec(token),element=new Element(m[1]);
+        for(const a of m[2].matchAll(/([^\s=]+)(?:\s*=\s*"([^"]*)"|\s*=\s*'([^']*)'|\s*=\s*([^\s]+))?/g))element.setAttribute(a[1],a[2]??a[3]??a[4]??'');
+        stack.at(-1).append(element);if(!VOID.has(element.tag)&&!token.endsWith('/>'))stack.push(element);}
+      assert.equal(stack.length,1,'SPACE_DIALOG_DOCUMENT_EVERY_TAG_CLOSED');}
+    detach(){const p=this.parentElement;if(p)p.nodes.splice(p.nodes.indexOf(this),1);this.parentElement=null;return this;}
+    insert(index,items){for(const item of items)if(item instanceof Element)item.detach();this.nodes.splice(index<0?this.nodes.length:index,0,...items);for(const item of items)if(item instanceof Element)item.parentElement=this;}
+    append(...items){this.insert(-1,items);} prepend(...items){this.insert(0,items);}
+    before(...items){const p=this.parentElement;for(const item of items)if(item instanceof Element)item.detach();p.insert(p.nodes.indexOf(this),items);}
+    after(...items){const p=this.parentElement;for(const item of items)if(item instanceof Element)item.detach();p.insert(p.nodes.indexOf(this)+1,items);}
+    insertBefore(node,ref){if(ref)ref.before(node);else this.append(node);return node;}
+    remove(){this.detach();} replaceChildren(...items){this.textContent='';this.nodes=[];this.append(...items);}
+    contains(node){for(let n=node;n;n=n.parentElement)if(n===this)return true;return false;}
+    matches(selector){return parse(selector).some(parts=>chain(this,parts));}
+    closest(selector){for(let n=this;n;n=n.parentElement)if(n.matches(selector))return n;return null;}
+    get descendants(){return this.children.flatMap(child=>[child,...child.descendants]);}
+    querySelectorAll(selector){return this.descendants.filter(e=>e.matches(selector));}
+    querySelector(selector){return this.querySelectorAll(selector)[0]||null;}
+    addEventListener(){} scrollIntoView(){} focus(){}
+  }
+  const body=new Element('body');
+  return {body,createElement:tag=>new Element(tag),getElementById:id=>body.descendants.find(e=>e.id===id)||null};
+}
+// The shipped template, the shipped organizeSetup() and the shipped render functions, run against that document.
+function spaceDialog(code){
+  const piece=(pattern,label)=>{const m=pattern.exec(code);assert.ok(m,'SPACE_DIALOG_REAL_SOURCE '+label);return m;};
+  const shipped=name=>{const rest=code.slice(piece(new RegExp('^  (?:async )?function '+name+'\\(','m'),name).index);return rest.slice(0,/\n  (?:async )?function \w+\(/.exec(rest.slice(1)).index+1);};
+  const document=spaceDialogDocument(),dialog=document.createElement('dialog');document.body.append(dialog);
+  dialog.innerHTML=piece(/\n  dialog\.innerHTML = `([\s\S]*?)`;\n  document\.body\.append\(dialog\);/,'template')[1];
+  const state={source:null,reconstruction:null,result:null,input:null,revision:0,previewRevision:-1,sequence:0,phase:'empty',createdId:null,viewer:{setObjects(){}},controller:null,readonly:false,editing:null,
+    recordSignature:null,projectionPending:false,viewerLoading:false,spaceFinishCopyDeclared:false};
+  const sandbox={document,dialog,$:id=>document.getElementById(id),state,esc,DEFAULT_WALL_HEIGHT:3000,AbortController,Intl,flipped:false,savedContext:null,
+    oc:{surfs:[{id:313,boundary:313}],columns:[],beams:[]},window:{dispatchEvent(){}},Event:class{},WorkspaceShell:{refresh(){}},ReferenceWorkspace:{context:()=>({saved:false,dirty:true})},
+    GeometryModelViewer:{drawingAlignment:()=>({changed:sandbox.flipped}),projectPlanPoint:p=>p},
+    syncLibraryActions(){},drawResult(){},message(){},clearSnapshotNavigation(){},rememberDraft(){},cancelProjectionConfirmation(){}};
+  const setup=code.slice(code.indexOf('  function organizeSetup() {'),code.indexOf('\n  organizeSetup();'));
+  // isFree and timberRole are the two constants declared right after startSource(); they come along with it.
+  vm.runInNewContext([setup,
+    ...['validProjection','needsProjection','needsDrawingAlignment','renderProjection','renderBoundarySummary','buildView','updateActions','syncReconstructionControls','startSource','renderTimberCandidates',
+      'renderProfileCandidates','renderOutline','renderSource','toggleMode','metric','wallRequirementMissing','renderResult','viewChanged'].map(shipped),'organizeSetup();'].join('\n'),sandbox,{filename:'space-workspace.shipped-dialog.js'});
+  return sandbox;
+}
+const SPACE_NAMES='button,summary,label,select,option,h1,h2,h3,legend,.sm-eyebrow,.sm-steps,.sm-field-label,.sm-mobile-tabs,.sm-mark,.sm-wire-cube';
+const SPACE_STATUS='[role=status],[role=alert],.sm-missing';
+// A reading does not count. A reading followed by a fixed explanation sentence does: each one lists every form it may take.
+const SPACE_READINGS=[
+  ['#smSourceSummary > strong,#smSourceSummary > span,#smProjectionSummary > strong,#smBoundarySummary,#smCommitSummary,#smResultBadge,#smSaveNotice,#smReconstructionSummary'],
+  ['.sm-metrics > div > span,.sm-metrics > div > strong,#smTimberCandidates,#smProfileCandidates,#smGeneratedFaces,#smTimberReviewList,#smProfileReviewList,#smPlanOutline'],
+  ['#smViewDirection',/^(立體檢視。|俯視：沿 −Z 看，來源 U 軸朝右。|仰視：沿 \+Z 看，來源 U 軸朝右。|正視：沿 \+Y 看，\+Z 朝上。)$/],
+  ['#smProfileUnavailable',/^已定位拉伸件 \d+ 條；未定位 \d+ 條。$/],
+  ['#smTimberReview',/^(本次納入 \d+ 支角材。|本次未納入角材。|本次組合已有面，未納入角材。)$/],
+  ['#smProfileReview',/^本次納入 \d+ 條拉伸件，共 \d+ 個構件；材料量 \d+ mm³（未扣拉伸件間重疊）。$/],
+  ['#smPreviewDescription',/^(僅依本次已定資料的條件結果；仍有未納入的待補／待核對欄位。)?共 \d+ 個面(，牆底 -?\d+ mm、牆頂 -?\d+ mm)?。(邊界已封閉。|可建立部分空間；尚未封閉，因此沒有確定的內部體積。)$/],
+];
+// Rendered without the user expanding anything: #smTimberSettings is open by default, every other <details> is closed.
+function spaceRendered(e,dialog){
+  for(let n=e;n&&n!==dialog;n=n.parentElement){if(n.hidden)return false;
+    if(n.tag==='details'&&!n.open&&n!==e&&!(e.closest('summary')&&e.closest('summary').parentElement===n))return false;}
+  return !dialog.hidden;
+}
+// Every rendered text that is not a name, a status line or a clean reading is a resident explanation block.
+function residentExplanations(dialog){
+  const blocks=new Map();
+  for(const e of dialog.descendants){
+    if(!e.ownText||!spaceRendered(e,dialog)||e.closest(SPACE_NAMES)||e.closest(SPACE_STATUS))continue;
+    const reading=SPACE_READINGS.map(([selector,forms])=>[e.closest(selector),forms]).find(([box])=>box);
+    if(reading&&(!reading[1]||reading[1].test(reading[0].textContent.trim())))continue;
+    let block=reading?reading[0]:e;while(!reading&&['span','strong','b','small','em','i','a'].includes(block.tag))block=block.parentElement;
+    let label=block.tag+(block.className?'.'+block.classes.join('.'):'');for(let n=block;n&&n!==dialog;n=n.parentElement)if(n.id){label=n===block?'#'+n.id:'#'+n.id+' '+label;break;}
+    blocks.set(block,label);
+  }
+  return [...blocks.values()];
+}
+const spaceSource=({hole=false,runs=0,unavailable=0,timbers=0,projection='defined'}={})=>({kind:'scene',name:'放置面 #313',placement_id:313,boundary_id:313,source_z:2500,context_id:'project',
+  frame:{origin:[0,0,2500],u:[1,0,0],v:[0,1,0]},projection:projection==='missing'?null:{kind:'space-boundary-plan',view:'top',region:'interior',wallSide:'outside'},
+  loops:[{verts:[[0,0],[4000,0],[4000,3000],[0,3000]]},...(hole?[{verts:[[3000,1000],[3500,1000],[3500,1500],[3000,1500]]}]:[])],
+  timbers:Array.from({length:timbers},(_,id)=>({id,role:'boundary',placement_id:313,A:27,B:33,length:4000,z_min:2500,z_max:2533})),
+  profileRuns:Array.from({length:runs},(_,id)=>({id,profileName:'L 形斷面',length:2400,memberCount:2,placement:'進階世界框架'})),profileUnavailable:unavailable});
+const spaceResult=({runs=0,timbers=0,closed=true}={})=>({space:{},walls:{},timbers:timbers?{derived:{objects:[]}}:null,profile_runs:{derived:{objects:[]}},
+  summary:{volume_mm3:'36000000000',clearance_mm3:'36000000000',wall_volume_mm3:'4200000000',timber_volume_mm3:'7128000',timber_count:timbers,profile_run_count:runs,profile_member_count:2*runs,
+    profile_material_volume_mm3:'6415200',face_count:10,bottom:0,top:3000,closed,generated_faces:[{placement_id:901,purpose:'boundary',label:'頂面',orientation:1}],missing:[],wall_diagnostics:[]}});
+// One state of the dialog, reached through the shipped functions only.
+function spaceState(code,{hole=false,runs=0,unavailable=0,timbers=0,projection='defined',reconstruction=false,previewed=false,view='iso'}={}){
+  const d=spaceDialog(code);d.flipped=projection==='flipped';
+  d.startSource();
+  if(reconstruction)d.state.reconstruction={plan:{completeness:'defined-subset',omitted:[{field:'top',reason:'missing-value'},{field:'wallThickness',reason:'missing-value'}]}};
+  d.renderSource(spaceSource({hole,runs,unavailable,timbers,projection}),reconstruction?{bottom:-37,height:2531,wall_thickness:null}:{bottom:0});
+  if(previewed){const result=spaceResult({runs,timbers,closed:!reconstruction});
+    Object.assign(d.state,{input:{mode:'plan',settings:{wall_thickness:reconstruction?null:100}},result,previewRevision:d.state.revision,phase:'preview'});
+    d.renderResult(result);d.viewChanged({view});d.updateActions();}
+  return d;
+}
+test('SPACE_RESIDENT_HELP_AT_MOST_3_PER_STATE: no combination of a hole, profile runs, 房間重建, timbers, projection and preview shows more than 3 resident explanation blocks; readings carry no fixed sentence (🔒 UI 減重 2026-09-29)',()=>{
+  const code=fs.readFileSync(path.join(web,'space-workspace.js'),'utf8');
+  // Independent of the product: the only resident explanations a plan source may show.
+  const expected=s=>[...(s.reconstruction?['#smReconstructionEntry']:[]),...(s.projection!=='defined'?['#smProjectionHelp']:[]),...(s.timbers?[]:['#smTimberEmpty'])];
+  // Before any source: the welcome text and the empty source box, and no timber hint or 「返回面內放置角材」.
+  const empty=spaceDialog(code);empty.updateActions();
+  assert.deepEqual(residentExplanations(empty.dialog),['#smWelcome p','#smWelcome','#smSourceSummary'],'SPACE_RESIDENT_HELP_NO_SOURCE_IS_3_BLOCKS');
+  for(const id of ['smTimberEmpty','smBackToTimbers','smProfileUnavailable','smHolesWrap','smReconstructionEntry'])
+    assert.equal(spaceRendered(empty.$(id),empty.dialog)&&!!empty.$(id).textContent.trim(),false,'SPACE_RESIDENT_HELP_NOT_SHOWN_BEFORE_A_SOURCE_'+id);
+  // The three combinations the fourth review measured at 4, 4 and 5 blocks.
+  for(const [name,s] of [['HOLE_AND_RECONSTRUCTION',{hole:true,reconstruction:true,projection:'missing'}],['HOLE_AND_PROFILE_RUNS',{hole:true,runs:1,projection:'missing'}],
+    ['HOLE_PROFILE_RUNS_AND_RECONSTRUCTION',{hole:true,runs:1,reconstruction:true,projection:'missing'}]]){
+    const d=spaceState(code,s),shown=residentExplanations(d.dialog);
+    assert.equal(spaceRendered(d.$('smHoles'),d.dialog),true,'SPACE_RESIDENT_HELP_'+name+'_HOLE_PURPOSE_FIELD_SHOWN');
+    assert.equal(spaceRendered(d.$('smProfileUnavailable'),d.dialog),!!s.runs,'SPACE_RESIDENT_HELP_'+name+'_RUN_COUNT_SHOWN');
+    assert.ok(shown.length<=3,'SPACE_RESIDENT_HELP_'+name+'_AT_MOST_3: '+shown.join('；'));
+    assert.deepEqual(shown,expected({timbers:0,...s}),'SPACE_RESIDENT_HELP_'+name+'_BLOCKS');
+  }
+  // The whole matrix, previewed states included.
+  let states=0;
+  for(const hole of [false,true])for(const runs of [0,1])for(const reconstruction of [false,true])for(const timbers of [0,2])for(const projection of ['missing','defined','flipped'])for(const previewed of projection==='missing'?[false]:[false,true]){
+    const s={hole,runs,unavailable:runs,reconstruction,timbers,projection,previewed},d=spaceState(code,s),shown=residentExplanations(d.dialog);states++;
+    assert.ok(shown.length<=3,'SPACE_RESIDENT_HELP_STATE_AT_MOST_3 '+JSON.stringify(s)+': '+shown.join('；'));
+    assert.deepEqual(shown,expected(s),'SPACE_RESIDENT_HELP_STATE_BLOCKS '+JSON.stringify(s));
+    assert.equal(d.dialog.querySelectorAll('details').filter(x=>x.open).map(x=>x.id||x.className).join(),'smTimberSettings','SPACE_RESIDENT_HELP_ONLY_TIMBER_SETTINGS_OPEN_BY_DEFAULT '+JSON.stringify(s));
+  }
+  assert.equal(states,80,'SPACE_RESIDENT_HELP_STATE_MATRIX_SIZE');
+  // Readings, in the forms the shipped statements produce.
+  const d=spaceState(code,{hole:true,runs:1,unavailable:2,previewed:true});
+  assert.equal(d.$('smProfileUnavailable').textContent,'已定位拉伸件 1 條；未定位 2 條。','SPACE_RESIDENT_HELP_RUN_COUNT_IS_A_READING');
+  assert.equal(d.$('smProfileReview').textContent,'本次納入 1 條拉伸件，共 2 個構件；材料量 6415200 mm³（未扣拉伸件間重疊）。','SPACE_RESIDENT_HELP_RUN_REVIEW_KEEPS_ONLY_THE_R59_LABEL');
+  assert.equal(d.$('smPreviewDescription').textContent,'共 10 個面，牆底 0 mm、牆頂 3000 mm。邊界已封閉。','SPACE_RESIDENT_HELP_PREVIEW_DESCRIPTION_IS_A_READING');
+  for(const [view,text] of [['iso','立體檢視。'],['top','俯視：沿 −Z 看，來源 U 軸朝右。'],['bottom','仰視：沿 +Z 看，來源 U 軸朝右。'],['front','正視：沿 +Y 看，+Z 朝上。']]){
+    d.viewChanged({view});assert.equal(d.$('smViewDirection').textContent,text,'SPACE_RESIDENT_HELP_VIEW_READING_'+view.toUpperCase());
+    assert.equal(spaceRendered(d.$('smViewDirection'),d.dialog),true,'SPACE_RESIDENT_HELP_VIEW_READING_SHOWN_'+view.toUpperCase());}
+  // Nothing was dropped: each sentence that left a resident place is in the collapsed guide, and the control it explains points at it.
+  const guide=d.dialog.querySelector('.sm-guide'),notes=d.$('smGuideNotes');
+  assert.equal(guide.open,false,'SPACE_RESIDENT_HELP_GUIDE_COLLAPSED_IN_STATE');assert.equal(guide.contains(notes),true,'SPACE_RESIDENT_HELP_NOTES_IN_GUIDE');
+  for(const [label,note,sentence,describes] of [
+    ['HOLES','smHolesHelp','孔洞不自動當成門窗或柱。選擇貫通孔會明確生成孔邊內壁。',['smHoles']],
+    ['RUN_RULES','smTimberHelp','已定位拉伸件均需逐條明選；未定位的沒有世界位置，不能納入。',['smIncludeTimbers','smProfileCandidates']],
+    ['VIEW','smGestureHelp','切換視角只改視角，不改幾何。',['smCanvas']],
+    ['METRICS','smMetricHelp','空間體積、扣除後淨空與材料量分別呈現。',['smPreviewDescription']],
+    ['RUN_REVIEW','smTimberReviewHelp','納入的拉伸件材料量不含角材與牆；參考包絡不計材料，原位置不隨牆高改變。未檢查碰撞、貼合或包含。',['smProfileReview','smTimberReview']],
+    ['BOTTOM','smBottomHelp','牆底需另外指定',['smBottom']],['HEIGHT','smHeightHelp','牆頂＝牆底＋牆高。',['smHeight']],['IDENTITY','smIdentityNote','',['smActivateIdentity']]]){
+    const p=d.$(note);assert.ok(p&&p.parentElement===notes,'SPACE_RESIDENT_HELP_MOVED_INTO_GUIDE_'+label);
+    assert.ok(p.textContent.includes(sentence),'SPACE_RESIDENT_HELP_SENTENCE_KEPT_'+label+': '+p.textContent);
+    for(const id of describes)assert.ok((d.$(id).getAttribute('aria-describedby')||'').split(/\s+/).includes(note),'SPACE_RESIDENT_HELP_STILL_DESCRIBES_'+label+'_'+id);
+  }
+  assert.ok(d.dialog.querySelector('.sm-view-segment').getAttribute('aria-describedby')==='smGestureHelp','SPACE_RESIDENT_HELP_STILL_DESCRIBES_VIEW_BUTTONS');
+  for(const e of d.dialog.querySelectorAll('[aria-describedby]'))for(const id of e.getAttribute('aria-describedby').split(/\s+/))assert.ok(d.$(id),'SPACE_RESIDENT_HELP_DESCRIPTION_EXISTS '+id);
+  assert.ok(notes.textContent.includes('頂面僅在檢視中隱藏，幾何仍保留。'),'SPACE_RESIDENT_HELP_SENTENCE_KEPT_ROOF');
+});
+test('SPACE_GUIDE_NOTES_AT_LEAST_11PX: whatever tag a sentence had, inside the collapsed guide it is 12px (P20 minimum 11px); the run count reading is 11px',()=>{
+  const css=fs.readFileSync(path.join(web,'space-workspace.css'),'utf8').replace(/\/\*[\s\S]*?\*\//g,'');
+  const rule=/#smGuideNotes>\*\{([^}]*)\}/.exec(css);
+  assert.ok(rule&&/(^|;)font-size:12px(;|$)/.test(rule[1]),'SPACE_GUIDE_NOTES_FONT_SIZE');
+  assert.doesNotMatch(css,/#smGuideNotes[^{}]*\{[^}]*font-size:(?:[0-9]|10)(?:\.\d+)?px/,'SPACE_GUIDE_NOTES_NOTHING_BELOW_11PX');
+  const count=/\.sm-profile-count\{([^}]*)\}/.exec(css);
+  assert.ok(count&&/(^|;)font-size:1[1-9]px(;|$)/.test(count[1]),'SPACE_RUN_COUNT_READING_FONT_SIZE');
+  const code=fs.readFileSync(path.join(web,'space-workspace.js'),'utf8');
+  assert.match(code,/<p id="smProfileUnavailable" class="sm-profile-count"><\/p>/,'SPACE_RUN_COUNT_READING_CLASS');
+});
+test('N9_NARROW_HOST_STARTS_BELOW_NOTICE: at 900px and below the modal that hosts the notice starts under it, so its own close control is not covered (source pin; the measured layout is the Chromium diagnostic)',()=>{
+  const css=fs.readFileSync(path.join(web,'app.css'),'utf8').replace(/\/\*[\s\S]*?\*\//g,''),blocks=[];
+  for(const m of css.matchAll(/@media\s*\(max-width:\s*900px\)\s*\{/g)){let depth=1,i=m.index+m[0].length;for(;i<css.length&&depth;i++)depth+=css[i]==='{'?1:css[i]==='}'?-1:0;blocks.push(css.slice(m.index+m[0].length,i-1));}
+  const rule=blocks.map(block=>/dialog\.connection-notice-host\s*\{([^}]*)\}/.exec(block)).find(Boolean);
+  assert.ok(rule,'N9_NARROW_HOST_RULE_INSIDE_900PX_MEDIA');
+  assert.match(rule[1],/top:\s*var\(--connection-notice-band,\s*0px\)\s*!important/,'N9_NARROW_HOST_TOP_IS_THE_NOTICE_BAND');
+  assert.match(rule[1],/max-height:\s*calc\(100dvh - var\(--connection-notice-band,\s*0px\)\)\s*!important/,'N9_NARROW_HOST_HEIGHT_LEAVES_THE_BAND');
+  const js=fs.readFileSync(path.join(web,'app.js'),'utf8');
+  assert.match(js,/connectionNoticeHost\.classList\.add\("connection-notice-host"\)/,'N9_NARROW_HOST_CLASS_SET_BY_PLACEMENT');
+  assert.match(js,/connectionNoticeHost\.style\.setProperty\("--connection-notice-band", band\)/,'N9_NARROW_HOST_BAND_SET_BY_PLACEMENT');
 });
 test('D41A_OPEN_CREATED_NAVIGATION_OWNS_EVERY_AWAIT: late render, focus or form reads cannot navigate a different session',async()=>{
   const code=fs.readFileSync(path.join(web,'space-workspace.js'),'utf8'),start=code.indexOf('  async function openCreatedFinishFace('),end=code.indexOf('  async function settleSpaceFinishCopy(',start);

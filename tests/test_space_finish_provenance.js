@@ -182,6 +182,9 @@ test('I52A_CAPACITY_MORE_THAN_MAX_EXPLANATIONS_REFUSED: the declared explanation
   assert.ok(S.validateRecord(wide),'I52A_NON_ASCII_LONGEST_IDS_ARE_LEGAL_RECORDS');
   assert.ok(P.Features.record(S.KIND,at(32,wide)),'I52A_NON_ASCII_HALF_SET_FITS');
   assert.throws(()=>P.Features.record(S.KIND,at(S.MAX_RECORDS,wide)),/功能附件超過容量上限/,'I52A_NON_ASCII_FULL_SET_REFUSED_BY_ATTACHMENT_BUDGET');
+  // The exact boundary the capacity note states: 61 such records fit, the 62nd is refused by the generic budget.
+  assert.ok(P.Features.record(S.KIND,at(61,wide)),'I52A_NON_ASCII_61_FIT');
+  assert.throws(()=>P.Features.record(S.KIND,at(62,wide)),/功能附件超過容量上限/,'I52A_NON_ASCII_62ND_REFUSED_BY_ATTACHMENT_BUDGET');
   const record=S.fromNative(native(),'sfc-project'),full=at(S.MAX_RECORDS,record);
   assert.ok(S.validate(full),'I52A_MAX_EXPLANATIONS_ACCEPTED');
   assert.throws(()=>S.validate({...full,records:[...full.records,clone(record)]}),/容量/,'I52A_ONE_MORE_EXPLANATION_REFUSED');
