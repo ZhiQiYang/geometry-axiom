@@ -153,8 +153,8 @@ P2055 以既有中鍵平移將選中的 X 卡移入畫布中央，再用原文�
 | `[data-fp-build][data-fp-placement]`、`#smUseCurrent` | 沿原面屬性／工作區入口取得同版來源；候選以 profile-read revision、去身分 dump、context 及 history 夾讀核對 |
 | `#smTimberSettings` | 唯一「一併納入」details；角材與拉伸件共用。原 `#smTimberCandidateDetails` 保留 ID，但改為普通清單容器，不再有另一個角材 disclosure |
 | `#smProfileCandidates [data-sm-profile-run]` | 同一來源快照全部 world runs，依 id 排列，初始不勾選；顯示 run id、斷面名、長度、構件數及定位摘要。不得依宿主或位置自動選取 |
-| `#smProfileUnavailable` | 列已定位／未定位數；local run 不能選，不以缺席候選冒充零件不存在 |
-| `#smProfileReview/#smProfileReviewList/#smProfileVolume` | 列 run／構件數、逐構件材料量及獨立總量，標來源快照、包絡不計材料、未扣重疊；已選零構件 run 顯示數量及零材料量，不能寫成未納入 |
+| `#smProfileUnavailable` | 只列已定位／未定位數（「已定位拉伸件 N 條；未定位 M 條。」）；local run 不能選，不以缺席候選冒充零件不存在。規則句在收合區的 `#smTimberHelp` |
+| `#smProfileReview/#smProfileReviewList/#smProfileVolume` | 列 run／構件數、逐構件材料量及獨立總量；總量旁標「（未扣拉伸件間重疊）」（R59），包絡不計材料、不含角材與牆、未檢查碰撞等說明在收合區的 `#smTimberReviewHelp`（`aria-describedby`）；已選零構件 run 顯示數量及零材料量，不能寫成未納入 |
 | `#smShowTimbers` | 原 ID 改文案為「角材與拉伸件」，共同控制兩類 geometry；不顯示 profile reference 包絡，不改選擇或保存內容 |
 | `#smPreview/#smConfirmFaces/#smCreate/#smClose` | 沿原預覽／核對／建立／關閉；來源或設定改變使候選失效。取消不寫 World、模型或歷史；確認只增加一筆完整模型及一筆 local history |
 | `#smCurrentSourceUpdate`、`#muDialog` | 沿原模型「修改模型 → 採用現行來源…」入口，不增另一個模型更新工作區 |
@@ -1294,11 +1294,11 @@ centerline, length, u, v, dir, side, A, B, origin, axes}}`(`json_reference_geome
 
 - `#smInlineProjection` 提供尚未定義之水平來源的同視窗確認。`#smProjectionView` 明示俯視／仰視，`#smConfirmProjection` 點擊後才保存「空間邊界平面投影、室內淨空、牆外側」定義；一般面不因開啟建模而自動改用途。`#smSetProjection` 保留完整定義及 z 編輯入口。
 - inline 確認於讀取前後核對專案身份、面實例 UID、完整場景、歷史 token、來源放置及 frame、原投影定義；關閉、切來源或方向取消等待中的提交。所有等待完成後才同步寫入投影 metadata。
-- `#smCommonSettings` 集中高度、材料及角材；`#smBottomZero` 必須明示點擊才填 0。`#smSourceAdvanced` 收合其他建模方式／來源，`#smBoundaryAdvanced` 收合輪廓邊及底頂用途。`#smBoundarySummary` 與 `#smBoundaryWarning` 在進階區外，孔洞用途 `#smHolesWrap` 也保持外露；FREE 不預選，未指定孔用途則聚焦欄位並拒絕預覽。
+- `#smCommonSettings` 集中高度、材料及角材；`#smBottomZero` 必須明示點擊才填 0。`#smSourceAdvanced` 收合其他建模方式／來源，`#smBoundaryAdvanced` 收合輪廓邊及底頂用途。`#smBoundarySummary` 與 `#smBoundaryWarning` 在進階區外，孔洞用途 `#smHolesWrap` 也保持外露（欄位本身；說明句 `#smHolesHelp` 在收合區，`#smHoles` 以 `aria-describedby` 指向它）；FREE 不預選，未指定孔用途則聚焦欄位並拒絕預覽。
 - `#smCommitReview` 與建立按鈕同在 footer，包含 `#smCommitSummary`、`#smReviewJump`、既有 `#smConfirmFaces`。`#smReviewFaces` 是可展開的完整面清單；修改設定即撤銷舊預覽及核對，建立守門不變。footer 可捲動且保留設定區；窄且短的視窗省略非互動步驟列，操作目標仍至少 44px。
 - 單一記憶體草稿只復用同專案、面 UID、放置、frame、投影、完整 dump 及未變歷史的控制值；不復用預覽或確認勾選。場景相同但經 undo/redo 也不可復用，不跨重整或分頁保存，已保存模型／修改牆高不覆蓋新建草稿。
 - `#smSaveNotice` 區分加入目前專案、真正寫檔成功與下載待確認；GEO-218 統一使用 `#projectBar [data-project-action="save"]`，使用者點擊直接呼叫保存以維持原生選檔器手勢。
-- 常駐說明（🔒 UI 減重 2026-09-29，每個狀態與分頁最多 3 塊）：`details.sm-guide`「操作說明與幾何定義」預設收合，內含 `#smGuideNotes`：`#smBottomHelp`、`#smHeightHelp`、`#smWallThicknessHelp`、`#smTimberHelp`、頁尾重開說明、頂面顯示說明、`#smIdentityNote`（只在可啟用身分追蹤時有字，`#smActivateIdentity` 以 `aria-describedby`／`title` 指向它）、`#smGestureHelp`（3D 手勢）、`#smMetricHelp`（四個量體讀數的定義；各讀數格另有 `title`）、`#smTimberReviewHelp`。`#smProjectionSummary` 在已定義時只有一行讀數（投影、俯仰、輪廓內淨空、牆朝外側），`#smTimberReview` 只有納入支數。`#smTimberEmpty`／`#smBackToTimbers` 在選定來源前隱藏。
+- 常駐說明（🔒 UI 減重 2026-09-29，每個狀態與分頁最多 3 塊）：`details.sm-guide`「操作說明與幾何定義」預設收合，內含 `#smGuideNotes`：`#smBottomHelp`、`#smHeightHelp`、`#smWallThicknessHelp`、`#smTimberHelp`、頁尾重開說明、頂面顯示說明、`#smIdentityNote`（只在可啟用身分追蹤時有字，`#smActivateIdentity` 以 `aria-describedby`／`title` 指向它）、`#smGestureHelp`（3D 手勢）、`#smMetricHelp`（四個量體讀數的定義；各讀數格另有 `title`）、`#smTimberReviewHelp`。`#smProjectionSummary` 在已定義時只有一行讀數（投影、俯仰、輪廓內淨空、牆朝外側），`#smTimberReview` 只有納入支數。2026-12-13 第四輪再收：`#smGuideNotes` 另含 `#smHolesHelp`（孔洞說明）；`#smTimberHelp` 併入拉伸件「逐條明選、未定位不能納入」；`#smGestureHelp` 併入「切換視角只改視角，不改幾何」；`#smMetricHelp` 併入「空間體積、扣除後淨空與材料量分別呈現」；`#smTimberReviewHelp` 併入拉伸件總量的說明。讀數只留讀數：`#smViewDirection` 只有目前視角一句，`#smProfileUnavailable` 只有兩個數，`#smProfileReview` 只有條數、構件數與帶「（未扣拉伸件間重疊）」的材料量，`#smPreviewDescription` 封閉時以「邊界已封閉。」結尾。`#smGuideNotes>*` 一律 12px（搬進來的 `<small>` 不會退回 10px）。計數口徑與各狀態塊數見 BACKLOG 第四輪一節。`#smTimberEmpty`／`#smBackToTimbers` 在選定來源前隱藏。
 - `space_model_test.js` 的 GEO-210 分支驗證流程、草稿與延遲回覆；完整建模及角材回歸沿用相同按鈕、API 與核心。操作說明見 `SPACE-MODELING.md`。
 
 ## GEO-211 正式工程規格與缺口修补

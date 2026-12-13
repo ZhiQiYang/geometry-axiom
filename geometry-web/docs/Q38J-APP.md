@@ -36,7 +36,7 @@
 
 1. 開啟已放置的水平面，在屬性欄按 `[data-fp-build][data-fp-placement]`，進入唯一 `#smWorkspace`。需要時在原投影欄確認用途與俯視／仰視；明填牆底並核對牆高、外環邊、孔洞及封口用途。
 2. 展開唯一 `#smTimberSettings` 的「一併納入」。`#smIncludeTimbers` 沿用原本此面角材選擇；`#smProfileCandidates [data-sm-profile-run]` 逐條列出同一來源快照的全部已定位 runs，**初始全部不勾選**。候選顯示 run id、斷面名、長度、構件數及定位來源摘要。
-3. `#smProfileUnavailable` 列出已定位與未定位數量。未定位件沒有世界位置，不能選；不依空間範圍、宿主或名稱自動縮小候選，也不自動補入來源中未選的 run。
+3. `#smProfileUnavailable` 只列出已定位與未定位數量；「均需逐條明選、未定位的沒有世界位置不能納入」這句規則在收合的「操作說明與幾何定義」（`#smTimberHelp`）。未定位件沒有世界位置，不能選；不依空間範圍、宿主或名稱自動縮小候選，也不自動補入來源中未選的 run。
 4. `#smPreview` 核對能力及來源後取得候選。`#smProfileReview/#smProfileReviewList/#smProfileVolume` 分別呈現 run／構件數、逐構件材料量、獨立總量及來源快照語意。合法已定位 run 即使有零個構件，仍是已納入的 run，構件數與材料量為零，不顯示成未納入。
 5. 關閉或取消建模候選，World、保存模型紀錄與歷史保持不變。勾 `#smConfirmFaces` 核對既有面清單後，`#smCreate` 才可建立；只增加一個完整模型及一筆 local history，不把衍生網格寫回 World。
 
@@ -46,7 +46,7 @@
 
 `#smShowTimbers` 保留原 ID，文案為「角材與拉伸件」，共同控制兩類真正的 geometry mesh；包絡 reference 不畫入此模型，也不計材料量。`#smShowSpace/#smShowWalls` 及只作用於空間殼的 `#smShowRoof` 保持原義。顯示開關不改明選清單、不重算、不寫歷史。
 
-角材與拉伸件的材料量分開呈現；不與空間體積、淨空或材料牆相加。拉伸件總量明示未扣拉伸件之間的重疊，並且沒有做碰撞、貼合或包含判定。原 `#smExportKind` 的 `timbers` 匯出仍只匯出角材包；完整 profile 包透過 `.gcanvas` 保存，本片沒有新增匯出選項。
+角材與拉伸件的材料量分開呈現；不與空間體積、淨空或材料牆相加。拉伸件總量旁明示「（未扣拉伸件間重疊）」，並且沒有做碰撞、貼合或包含判定（這句與「不含角材與牆、參考包絡不計材料」在收合區的 `#smTimberReviewHelp`，`#smProfileReview` 以 `aria-describedby` 指向它）。原 `#smExportKind` 的 `timbers` 匯出仍只匯出角材包；完整 profile 包透過 `.gcanvas` 保存，本片沒有新增匯出選項。
 
 `#smLibraryList` 保留原模型庫。`[data-sm-open-model]` 重開保存快照；`[data-sm-remove-model]` 移除整筆模型且可復原，不刪除 World 的斷面／run。`#smEditHeight` 修改牆高時使用原快照重算，不讀 live run，不搬移或裁短所納入的物件。
 

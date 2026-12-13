@@ -1,6 +1,48 @@
 # BACKLOG — current_geometry.c 工單庫
 
+## 2026-12-13 H4-9 第四輪審查：收合區字級回到 11px 以上（B1）、常駐說明各組合狀態收到 3 塊以內（B2）
+
+- 依據：🔒 UI 減重 2026-09-29（AGENTS.md）；P20 最小字級 11px（`geometry-web/space_model_test.js` 的固定檢查）；R59（`公理層.md` LF 行號 :2984–2995，拉伸件總量須標明未扣重疊）、I73（:2208–2210，未定位拉伸件不得納入）。分支 `claude/space-finish-copy-1797026372`，接在 `e6010885c` 之後；先測試、再產品、再文件。沒有新增可見入口或按鈕。
+- **B1 字級**：上一輪把頂面顯示句（`<small>`）搬進收合的 `#smGuideNotes`，它離開 `.sm-display-options` 後吃不到原本的 11px 規則，退回瀏覽器的 `smaller`（10px）。CI 瀏覽器矩陣的 `space_model_test.js` 因此紅（空間段 321 過／3 敗、角材段 76 過／4 敗）。
+  - 修法：`space-workspace.css` 的 `#smGuideNotes>*` 一律 12px（不論原本是 `p`、`small` 或 `div`），之後再搬進去的元素不必各自補規則。
+  - 同型檢查：收合區展開後逐塊量字級（診斷腳本每個狀態都查 `TEXT_AT_LEAST_11PX`，含「操作說明與幾何定義」展開的狀態），沒有其他低於 11px 的字。
+  - 改後自起服務實跑：空間段 323 過／0 敗，角材段（`GEOMETRY_TIMBER_ONLY=1`）79 過／0 敗。
+- **B2 常駐說明，只用協調者這一輪裁定的一條口徑**（清單與測試同一條）：
+  1. 常駐說明＝預設狀態（不展開任何收合區）下一直看得到的說明性文字，不論 class。捲動後才看得到的照算。
+  2. 隨狀態變動的讀數不計；讀數後面接的固定說明句照算（整塊算一塊說明）。空態提示計入。錯誤與警告、`#smSaveNotice`、`#smBoundarySummary`、預覽後的候選內容不計。
+  3. 使用者自己展開的收合區，內容不計（清單也不把展開後的內容算進去）；產品自動展開的照算。`#smTimberSettings` 預設展開，內容照算；已保存模型的「保存角材料單」由產品展開，裡面那句操作說明照算。
+  - 上一節的口徑少了第 2 點後半（讀數後的固定句）與「產品自動展開照算」，並把展開後的內容列進清單；那一節的數字作廢，以本節為準。
+  - 逐塊算或不算（真 Chromium 列出對話框每一個有字的塊逐一分類；沒分類到的塊會讓量測失敗；讀數另逐一比對「只能長成這幾種樣子」，多出固定句就算說明並讓 `READINGS_CARRY_NO_FIXED_SENTENCE` 失敗）：
+    - 計入（說明）：模型庫標題下「模型保存在目前專案中…」；歡迎區兩句；`#smProjectionHelp`；`#smReconstructionEntry`（明選筆數後接固定句，整塊算）；已保存模型摘要的「可用『修改牆高』更新此模型…」；`#smHeightEditSummary`（目前牆高後接固定句，整塊算）；舊模型與非水平面投影框裡的 `<p>`；組合既有面的 `.sm-help`；「保存角材料單」裡「CSV 尺寸保持整數 mm…」那句；其餘任何 `.sm-help`。
+    - 計入（空態）：「尚未選擇來源…」、模型庫「選一個範例…」、`#smTimberEmpty`、RC 欄位標題的空集合句。
+    - 不計（讀數，括號內是它只能有的樣子）：`#smViewDirection`（四種視角各一句，例「俯視：沿 −Z 看，來源 U 軸朝右。」）、`#smProfileUnavailable`（「已定位拉伸件 N 條；未定位 M 條。」）、`#smProfileReview`（「本次納入 N 條拉伸件，共 M 個構件；材料量 V mm³（未扣拉伸件間重疊）。」，括號是 R59 規定總量要帶的標示，不是說明句）、`#smTimberReview`、`#smPreviewDescription`（面數、牆底牆頂、「邊界已封閉。」或開放時的結果句）、`#smProjectionSummary` 已定義時的一行、四個量體讀數、來源名稱與來源讀數、各面清單、模型卡資料、料單列。
+    - 不計：`#smSaveNotice`、`#smBoundarySummary`、候選內容、`#smStatus` 與 `role=status`／`.sm-missing`、標題與欄位按鈕名稱（同上一節）。
+  - 改前（`e6010885c`，本節口徑）：1400 最大 6 塊，19 個狀態超過 3；390 最大 5 塊，10 個狀態／分頁超過 3。審查方指出的三個組合：含孔洞的面＋房間重建入口 4（已預覽 5）、含孔洞且無角材的面＋場景有拉伸件 4（已預覽 5）、三者同時 5（已預覽 6）。多出來的是 `#smHolesWrap` 的孔洞說明、`#smProfileUnavailable` 的規則句、`#smViewDirection` 後的「只改視角，不改幾何。」；另有 `#smProfileReview` 與 `#smPreviewDescription` 的說明尾巴（改前由讀數檢查抓出，未計進上面的塊數，所以改前數字是下限）。
+  - 改後：1400 走 66 個狀態、390 走 129 個狀態／分頁，最大都是 3，沒有超過的；`pageerror` 0。到 3 的只有：尚未選來源（歡迎區兩句＋空態）、舊模型修改牆高、有房間重建入口且投影框與角材空態同時在的狀態（含與孔洞、拉伸件的組合）。
+  - 「含孔洞＋拉伸件・已預覽」上一輪量不到的原因：含材料牆與貫通孔的模型要 10 個空間面＋5 個牆承載面，審查方的場景另有其他面，超過場景 16 面的容量（`SPACE_CAPACITY`），預覽被拒。這一輪讓該狀態自己一個最小場景，量到了：改前 5、改後 2。
+  - **拿掉／合併**（沒有新增入口；搬走的句子都還在，鍵盤 Enter 可展開「操作說明與幾何定義」讀到）：
+    - 孔洞說明「孔洞不自動當成門窗或柱。選擇貫通孔會明確生成孔邊內壁。」：由 `#smHolesWrap` 移進收合區，成為 `#smHolesHelp`；`#smHoles` 以 `aria-describedby` 指向它。
+    - `#smProfileUnavailable` 只留數字；「均需逐條明選」「未定位的沒有世界位置，不能納入」併進既有的 `#smTimberHelp`（收合區），`#smIncludeTimbers` 與拉伸件清單以 `aria-describedby` 指向它。
+    - `#smViewDirection` 的「只改視角，不改幾何。」併進既有的 `#smGestureHelp`（收合區）；視角按鈕組以 `aria-describedby` 指向它。初始句由「立體檢視；切換視角不改動模型幾何。」改為「立體檢視。」。
+    - `#smProfileReview` 的尾巴「不含角材與牆；參考包絡不計材料，原位置不隨牆高改變。未檢查碰撞、貼合或包含。」併進既有的 `#smTimberReviewHelp`（收合區），`#smProfileReview` 以 `aria-describedby` 指向它。「未扣拉伸件間重疊」留在總量旁（R59）。
+    - `#smPreviewDescription` 封閉時的「空間體積、扣除後淨空與材料量分別呈現。」併進既有的 `#smMetricHelp`（收合區），`#smPreviewDescription` 以 `aria-describedby` 指向它。
+  - 沒走到、未查證：舊模型（未保存投影定義）同時含角材的已保存模型。第 2 版專案檔帶不了這種模型（匯入回「工程能力與草稿必須使用第 5 版格式。」），無法用真檔案造出；依各塊推算是 3（摘要提示、舊模型投影框那句、料單操作句；修改牆高時料單收起，換成牆高那句，仍是 3），沒有實測。
+- 測試（CI 的 node 層，`tests/test_pf5_space_face.js`，用小型文件模型跑真的範本、`organizeSetup` 與各 render 函式）：
+  - `SPACE_RESIDENT_HELP_AT_MOST_3_PER_STATE`：審查方三個組合各自釘住塊數與是哪幾塊；另跑孔洞×拉伸件×重建入口×角材×投影（未確認／已定義／上下相反）×是否已預覽共 80 個狀態，對獨立算出的預期逐塊比對；讀數的確切文字、搬走的句子仍在收合區、`aria-describedby` 關係都釘住。尚未選來源時不顯示 `#smTimberEmpty`、「返回面內放置角材」、`#smProfileUnavailable`、孔洞欄、重建入口（上一輪存活的撤回「返回面內放置角材拿掉 hidden」現在會紅）。在 `e6010885c` 的產品上是紅的。
+  - `SPACE_GUIDE_NOTES_AT_LEAST_11PX`：收合區字級規則與拉伸件讀數的類別。在 `e6010885c` 上是紅的。
+  - `N9_NARROW_HOST_STARTS_BELOW_NOTICE`：900px 以下宿主下移的 CSS 規則與 `app.js` 的設定（上一輪存活的撤回「CSS 拿掉 900px 以下宿主下移」現在會紅）。只釘規則存在，實際位置仍只有真 Chromium 診斷腳本量得到。
+  - `tests/test_space_finish_provenance.js` 補釘容量邊界：非 ASCII 最長 id 的 61 筆裝得下、第 62 筆被通用附件上限擋下。上一節「測試釘住這兩件事」當時說多了（只釘 32 筆可、64 筆拒），現在屬實。
+  - `tests/r12_browser_evidence.py` 的 R12-B05 撤回錨點跟著新句改成「拿掉總量旁的（未扣拉伸件間重疊）」；這是頂層 `tests/*.py`，動到它會讓既有的 R12 撤回證據過期，要重採由維護方決定。
+  - 真 Chromium 診斷腳本 `tests/diagnostics/h49_space_resident_help_browser.cjs`（不在 CI）：狀態矩陣含四種視角、舊模型、角材範例、組合既有面、非水平面、含孔洞的面、房間重建入口、含拉伸件、以及上述組合；每個狀態查塊數、讀數不帶固定句、字級、產品沒有自動展開收合區。
+- 後續（沒做）：
+  - 連線提示的重試鈕用鍵盤 Tab 走不到（既有行為，有沒有 modal 都一樣，`b8ea801e0` 也一樣；審查方指出是 `app.js` 阻擋期間對提示以外的目標 `preventDefault`，Tab 進不了提示，我沒有另外查證原因）。`h49_connection_notice_browser.cjs` 用程式聚焦，量不到這點。要另開一項處理，這一輪沒修。
+  - 兩支真 Chromium 診斷腳本仍不在 CI 的瀏覽器矩陣（要動固定檢查數與三處釘，交維護方）。
+  - `space-workspace.css` 裡 `.sm-gesture`、`.sm-metrics small`、`.sm-display-options small` 的規則已無對象，可清。
+- 層級：L1（分支，PR 未開）。
+
 ## 2026-12-13 H4-9 第三輪審查：連線提示不離開文件（B3）、常駐說明改用新口徑收斂（B2）
+
+> 本節 B2 的口徑與塊數已由上一節（第四輪）取代：少算了讀數後的固定句與幾個組合狀態。B3 不變。
 
 - 依據：🔒 UI 減重 2026-09-29（AGENTS.md）；D41a／I52a（`公理層.md` LF 行號 :865–877、:1887–1893）。分支 `claude/space-finish-copy-1797026372`，接在 `b8ea801e0` 之後；先測試、再產品、再文件。沒有新增可見入口或按鈕。
 - **B3 連線提示（上一輪 (e) 的回歸）**：上一輪把 `#connectionNotice` 搬進最上層 modal，但十個關閉點是 `dialog.close(); dialog.remove();`，提示跟著被移出文件，之後 `showConnectionState()` 丟 TypeError、`#app` 維持 inert，只能重新載入。
