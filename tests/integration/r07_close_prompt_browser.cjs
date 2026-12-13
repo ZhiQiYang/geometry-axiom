@@ -10,18 +10,18 @@
  * 前置專案（範例／加底圖／加校準／加暫停候選）在一個不做關閉測試的頁面依序保存成位元組，各情境從開檔起步。
  * R07-14..18：切換專案前的 ReferenceWorkspace.mayLeave() 與關閉提醒同一判斷；直接呼叫函式，
  * window.confirm 暫時換成只記錄問句並回答「是」，看完整的提問順序（不真的離開）。
- * R07-19..20：開檔後恢復核對、不改、取消候選，候選與專案草稿逐值相同（I65，公理層.md:1977–1978）：
+ * R07-19..20：開檔後恢復核對、不改、取消候選，候選與專案草稿逐值相同（I65，公理層.md:2107–2108）：
  * 關閉與切換都不問；再暫停不新增復原步驟、不變 dirty。
  * R07-23：對照組，改了輸入再取消照樣提醒；修訂號只在實際修正時加一。
- * R07-24..25：恢復核對、改了輸入又改回原值、取消：與專案草稿逐值相同（I65，公理層.md:1977–1978），
- * 關閉與切換都不問；再暫停不新增復原步驟、不變 dirty。修訂號回到專案那一版（D53 :1057–1058 列欄位不含修訂號＋I65 :1978）。
+ * R07-24..25：恢復核對、改了輸入又改回原值、取消：與專案草稿逐值相同（I65，公理層.md:2107–2108），
+ * 關閉與切換都不問；再暫停不新增復原步驟、不變 dirty。修訂號回到專案那一版（D53 :1142–1143 列欄位不含修訂號＋I65 :2108）。
  * R07-26：比較對象是專案草稿、不是選取前的列：改輸入 → 選別列（本分頁回存）→ 回來改回專案草稿的值 → 取消，不問。
  * R07-27..28：同 R07-26 的路徑，改的是幾何：只改尺寸（R07-27）、只改頂點（R07-28），改回專案草稿的值、取消，
- * 切換與關閉都不問、再暫停不新增復原步驟（I65 :1977–1978）。比較漏看 dimensions／points 時會紅。不看修訂號數值。
- * R07-29：同一路徑，只改「核對邊」選取（原字串 refRoomEdge，D53 :1057 表單原字串），以選單改回。比較沿用列上舊的 refRoomEdge 時會紅。
+ * 切換與關閉都不問、再暫停不新增復原步驟（I65 :2107–2108）。比較漏看 dimensions／points 時會紅。不看修訂號數值。
+ * R07-29：同一路徑，只改「核對邊」選取（原字串 refRoomEdge，D53 :1142 表單原字串），以選單改回。比較沿用列上舊的 refRoomEdge 時會紅。
  * R07-27..29 的步驟都等條件（候選列出現、編輯器載入、取消、暫停完成），不用固定等待；開檔與進入面仍用共用的固定等待。
  * 等的多為 JS 內部狀態；DOM 條件有兩個：候選列按鈕至少兩個（geometryRevert 開頭；逾時被 .catch 吞掉，由下一行前提檢查報紅）與「取消候選」鈕出現。
- * R07-30..35：核對邊選單不被檢查器重畫或另一份選單靜默改值（D53 公理層.md:1057 表單原字串；I65 :1977–1978），
+ * R07-30..35：核對邊選單不被檢查器重畫或另一份選單靜默改值（D53 公理層.md:1142 表單原字串；I65 :2107–2108），
  * 分別走明選暫停、保存前同步、取消、接受；R07-30 另守檢查器內沒有重複 id。步驟同樣等條件。
  * R07-21..22：問句回答「否」就不離開。R07-21 直接呼叫 mayLeave；R07-22 走「範例」真入口（loadScene→mayLeave）。
  */
@@ -211,8 +211,8 @@ const need=(fx,key)=>{if(!fx[key])throw Error('前置專案 '+key+' 未產生');
       await openFile(page,need(fx,'parked'));await enterFace(page);
       await page.click('#ulCalibStart');await page.waitForTimeout(300);await clickImgPx(page,30,30);
       check('R07-18 校準草稿加已存暫停候選，切換專案問候選',await leaveAsks(page),{allowed:true,asked:[CANDIDATE_ASK]});});
-    // 19–20. 開檔後按候選列恢復核對、不改任何值、取消候選：與專案草稿逐值相同，已寫入專案（I65 :1977）。
-    // 舊碼在載入編輯器時就把列的 draftRevision 加一，取消時回存，造成誤報，且再暫停會多一筆復原步驟（違反 :1978 值未變時不新增步驟）。
+    // 19–20. 開檔後按候選列恢復核對、不改任何值、取消候選：與專案草稿逐值相同，已寫入專案（I65 :2107）。
+    // 舊碼在載入編輯器時就把列的 draftRevision 加一，取消時回存，造成誤報，且再暫停會多一筆復原步驟（違反 I65 :2108 值未變時不新增步驟）。
     const resumeAndCancel=async page=>{
       await openFile(page,need(fx,'parked'));await enterFace(page);
       await page.locator('[data-room-candidate]').first().click();await page.waitForTimeout(1500);
@@ -242,8 +242,8 @@ const need=(fx,key)=>{if(!fx[key])throw Error('前置專案 '+key+' 未產生');
       check('R07-23 恢復核對、改輸入一次、取消：列的修訂號加一',{before:Number.isInteger(revision),delta:(await rowRevision(page))-revision},{before:true,delta:1});
       check('R07-23 恢復核對、改輸入、取消，切換專案問候選',await leaveAsks(page),{allowed:true,asked:[CANDIDATE_ASK]});
       check('R07-23 恢復核對、改輸入、取消，關閉提醒',await closePrompts(page),true);});
-    // 24–25. 恢復核對、改了輸入又改回原值、取消：列值與專案草稿逐值相同（I65 :1977–1978），
-    // 修訂號跟著回到專案草稿那一版（D53 :1057–1058：列欄位不含修訂號；I65 :1978：值未變時不新增步驟）。舊碼中途兩次修正把修訂號加二，造成誤報，再暫停也多一筆復原步驟。
+    // 24–25. 恢復核對、改了輸入又改回原值、取消：列值與專案草稿逐值相同（I65 :2107–2108），
+    // 修訂號跟著回到專案草稿那一版（D53 :1142–1143：列欄位不含修訂號；I65 :2108：值未變時不新增步驟）。舊碼中途兩次修正把修訂號加二，造成誤報，再暫停也多一筆復原步驟。
     const editRevertCancel=async page=>{
       await openFile(page,need(fx,'parked'));await enterFace(page);
       const revision=await rowRevision(page);
@@ -266,7 +266,7 @@ const need=(fx,key)=>{if(!fx[key])throw Error('前置專案 '+key+' 未產生');
       await park(page);
       const s=await page.evaluate(()=>({parked:!!RoomCollectionWorkspace.candidateSnapshot()?.parked,dirty:!!ReferenceWorkspace.context().dirty,undo:ReferenceWorkspace.history.undo.length}));
       check('R07-25 改值又改回、取消後再暫停：不新增復原步驟、不變 dirty',s,{parked:true,dirty:false,undo});});
-    // 26. 比較對象是專案草稿、不是選取前的列（D53 :1057–1058＋I65 :1978）：恢復核對第一列、改輸入、
+    // 26. 比較對象是專案草稿、不是選取前的列（D53 :1142–1143＋I65 :2108）：恢復核對第一列、改輸入、
     // 選第二列（第一列在本分頁回存改過的值，不寫入專案）、回第一列改回專案草稿裡的值、取消：
     // 列值與專案草稿逐值相同，修訂號回到專案那一版，關閉與切換都不問。若改成比選取前的列（此時是改過的值）會紅。
     await scenario(browser,'R07-26',async page=>{
@@ -287,7 +287,7 @@ const need=(fx,key)=>{if(!fx[key])throw Error('前置專案 '+key+' 未產生');
       check('R07-26 改回專案草稿的值、取消：修訂號回到專案草稿那一版',await rowRevision(page),revision);
       check('R07-26 改回專案草稿的值、取消，切換專案不問',await leaveAsks(page),{allowed:true,asked:[]});
       check('R07-26 改回專案草稿的值、取消，關閉不提醒',await closePrompts(page),false);});
-    // 27–28. 與 R07-26 同一路徑，但改的是幾何（尺寸、頂點），不是單一原字串。I65（公理層.md:1977–1978）：
+    // 27–28. 與 R07-26 同一路徑，但改的是幾何（尺寸、頂點），不是單一原字串。I65（公理層.md:2107–2108）：
     // 寫入只發生於明選暫停等時機、值未變時不新增步驟。真 App 的幾何修正會同步改 refRoomVertices 原字串，
     // 比較時只看原字串、漏看 dimensions 或 points 的錯，R07-24..26 都抓不到（驗證者突變 m9／m10）。
     // 恢復核對第一列、改幾何、選第二列（本分頁回存）、回第一列以「更新候選頂點」改回專案草稿的頂點、取消：
@@ -357,9 +357,9 @@ const need=(fx,key)=>{if(!fx[key])throw Error('前置專案 '+key+' 未產生');
       (saved,original)=>check('R07-28 前提：選第二列後，第一列在本分頁回存的頂點與原字串改了、尺寸沒改',{points:JSON.stringify(saved.points)!==JSON.stringify(original.points),
         dimensions:JSON.stringify(saved.dimensions)===JSON.stringify(original.dimensions),vertices:saved.rawInputs.refRoomVertices!==original.rawInputs.refRoomVertices},
         {points:true,dimensions:true,vertices:true})));
-    // 29. 只改「核對邊」選取（原字串 refRoomEdge；D53 公理層.md:1057 每列保存表單原字串）。真 App 中它只在使用者改這個選單時變
+    // 29. 只改「核對邊」選取（原字串 refRoomEdge；D53 公理層.md:1142 每列保存表單原字串）。真 App 中它只在使用者改這個選單時變
     // （room-outline-workspace.js:240 輸入事件；回存讀畫面上的選單值）。回第一列時選單顯示本分頁回存的值，再用選單改回專案草稿的值。
-    // I65（公理層.md:1977–1978）：列值與專案草稿逐值相同，切換與關閉都不問、再暫停不新增步驟。比較沿用列上舊的 refRoomEdge 時會紅（驗證者突變 m14）。
+    // I65（公理層.md:2107–2108）：列值與專案草稿逐值相同，切換與關閉都不問、再暫停不新增步驟。比較沿用列上舊的 refRoomEdge 時會紅（驗證者突變 m14）。
     await scenario(browser,'R07-29',page=>geometryRevert(page,'R07-29',async(p,original)=>{
         check('R07-29 前提：專案草稿的核對邊是第一邊',original.rawInputs.refRoomEdge,'0');
         await pickEdge(p,'2');},
@@ -371,7 +371,7 @@ const need=(fx,key)=>{if(!fx[key])throw Error('前置專案 '+key+' 未產生');
         check('R07-29 前提：回第一列時核對邊選單顯示本分頁回存的值',await p.locator('#refRoomEdge').first().inputValue(),'2');
         await pickEdge(p,original.rawInputs.refRoomEdge);}));
     // 30–35. 核對邊選單不可被重畫或另一份選單靜默改值（第八輪修正第七輪記錄的缺陷；原診斷腳本 tests/diagnostics/r07_ref_room_edge_redraw_probe.cjs 併入此處）。
-    // D53（公理層.md:1057）每列保存表單原字串；I65（公理層.md:1977–1978）寫入只發生於明選暫停、保存前同步、明選捨棄、接受，值未變時不新增步驟。
+    // D53（公理層.md:1142）每列保存表單原字串；I65（公理層.md:2107–2108）寫入只發生於明選暫停、保存前同步、明選捨棄、接受，值未變時不新增步驟。
     // 舊碼在同一面還不是房間時，把候選編輯區畫兩份（app.js 畫 RoomOutlineWorkspace.paneHTML(bid)，room-collection-workspace.js 零房間分支又畫 paneHTML(bid,true)）。
     // 第二份的核對邊停在「邊 1」；重畫還原（app.js restoreInspectorState）依 id 寫回第一份，輸入監聽與回存（snapshotActive）只認第一份。
     // R07-30 前置：第一列核對邊選「邊 3」('2')，明選暫停寫入專案再保存。R07-31..35 各自開這份檔、恢復核對第一列，

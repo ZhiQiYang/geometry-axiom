@@ -3,6 +3,8 @@
  * 同一面還不是房間時，檢查器只有一份「房間輪廓候選與人工修正」（#refOutlineDetails，R07 第八輪）。
  * 閒置時可以收合；使用者在「新增方式」明選「取得同頁候選」，這一份立即展開，取得方式與門檻可見，
  * 可先調整再按「開始」。之後仍可手動收合，一般重畫保留手動選擇；選列核對沿既有方式展開。
+ * 「新增方式」的選擇不分面保留；換面再回來時檢查器沒有前次開合可還原，選單已是「取得同頁候選」就展開，
+ * 與明選當下一致（情境 7，獨立審查 N3）；選單是其他方式時仍收合。
  * 不新增按鈕、不新增保存欄位、不改候選內容（D53 整疊 公理層.md:1137–1144 列欄位；I65 :2114 不恢復「已核對」；行號為 LF）。
  * 條文沒有規定這一區的開合（決策佇列 DQ-550-04 原文「解讀與已定界線」），B 是委託表的呈現決定。
  *
@@ -11,7 +13,7 @@
  * 前置專案在 1400×900 以畫面操作建立並保存；情境在兩種寬度（1400×900、390×844，deviceScaleFactor 1）各跑一輪。操作都走畫面控制項；
  * 明選與展開、收合都用 Playwright 真指標（page.click／selectOption 會先做可點檢查），
  * 另以 elementFromPoint 核對控制項中心點命中的就是它本身（真指標命中）。
- * 「冷開」＝新 context 開檔後進入面，檢查器沒有前次的開合狀態可還原。
+ * 「冷開」＝新 context 開檔後進入面，檢查器沒有前次的開合狀態可還原。「換面再回來」＝回物件畫布、進面 3、再回面 1。
  * 「一般重畫」＝呼叫 App 既有的 renderFaceInspector()（與其他事件觸發的重畫同一路徑）。
  * 每個情境各開一個 context；某情境失敗或例外不影響其他情境，一次列出全部失敗。
  */
@@ -53,12 +55,34 @@ async function openFile(p,bytes){
   const [fc]=await Promise.all([p.waitForEvent('filechooser',{timeout:20000}),p.click('#btnOpenProject')]);
   await fc.setFiles({name:'dq550-04.gcanvas',mimeType:'application/zip',buffer:bytes});await p.waitForTimeout(3000);await lesson(p);
 }
-async function enterFace(p){
-  await p.click('.ocard[data-kind="boundary"][data-id="1"]');await p.waitForTimeout(300);
-  await p.click('.ocard[data-kind="boundary"][data-id="1"] .card-enter');await p.waitForTimeout(1500);await lesson(p);
+// byKey：改用面卡「進入 ›」既有的鍵盤操作（聚焦後按 Enter）。回到物件畫布後，窄版的面卡可能排在視窗外，
+// 而「F 全部顯示」縮到 0.75 以下時卡片變精簡、「進入 ›」不顯示，所以換面時走鍵盤。
+async function enterFace(p,id=1,{byKey=false}={}){
+  const enter=`.ocard[data-kind="boundary"][data-id="${id}"] .card-enter`;
+  if(byKey){await p.focus(enter);await p.keyboard.press('Enter');}
+  else{await p.click(`.ocard[data-kind="boundary"][data-id="${id}"]`);await p.waitForTimeout(300);await p.click(enter);}
+  await p.waitForTimeout(1500);await lesson(p);
   // 窄版（≤680 px）檢查器在右側抽屜，先用既有的切換鈕打開（同 tests/room_multi_candidate_browser.js 的 panel()）。
   if(await p.evaluate(()=>innerWidth<=680&&!document.body.classList.contains('drawer-right-open'))){await p.click('#workspaceToggleRight');await p.waitForTimeout(500);}
   await p.click('#faceInspectorTabs [data-fi-tab="underlay"]');await p.waitForTimeout(700);
+}
+// 回物件畫布：窄版先收起右側抽屜，再按面工作區既有的「返回物件畫布」。
+async function leaveFace(p){
+  if(await p.evaluate(()=>document.body.classList.contains('drawer-right-open'))){await p.click('#workspaceToggleRight');await p.waitForTimeout(500);}
+  await p.click('#workspaceBackButton');await p.waitForTimeout(1000);
+}
+// 換到另一面再回到面 1（兩面專案的面 3 沒有底圖）。回到面 1 時檢查器的 bid 已換過，沒有前次開合可還原。
+async function viaOtherFace(p){
+  await leaveFace(p);await enterFace(p,3,{byKey:true});
+  if(await p.evaluate(()=>oc.focus?.t!=='face'||oc.focus.id!==3))throw Error('沒有進入面 3');
+  await leaveFace(p);await enterFace(p,1,{byKey:true});
+  if(await p.evaluate(()=>oc.focus?.t!=='face'||oc.focus.id!==1))throw Error('沒有回到面 1');
+}
+// 兩面場景：從既有的「範例 › 場景範例」選單載入（面 1 與 room_a 同為 4000×3000 天花板；另有面 3）。
+async function twoFaceScene(p){
+  await p.click('#fileMenuBtn');await p.waitForTimeout(200);await p.click('#exampleMenuBtn');await p.waitForTimeout(200);
+  await p.click('#sceneMenuBtn');await p.waitForTimeout(250);
+  await p.click('#sceneMenuPop .scene-item[data-path$="_i11_two_surfaces_same_uv_accept.scene"]');await p.waitForTimeout(1800);
 }
 async function underlay(p){
   const png=await p.evaluate(async()=>{const c=new OffscreenCanvas(320,200),g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,320,200);
@@ -121,6 +145,13 @@ const need=(fx,key)=>{if(!fx[key])throw Error('前置專案 '+key+' 未產生');
       await page.click('#faceInspectorContent #refConfirmChecked');await page.waitForTimeout(800);
       check('DQ4 前置：按核對後來源狀態為已核對',(await view(page)).state,'confirmed');
       fx.confirmed=await save(page);
+    });
+    // 前置（N3）：兩面專案，面 1 校準並按核對後保存（來源已核對）。
+    await scenario(browser,WIDTHS[0].viewport,'DQ4 前置專案（兩面）',async page=>{
+      await twoFaceScene(page);await enterFace(page);await underlay(page);await calibrate(page);
+      await page.click('#faceInspectorContent #refConfirmChecked');await page.waitForTimeout(800);
+      check('DQ4 前置（兩面）：按核對後來源狀態為已核對',(await view(page)).state,'confirmed');
+      fx.twoFaces=await save(page);
     });
     for(const {tag,viewport} of WIDTHS){
       const N=s=>`DQ4-${tag} ${s}`;
@@ -198,6 +229,34 @@ const need=(fx,key)=>{if(!fx[key])throw Error('前置專案 '+key+' 未產生');
         await page.click('#faceInspectorContent #refConfirmChecked');await page.waitForTimeout(800);
         const v=await view(page);
         check(N('6 確認後：已核對、仍展開、仍只一份'),{state:v.state,open:v.open,outlines:v.outlines},{state:'confirmed',open:true,outlines:1});
+      });
+      // 7. 換面再回來（審查 N3）：「新增方式」的選擇不分面保留，回到面 1 時選單仍是「取得同頁候選」。
+      //    回來時沒有前次開合可還原，開合要與「目前選的是取得同頁候選」一致——展開，取得方式與門檻可先調整再按「開始」。
+      //    之後仍可手動收合、一般重畫保留；選單是其他方式時換面再回來仍收合（不明選不展開）。
+      await scenario(browser,viewport,N('7'),async page=>{
+        await openFile(page,need(fx,'twoFaces'));await enterFace(page);
+        const cold=await view(page);
+        check(N('7 前提：冷開已核對來源收合、新增方式為預設'),{open:cold.open,state:cold.state,newMethod:cold.newMethod},{open:false,state:'confirmed',newMethod:'adopt'});
+        await pickMethod(page,'candidates');
+        check(N('7 前提：明選「取得同頁候選」後展開'),(await view(page)).open,true);
+        await viaOtherFace(page);
+        const back=await view(page);
+        check(N('7 換面再回來：選單仍是同頁候選、唯一區展開、取得方式可見、仍只一份'),
+          {outlines:back.outlines,open:back.open,methodVisible:back.methodVisible,newMethod:back.newMethod,state:back.state},
+          {outlines:1,open:true,methodVisible:true,newMethod:'candidates',state:'confirmed'});
+        check(N('7 回來後「取得方式」真指標命中'),await hits(page,'#refRoomMethod'),true);
+        check(N('7 只展開：未開始分析、無候選、專案未變更、無候選草稿'),
+          {rows:back.rows,active:back.active,dirty:back.dirty,draft:back.draft},{rows:0,active:null,dirty:false,draft:false});
+        if(back.open)await toggleSummary(page);
+        check(N('7 前提：手動收合'),(await view(page)).open,false);
+        await redraw(page);
+        const kept=await view(page);
+        check(N('7 一般重畫保留手動收合'),{open:kept.open,newMethod:kept.newMethod},{open:false,newMethod:'candidates'});
+        await pickMethod(page,'adopt');
+        check(N('7 明選其他方式：不改開合'),(await view(page)).open,false);
+        await viaOtherFace(page);
+        const other=await view(page);
+        check(N('7 選單為其他方式時換面再回來：收合'),{open:other.open,newMethod:other.newMethod},{open:false,newMethod:'adopt'});
       });
     }
   }finally{await browser.close();}
