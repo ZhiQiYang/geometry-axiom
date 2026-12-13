@@ -12358,13 +12358,13 @@ function spaceTouchOwner(host) {
 }
 const spaceTouchDialogs = () => !document.querySelector('dialog[open]') &&
   ['box6Dialog','memberDialog','shapeDialog'].every(id => $(id).hidden);
-// A begun guide drag opens its own native history group; only that revision
-// change belongs to this gesture. Every other owner change retires it.
-function spaceTouchCurrent(pin, available, ownDrag = false) {
+// Every owner change retires the gesture. A begun guide drag's own
+// history-begin changes neither revision, so a revision that moves while the
+// finger drags is foreign: the drag is aborted, never committed on a stale pin.
+function spaceTouchCurrent(pin, available) {
   if (!available()) return false;
   const now = spaceTouchOwner(pin.host);
-  return Object.keys(pin.owner).every(key => (ownDrag && (key === 'revision' || key === 'nativeRevision')) ||
-    now[key] === pin.owner[key]);
+  return Object.keys(pin.owner).every(key => now[key] === pin.owner[key]);
 }
 const spaceTouchSameWorld = pin => pin.owner.context === ReferenceWorkspace.context() &&
   pin.owner.frame === ReferenceWorkspace.history.frame && pin.owner.session === connection.session &&
@@ -12384,9 +12384,11 @@ const spacePlanTouchAdapter = {
     // face tool, its press stays a placement and never opens the menu. Once
     // pointed, only the create form waits and the plan is back on its default
     // tool, so a long press is the right click (whose menu retires the form).
+    // Busy blocks only the single-finger tool: this canvas's right click still
+    // opens while busy and its shell guards disable the writing items.
     return {host:spacePlanTouchSvg,owner:spaceTouchOwner(spacePlanTouchSvg),singleEligible:!oc.busy,
-      pointing:!!menu?.pointing,
-      menu:menu && !oc.busy && !menu.pointing ? {x:event.clientX,y:event.clientY,
+      placing:!!menu?.placing,
+      menu:menu && !menu.pointing ? {x:event.clientX,y:event.clientY,
         target:hit ? {kind:hit.dataset.spKind,id:Number(hit.dataset.spId)} : {}} : null};
   },
   current:pin => spaceTouchCurrent(pin,spacePlanTouchAvailable),
@@ -12406,11 +12408,12 @@ const spacePlanTouchAdapter = {
   },
   cancelSingle(pin) {
     const menu = window.SpaceContextMenu;
-    // The plan's existing second pointer / pointercancel also retire a
-    // placement draft that was pointing when this finger went down. A form
-    // that only waits for confirmation is not this gesture's tool; the plan's
-    // own second-pointer listener still retires it as before.
-    if (pin.pointing && menu?.pointing) menu.cancelPlacement();
+    // The plan's own second pointer and pointercancel retire the placement
+    // that was there when this finger went down: a draft still pointing, or
+    // the create form that only waits for confirmation. The controller
+    // consumes both events before the plan's listeners see them, so the
+    // adapter retires it here.
+    if (pin.placing && menu?.placing) menu.cancelPlacement();
     if (!pin.begun) return;
     pin.begun = false;
     spacePlanTouchSvg.cancelSpaceGesture?.();
@@ -12439,10 +12442,11 @@ const viewTouchAdapter = {
     return connection.phase === 'ready' && this.contains(event) && event.button === 0 && tool === 'view' && !dragging && !panning;
   },
   captureDown(event) {
+    // As on the plan, busy blocks the single-finger tool, not the view menu.
     return {host:cv,owner:spaceTouchOwner(cv),singleEligible:!oc.busy,selected,pickInfo:$('v3PickInfo')?.textContent,
-      menu:!oc.busy && window.ViewContextMenu ? {target:event.target,x:event.clientX,y:event.clientY} : null};
+      menu:window.ViewContextMenu ? {target:event.target,x:event.clientX,y:event.clientY} : null};
   },
-  current(pin) { return spaceTouchCurrent(pin,viewTouchAvailable,pin.begun && !!pin.drag && dragging === pin.drag); },
+  current:pin => spaceTouchCurrent(pin,viewTouchAvailable),
   beginSingle(pin,event) {
     if (!pin.singleEligible || oc.busy || connection.phase !== 'ready' || !this.current(pin)) return false;
     pin.begun = true;
@@ -12502,11 +12506,9 @@ const spaceProjTouchAdapter = {
   },
   captureDown(event) {
     return {host:spaceProjTouchSvg,owner:spaceTouchOwner(spaceProjTouchSvg),singleEligible:!oc.busy,
-      menu:!oc.busy && window.ViewContextMenu ? {target:event.target,x:event.clientX,y:event.clientY} : null};
+      menu:window.ViewContextMenu ? {target:event.target,x:event.clientX,y:event.clientY} : null};
   },
-  current(pin) {
-    return spaceTouchCurrent(pin,spaceProjTouchAvailable,pin.begun && !!pin.drag && spaceProjTouchSvg.projectedGesture?.() === pin.drag);
-  },
+  current:pin => spaceTouchCurrent(pin,spaceProjTouchAvailable),
   beginSingle(pin,event) {
     if (!pin.singleEligible || oc.busy || connection.phase !== 'ready' || !this.current(pin)) return false;
     pin.begun = true;
