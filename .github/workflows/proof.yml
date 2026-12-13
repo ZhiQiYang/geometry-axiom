@@ -1,0 +1,64 @@
+name: Stage PR 607 canvas receipts with the original importer
+on:
+  push:
+    branches: ['codex/line4-606-stage-canvas-v1-ae8f32177383']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  canvas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 21
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: audit
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: product
+          ref: f3557e7dbad0a5ceca557df79f89e354d60172b3
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Pin the product and inventory
+        working-directory: product
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "f3557e7dbad0a5ceca557df79f89e354d60172b3"
+
+          git fetch --no-tags --depth=1 https://github.com/ZhiQiYang/geometry-axiom.git 87842a9619066504046dad5f89f035a035881f1a 51c6bd7ff8467f4498ad96b3ec4f06503ab2954b
+          inputs=(geometry-web/canvas-registry/costs geometry-web/cdp_sections.d geometry-web/canvas_sections geometry-web/cdp_test.js)
+          git diff --exit-code 87842a9619066504046dad5f89f035a035881f1a HEAD -- "${inputs[@]}"
+          for id in P2052 P2055 P20551; do
+            inputs+=(":(exclude)geometry-web/canvas-registry/costs/$id/**" ":(exclude)geometry-web/cdp_sections.d/$id.json")
+          done
+          git restore --source=51c6bd7ff8467f4498ad96b3ec4f06503ab2954b --staged --worktree -- "${inputs[@]}"
+          git diff --exit-code 51c6bd7ff8467f4498ad96b3ec4f06503ab2954b -- "${inputs[@]}"
+          git diff --cached --name-status > ../inputs.txt
+          test "$(wc -l < ../inputs.txt)" = 35
+          node ../audit/inventory.cjs . ../before.txt
+          diff -u <(printf '%s\n' P2052 P2055 P20551) ../before.txt
+      - name: Check original API records and import into an empty staging directory
+        working-directory: product
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -B ../audit/canvas_import.py
+      - name: Recheck BR12 Node baseline, named withdrawal, and restored baseline
+        working-directory: product
+        shell: bash
+        run: |
+          set -euo pipefail
+          git rev-parse HEAD > ../stage/head
+          node geometry-web/canvas_registry.js check > ../stage/registry.json
+          python3 tests/bay_repeat_mutation_check.py --check
+          python3 -u tests/bay_repeat_mutation_check.py --kind node --case r06_main_accept_unowned_format19 --out ../stage/named
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: stage-canvas-v1-f3557e7dbad0a5ceca557df79f89e354d60172b3
+          path: stage/
+          if-no-files-found: error
+          retention-days: 14
