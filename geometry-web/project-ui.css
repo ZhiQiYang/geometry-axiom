@@ -1,5 +1,7 @@
 .project-bar { display:flex; align-items:center; gap:7px; min-width:0; }
 .project-bar-name { display:block; max-width:210px; min-width:0; overflow-x:hidden; overflow-y:auto; max-height:2lh; text-overflow:clip; white-space:normal; overflow-wrap:anywhere; font-size:13px; font-weight:600; color:var(--ink); }
+/* 頂列名稱的寬度照單行內容寬決定（仍受 max-width 限制、可被壓縮），換行只發生在這個寬度之內：頂列的欄寬分配與單行時相同，一行放得下的名稱不會被擠成兩行。 */
+.topbar #projectBar .project-bar-name { width:max-content; }
 .project-info-button { display:inline-flex; align-items:center; justify-content:center; width:34px; min-width:34px; height:34px; border-radius:8px; background:transparent; color:var(--muted); cursor:pointer; }
 .project-info-button:hover, .project-info-button[aria-expanded="true"] { color:var(--accent-strong); background:var(--accent-soft); }
 .project-info-button svg { width:17px; height:17px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; }
@@ -49,7 +51,9 @@ body.canvas-library-collapsed .project-library-entry { padding:8px; }
 @media (max-width:680px) {
   .project-info-button { width:44px; min-width:44px; height:44px; }
   .project-bar { gap:2px; }
-  body.canvas-composition .topbar > .top-actions > #projectBar .project-bar-name { position:absolute; left:50px; top:10px; max-width:calc(100% - 195px); max-height:1lh; font-size:12px; }
+  /* ≤680 px 的頂列名稱槽只有一行高（≤560 時正下方 top:31px 是保存狀態），連預設名稱都放不下：這一格維持單行省略的摘要顯示。
+     換行會壓到保存狀態；改成可捲動的一行盒會多一個 Tab 停點，捲軸還會吃掉名稱槽。全文在 title，並在「檔案」選單的專案名稱完整換行顯示。 */
+  body.canvas-composition .topbar > .top-actions > #projectBar .project-bar-name { position:absolute; left:50px; top:10px; max-width:calc(100% - 195px); max-height:none; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:12px; }
   body.canvas-composition .topbar > .top-actions > #projectBar .project-info-button { position:absolute; right:97px; top:4px; }
   body.canvas-composition .topbar > .top-actions > #projectBar .main-project-status { left:50px; top:31px; max-width:calc(100% - 155px); }
   #workspaceProjectActions #projectBar .main-project-status { position:static; max-width:34px; }

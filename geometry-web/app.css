@@ -250,6 +250,8 @@ svg { display: block; }
 .object-row .row-icon.face { background: var(--face-soft); color: var(--face); }
 .object-row .row-icon.space { background: var(--space-soft); color: var(--space); }
 .object-row .row-copy { min-width: 0; display: flex; flex-direction: column; }
+/* 物件清單的列可以長高（清單本身垂直捲動），名稱完整換行、不限行數。不在列內再放捲動盒：那會多一個 Tab 停點，捲軸也會吃掉名稱欄。
+   限行數＋原位捲動只用在高度固定的列（頂列、麵包屑、文件標題、案例狀態列）。 */
 .object-row strong { overflow-wrap: anywhere; font-size: 12.5px; font-weight: 600; }
 #inspectorContent > h3, .definition-import-dialog { overflow-wrap: anywhere; }
 .object-row small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; color: var(--muted); }
