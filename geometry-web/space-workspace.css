@@ -104,4 +104,8 @@
 /* D41a 一次取值：逐邊 fixity 一列一邊，座標可換行，選單靠右不溢出。 */
 .sm-fixity-list{grid-template-columns:minmax(0,1fr)}.sm-fixity-list .sm-edge{flex-wrap:wrap;cursor:default}.sm-fixity-list .sm-edge small{white-space:normal;overflow-wrap:anywhere;margin-left:0}.sm-fixity-list .sm-edge select{margin-left:auto;min-height:36px}
 
-#smGuideNotes>*{display:block;margin:8px 0 0}
+/* 🔒 UI 減重 2026-09-29：搬進收合區的句子不論原本是 p、small 或 div，一律與其餘說明同為 12px。
+   <small> 離開 .sm-display-options 後會退回瀏覽器的 smaller（10px），低於 P20 的 11px 下限。 */
+#smGuideNotes>*{display:block;margin:8px 0 0;font-size:12px}
+/* 拉伸件已定位／未定位數是讀數，不是說明句；規則句在 #smTimberHelp。 */
+.sm-profile-count{margin:6px 0 0;font-size:11px;line-height:1.7;color:#526579}
