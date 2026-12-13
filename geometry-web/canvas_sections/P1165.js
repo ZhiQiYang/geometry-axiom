@@ -11,10 +11,11 @@
 const WRITE_COMMAND = /^(?:line |drag |reset$|default$|undo$|redo$|loadfile )/;
 const HISTORY_GROUP = /^line history-(?:begin|end|abort)$/;
 const CASES = ['PLAN_LONG_PRESS_390', 'PLAN_LONG_PRESS_1400', 'PLAN_TAP_COLUMN', 'PLAN_DRAG_BEAM', 'PLAN_SECOND_FINGER',
-  'PLAN_BUSY', 'PLAN_STALE_OWNER', 'PLAN_DRAFT_LONG_PRESS', 'PLAN_DRAFT_SECOND_FINGER', 'PLAN_FORM_LONG_PRESS', 'PLAN_FORM_SECOND_FINGER',
+  'PLAN_BUSY', 'PLAN_BUSY_DOWN_THEN_IDLE', 'PLAN_STALE_OWNER', 'PLAN_DRAFT_LONG_PRESS', 'PLAN_DRAFT_SECOND_FINGER', 'PLAN_FORM_LONG_PRESS', 'PLAN_FORM_SECOND_FINGER',
   'VIEW_LONG_PRESS_390', 'VIEW_LONG_PRESS_1400', 'VIEW_TAP_SELECT', 'VIEW_NON_VIEW_TOOL', 'VIEW_BUSY', 'VIEW_GUIDE_DRAG',
   'VIEW_GUIDE_SECOND_FINGER', 'VIEW_GUIDE_STALE_OWNER', 'VIEW_FACE_SECOND_FINGER', 'VIEW_PINCH', 'VIEW_PINCH_UPPER_CLAMP', 'VIEW_PINCH_LOWER_CLAMP',
-  'PROJ_LONG_PRESS_390', 'PROJ_LONG_PRESS_1400', 'PROJ_BUSY', 'PROJ_GUIDE_DRAG', 'PROJ_GUIDE_SECOND_FINGER'];
+  'PROJ_LONG_PRESS_390', 'PROJ_LONG_PRESS_1400', 'PROJ_BUSY', 'PROJ_BUSY_DOWN_THEN_IDLE', 'PROJ_GUIDE_DRAG', 'PROJ_GUIDE_SECOND_FINGER',
+  'PROJ_GUIDE_STALE_OWNER'];
 
 module.exports = async helpers => {
   const {send, eval_, waitForUI, exceptionCount, makeCheck} = helpers;
@@ -74,7 +75,7 @@ module.exports = async helpers => {
     window.__p1165?.cleanup?.();
     const p = window.__p1165 = {requests:[],pending:0,touches:[],rings:[],menus:[],history:[]};
     const observe = event => p.touches.push({type:event.type,trusted:event.isTrusted,timestamp:event.timeStamp,
-      touches:event.touches.length,target:event.target?.id || event.target?.tagName});
+      touches:event.touches.length,target:event.target?.id || event.target?.tagName,busy:oc.busy});
     for (const type of ['touchstart','touchmove','touchend','touchcancel']) window.addEventListener(type,observe,true);
     let ringShown = false, menuShown = false;
     const observer = new MutationObserver(() => {
@@ -377,6 +378,43 @@ module.exports = async helpers => {
       }
     } finally { await read('oc.busy=false;void 0'); }
   }
+  // §1: the single-finger replay checks busy at DOWN as well as at replay time.
+  // A finger that went down while busy never runs its tool, although busy is
+  // over before it moves or lifts. The same paths commit when they start idle
+  // (PLAN_TAP_COLUMN and PLAN_DRAG_BEAM, PROJ_GUIDE_DRAG).
+  async function busyDownThenIdle(name, path) {
+    const before = await checkpoint();
+    for (const [leg,points] of [['TAP',path.slice(0,1)],['DRAG',path]]) {
+      await read('__p1165.clearGesture();void 0');
+      // Labelled BUSY fixture: the existing busy flag, up only until the page has seen the finger go down.
+      await read('oc.busy=true;void 0');
+      try {
+        await touch('touchStart', [points.at(0)]);
+        await waitForUI(`__p1165.touches.some(e=>e.type==='touchstart')`, 15000);
+      } finally { await read('oc.busy=false;void 0'); }
+      for (const p of points.slice(1)) await touch('touchMove', [p]);
+      await touch('touchEnd'); await settle(); await pastDeadline();
+      const down = await read(`__p1165.touches.at(0)`);
+      precondition('DOWN_WHILE_BUSY', down?.type === 'touchstart' && down.busy === true, {name,leg,down});
+      await closed(name+'_'+leg+'_NO_MENU');
+      check(name+'_'+leg+'_NO_TRANSIENT_MENU', await read('__p1165.menus.length===0'), await snapshot());
+      await unchanged(before, name+'_'+leg+'_NO_COMMIT');
+    }
+  }
+  async function planBusyDownThenIdle() {
+    await fixture('plan');
+    const start = await planPoint(1500, 2400);
+    await busyDownThenIdle('PLAN_BUSY_DOWN_THEN_IDLE', [start, ...[12,40,150].map(dx => ({x:start.x+dx,y:start.y}))]);
+    check('PLAN_BUSY_DOWN_THEN_IDLE_NO_BEAM_PREVIEW', await read(`!$('spacePlanSvg').dataset.spMoved &&
+      $('spacePlanSvg').querySelector('.space-plan-preview').getAttribute('visibility')==='hidden'`), await snapshot());
+  }
+  async function projBusyDownThenIdle() {
+    await fixture('proj');
+    const g = await viewPoint('bottom', 2000, 1500, 'proj'), end = await viewPoint('bottom', 2000, 1800, 'proj');
+    precondition('GUIDE_DRAG_PAST_8_PX', end.y - g.y > 14, {g,end});
+    await busyDownThenIdle('PROJ_BUSY_DOWN_THEN_IDLE', [g, {x:g.x,y:g.y+12}, end]);
+    check('PROJ_BUSY_DOWN_THEN_IDLE_NO_GUIDE_DRAG', await read(`!$('spaceProjSvg').projectedGesture() && !oc.busy`), await snapshot());
+  }
   async function planStaleOwner() {
     await fixture('plan');
     const column = await planPoint(650, 700, 'column');
@@ -600,26 +638,29 @@ module.exports = async helpers => {
   // A begun guide drag stays pinned to the world it started in (§3.1, §8
   // freshness): its own history-begin changes neither revision, so any revision
   // change while the finger drags is foreign and retires the drag uncommitted.
-  async function viewGuideStaleOwner() {
-    await fixture('view');
-    const g = await viewPoint('bottom', 2000, 1500), end = await viewPoint('bottom', 2000, 1800), before = await checkpoint();
+  // The project three-view and the space three-view pin through their own
+  // adapters; each is held to it.
+  async function guideStaleOwner(mode, name) {
+    await fixture(mode);
+    const g = await viewPoint('bottom', 2000, 1500, mode), end = await viewPoint('bottom', 2000, 1800, mode), before = await checkpoint();
+    const drag = mode === 'view' ? 'dragging' : `$('spaceProjSvg').projectedGesture()`;
     const stamp = () => read(`({revision:ReferenceWorkspace.getProjectState().revision,nativeRevision:ReferenceWorkspace.getEvidenceState().nativeRevision})`);
     const pinned = await stamp();
     await touch('touchStart', [g]);
     await touch('touchMove', [{x:g.x,y:g.y+12}]); await touch('touchMove', [{x:g.x,y:g.y+30}]);
-    await until('VIEW_STALE_GUIDE_GROUP_OPEN', `__p1165.requests.slice(${before.mark}).some(r=>r.command==='line history-begin') && oc.busy && !!dragging?.started`);
-    check('VIEW_OWN_HISTORY_GROUP_KEEPS_REVISIONS', same(await stamp(), pinned), {pinned,now:await stamp()});
+    await until(name+'_STALE_GUIDE_GROUP_OPEN', `__p1165.requests.slice(${before.mark}).some(r=>r.command==='line history-begin') && oc.busy && !!${drag}?.started`);
+    check(name+'_OWN_HISTORY_GROUP_KEEPS_REVISIONS', same(await stamp(), pinned), {pinned,now:await stamp()});
     // Labelled STALE fixture: a real native redeclaration while the finger is still dragging.
     const foreign = 'line spec p1165s 2100';
     await query(foreign);
-    check('VIEW_STALE_FIXTURE_CHANGED_REVISION', !same(await stamp(), pinned), {pinned,now:await stamp()});
-    await until('VIEW_STALE_OWNER_ABORTS_GUIDE_GROUP', `__p1165.requests.slice(${before.mark}).some(r=>r.command==='line history-abort') && !oc.busy && !dragging`);
+    check(name+'_STALE_FIXTURE_CHANGED_REVISION', !same(await stamp(), pinned), {pinned,now:await stamp()});
+    await until(name+'_STALE_OWNER_ABORTS_GUIDE_GROUP', `__p1165.requests.slice(${before.mark}).some(r=>r.command==='line history-abort') && !oc.busy && !${drag}`);
     await touch('touchMove', [end]); await touch('touchEnd'); await settle();
     const written = (await writes(before.mark)).filter(command => command !== foreign);
-    check('VIEW_STALE_OWNER_NO_GUIDE_DRAG_COMMAND', !written.some(c => c.startsWith('drag ')) && !written.includes('line history-end'), written);
+    check(name+'_STALE_OWNER_NO_GUIDE_DRAG_COMMAND', !written.some(c => c.startsWith('drag ')) && !written.includes('line history-end'), written);
     // The aborted native group also takes back the fixture line issued inside it.
-    check('VIEW_STALE_OWNER_WORLD_AS_BEFORE_THE_DRAG', (await query('dump')).text === before.scene);
-    await closed('VIEW_STALE_OWNER_NO_MENU');
+    check(name+'_STALE_OWNER_WORLD_AS_BEFORE_THE_DRAG', (await query('dump')).text === before.scene);
+    await closed(name+'_STALE_OWNER_NO_MENU');
   }
   async function viewFaceSecondFinger() {
     await fixture('view');
@@ -721,17 +762,19 @@ module.exports = async helpers => {
 
   const actions = new Map(Object.entries({PLAN_LONG_PRESS_390:()=>planLongPress(390,844), PLAN_LONG_PRESS_1400:()=>planLongPress(1400,900),
     PLAN_TAP_COLUMN:planTap, PLAN_DRAG_BEAM:planDrag, PLAN_SECOND_FINGER:planSecondFinger, PLAN_BUSY:planBusy,
+    PLAN_BUSY_DOWN_THEN_IDLE:planBusyDownThenIdle,
     PLAN_STALE_OWNER:planStaleOwner, PLAN_DRAFT_LONG_PRESS:planDraftLongPress, PLAN_DRAFT_SECOND_FINGER:planDraftSecondFinger,
     PLAN_FORM_LONG_PRESS:planFormLongPress, PLAN_FORM_SECOND_FINGER:planFormSecondFinger,
     VIEW_LONG_PRESS_390:()=>viewLongPress(390,844), VIEW_LONG_PRESS_1400:()=>viewLongPress(1400,900),
     VIEW_TAP_SELECT:viewTapSelect, VIEW_NON_VIEW_TOOL:viewNonViewTool, VIEW_BUSY:()=>threeViewBusy('view','VIEW'),
     VIEW_GUIDE_DRAG:()=>guideDrag('view','VIEW'), VIEW_GUIDE_SECOND_FINGER:()=>guideSecondFinger('view','VIEW'),
-    VIEW_GUIDE_STALE_OWNER:viewGuideStaleOwner,
+    VIEW_GUIDE_STALE_OWNER:()=>guideStaleOwner('view','VIEW'),
     VIEW_FACE_SECOND_FINGER:viewFaceSecondFinger, VIEW_PINCH:viewPinch, VIEW_PINCH_UPPER_CLAMP:viewPinchUpperClamp,
     VIEW_PINCH_LOWER_CLAMP:viewPinchLowerClamp,
     PROJ_LONG_PRESS_390:()=>projLongPress(390,844), PROJ_LONG_PRESS_1400:()=>projLongPress(1400,900),
-    PROJ_BUSY:()=>threeViewBusy('proj','PROJ'), PROJ_GUIDE_DRAG:()=>guideDrag('proj','PROJ'),
-    PROJ_GUIDE_SECOND_FINGER:()=>guideSecondFinger('proj','PROJ')}));
+    PROJ_BUSY:()=>threeViewBusy('proj','PROJ'), PROJ_BUSY_DOWN_THEN_IDLE:projBusyDownThenIdle,
+    PROJ_GUIDE_DRAG:()=>guideDrag('proj','PROJ'), PROJ_GUIDE_SECOND_FINGER:()=>guideSecondFinger('proj','PROJ'),
+    PROJ_GUIDE_STALE_OWNER:()=>guideStaleOwner('proj','PROJ')}));
   try {
     await read('('+installProbe.toString()+')()');
     await send('Emulation.setTouchEmulationEnabled', {enabled:true,maxTouchPoints:2});
