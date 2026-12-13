@@ -37,7 +37,7 @@ const RoomOutlineWorkspace=(()=>{
     if(!p?.calibration)throw Error(`位置：面 #${bid} 的房間輪廓／目前底圖。\n原因：來源頁尚未校準，無法把圖上距離換成毫米。\n修改：先在底圖上選兩個不同的點，填入實際距離完成校準，再重新選房間。\n診斷：請先校準目前來源頁，再取得房間候選。`);
     return {bid,contextToken:W.getProjectState().contextToken,incarnation:W.history.frame.ids.get(bid),pageId:p.id,basis:P.reviewBasis(p),baseGeometry:P.outlineFingerprint(oc.bmap[bid])};
   }
-  function refresh(){if(oc.edit){drawFaceEditor();renderFaceInspector();document.getElementById('refOutlineDetails')?.setAttribute('open','');}W.present();}
+  function refresh(){if(oc.edit){drawFaceEditor();renderFaceInspector();document.getElementById('faceInspectorContent')?.querySelector('#refOutlineDetails')?.setAttribute('open','');}W.present();}
   function notice(text){message=text;setStatus(text);refresh();}
   function calibrated(){message='';}
   function reset(clear=true){generation++;stopAnalysis();picking=null;acquiring=null;draft=null;barriers=[];barrierStamp=null;options=null;message='';if(clear&&typeof fe!=='undefined'){fe.draft=PolyDraft.createState();fe.draftPreview=null;feSyncDraftMirror();feLenShow();}}
@@ -144,16 +144,18 @@ const RoomOutlineWorkspace=(()=>{
   function loadCandidate(bid,candidate) {
     const s=stamp(bid),p=W.active(bid),estimated=candidate.sourcePoints.map(v=>feUlImgToMm(p,...v)),integer=R.integerProposal(estimated);
     generation++;stopAnalysis();picking=null;acquiring=null;
+    // 只選取核對不改變列值（D53 公理層.md:1142–1143 列欄位不含修訂號；I65 :2108 值未變時不新增步驟）：修訂號沿用原列，只在實際修正時加一；
+    // 未改即取消時仍與專案草稿逐值相同，不誤報未寫入，再暫停也不多一筆復原步驟。
     draft={...s,schema:'room-outline-candidate/1',collectionCandidate:true,candidateId:candidate.id,method:candidate.method,
       sourcePoints:candidate.sourcePoints,estimated,deviation:candidate.deviation??integer.deviation,warnings:candidate.warnings,reviewed:false,
-      dimensions:structuredClone(candidate.dimensions||[]),rawInputs:structuredClone(candidate.rawInputs||{}),revision:(candidate.revision||0)+1,committing:false};
+      dimensions:structuredClone(candidate.dimensions||[]),rawInputs:structuredClone(candidate.rawInputs||{}),revision:candidate.revision||0,committing:false};
     fe.draft={...PolyDraft.createState(),pts:structuredClone(candidate.points||integer.points)};fe.draftPreview=null;feSyncDraftMirror();
     message='此候選接受後建立新房間；既有房間保留。未接受的修正可暫停寫入專案，重新開啟後仍在。';
     // Inspector preservation belongs to a page; a different candidate is a
     // different editor, even on that same page. Do not inherit its edge/raw input.
     const pane=document.getElementById('faceInspectorContent');if(pane)pane.dataset.referencePage='';
     refresh();
-    for(const [id,value] of Object.entries(draft.rawInputs)){const input=document.getElementById(id);if(input)input.value=value;}
+    for(const [id,value] of Object.entries(draft.rawInputs)){const input=pane?.querySelector('#'+id);if(input)input.value=value;}
   }
   function editPoints(points,dimensions=[],keepRows=false,appliedEdge=null) {
     W.assertEditable();if(!current(draft))throw Error('候選已過期，請重新取得。');

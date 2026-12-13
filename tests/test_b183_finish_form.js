@@ -128,7 +128,7 @@ test('S5_PARAMETER_START_RESULT: actual parameter create reports when its source
   assert.ok(start>=0&&end>start,'18_3_SETUP_PARAMETER_CREATE');
   const context={},noop=()=>{},c={ReferenceWorkspace:{context:()=>context},oc:{focus:null,navigationSequence:0},createRequest:0,sourcePreparation:null,state:null,
     mayLeave:()=>true,apiRequest:async command=>command==='engineering-read'?{ok:true,state:{capabilities:['parameters/1']}}:{ok:true,parameter:91},
-    view3:false,closePanels:noop,ocSetSelection:noop,drawObjects:noop,innerWidth:1400,$:()=>({focus:noop})};
+    view3:false,closePanels:noop,ocSetSelection:noop,drawObjects:noop,innerWidth:1400,$:()=>({focus:noop}),paramField:()=>({focus:noop})};
   vm.createContext(c);const create=vm.runInContext('('+source.slice(start,end)+')',c);
   assert.equal(await create({proposal:'panel-fill-threshold',isCurrent:()=>true}),true,'S5_PARAMETER_START_RESULT');assert.equal(c.state.card.id,91);
 });

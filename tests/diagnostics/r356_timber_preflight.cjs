@@ -55,6 +55,8 @@ function host({delayPreview = false, previewFailure = null,
     : selector === '[data-timber-patch]:checked' ? patches.filter(node=>node.checked)
       : selector === 'input,select' ? [...patches,...controls] : [];
   const pane = get('faceInspectorContent');
+  // The edit form and its controls are owned by the face inspector pane.
+  pane.querySelector = selector => /^#[\w-]+$/.test(selector) ? get(selector.slice(1)) : null;
   Object.defineProperty(pane, 'innerHTML', {set(html) {
     visible = html.includes('id="timberEditForm"'); eligible = html.includes('data-timber-field');
     patches.forEach(node=>{node.checked=false;}); controls.forEach(node=>{node.value='';});

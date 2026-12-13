@@ -613,7 +613,7 @@
       if(s.mode==='binding'){const pin=s.pins.get('grid-system:'+s.systemRaw);if(pin)s.inputPins.set(pinKey(pin),copy(pin));}
       cardPins(s);
     }
-    for(const a of axes)for(const key of ['Step','Phase','Panel','Gap','Anchor','Stagger'])window.ParameterUI?.bindSource('ig'+a.toUpperCase()+key,()=>{drawGrid(s);syncDraftState(s);},{preserveValue:!!s.restored});
+    for(const a of axes)for(const key of ['Step','Phase','Panel','Gap','Anchor','Stagger'])window.ParameterUI?.bindSource(dialog,'ig'+a.toUpperCase()+key,()=>{drawGrid(s);syncDraftState(s);},{preserveValue:!!s.restored});
     syncCard(s); // ParameterUI.bindSource resets readOnly; the card keeps both length slots
     s.initialSourceKey=sourceEditorKey();
     syncFields(); drawGrid(s); syncDefinition(s);
@@ -743,7 +743,7 @@
     });
   }
   const bindingName = id => {
-    const ref = window.ParameterUI?.sourceRef(id); if (!ref) return null;
+    const ref = window.ParameterUI?.sourceRef(dialog,id); if (!ref) return null;
     const label = window.ParameterUI.sourceLabel(ref);
     return /^(.*) · #\d+:\d+$/.exec(label)?.[1] ?? label;
   };
@@ -894,8 +894,8 @@
       result[a + 'Definition'] = source === 'none' ? {source} : source === 'repeat' ? {source, phase: int(p+'Phase', a+' 第 0 線座標'), step: card ? cardInt(a) : int(p+'Step', a+' 間距',1), ...(card ? {cardLength: true} : {})} : {source, panel:card ? cardInt(a) : int(p+'Panel',a+' 面材',1),gap:int(p+'Gap',a+' 縫寬',0),anchor:int(p+'Anchor',a+' 面材起點'), ...(card ? {cardLength: true} : {})};
       const d=result[a+'Definition'];d.parameterRefs={};
       if (source !== 'none') {
-        for(const key of source==='repeat'?['Phase','Step']:['Panel','Gap','Anchor']){if(card&&(key==='Step'||key==='Panel'))continue;const ref=window.ParameterUI?.sourceRef(p+key);if(ref)d.parameterRefs[key.toLowerCase()]=ref;}
-        const sref = window.ParameterUI?.sourceRef(p+'Stagger'), raw = rawField(s,p+'Stagger').trim();
+        for(const key of source==='repeat'?['Phase','Step']:['Panel','Gap','Anchor']){if(card&&(key==='Step'||key==='Panel'))continue;const ref=window.ParameterUI?.sourceRef(dialog,p+key);if(ref)d.parameterRefs[key.toLowerCase()]=ref;}
+        const sref = window.ParameterUI?.sourceRef(dialog,p+'Stagger'), raw = rawField(s,p+'Stagger').trim();
         if (sref) d.parameterRefs.stagger = sref;
         // D10b/I24: only an empty field omits stagger. Preserve explicit zero
         // so the native candidate validator rejects it instead of saving a line.

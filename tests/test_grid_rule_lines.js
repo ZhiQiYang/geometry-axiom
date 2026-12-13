@@ -46,7 +46,7 @@ function exactFocusHarness(source=ruleSource,{replace=true,targetState='visible'
   }
   let controls,status;
   const pane={id:'faceInspectorContent',
-    querySelector(selector){return selector==='[data-rule-exact]'?controls.exact:selector==='[data-rule-focus-status]'?status:selector==='[data-rule-focus-key]'?controls.rule:selector==='[data-rule-cell-i]'?controls.i:selector==='[data-rule-cell-j]'?controls.j:selector==='.grid-rule-details,#tbAnchor,#refGuideSource'?controls.exact:null;},
+    querySelector(selector){if(selector.startsWith('#'))return Object.values(controls).find(node=>node?.id===selector.slice(1))||null;return selector==='[data-rule-exact]'?controls.exact:selector==='[data-rule-focus-status]'?status:selector==='[data-rule-focus-key]'?controls.rule:selector==='[data-rule-cell-i]'?controls.i:selector==='[data-rule-cell-j]'?controls.j:selector==='.grid-rule-details,#tbAnchor,#refGuideSource'?controls.exact:null;},
     querySelectorAll(selector){return selector==='[data-rule-source]'?[]:[controls.rule,controls.i,controls.j];},
   };
   function mount(values={rule:'7',i:'-2',j:'1'},applyTargetState=false){

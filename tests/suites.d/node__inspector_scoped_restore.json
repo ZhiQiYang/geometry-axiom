@@ -1,0 +1,22 @@
+{
+  "execution": {
+    "cmd": [
+      "tests/test_inspector_scoped_restore.cjs"
+    ],
+    "extra_env": {},
+    "kind": "node-script",
+    "label": "tests/test_inspector_scoped_restore.cjs",
+    "needs": [],
+    "needs_node": true,
+    "timeout": 300
+  },
+  "expected": {
+    "mode": "exit-code-only"
+  },
+  "files": [
+    "tests/test_inspector_scoped_restore.cjs"
+  ],
+  "name": "node:inspector_scoped_restore",
+  "order": "new/node__inspector_scoped_restore",
+  "schema": "geometry-native-suite/1"
+}

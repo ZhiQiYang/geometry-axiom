@@ -41,6 +41,8 @@ async function fixture({pick = null, dirty = true} = {}) {
   const add = (id, tag) => { const node = new Element(id, tag); nodes.set(id, node); return node; };
   const pairRoot = add('tbBoundaryPair'), mode = add('tbPlacementMode', 'SELECT');
   add('tbSinglePlacement');
+  // The pair form is owned by the face inspector pane; lookups go through it.
+  add('faceInspectorContent').querySelector = selector => /^#[\w-]+$/.test(selector) ? nodes.get(selector.slice(1)) || null : null;
   const inspector = add('inspectorContent'); inspector.innerHTML = '<p>current inspector</p>';
   inspector.querySelector = () => ({scrollIntoView: () => effects.push('scroll')});
   const attrs = tag => Object.fromEntries([...tag.matchAll(/([\w-]+)="([^"]*)"/g)].map(m => [m[1], m[2]]));

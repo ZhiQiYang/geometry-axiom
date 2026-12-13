@@ -174,11 +174,12 @@ function workspace() {
     reply(points=fixtures.rectangle.inside){this.onmessage({data:{ok:true,result:{points,method:'pdf-vector',warnings:[],holes:0}}});}
   }
   const element={focus(){},setAttribute(){}};
+  const inspectorPane={dataset:{},querySelector:selector=>selector==='#refOutlineDetails'?element:null};
   const W={escape:String,assertEditable(){},active:()=>page,context:()=>({sources}),getProjectState:()=>project,history:{frame:{ids}},present(){},
     library:async()=>({OPS,AnnotationMode:{DISABLE:0}}),
     documentFor:async()=>({getPage:async()=>({getOperatorList:async()=>({fnArray:[],argsArray:[]}),getViewport:()=>({transform:[1,0,0,1,0,0]})})})};
   const scope={RoomOutline:R,GeometryProject:P,ReferenceWorkspace:W,PolyDraft,oc,fe,Worker,setTimeout,clearTimeout,structuredClone,innerWidth:1280,
-    window:{addEventListener:(type,fn)=>listeners.set(type,fn)},document:{getElementById:()=>element},
+    window:{addEventListener:(type,fn)=>listeners.set(type,fn)},document:{getElementById:id=>id==='faceInspectorContent'?inspectorPane:element},
     drawFaceEditor(){},renderFaceInspector(){},feSyncDraftMirror(){},feLenShow(){},feSchedulePaint(){},setStatus(){},
     feSetTool:tool=>{fe.tool=tool;},feUlMmToImg:(p,x,y)=>[x,y],feUlImgToMm:(p,x,y)=>[x,y]};
   vm.runInNewContext(workspaceSource,scope,{filename:'room-outline-workspace.js'});

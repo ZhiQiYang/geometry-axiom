@@ -96,6 +96,7 @@ test('R205D_VIEW_MENU_NAMES_DERIVED_HOST',()=>{
 });
 test('R205D_HIDDEN_ROOT_NAMES_DERIVED_HOST',()=>{
   const e=environment();Object.assign(e.env,{settings:new Element(),activeScope:()=>({kind:'project'}),state:()=>({views:[0,1,2],layers:[],hidden:[{kind:'placement',id:10},{kind:'placement',id:11}]}),pin:()=>({}),current:()=>true});
+  e.env.settings.querySelector=selector=>e.node(selector.slice(1));
   vm.runInContext(between(source('workspace-view.js'),'function syncControls()','async function controlsChanged'),e.env);e.env.syncControls();
   assert.equal(e.node('v3HiddenRoots').children[0].children[0].textContent,'派生宿主 10','R205D_HIDDEN_DERIVED_NAME');
   assert.equal(e.node('v3HiddenRoots').children[1].children[0].textContent,'自帶矩形面 11');

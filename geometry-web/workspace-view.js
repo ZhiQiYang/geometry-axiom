@@ -258,8 +258,8 @@
     if (parent && settings.parentElement !== parent) parent.prepend(settings);
     for (const c of settings.querySelectorAll('[data-v3-view]')) c.checked = s.views.includes(Number(c.dataset.v3View));
     for (const c of settings.querySelectorAll('[data-v3-layer]')) c.checked = s.layers.includes(c.dataset.v3Layer);
-    const list = document.getElementById('v3HiddenRoots');
-    document.getElementById('v3HiddenCount').textContent = `已隱藏 ${s.hidden.length} 項`;
+    const list = settings.querySelector('#v3HiddenRoots');
+    settings.querySelector('#v3HiddenCount').textContent = `已隱藏 ${s.hidden.length} 項`;
     list.replaceChildren();
     for (const root of s.hidden) {
       const row = document.createElement('li'), label = document.createElement('span'), button = document.createElement('button');
@@ -270,7 +270,7 @@
       button.addEventListener('click', () => {if (current(captured)) restore(scope,root).catch(e => toast(e.message));});
       row.append(label,button); list.append(row);
     }
-    const all = document.getElementById('v3RestoreAll');
+    const all = settings.querySelector('#v3RestoreAll');
     all.disabled = !s.hidden.length;
     all.onclick = () => {const scope = activeScope(); if (scope) restore(scope).catch(e => toast(e.message));};
   }

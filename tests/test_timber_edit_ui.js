@@ -9,6 +9,7 @@ const fullRevision='18446744073709551615';
 function setup({ids=[0],rev='18',mutate=row=>row,delay=null,legacy=null,legacyPriority='7'}={}) {
   const context={id:'project'},frame={context},edit={bid:1},focus={t:'face',id:1},calls=[],listeners={},project={revision:2};
   const invalid=[],nodes=new Map();
+  nodes.set('faceInspectorContent',{querySelector:selector=>nodes.get(selector.slice(1))||null});
   if(legacy)for(const [field,value] of Object.entries({A:'27',B:'33',Dir:'+u',Side:'+n',Role:'custom',Pri:'7',Anchor:'at-face e0',Selector:'',...legacy})){
     nodes.set('tbEdit'+field,{value,getAttribute:()=>field==='Pri'?legacyPriority:value});
   }

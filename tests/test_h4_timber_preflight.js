@@ -56,6 +56,8 @@ function host({gateAt = null, previewResult = null, lostResponse = false, delayR
     visible = html.includes('id="timberEditForm"'); eligible = html.includes('data-timber-field');
     patches.forEach(node => {node.checked = false;}); controls.forEach(node => {node.value = '';});
   }});
+  // The edit form and its controls are owned by the face inspector pane.
+  get('faceInspectorContent').querySelector = selector => /^#[\w-]+$/.test(selector) ? get(selector.slice(1)) : null;
   f.env.document.getElementById = get;
   f.env.document.body = {classList:{contains(){return false;}}};
   f.env.document.querySelector = selector => {
