@@ -170,12 +170,18 @@ test('D1_EXPLANATION_RETREAT_BOUND_IS_D1: an explanation with d above 100000000 
     /取值說明不合法/,'D1_EXPLANATION_ABOVE_LIMIT_REFUSED_ON_LOAD');
 });
 test('I52A_CAPACITY_MORE_THAN_MAX_EXPLANATIONS_REFUSED: the declared explanation capacity is reachable within the attachment budget; one more never yields a confirmable candidate and is refused on load (公理層.md:1889)',async()=>{
-  // Worst case for nodes and bytes: longest ids and D1-extreme coordinates.
+  // Worst case for nodes and bytes with ASCII ids: longest ids and D1-extreme coordinates.
   const widest=S.fromNative(native(v=>{v.modelId='m'.repeat(128);v.faceKey.placementId=4294967295;v.sourceFrame.origin=[-100000000,-100000000,0];
     v.retreat=100000000;v.targetFrame.origin=[-100000000,-100000000,-100000000];v.targets.forEach(t=>{t.id=4294967295;});}),'p'.repeat(256));
   const at=(n,record)=>({schema:S.SCHEMA,records:Array.from({length:n},()=>clone(record))});
-  assert.ok(S.MAX_RECORDS>=1,'I52A_CAPACITY_DECLARED');
+  assert.equal(S.MAX_RECORDS,64,'I52A_CAPACITY_IS_64_EXPLANATIONS');
   assert.ok(P.Features.record(S.KIND,at(S.MAX_RECORDS,widest)),'I52A_CAPACITY_REACHABLE_WITHIN_ATTACHMENT_BUDGET');
+  // That guarantee is for ASCII ids. The same ids in 3-byte UTF-8 exceed the generic attachment budget before 64;
+  // the generic layer then refuses the set itself, so an over-budget set is still never stored.
+  const wide={...clone(widest),modelId:'模'.repeat(128),projectScope:'專'.repeat(256)};
+  assert.ok(S.validateRecord(wide),'I52A_NON_ASCII_LONGEST_IDS_ARE_LEGAL_RECORDS');
+  assert.ok(P.Features.record(S.KIND,at(32,wide)),'I52A_NON_ASCII_HALF_SET_FITS');
+  assert.throws(()=>P.Features.record(S.KIND,at(S.MAX_RECORDS,wide)),/功能附件超過容量上限/,'I52A_NON_ASCII_FULL_SET_REFUSED_BY_ATTACHMENT_BUDGET');
   const record=S.fromNative(native(),'sfc-project'),full=at(S.MAX_RECORDS,record);
   assert.ok(S.validate(full),'I52A_MAX_EXPLANATIONS_ACCEPTED');
   assert.throws(()=>S.validate({...full,records:[...full.records,clone(record)]}),/容量/,'I52A_ONE_MORE_EXPLANATION_REFUSED');

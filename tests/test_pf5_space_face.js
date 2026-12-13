@@ -176,6 +176,71 @@ test('D41A_PANE_DISCLOSES_VERSION_RETREAT_AND_INDEPENDENCE: the preview names th
   assert.match(render(zero.entry.snapshot()).innerHTML,/d＝0，新面與來源面共面/,'D41A_DISCLOSES_EXPLICIT_ZERO');
   const fresh=environment(),idle=product.create(fresh.host);await idle.prepare(902);
   assert.match(render(idle.snapshot()).innerHTML,/data-sm-sfc="retreat" inputmode="numeric" autocomplete="off" placeholder="必填，可填 0" value=""/,'D41A_RETREAT_STARTS_EMPTY');
+  // Which actions the pane offers follows the phase. Once the outcome of the created
+  // face is settled or unproven there is nothing left to preview or confirm.
+  const offered=phase=>{const snap=clone(entry.snapshot());snap.phase=phase;const out=render(snap).innerHTML;
+    return ['data-sm-finish-preview','data-sm-finish-confirm','data-sm-finish-open','data-sm-finish-cancel'].filter(name=>out.includes(name)).join(' ');};
+  assert.equal(offered('confirmable'),'data-sm-finish-preview data-sm-finish-confirm data-sm-finish-cancel','D41A_CONFIRMABLE_OFFERS_PREVIEW_AND_CONFIRM');
+  assert.equal(offered('created'),'data-sm-finish-open data-sm-finish-cancel','D41A_CREATED_OFFERS_ONLY_OPEN');
+  for(const phase of ['opening','opened','unverified'])
+    assert.equal(offered(phase),'data-sm-finish-cancel','D41A_NO_PREVIEW_OR_CONFIRM_WHEN_'+phase.toUpperCase());
+});
+test('I52A_NATIVE_REFUSAL_IN_USER_LANGUAGE: a native refusal is stated in Chinese first and keeps the engine\'s own sentence and code',async()=>{
+  const refused=async violation=>{
+    const e=environment({preview:()=>({ok:true,preview:{token:45,valid:false,revision:8,schema:'saved-space-finish-copy-preview/1',capability:CAPABILITY,violations:[violation]}})}),entry=product.create(e.host);
+    await entry.prepare(902);await choose(entry);assert.equal(await entry.preview(),false);
+    assert.equal(entry.snapshot().phase,'refused');assert.deepEqual(e.of('cancel'),[['cancel',45]]);
+    return entry.snapshot().reason;
+  };
+  const original='I52a/D1: the target origin O_t is outside D1';
+  const range=await refused({status:'INVALID',code:'RANGE',clause:'D1',message:original});
+  assert.match(range,/^新面的原點、頂點或退縮距離超出可表示範圍（D1：±100,000,000 mm）/,'I52A_RANGE_REASON_IN_CHINESE_FIRST');
+  assert.ok(range.includes('RANGE：'+original),'I52A_RANGE_KEEPS_ORIGINAL_SENTENCE_AND_CODE');
+  for(const code of ['CAPACITY','INVALID','SCHEMA','SOURCE_INCOMPLETE','SOURCE_ROLE','SOURCE_FINGERPRINT','FIXITY_REQUIRED','RETREAT_REQUIRED','RETREAT_NOT_INTEGER','RETREAT_NEGATIVE','SIDE_REQUIRED','KIND_REQUIRED','NAME_REQUIRED']){
+    const said=await refused({status:'INVALID',code,clause:'D41a',message:'engine sentence for '+code});
+    assert.match(said,/^[\u3400-\u9fff]/,'I52A_NATIVE_CODE_HAS_CHINESE_REASON_'+code);
+    assert.ok(said.includes(code+'：engine sentence for '+code),'I52A_NATIVE_CODE_KEEPS_ORIGINAL_'+code);
+  }
+  // Every code the native operation can return is covered (the list above is read from the engine source).
+  const native=fs.readFileSync(path.join(web,'space_finish_copy_bridge.inc'),'utf8');
+  const codes=[...new Set([...native.matchAll(/sfc_fail(?:_kept)?\((?:[^"()]*\?)?"([A-Z_]+)"(?::"([A-Z_]+)")?/g)].flatMap(m=>[m[1],m[2]]).filter(Boolean))].sort();
+  assert.deepEqual(codes,['CAPACITY','FIXITY_REQUIRED','INVALID','KIND_REQUIRED','NAME_REQUIRED','RANGE','RETREAT_NEGATIVE','RETREAT_NOT_INTEGER','RETREAT_REQUIRED','SCHEMA','SIDE_REQUIRED','SOURCE_FINGERPRINT','SOURCE_INCOMPLETE','SOURCE_ROLE'],'I52A_NATIVE_CODES_ALL_TRANSLATED');
+  // A sentence that is already Chinese, or a code nobody translated, is shown unchanged.
+  assert.equal(await refused({status:'INVALID',code:'INVALID',clause:'D41',message:'障礙 c99 不存在'}),'障礙 c99 不存在','I52A_CHINESE_NATIVE_SENTENCE_UNCHANGED');
+  assert.equal(await refused({status:'INVALID',code:'SOMETHING_NEW',clause:'D41a',message:'a new engine sentence'}),'a new engine sentence','I52A_UNKNOWN_CODE_SHOWN_AS_IS');
+});
+test('SPACE_RESIDENT_HELP_COLLAPSED: definitions live in the collapsed 「操作說明與幾何定義」 and readings carry no explanation sentence (🔒 UI 減重 2026-09-29: at most 3 resident explanation blocks)',()=>{
+  const code=fs.readFileSync(path.join(web,'space-workspace.js'),'utf8');
+  const start=code.indexOf('  function organizeSetup() {'),end=code.indexOf('\n  organizeSetup();',start);
+  assert.ok(start>=0&&end>start,'SPACE_RESIDENT_HELP_REAL_SETUP');
+  const setup=code.slice(start,end);
+  assert.match(setup,/const guide=dialog\.querySelector\('\.sm-guide'\);guide\.open=false;/,'SPACE_RESIDENT_HELP_GUIDE_STARTS_COLLAPSED');
+  assert.match(setup,/const notes=document\.createElement\('div'\);notes\.id='smGuideNotes';/,'SPACE_RESIDENT_HELP_NOTES_BLOCK');
+  assert.match(setup,/\n    guide\.append\(notes\);\n/,'SPACE_RESIDENT_HELP_NOTES_INSIDE_GUIDE');
+  assert.doesNotMatch(code.replace(setup,''),/\.sm-guide'\)\.open\s*=\s*true|guide\.open\s*=\s*true|smGuideNotes'\)\.(?:before|after|replaceWith)/,'SPACE_RESIDENT_HELP_NOTHING_REOPENS_OR_MOVES_GUIDE');
+  // Everything handed to notes.append(...): the original nodes (ids and aria-describedby stay valid) and the derived lines.
+  const moved=[...setup.matchAll(/\n    notes\.append\(([\s\S]*?)\);\n/g)].map(m=>m[1]).join(',');
+  for(const [label,piece] of [['BOTTOM',"$('smBottomHelp')"],['HEIGHT',"$('smHeightHelp')"],['WALL_THICKNESS',"$('smWallThicknessHelp')"],['TIMBER','timberHelp'],['REOPEN','reopenNote'],['ROOF','roofNote'],
+    ['IDENTITY',"$('smIdentityNote')"],['GESTURE',"noteLine('smGestureHelp','3D 預覽：'+gesture.textContent+'。')"],['METRICS',"noteLine('smMetricHelp','讀數定義——'+metrics.join('；')+'。')"],['TIMBER_REVIEW',"noteLine('smTimberReviewHelp',"]])
+    assert.ok(moved.includes(piece),'SPACE_RESIDENT_HELP_IN_COLLAPSED_GUIDE_'+label);
+  // The resident originals of the derived lines are taken out of the stage, not copied.
+  assert.match(setup,/const gesture=dialog\.querySelector\('\.sm-gesture'\);gesture\.remove\(\);/,'SPACE_RESIDENT_HELP_GESTURE_LEAVES_TOOLBAR');
+  assert.match(setup,/const note=tile\.querySelector\('small'\);tile\.title=note\.textContent;note\.remove\(\);/,'SPACE_RESIDENT_HELP_METRIC_CAPTIONS_LEAVE_TILES');
+  assert.match(code,/<div id="smTimberEmpty" class="sm-help" hidden>/,'SPACE_RESIDENT_HELP_NO_TIMBER_HINT_BEFORE_A_SOURCE');
+  // Readings, run from the real statements.
+  const statement=anchor=>{const at=code.indexOf(anchor),stop=code.indexOf(';\n',at);assert.ok(at>=0&&stop>at,'SPACE_RESIDENT_HELP_REAL_STATEMENT '+anchor);return code.slice(at,stop+1);};
+  const projection=(def,state={})=>{const box={};
+    vm.runInNewContext(statement('    $("smProjectionSummary").innerHTML='),{$:()=>box,def,state:{readonly:false,editing:null,createdId:null,...state},horizontal:true,
+      validProjection:d=>!!d&&d.kind==='space-boundary-plan'&&['top','bottom'].includes(d.view)&&d.region==='interior'&&d.wallSide==='outside'});return box.innerHTML;};
+  for(const [view,word] of [['top','俯視（沿 −Z）'],['bottom','仰視（沿 +Z）']]){
+    const html=projection({kind:'space-boundary-plan',view,region:'interior',wallSide:'outside'});
+    assert.equal(html,`<strong>空間邊界平面投影 · ${word} · 輪廓內淨空 · 牆朝外側</strong>`,'SPACE_RESIDENT_HELP_DEFINED_PROJECTION_IS_ONE_READING_'+view.toUpperCase());
+  }
+  assert.equal(projection(null),'<strong>先確認：這個面代表空間邊界的平面投影</strong>','SPACE_RESIDENT_HELP_MISSING_PROJECTION_IS_ONE_LINE');
+  const review=(count,mode)=>{const box={};vm.runInNewContext(statement('    $("smTimberReview").textContent='),{$:()=>box,count,state:{input:{mode}}});return box.textContent;};
+  assert.equal(review(3,'plan'),'本次納入 3 支角材。','SPACE_RESIDENT_HELP_TIMBER_REVIEW_IS_A_READING');
+  assert.equal(review(0,'plan'),'本次未納入角材。','SPACE_RESIDENT_HELP_NO_TIMBER_REVIEW_IS_A_READING');
+  assert.equal(review(0,'faces'),'本次組合已有面，未納入角材。','SPACE_RESIDENT_HELP_FACES_REVIEW_IS_A_READING');
 });
 test('D41A_OPEN_CREATED_NAVIGATION_OWNS_EVERY_AWAIT: late render, focus or form reads cannot navigate a different session',async()=>{
   const code=fs.readFileSync(path.join(web,'space-workspace.js'),'utf8'),start=code.indexOf('  async function openCreatedFinishFace('),end=code.indexOf('  async function settleSpaceFinishCopy(',start);
@@ -407,26 +472,120 @@ test('D41A_REOPEN_REVERIFIES_WORLD: after a failed auto-open the created face op
     assert.equal(snap.created.boundaryId,2,'D41A_HISTORY_STILL_SHOWN_'+change);
   }
 });
+// The connection notice against a small document model. It keeps what the real
+// document guarantees and the fix depends on: an element removed with its host
+// is no longer found by id, a mutation observer only hears what it observes,
+// and its records (like `close` events) arrive after the current task.
+function connectionDocument(){
+  const records=[],closing=[],heard={},doc={activeElement:null,addEventListener:(type,fn)=>(heard[type]||=[]).push(fn)};
+  let watch=null,options=null;
+  class Element{
+    constructor(localName,id=''){Object.assign(this,{localName,id,children:[],parentNode:null,hidden:false,disabled:false,isOpen:false,isModal:false,offsetHeight:40,focused:0});
+      const names=new Set(),values=new Map();
+      this.classList={add:n=>names.add(n),remove:n=>names.delete(n),contains:n=>names.has(n),toggle:(n,on)=>on?names.add(n):names.delete(n)};
+      this.style={getPropertyValue:n=>values.get(n)||'',setProperty:(n,v)=>values.set(n,v),removeProperty:n=>values.delete(n)};}
+    get parentElement(){return this.parentNode;}
+    get isConnected(){for(let n=this;n;n=n.parentNode)if(n===doc.body)return true;return false;}
+    get open(){return this.isOpen;}
+    contains(n){for(;n;n=n.parentNode)if(n===this)return true;return false;}
+    matches(selector){return selector===':modal'&&this.isOpen&&this.isModal;}
+    detach(){const parent=this.parentNode;if(!parent)return;const connected=this.isConnected;
+      parent.children.splice(parent.children.indexOf(this),1);this.parentNode=null;
+      if(connected&&this.contains(doc.activeElement))doc.activeElement=doc.body;
+      if(connected&&options?.childList)records.push({type:'childList',target:parent});}
+    insert(n,first){n.detach();n.parentNode=this;first?this.children.unshift(n):this.children.push(n);if(this.isConnected&&options?.childList)records.push({type:'childList',target:this});return n;}
+    append(n){return this.insert(n,false);}
+    prepend(n){return this.insert(n,true);}
+    remove(){this.detach();}
+    setOpen(open,modal){this.isOpen=open;this.isModal=modal;if(this.isConnected&&options?.attributes&&options.attributeFilter.includes('open'))records.push({type:'attributes',target:this,attributeName:'open'});}
+    showModal(){this.setOpen(true,true);}
+    close(){if(!this.isOpen)return;if(this.contains(doc.activeElement))doc.activeElement=doc.body;this.setOpen(false,false);closing.push(this);}
+    focus(){this.focused++;doc.activeElement=this;for(const fn of heard.focusin||[])fn({target:this});}
+  }
+  doc.body=new Element('body');doc.activeElement=doc.body;
+  const all=function*(node=doc.body){yield node;for(const child of node.children)yield*all(child);};
+  doc.querySelectorAll=selector=>{assert.equal(selector,'dialog[open]');return [...all()].filter(n=>n.localName==='dialog'&&n.isOpen);};
+  const $=id=>[...all()].find(n=>n.id===id)||null;
+  for(const id of ['connectionNotice','app','objectWorkspace','emptyState'])doc.body.append(new Element(id==='connectionNotice'?'section':'div',id));
+  const notice=$('connectionNotice');for(const id of ['connectionTitle','connectionMessage','connectionRetry'])notice.append(new Element('p',id));
+  class MutationObserver{constructor(fn){assert.equal(watch,null,'N9_ONE_OBSERVER');watch=fn;}
+    observe(target,next){assert.equal(target,doc);assert.equal(next.subtree,true);options=next;}}
+  // Everything the page would deliver once the current task ends.
+  const settle=()=>{for(let turn=0;closing.length||records.length;turn++){assert.ok(turn<8,'N9_PLACEMENT_SETTLES');
+    for(const dialog of closing.splice(0))if(dialog.isConnected)for(const fn of heard.close||[])fn({target:dialog});
+    const batch=records.splice(0);if(batch.length&&watch)watch(batch);}};
+  const connection={phase:'ready',known:true,recovering:false,error:'無法連線'};
+  const context={$,document:doc,window:{addEventListener(){}},MutationObserver,getComputedStyle:()=>({top:'0px'}),connection,syncConnectionCanvasView(){},updateStatusSummary(){}};
+  const code=fs.readFileSync(path.join(web,'app.js'),'utf8'),start=code.indexOf('function showConnectionState('),end=code.indexOf('function connectionFailed(',start);
+  assert.ok(start>=0&&end>start,'N9_REAL_CONNECTION_NOTICE_CODE');
+  vm.runInNewContext(code.slice(start,end)+'\nglobalThis.show=showConnectionState;',context);
+  const dialog=(id,parent=doc.body,first=false)=>parent.insert(new Element('dialog',id),first);
+  const state=phase=>{connection.phase=phase;context.show();settle();};
+  return {doc,$,notice,retry:$('connectionRetry'),dialog,state,settle,show:()=>context.show(),connection,Element};
+}
+const onPage=(d,label)=>{assert.equal(d.notice.isConnected,true,label+'_STILL_IN_DOCUMENT');assert.equal(d.notice.parentNode,d.doc.body,label+'_BACK_ON_PAGE');assert.equal(d.$('connectionRetry'),d.retry,label+'_RETRY_FOUND');};
 test('N9_CONNECTION_RETRY_REACHABLE_OVER_MODAL: while a modal dialog is open the connection notice joins it (top layer) and returns to the page afterwards',()=>{
-  const code=fs.readFileSync(path.join(web,'app.js'),'utf8'),start=code.indexOf('function placeConnectionNotice('),end=code.indexOf('\n}\n',start)+3;
-  assert.ok(start>=0&&end>start,'N9_REAL_PLACEMENT_EXTRACTED');
-  const show=code.slice(code.indexOf('function showConnectionState('),code.indexOf('function connectionFailed('));
-  assert.match(show,/placeConnectionNotice\(\);/,'N9_EVERY_CONNECTION_STATE_PLACES_NOTICE');
-  assert.match(code,/document\.addEventListener\("close", placeConnectionNotice, true\);/,'N9_DIALOG_CLOSE_RETURNS_NOTICE');
-  const notice={parentElement:null},body={prepend(n){n.parentElement=body;}},open=new Set();
-  const dialog=name=>({name,append(n){n.parentElement=this;},matches:selector=>selector===':modal'&&open.has(name)});
-  const space=dialog('space'),plain=dialog('plain');notice.parentElement=body;
-  const context={$:id=>id==='connectionNotice'?notice:null,connection:{phase:'ready'},
-    document:{body,querySelectorAll:selector=>selector==='dialog[open]'?[space,plain].filter(d=>open.has(d.name)||d.name==='plain'):[]}};
-  vm.runInNewContext(code.slice(start,end)+'\nglobalThis.place=placeConnectionNotice;',context);
-  open.add('space');context.place();
-  assert.equal(notice.parentElement,body,'N9_READY_NOTICE_STAYS_ON_PAGE');
-  context.connection.phase='error';context.place();
-  assert.equal(notice.parentElement,space,'N9_ERROR_NOTICE_JOINS_OPEN_MODAL');
-  context.connection.phase='loading';context.place();
-  assert.equal(notice.parentElement,space,'N9_RECOVERING_NOTICE_STAYS_VISIBLE');
-  open.delete('space');context.place();
-  assert.equal(notice.parentElement,body,'N9_NOTICE_RETURNS_WHEN_MODAL_CLOSES');
+  const d=connectionDocument(),space=d.dialog('space');d.dialog('plain').setOpen(true,false);
+  space.showModal();d.state('ready');
+  assert.equal(d.notice.parentNode,d.doc.body,'N9_READY_NOTICE_STAYS_ON_PAGE');
+  d.state('error');
+  assert.equal(d.notice.parentNode,space,'N9_ERROR_NOTICE_JOINS_OPEN_MODAL');
+  assert.equal(d.notice.hidden,false);assert.equal(d.retry.hidden,false);
+  d.state('loading');
+  assert.equal(d.notice.parentNode,space,'N9_RECOVERING_NOTICE_STAYS_VISIBLE');
+  space.close();d.settle();
+  onPage(d,'N9_NOTICE_RETURNS_WHEN_MODAL_CLOSES');
+  space.showModal();d.settle();
+  assert.equal(d.notice.parentNode,space,'N9_MODAL_OPENED_WHILE_BLOCKED_TAKES_NOTICE');
+  d.state('ready');
+  onPage(d,'N9_RECOVERED_NOTICE');assert.equal(d.notice.hidden,true);
+});
+test('N9_NOTICE_SURVIVES_ITS_HOST: however the hosting dialog goes away, the notice stays in the document and the next connection state still renders',()=>{
+  const ways={
+    CLOSE_THEN_REMOVE:host=>{host.close();host.remove();},
+    REMOVE_WITHOUT_CLOSE:host=>host.remove(),
+    ANCESTOR_REPLACED:host=>host.parentNode.remove(),
+  };
+  for(const [way,leave] of Object.entries(ways))for(const when of ['LATER','SAME_TASK']){
+    const d=connectionDocument(),label=`N9_${way}_${when}`,wrap=d.doc.body.append(new d.Element('div','wrap')),host=d.dialog('host',wrap);
+    host.showModal();d.state('error');
+    assert.equal(d.notice.parentNode,host,label+'_HOSTED');
+    leave(host);
+    // SAME_TASK: the caller reports a connection state before the page has
+    // delivered anything about the removal (e.g. a request failing in the
+    // handler that closed the dialog).
+    if(when==='SAME_TASK')assert.doesNotThrow(()=>d.show(),label+'_STATE_RENDERS');else d.settle();
+    onPage(d,label);
+    d.settle();assert.doesNotThrow(()=>d.state('loading'),label+'_RETRY_STATE_RENDERS');
+    assert.doesNotThrow(()=>d.state('ready'),label+'_RECOVERY_RENDERS');
+    onPage(d,label+'_AFTER_RECOVERY');assert.equal(d.notice.hidden,true,label+'_HIDDEN_WHEN_READY');
+    assert.equal(d.$('app').inert,false,label+'_PAGE_USABLE_AGAIN');
+  }
+});
+test('N9_NOTICE_FOLLOWS_TOP_LAYER: with stacked modals the notice sits in the one opened last and falls to the next when it goes',()=>{
+  const d=connectionDocument(),lower=d.dialog('lower'),upper=d.dialog('upper',d.doc.body,true);
+  // `upper` precedes `lower` in the document but was shown later: top-layer
+  // order is showModal() order.
+  lower.showModal();d.settle();upper.showModal();d.settle();
+  d.state('error');
+  assert.equal(d.notice.parentNode,upper,'N9_STACK_NOTICE_IN_LAST_SHOWN');
+  assert.equal(upper.classList.contains('connection-notice-host'),true,'N9_STACK_HOST_MARKED');
+  assert.equal(upper.style.getPropertyValue('--connection-notice-band'),'48px','N9_STACK_HOST_LEAVES_ROOM_FOR_NOTICE');
+  d.retry.focus();const before=d.retry.focused;
+  upper.close();upper.remove();d.settle();
+  assert.equal(d.notice.parentNode,lower,'N9_STACK_NOTICE_FALLS_TO_NEXT_MODAL');
+  assert.equal(d.notice.isConnected,true);
+  assert.equal(upper.classList.contains('connection-notice-host'),false,'N9_STACK_OLD_HOST_UNMARKED');
+  assert.equal(upper.style.getPropertyValue('--connection-notice-band'),'','N9_STACK_OLD_HOST_ROOM_RELEASED');
+  assert.equal(lower.classList.contains('connection-notice-host'),true,'N9_STACK_NEXT_HOST_MARKED');
+  assert.ok(d.retry.focused>before&&d.doc.activeElement===d.retry,'N9_STACK_KEYBOARD_FOCUS_FOLLOWS_NOTICE');
+  const third=d.dialog('third',d.doc.body,true);third.showModal();d.settle();
+  assert.equal(d.notice.parentNode,third,'N9_STACK_NEWER_MODAL_TAKES_NOTICE');
+  third.remove();d.settle();
+  assert.equal(d.notice.parentNode,lower,'N9_STACK_BARE_REMOVE_FALLS_BACK');
+  lower.close();d.settle();
+  onPage(d,'N9_STACK_LAST_MODAL_CLOSED');
+  assert.equal(lower.classList.contains('connection-notice-host'),false,'N9_STACK_LAST_HOST_UNMARKED');
 });
 
 // ---- The finish form after creation (rewritten SPACE11 cases: navigation only, no copied frame) ----
@@ -545,6 +704,12 @@ test('D41A_SAVED_EXPLANATION_IN_FINISH_INSPECTOR: the created face inspector sho
   assert.doesNotMatch(other.render(),/data-pf-sfc-provenance/,'D41A_OTHER_FINISH_NUMBER_HAS_NO_EXPLANATION');
   const none=fixture();assert.equal(await none.open(),true);
   assert.doesNotMatch(none.render(),/data-pf-sfc-provenance/,'D41A_NO_EXPLANATION_NO_SECTION');
+  // A saved explanation that cannot be presented is said so, as an alert, in the same place; the form itself still renders.
+  const broken=fixture({attachment:{...clone(saved),schema:'saved-space-finish-provenance-set/0'}});assert.equal(await broken.open(),true);
+  const failed=broken.render(),alert=failed.match(/<section[^>]*data-pf-sfc-provenance[\s\S]*?<\/section>/)?.[0]||'';
+  assert.match(alert,/^<section class="pf-sfc-provenance" data-pf-sfc-provenance role="alert"><p>取值說明無法顯示：.+<\/p><\/section>$/,'D41A_UNREADABLE_EXPLANATION_IS_SAID');
+  assert.doesNotMatch(alert,/取值說明（歷史，唯讀）/,'D41A_UNREADABLE_EXPLANATION_NOT_SHOWN_AS_HISTORY');
+  assert.ok(failed.length>alert.length+200&&failed.replace(alert,'')===none.render(),'D41A_FORM_STILL_RENDERS_AROUND_THE_ALERT');
 });
 test('SPACE11_EXPIRED_WHILE_READING_CANNOT_ENTER_OR_OPEN_DRAWER',async()=>{
   const f=fixture();let observed=false;f.hooks.afterRead=()=>{observed=true;f.pin.session='different-bridge';};
