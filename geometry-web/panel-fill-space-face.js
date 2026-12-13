@@ -53,6 +53,25 @@
     const items=Array.isArray(reply?.diagnostics)?reply.diagnostics.filter(d=>typeof d?.message==='string'&&d.message):[];
     return items.map(d=>{const tag=[d.clause,d.code].filter(v=>typeof v==='string'&&v).join(' ');return d.message+(tag?'（'+tag+'）':'');}).join('；')||null;
   }
+  // The native engine words its own refusals in English. The pane says the
+  // reason in the user's language first and keeps the original sentence and
+  // code; a message that is already in Chinese, or an unknown code, is shown as is.
+  const NATIVE_REFUSALS=Object.freeze({
+    RANGE:'新面的原點、頂點或退縮距離超出可表示範圍（D1：±100,000,000 mm）',
+    CAPACITY:'已達容量上限；沒有建立任何物件',
+    INVALID:'候選未通過原生驗證',
+    SCHEMA:'送出的取值資料格式不符',
+    SOURCE_INCOMPLETE:'來源面的資料不完整',
+    SOURCE_ROLE:'只有用途為實際邊界的生成面可以取值；計算封口不行',
+    SOURCE_FINGERPRINT:'來源值與讀取時核對的不同；請重新讀取保存模型',
+    FIXITY_REQUIRED:'每一邊都要明選 fixity（固定或自由）',
+    RETREAT_REQUIRED:'退縮距離 d 必填（可填 0）',RETREAT_NOT_INTEGER:'退縮距離 d 必須是整數 mm',RETREAT_NEGATIVE:'退縮距離 d 不得為負',
+    SIDE_REQUIRED:'結構側 s 必須明選 +1 或 −1',KIND_REQUIRED:'邊界分類必須明選',NAME_REQUIRED:'請填新面名稱'});
+  function nativeRefusal(violation){
+    const message=typeof violation?.message==='string'?violation.message:'',said=NATIVE_REFUSALS[violation?.code];
+    if(!message)return null;
+    return said&&!/[\u3400-\u9fff]/.test(message)?`${said}（${violation.code}：${message}）`:message;
+  }
   function checkedSource(reply,record,placementId){
     if(!reply||reply.ok!==true)fail(refusalText(reply)||'服務未完成保存模型的重建核對；未產生候選。');
     const s=reply.source,native=reply.native;
@@ -97,7 +116,7 @@
     if(!reply||reply.ok!==true)return {refused:refusalText(reply)||'候選遭拒；場景保持原狀。',code:reply?.code||reply?.diagnostics?.[0]?.code||null};
     const p=reply.preview;
     if(!p||p.schema!==PREVIEW_SCHEMA||!uint(p.token)||p.token===0||typeof p.valid!=='boolean'||!Array.isArray(p.violations))fail('原生候選資料不完整；請重新連線核對。');
-    if(!p.valid)return {refused:p.violations[0]?.message||'候選未通過驗證；場景保持原狀。',code:p.violations[0]?.code||null,token:p.token};
+    if(!p.valid)return {refused:nativeRefusal(p.violations[0])||'候選未通過驗證；場景保持原狀。',code:p.violations[0]?.code||null,token:p.token};
     const t=targetFrame(source.frame,value.structureSide,value.retreat),v=p.provenance,c=p.created;
     if(p.capability!==CAPABILITY||!v||v.modelId!==source.modelId||!same(v.faceKey,source.faceKey)||v.sourceSha256!==source.sourceSha256||
        v.inputSha256!==source.inputSha256||v.resultSha256!==source.resultSha256||!same(v.sourceFrame,source.frame)||

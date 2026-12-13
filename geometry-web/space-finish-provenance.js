@@ -16,8 +16,12 @@
   const KIND='space-finish-provenance',SCHEMA='saved-space-finish-provenance-set/1',RECORD_SCHEMA='saved-space-finish-provenance/1';
   const CAPABILITY='saved-space-finish-copy/1',FACE_KIND='generated-face';
   const DECLARED=true;
-  // I52a capacity: a full set at the longest ids and D1-extreme values must
-  // still fit the generic feature-attachment budget (4096 nodes, 128 KiB).
+  // I52a capacity: 64 records. A full set with the longest ASCII ids and
+  // D1-extreme values fits the generic feature-attachment budget (4096 nodes,
+  // 128 KiB). That holds for ASCII ids only: the id limits count characters,
+  // so the longest ids in 3-byte UTF-8 take more bytes per record and the
+  // generic budget refuses such a set before it reaches 64 (61 fit), with its
+  // own message. Either way an over-capacity set is never stored.
   const MAX_RECORDS=64,LIMIT=100000000,AXES=Object.freeze({'+X':[1,0,0],'-X':[-1,0,0],'+Y':[0,1,0],'-Y':[0,-1,0],'+Z':[0,0,1],'-Z':[0,0,-1]});
   const TARGET_TYPES=Object.freeze(['boundary','placement','finish-surface']);
   const RECORD_FIELDS=['schema','projectScope','modelId','inputSha256','resultSha256','faceKey','sourceSha256','sourceFrame','structureSide','retreat','targetFrame','targets'];
