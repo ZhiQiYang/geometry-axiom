@@ -11,8 +11,10 @@
 const WRITE_COMMAND = /^(?:line |drag |reset$|default$|undo$|redo$|loadfile )/;
 const HISTORY_GROUP = /^line history-(?:begin|end|abort)$/;
 const CASES = ['PLAN_LONG_PRESS_390', 'PLAN_LONG_PRESS_1400', 'PLAN_TAP_COLUMN', 'PLAN_DRAG_BEAM', 'PLAN_SECOND_FINGER',
-  'PLAN_BUSY', 'PLAN_STALE_OWNER', 'PLAN_DRAFT_LONG_PRESS', 'PLAN_FORM_LONG_PRESS', 'VIEW_LONG_PRESS_390', 'VIEW_LONG_PRESS_1400', 'VIEW_TAP_SELECT', 'VIEW_GUIDE_DRAG',
-  'VIEW_GUIDE_SECOND_FINGER', 'VIEW_FACE_SECOND_FINGER', 'VIEW_PINCH', 'VIEW_PINCH_UPPER_CLAMP', 'PROJ_LONG_PRESS', 'PROJ_GUIDE_SECOND_FINGER'];
+  'PLAN_BUSY', 'PLAN_STALE_OWNER', 'PLAN_DRAFT_LONG_PRESS', 'PLAN_DRAFT_SECOND_FINGER', 'PLAN_FORM_LONG_PRESS', 'PLAN_FORM_SECOND_FINGER',
+  'VIEW_LONG_PRESS_390', 'VIEW_LONG_PRESS_1400', 'VIEW_TAP_SELECT', 'VIEW_NON_VIEW_TOOL', 'VIEW_BUSY', 'VIEW_GUIDE_DRAG',
+  'VIEW_GUIDE_SECOND_FINGER', 'VIEW_GUIDE_STALE_OWNER', 'VIEW_FACE_SECOND_FINGER', 'VIEW_PINCH', 'VIEW_PINCH_UPPER_CLAMP', 'VIEW_PINCH_LOWER_CLAMP',
+  'PROJ_LONG_PRESS_390', 'PROJ_LONG_PRESS_1400', 'PROJ_BUSY', 'PROJ_GUIDE_DRAG', 'PROJ_GUIDE_SECOND_FINGER'];
 
 module.exports = async helpers => {
   const {send, eval_, waitForUI, exceptionCount, makeCheck} = helpers;
@@ -179,12 +181,21 @@ module.exports = async helpers => {
     }
     await read('__p1165.clearGesture();void 0');
   }
+  const planProbe = (x, y) => page((x,y)=>{const svg=document.getElementById('spacePlanSvg'),m=svg.getScreenCTM(),p=new DOMPoint(x,y).matrixTransform(m);
+    const node=document.elementFromPoint(p.x,p.y),r=svg.getBoundingClientRect();
+    return {x:p.x,y:p.y,inside:p.x>r.left+4&&p.x<r.right-4&&p.y>r.top+4&&p.y<r.bottom-4&&p.y>4&&p.y<innerHeight-4,
+      plan:!!node&&svg.contains(node),kind:node?.closest?.('[data-sp-kind]')?.dataset.spKind ?? null};},x,y);
   async function planPoint(x, y, hit = null) {
-    const p = await page((x,y)=>{const svg=document.getElementById('spacePlanSvg'),m=svg.getScreenCTM(),p=new DOMPoint(x,y).matrixTransform(m);
-      const node=document.elementFromPoint(p.x,p.y),r=svg.getBoundingClientRect();
-      return {x:p.x,y:p.y,inside:p.x>r.left+4&&p.x<r.right-4&&p.y>r.top+4&&p.y<r.bottom-4&&p.y>4&&p.y<innerHeight-4,
-        plan:!!node&&svg.contains(node),kind:node?.closest?.('[data-sp-kind]')?.dataset.spKind ?? null};},x,y);
+    const p = await planProbe(x, y);
     precondition('PLAN_POINT_REACHABLE', p.inside && p.plan && p.kind === hit, {x,y,hit,p});
+    return p;
+  }
+  // The first listed room point that is blank plan, not under the floating form.
+  async function planFreePoint(candidates) {
+    const probes = [];
+    for (const [x,y] of candidates) probes.push(await planProbe(x, y));
+    const p = probes.find(p => p.inside && p.plan && p.kind === null);
+    precondition('PLAN_FREE_POINT_REACHABLE', !!p, {candidates,probes});
     return p;
   }
   async function viewPoint(viewId, x, y, mode = 'view') {
@@ -311,6 +322,28 @@ module.exports = async helpers => {
     await closed('PLAN_SECOND_FINGER_NO_MENU');
     await unchanged(before, 'PLAN_SECOND_FINGER_NO_COMMIT');
   }
+  // While busy, the right click of these three canvases still opens its menu and
+  // the shell guards disable the writing items (R11-TOUCH §8, mouse equivalence).
+  // A busy long press is that same right click: same title, same items, same
+  // enabled/disabled state, zero writes. Single-finger tools stay blocked.
+  async function busyLongPress(name, menuId, attr, p, disabled, enabled) {
+    await read('__p1165.clearGesture();void 0');
+    await touch('touchStart', [p]);
+    await until(name+'_LONG_PRESS_OPENS_SHEET', `!$('${menuId}').hidden && $('${menuId}').classList.contains('fcm-sheet')`);
+    await touch('touchEnd'); await frames();
+    check(name+'_LIFT_KEEPS_SHEET', await read(`!$('${menuId}').hidden && !document.querySelector('.r11-press-ring')`), await snapshot());
+    const touchModel = await menuModel(menuId, attr);
+    await key('Escape','Escape',27);
+    check(name+'_ESCAPE_CLOSES_SHEET', await read(`$('${menuId}').hidden`), await snapshot());
+    await mouseDrag([p], 'right'); await frames();
+    await until(name+'_MOUSE_RIGHT_CLICK_CARD', `!$('${menuId}').hidden && !$('${menuId}').classList.contains('fcm-sheet')`);
+    const mouseModel = await menuModel(menuId, attr);
+    await key('Escape','Escape',27);
+    check(name+'_TOUCH_AND_MOUSE_SAME_MENU_MODEL', same(touchModel, mouseModel), {touchModel,mouseModel});
+    const state = act => touchModel.items.filter(item => item.act === act).map(item => item.disabled);
+    check(name+'_ITEMS_GUARDED_AS_RIGHT_CLICK', disabled.every(act => state(act).length > 0 && state(act).every(value => value === 'true')) &&
+      enabled.every(act => state(act).length > 0 && state(act).every(value => value === 'false')), touchModel);
+  }
   async function planBusy() {
     await fixture('plan');
     const column = await planPoint(650, 700, 'column'), blank = await planPoint(2500, 1500);
@@ -318,11 +351,30 @@ module.exports = async helpers => {
     await read('oc.busy=true;void 0');
     try {
       const before = await checkpoint();
-      await touch('touchStart', [column]); await pastDeadline(); await touch('touchEnd'); await frames();
-      check('PLAN_BUSY_HOLD_OPENS_NO_MENU', await read(`$('spaceCtxMenu').hidden && __p1165.menus.length===0`), await snapshot());
+      await busyLongPress('PLAN_BUSY_COLUMN', 'spaceCtxMenu', 'data-sp-act', column, ['size','delete'], ['reuse']);
+      await busyLongPress('PLAN_BUSY_BLANK', 'spaceCtxMenu', 'data-sp-act', blank, ['column','beam'], ['reuse','view']);
+      await unchanged(before, 'PLAN_BUSY_MENUS_NO_COMMIT');
       await touch('touchStart', [blank]); await touch('touchEnd'); await frames(); await frames();
       const written = await writes(before.mark);
       check('PLAN_BUSY_TAP_ZERO_WRITES', written.length === 0, written);
+    } finally { await read('oc.busy=false;void 0'); }
+  }
+  async function threeViewBusy(mode, name) {
+    await fixture(mode);
+    const face = await viewPoint('bottom', 1500, 1000, mode);
+    // Labelled BUSY fixture: the existing busy flag, as during a native reply.
+    await read('oc.busy=true;void 0');
+    try {
+      const before = await checkpoint();
+      await busyLongPress(name+'_BUSY', 'viewCtxMenu', 'data-v3-act', face, ['open'], ['align','hide','props']);
+      await unchanged(before, name+'_BUSY_MENUS_NO_COMMIT');
+      if (mode === 'view') {
+        // The busy single tap stays blocked exactly like the busy mouse click.
+        await touch('touchStart', [face]); await touch('touchEnd'); await frames(); await frames();
+        check('VIEW_BUSY_TAP_SELECTS_NOTHING', await read('!selected && !dragging'), await snapshot());
+        const written = await writes(before.mark);
+        check('VIEW_BUSY_TAP_ZERO_WRITES', written.length === 0, written);
+      }
     } finally { await read('oc.busy=false;void 0'); }
   }
   async function planStaleOwner() {
@@ -367,16 +419,61 @@ module.exports = async helpers => {
       touched.state.x === mouse.state.x && touched.state.y === mouse.state.y, {mouse,touched});
     check('PLAN_DRAFT_LONG_PRESS_ZERO_WRITES', touched.written.length === 0 && mouse.written.length === 0, {mouse,touched});
   }
+  // Labelled fixture: the toolbar column tool, then a mouse click points the
+  // position. The draft is gone; only the create form waits for confirmation.
+  async function planFormOnly() {
+    await fixture('plan');
+    await planStartColumnTool();
+    await mouseDrag([await planPoint(1000, 2400)]); await settle();
+    precondition('PLAN_FORM_ONLY', await read(`SpaceContextMenu.placing && !$('rcDialog').hidden && $('rcX').value!=='' &&
+      $('rcHint').textContent.startsWith('位置已指定')`), await snapshot());
+  }
+  // The plan's own second pointer and pointercancel retire a placement draft
+  // together with its form (W04). Under the touch controller the same finger
+  // sequence must end the same way: draft and form closed, nothing written.
+  async function planDraftSecondFinger() {
+    await fixture('plan');
+    await planStartColumnTool();
+    const a = await planPoint(1000, 2400), b = await planPoint(3200, 2400), before = await checkpoint();
+    await read('__p1165.clearGesture();void 0');
+    await touch('touchStart', [a]); await touch('touchStart', [a, {x:b.x,y:b.y,id:1}]);
+    await until('PLAN_DRAFT_SECOND_FINGER_RETIRES_DRAFT_AND_FORM', `$('rcDialog').hidden && !SpaceContextMenu.placing`);
+    await touch('touchEnd'); await settle(); await pastDeadline();
+    check('PLAN_DRAFT_SECOND_FINGER_STAYS_RETIRED', await read(`$('rcDialog').hidden && !SpaceContextMenu.placing`), await planFormState());
+    await closed('PLAN_DRAFT_SECOND_FINGER_NO_MENU');
+    check('PLAN_DRAFT_SECOND_FINGER_NO_TRANSIENT_MENU', await read('__p1165.menus.length===0'));
+    await unchanged(before, 'PLAN_DRAFT_SECOND_FINGER_NO_COMMIT');
+  }
+  // Only the form waits: before this slice a second touch pointer anywhere, or a
+  // pointercancel on the plan, closed that form. The controller now consumes
+  // both events, so its plan adapter has to retire the form itself.
+  async function planFormSecondFinger() {
+    await planFormOnly();
+    const a = await planPoint(3200, 2400), b = await planFreePoint([[2400,2400],[2000,2700],[3600,2700],[2400,600]]), before = await checkpoint();
+    await read('__p1165.clearGesture();void 0');
+    await touch('touchStart', [a]); await touch('touchStart', [a, {x:b.x,y:b.y,id:1}]);
+    await until('PLAN_FORM_SECOND_FINGER_CLOSES_FORM', `$('rcDialog').hidden && !SpaceContextMenu.placing`);
+    await touch('touchEnd'); await settle(); await pastDeadline();
+    check('PLAN_FORM_SECOND_FINGER_STAYS_CLOSED', await read(`$('rcDialog').hidden && !SpaceContextMenu.placing`), await planFormState());
+    await closed('PLAN_FORM_SECOND_FINGER_NO_MENU');
+    check('PLAN_FORM_SECOND_FINGER_NO_TRANSIENT_MENU', await read('__p1165.menus.length===0'));
+    await unchanged(before, 'PLAN_FORM_SECOND_FINGER_NO_COMMIT');
+    await planFormOnly();
+    const c = await planPoint(3200, 2400), again = await checkpoint();
+    await read('__p1165.clearGesture();void 0');
+    await touch('touchStart', [c]); await frames(); await touch('touchCancel');
+    await until('PLAN_FORM_TOUCH_CANCEL_CLOSES_FORM', `$('rcDialog').hidden && !SpaceContextMenu.placing`);
+    await settle(); await pastDeadline();
+    await closed('PLAN_FORM_TOUCH_CANCEL_NO_MENU');
+    check('PLAN_FORM_TOUCH_CANCEL_NO_TRANSIENT_MENU', await read('__p1165.menus.length===0'));
+    await unchanged(again, 'PLAN_FORM_TOUCH_CANCEL_NO_COMMIT');
+  }
   // Once the position is pointed, the draft is gone and only the form waits for
   // confirmation; the plan is back on its default tool. A long press is then the
   // right click (§3.1): it opens the sheet and never also replays a tap.
   async function planFormLongPress() {
     const run = async input => {
-      await fixture('plan');
-      await planStartColumnTool();
-      await mouseDrag([await planPoint(1000, 2400)]); await settle();
-      precondition('PLAN_FORM_ONLY', await read(`SpaceContextMenu.placing && !$('rcDialog').hidden && $('rcX').value!=='' &&
-        $('rcHint').textContent.startsWith('位置已指定')`), await snapshot());
+      await planFormOnly();
       const p = await planPoint(3200, 2400), before = await checkpoint();
       await read('__p1165.clearGesture();void 0');
       if (input === 'touch') {
@@ -436,27 +533,50 @@ module.exports = async helpers => {
     check('VIEW_MOUSE_CLICK_SELECTS_FACE', mouse.picked && mouse.desc === '面 '+ids.surfaces.at(1), mouse);
     check('VIEW_TAP_SAME_SELECTION', same(touched, mouse), {touched,mouse});
   }
-  async function viewGuideDrag() {
+  // The drawing tools of #cv keep their own pointer path: the adapter only takes
+  // the view tool, so a held finger under the rect tool shows no ring and opens no menu.
+  async function viewNonViewTool() {
+    await fixture('view');
+    const face = await viewPoint('bottom', 1500, 1000);
+    // Labelled fixture: the existing toolbar button selects the rect tool.
+    await read(`document.querySelector('[data-v3-tool="rect"]').click();void 0`); await frames(); await settle();
+    try {
+      precondition('VIEW_RECT_TOOL_ACTIVE', await read(`tool==='rect'`), await snapshot());
+      const before = await checkpoint();
+      await read('__p1165.clearGesture();void 0');
+      await touch('touchStart', [face]); await pastDeadline();
+      check('VIEW_NON_VIEW_TOOL_HOLD_SHOWS_NO_RING_OR_MENU', await read(`$('viewCtxMenu').hidden && __p1165.menus.length===0 &&
+        __p1165.rings.length===0 && !document.querySelector('.r11-press-ring')`), await snapshot());
+      await touch('touchEnd'); await settle();
+      await closed('VIEW_NON_VIEW_TOOL_NO_MENU_AFTER_LIFT');
+      check('VIEW_NON_VIEW_TOOL_KEEPS_TOOL', await read(`tool==='rect'`), await snapshot());
+      await unchanged(before, 'VIEW_NON_VIEW_TOOL_NO_COMMIT');
+    } finally {
+      await key('Escape','Escape',27);
+      await read(`document.querySelector('[data-v3-tool="view"]').click();void 0`); await frames();
+    }
+  }
+  async function guideDrag(mode, name) {
     const run = async input => {
-      await fixture('view');
+      await fixture(mode);
       // The existing drag snaps to a legal reference within 80 mm (spec p1165h).
-      const g = await viewPoint('bottom', 2000, 1500), end = await viewPoint('bottom', 2000, 1800), before = await checkpoint();
+      const g = await viewPoint('bottom', 2000, 1500, mode), end = await viewPoint('bottom', 2000, 1800, mode), before = await checkpoint();
       precondition('GUIDE_DRAG_PAST_8_PX', end.y - g.y > 14, {g,end});
       const path = [g, {x:g.x,y:g.y+12}, end];
       if (input === 'touch') {
         await touch('touchStart', [path.at(0)]);
         for (const p of path.slice(1)) await touch('touchMove', [p]);
         await pastDeadline();
-        check('VIEW_DRAG_NEVER_OPENS_MENU', await read(`$('viewCtxMenu').hidden && __p1165.menus.length===0`));
+        check(name+'_DRAG_NEVER_OPENS_MENU', await read(`$('viewCtxMenu').hidden && __p1165.menus.length===0`));
         await touch('touchEnd');
       } else await mouseDrag(path);
       await settle();
       return {scene:(await query('dump')).text, commands:await writes(before.mark), before};
     };
     const mouse = await run('mouse'), touched = await run('touch');
-    check('VIEW_MOUSE_GUIDE_DRAG_COMMITS', mouse.scene !== mouse.before.scene && mouse.commands.some(c => c.startsWith('drag ')), mouse.commands);
-    check('VIEW_TOUCH_GUIDE_DRAG_SAME_COMMANDS', same(touched.commands, mouse.commands), {touch:touched.commands,mouse:mouse.commands});
-    check('VIEW_TOUCH_GUIDE_DRAG_SAME_WORLD', touched.scene === mouse.scene);
+    check(name+'_MOUSE_GUIDE_DRAG_COMMITS', mouse.scene !== mouse.before.scene && mouse.commands.some(c => c.startsWith('drag ')), mouse.commands);
+    check(name+'_TOUCH_GUIDE_DRAG_SAME_COMMANDS', same(touched.commands, mouse.commands), {touch:touched.commands,mouse:mouse.commands});
+    check(name+'_TOUCH_GUIDE_DRAG_SAME_WORLD', touched.scene === mouse.scene);
   }
   async function guideSecondFinger(mode, name) {
     await fixture(mode);
@@ -476,6 +596,30 @@ module.exports = async helpers => {
     else check(name+'_FIRST_FINGER_NO_SELECTION', await read('!selected'), await snapshot());
     await closed(name+'_SECOND_FINGER_NO_MENU');
     await unchanged(before, name+'_SECOND_FINGER_NO_COMMIT', true);
+  }
+  // A begun guide drag stays pinned to the world it started in (§3.1, §8
+  // freshness): its own history-begin changes neither revision, so any revision
+  // change while the finger drags is foreign and retires the drag uncommitted.
+  async function viewGuideStaleOwner() {
+    await fixture('view');
+    const g = await viewPoint('bottom', 2000, 1500), end = await viewPoint('bottom', 2000, 1800), before = await checkpoint();
+    const stamp = () => read(`({revision:ReferenceWorkspace.getProjectState().revision,nativeRevision:ReferenceWorkspace.getEvidenceState().nativeRevision})`);
+    const pinned = await stamp();
+    await touch('touchStart', [g]);
+    await touch('touchMove', [{x:g.x,y:g.y+12}]); await touch('touchMove', [{x:g.x,y:g.y+30}]);
+    await until('VIEW_STALE_GUIDE_GROUP_OPEN', `__p1165.requests.slice(${before.mark}).some(r=>r.command==='line history-begin') && oc.busy && !!dragging?.started`);
+    check('VIEW_OWN_HISTORY_GROUP_KEEPS_REVISIONS', same(await stamp(), pinned), {pinned,now:await stamp()});
+    // Labelled STALE fixture: a real native redeclaration while the finger is still dragging.
+    const foreign = 'line spec p1165s 2100';
+    await query(foreign);
+    check('VIEW_STALE_FIXTURE_CHANGED_REVISION', !same(await stamp(), pinned), {pinned,now:await stamp()});
+    await until('VIEW_STALE_OWNER_ABORTS_GUIDE_GROUP', `__p1165.requests.slice(${before.mark}).some(r=>r.command==='line history-abort') && !oc.busy && !dragging`);
+    await touch('touchMove', [end]); await touch('touchEnd'); await settle();
+    const written = (await writes(before.mark)).filter(command => command !== foreign);
+    check('VIEW_STALE_OWNER_NO_GUIDE_DRAG_COMMAND', !written.some(c => c.startsWith('drag ')) && !written.includes('line history-end'), written);
+    // The aborted native group also takes back the fixture line issued inside it.
+    check('VIEW_STALE_OWNER_WORLD_AS_BEFORE_THE_DRAG', (await query('dump')).text === before.scene);
+    await closed('VIEW_STALE_OWNER_NO_MENU');
   }
   async function viewFaceSecondFinger() {
     await fixture('view');
@@ -535,10 +679,33 @@ module.exports = async helpers => {
     await closed('VIEW_PINCH_CLAMP_NO_MENU');
     await unchanged(before, 'VIEW_PINCH_CLAMP_NO_COMMIT');
   }
+  async function viewPinchLowerClamp() {
+    await fixture('view');
+    const pair = await page(()=>{const r=document.getElementById('cv').getBoundingClientRect(),c={x:r.left+r.width/2,y:r.top+r.height/2};
+      return {a:{x:c.x-90,y:c.y},b:{x:c.x+90,y:c.y,id:1},mid:c};});
+    const narrow = [{x:pair.mid.x-30,y:pair.a.y},{x:pair.mid.x+30,y:pair.b.y,id:1}];
+    const before = await checkpoint();
+    // Labelled ZOOM fixture: the existing camera near its 0.05x button limit.
+    await read('zoom=0.06;panX=panY=0;applyTransform();void 0');
+    await touch('touchStart', [pair.a]); await touch('touchStart', [pair.a,pair.b]);
+    await touch('touchMove', narrow); await frames();
+    const shrunk = await read('zoom');
+    check('VIEW_PINCH_LOWER_CLAMP_0_05', Math.abs(shrunk-.05) <= 1e-9, {shrunk});
+    await touch('touchEnd'); await settle();
+    // Labelled ZOOM fixture: an older wheel zoom already below the limit.
+    await read('zoom=0.03;panX=panY=0;applyTransform();void 0');
+    await touch('touchStart', [pair.a]); await touch('touchStart', [pair.a,pair.b]);
+    await touch('touchMove', narrow); await frames();
+    const below = await read('zoom');
+    check('VIEW_PINCH_BELOW_LIMIT_NOT_PULLED_BACK', Math.abs(below-.03) <= 1e-9, {below});
+    await touch('touchEnd'); await settle();
+    await closed('VIEW_PINCH_LOWER_CLAMP_NO_MENU');
+    await unchanged(before, 'VIEW_PINCH_LOWER_CLAMP_NO_COMMIT');
+  }
 
   /* ---------- space three-view (#spaceProjSvg) ---------- */
-  async function projLongPress() {
-    await fixture('proj');
+  async function projLongPress(width, height) {
+    await fixture('proj', width, height);
     const face = await viewPoint('bottom', 1500, 1000, 'proj'), before = await checkpoint();
     await touch('touchStart', [face]);
     await until('PROJ_LONG_PRESS_OPENS_SHEET', `!$('viewCtxMenu').hidden && $('viewCtxMenu').classList.contains('fcm-sheet')`);
@@ -554,10 +721,16 @@ module.exports = async helpers => {
 
   const actions = new Map(Object.entries({PLAN_LONG_PRESS_390:()=>planLongPress(390,844), PLAN_LONG_PRESS_1400:()=>planLongPress(1400,900),
     PLAN_TAP_COLUMN:planTap, PLAN_DRAG_BEAM:planDrag, PLAN_SECOND_FINGER:planSecondFinger, PLAN_BUSY:planBusy,
-    PLAN_STALE_OWNER:planStaleOwner, PLAN_DRAFT_LONG_PRESS:planDraftLongPress, PLAN_FORM_LONG_PRESS:planFormLongPress,
+    PLAN_STALE_OWNER:planStaleOwner, PLAN_DRAFT_LONG_PRESS:planDraftLongPress, PLAN_DRAFT_SECOND_FINGER:planDraftSecondFinger,
+    PLAN_FORM_LONG_PRESS:planFormLongPress, PLAN_FORM_SECOND_FINGER:planFormSecondFinger,
     VIEW_LONG_PRESS_390:()=>viewLongPress(390,844), VIEW_LONG_PRESS_1400:()=>viewLongPress(1400,900),
-    VIEW_TAP_SELECT:viewTapSelect, VIEW_GUIDE_DRAG:viewGuideDrag, VIEW_GUIDE_SECOND_FINGER:()=>guideSecondFinger('view','VIEW'),
-    VIEW_FACE_SECOND_FINGER:viewFaceSecondFinger, VIEW_PINCH:viewPinch, VIEW_PINCH_UPPER_CLAMP:viewPinchUpperClamp, PROJ_LONG_PRESS:projLongPress,
+    VIEW_TAP_SELECT:viewTapSelect, VIEW_NON_VIEW_TOOL:viewNonViewTool, VIEW_BUSY:()=>threeViewBusy('view','VIEW'),
+    VIEW_GUIDE_DRAG:()=>guideDrag('view','VIEW'), VIEW_GUIDE_SECOND_FINGER:()=>guideSecondFinger('view','VIEW'),
+    VIEW_GUIDE_STALE_OWNER:viewGuideStaleOwner,
+    VIEW_FACE_SECOND_FINGER:viewFaceSecondFinger, VIEW_PINCH:viewPinch, VIEW_PINCH_UPPER_CLAMP:viewPinchUpperClamp,
+    VIEW_PINCH_LOWER_CLAMP:viewPinchLowerClamp,
+    PROJ_LONG_PRESS_390:()=>projLongPress(390,844), PROJ_LONG_PRESS_1400:()=>projLongPress(1400,900),
+    PROJ_BUSY:()=>threeViewBusy('proj','PROJ'), PROJ_GUIDE_DRAG:()=>guideDrag('proj','PROJ'),
     PROJ_GUIDE_SECOND_FINGER:()=>guideSecondFinger('proj','PROJ')}));
   try {
     await read('('+installProbe.toString()+')()');
