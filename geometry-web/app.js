@@ -370,22 +370,89 @@ function showCommand(open) {
 
 /* Rebuild only the presentation: preserve drafts, current keyboard target and scroll.
    The pane is part of every saved key. A duplicate inside one pane is an
-   invalid view, not a second value allowed to overwrite the first field. */
+   invalid view, not a second value allowed to overwrite the first field.
+   A lookup that writes or submits refuses an ambiguous id. A redraw does not
+   stop: it skips only what needs the ambiguous id, keeps every unique draft
+   and shows the defect with the field contents it did not write back. Its
+   rebuild replaces the duplicated nodes, so the next clean redraw recovers. */
 function inspectorField(pane, id) {
   if (!pane) return null;
   if (pane === document || pane.nodeType === 9) throw new Error('INSPECTOR_PANE_REQUIRED');
   const fields = pane.querySelectorAll('#' + CSS.escape(id));
-  if (fields.length > 1 || (id === pane.id && fields.length)) throw new Error(`INSPECTOR_DUPLICATE_ID: ${pane.id} / ${id}`);
+  if (fields.length > 1 || (id === pane.id && fields.length)) {
+    reportInspectorDuplicates(pane, [[id, []]]);
+    throw new Error(`INSPECTOR_DUPLICATE_ID: ${pane.id} / ${id}`);
+  }
   return fields[0] || null;
 }
 function faceInspectorField(id) { return inspectorField($('faceInspectorContent'), id); }
-function inspectorElements(pane) {
-  const fields = new Map();
-  for (const field of pane.querySelectorAll('[id]')) {
-    if (field.id === pane.id || fields.has(field.id)) throw new Error(`INSPECTOR_DUPLICATE_ID: ${pane.id} / ${field.id}`);
-    fields.set(field.id, field);
+/* One presentation step of a redraw or of a canvas draw. An ambiguous id
+   stops only this step; inspectorField has already reported it. */
+function inspectorStep(step, fallback = null) {
+  try { return step(); }
+  catch (error) {
+    if (!String(error?.message).startsWith('INSPECTOR_DUPLICATE_ID: ')) throw error;
+    return fallback;
   }
+}
+/* Unique ids only. An id used twice, or reusing the pane's own id, maps to
+   no element: neither copy may receive or supply a restored value. */
+function inspectorIndex(pane) {
+  const fields = new Map(), duplicates = new Set();
+  for (const field of pane.querySelectorAll('[id]')) {
+    if (field.id === pane.id || fields.has(field.id)) duplicates.add(field.id);
+    else fields.set(field.id, field);
+  }
+  for (const id of duplicates) fields.delete(id);
+  return { fields, duplicates };
+}
+/* Capture time: the user's raw strings are in the duplicated fields, and the
+   rebuild is about to replace them. */
+function inspectorElements(pane) {
+  const { fields, duplicates } = inspectorIndex(pane);
+  if (duplicates.size) reportInspectorDuplicates(pane, [...duplicates].map(id =>
+    [id, [...pane.querySelectorAll('#' + CSS.escape(id))].filter(e => /^(INPUT|SELECT|TEXTAREA)$/.test(e.tagName)).map(e => String(e.value))]));
+  else inspectorDuplicateShown.delete(pane);
   return fields;
+}
+const inspectorDuplicateReports = new Map(), inspectorDuplicateShown = new Map();
+function reportInspectorDuplicates(pane, entries) {
+  console.error(`INSPECTOR_DUPLICATE_ID: ${pane.id} / ${entries.map(([id]) => id).join(', ')}`);
+  let pending = inspectorDuplicateReports.get(pane);
+  if (!pending) {
+    pending = new Map(); inspectorDuplicateReports.set(pane, pending);
+    // Shown after the current redraw has rebuilt the pane, so the rebuild
+    // cannot erase the message about the values it did not restore.
+    Promise.resolve().then(() => showInspectorDuplicates(pane));
+  }
+  for (const [id, values] of entries) {
+    const seen = pending.get(id) || []; pending.set(id, seen);
+    for (const value of values) if (!seen.includes(value)) seen.push(value);
+  }
+}
+/* Show what the user must know after this redraw: field contents that were
+   not written back, and duplicates still present. A duplicate that the rebuild
+   removed and that held no input needs no message: the redraw has recovered.
+   The message uses the existing field-error block and error toast. The block
+   goes with the next rebuild; the toast outlives it and is not repeated while
+   the same defect stays. */
+function showInspectorDuplicates(pane) {
+  const pending = inspectorDuplicateReports.get(pane); inspectorDuplicateReports.delete(pane);
+  if (!pending?.size || pane.hidden) return;
+  const remaining = inspectorIndex(pane).duplicates;
+  const shown = [...pending].filter(([id, values]) => values.length || remaining.has(id));
+  if (!shown.length) return;
+  const text = '畫面錯誤：檢查器內有重複的 id：' + shown.map(([id, values]) =>
+    id + (values.length ? `（內容${values.map(v => `「${v}」`).join('、')}沒有寫回欄位）` : '')).join('；') +
+    '。其餘輸入已保留；請核對這些欄位。';
+  let note = pane.querySelector('[data-inspector-duplicate]');
+  if (!note) {
+    note = pane.ownerDocument.createElement('p'); note.className = 'grid-field-error';
+    note.setAttribute('role', 'alert'); note.setAttribute('data-inspector-duplicate', ''); pane.prepend(note);
+  }
+  note.textContent = text;
+  if (inspectorDuplicateShown.get(pane) === text) return;
+  inspectorDuplicateShown.set(pane, text); toast(text);
 }
 function inspectorScope(pane) { return { pane: pane.id, bid: pane.dataset.bid }; }
 function ownsInspectorState(pane, state) {
@@ -397,22 +464,31 @@ function inspectorElement(pane, key, fields) {
 }
 function inspectorState(pane, bid) {
   if (pane.dataset.bid !== String(bid)) return null;
-  inspectorElements(pane);
+  const fields = inspectorElements(pane), unique = e => fields.get(e.id) === e;
   const a = document.activeElement;
-  return { scope: inspectorScope(pane), focus: pane.contains(a) && a.id ? inspectorKey(pane, a.id) : null,
+  return { scope: inspectorScope(pane), focus: pane.contains(a) && a.id && unique(a) ? inspectorKey(pane, a.id) : null,
     scroll: pane.parentElement.scrollTop, ownScroll: pane.scrollTop,
     placement: pane.dataset.placement, timberRoleManual: pane.dataset.tbRoleManual,
     timberDirManual: pane.dataset.tbDirManual, timberSectionManual:pane.dataset.tbSectionManual,
     referencePage: pane.dataset.referencePage, calibrationPoints: pane.dataset.calibrationPoints,
     gridIdentity: pane.dataset.gridIdentity,
     drafts: [...pane.querySelectorAll("input[id],select[id]")]
-      .filter(e => !e.matches("[data-room-edge-length]") && /^(tb|ref|grid|subgrid|place[OUV]|ulCalib)/.test(e.id))
+      .filter(e => unique(e) && !e.matches("[data-room-edge-length]") && /^(tb|ref|grid|subgrid|place[OUV]|ulCalib)/.test(e.id))
       .map(e => [inspectorKey(pane, e.id), e.value, e.selectedOptions?.[0]?.textContent]),
-    details: [...pane.querySelectorAll("details[id]")].map(e => [inspectorKey(pane, e.id), e.open]) };
+    details: [...pane.querySelectorAll("details[id]")].filter(unique).map(e => [inspectorKey(pane, e.id), e.open]) };
+}
+/* Restore time: the duplicate came from this rebuild. Report the saved raw
+   values it could not place; write every unique field and let the caller
+   finish binding the rebuilt pane. */
+function restoredInspectorElements(pane, saved) {
+  const { fields, duplicates } = inspectorIndex(pane);
+  if (duplicates.size) reportInspectorDuplicates(pane, [...duplicates].map(id =>
+    [id, saved.filter(([key]) => key?.pane === pane.id && key.id === id).map(([, value]) => String(value))]));
+  return fields;
 }
 function restoreInspectorState(pane, state) {
   if (!ownsInspectorState(pane, state)) return;
-  const fields = inspectorElements(pane);
+  const fields = restoredInspectorElements(pane, state.drafts);
   pane.dataset.tbRoleManual = state.timberRoleManual || "false";
   pane.dataset.tbDirManual = state.timberDirManual || "false";
   pane.dataset.tbSectionManual = state.timberSectionManual || "false";
@@ -447,7 +523,7 @@ function restoreInspectorState(pane, state) {
    control in this pane alone so a late read cannot take the keyboard back. */
 function reapplyInspectorFocus(pane, state) {
   if (!ownsInspectorState(pane, state) || !state.focus) return;
-  const target = inspectorElement(pane, state.focus, inspectorElements(pane));
+  const target = inspectorElement(pane, state.focus, inspectorIndex(pane).fields);
   if (!target || target.disabled || !target.getClientRects().length || document.activeElement === target) return;
   if (pane.contains(document.activeElement)) return;
   target.focus({ preventScroll: true });
@@ -467,10 +543,18 @@ function disarmEdgeInputs(pane) {
   }
   return disarmed;
 }
-/* A rebuild rejected by the duplicate-id preflight leaves the current fields
-   in place, so the edge inputs it disarmed must accept changes again. */
-function rearmEdgeInputs(disarmed) {
-  for (const input of disarmed) delete input.dataset.edgeSuppress;
+/* A redraw that leaves fields in the pane must let them accept changes again.
+   A field it replaced is gone and stays disarmed. */
+function rearmEdgeInputs(pane, disarmed) {
+  for (const input of disarmed) if (pane.contains(input)) delete input.dataset.edgeSuppress;
+}
+/* TimberEdit may take this redraw and keep the regular inspector in place:
+   its create form lives inside it. */
+function timberEditKeepsInspector(pane) {
+  const disarmed = disarmEdgeInputs(pane);
+  if (!window.TimberEdit?.renderInspector(pane)) return false;
+  rearmEdgeInputs(pane, disarmed);
+  return true;
 }
 let edgeInputSequence = 0;
 function trackEdgeInput(input) {
@@ -500,10 +584,11 @@ function finishEdgeSubmission(submitted, rejected = false) {
 }
 function captureDirtyInputs(pane) {
   if (!pane) return null;
-  inspectorElements(pane);
+  const fields = inspectorElements(pane);
   const active = document.activeElement;
   const edits = [];
   for (const input of pane.querySelectorAll("input[data-edge-len][id]")) {
+    if (fields.get(input.id) !== input) continue;
     if (!/^[A-Za-z][\w-]*$/.test(input.id) || (input.value === input.defaultValue && !input.dataset.edgeSubmission)) continue;
     edits.push({ key: inspectorKey(pane, input.id), value: input.value, model: input.defaultValue,
       pending: input.dataset.edgePending || "", submission: input.dataset.edgeSubmission || "",
@@ -513,7 +598,7 @@ function captureDirtyInputs(pane) {
 }
 function restoreDirtyInputs(pane, snap) {
   if (!ownsInspectorState(pane, snap) || !snap.owner || pane.dataset.redrawOwner !== snap.owner) return;
-  const fields = inspectorElements(pane);
+  const fields = restoredInspectorElements(pane, snap.edits.map(edit => [edit.key, edit.value]));
   for (const edit of snap.edits) {
     const input = inspectorElement(pane, edit.key, fields);
     if (!input) continue;
@@ -4391,7 +4476,7 @@ function renderSpaceInspector(sp) {
     `<div class="inspector-block"><div class="ib-title">操作</div><div class="btn-col">` +
     `<button class="btn" id="spEditMembers">編輯成員</button>` +
     `</div></div>`;
-  inspectorField(pane, "spEditMembers").addEventListener("click", () => openMemberDialog(sp.id));
+  inspectorStep(() => inspectorField(pane, "spEditMembers").addEventListener("click", () => openMemberDialog(sp.id)));
   /* 佔用槽 → 進該面;空槽 → 找游離面(未放置的邊界面)直達放置區,
      預設帶入該槽對應方位(Q4 六預設表);多個游離面時取清單第一個(最早建立)並在狀態列說明。 */
   for (const b of pane.querySelectorAll("[data-slot-face]"))
@@ -6314,7 +6399,7 @@ function drawFaceEditor() {
   window.BoundaryPairWorkspace?.draw(refRoot,el);
   if ((fe.tool === "timber" || fe.anchorPreview) && feSid(e.bid) && !globalThis.BoundaryPairWorkspace?.active(e.bid)) {
     const hoverAnchor = fe.tool === "timber" ? fe.timberHoverAnchor : null;
-    const anchorVal = hoverAnchor || faceInspectorField("tbAnchor")?.value;
+    const anchorVal = hoverAnchor || inspectorStep(() => faceInspectorField("tbAnchor")?.value);
     const info = anchorVal && ReferenceVisibility.anchorVisible(anchorVal) ? feAnchorLineInfo(e.bid, anchorVal) : null;
     if (info) {
       const localBounds=info.bounds || gb;
@@ -6323,7 +6408,7 @@ function drawFaceEditor() {
         : [localBounds[0], info.value, localBounds[2], info.value];
       for(const piece of info.segments || [seg])
         el("line", { x1: piece[0], y1: piece[1], x2: piece[2], y2: piece[3], class: "fe-anchor-hi" }, refRoot);
-      const A2 = Number(faceInspectorField("tbA")?.value) || 0;
+      const A2 = Number(inspectorStep(() => faceInspectorField("tbA")?.value)) || 0;
       const cr = feAnchorCrossRange(e.bid, anchorVal, A2);
       if (cr) {
         const ranges=info.segments ? info.segments.map(piece=>info.constAxis==="u"
@@ -8342,7 +8427,7 @@ async function feExportTimberSchedule() {
 }
 const faceProjectionDrafts = new WeakMap();
 function feProjectionDraft() {
-  const pane=faceInspectorField('faceProjectionEditor');
+  const pane=inspectorStep(()=>faceInspectorField('faceProjectionEditor'));
   if (!pane || pane._projectionEdit !== oc.edit) return faceProjectionDrafts.get(oc.edit) || null;
   const draft={edit:oc.edit,checks:new Map([...pane.querySelectorAll('.fe-ob-check')].map(c=>[c.dataset.itemType+':'+c.dataset.itemId,c.checked])),cut:!!pane.querySelector('#feCutStrip')?.checked};
   faceProjectionDrafts.set(oc.edit,draft);return draft;
@@ -8351,8 +8436,8 @@ function renderFaceLayers(projectionDraft = feProjectionDraft()) {
   const e = oc.edit;
   const list = $("faceLayerList");
   if (!e || !list) return;
-  const schedulePane=faceInspectorField('faceTimberSchedule');if(schedulePane)schedulePane.replaceChildren();
-  const projectionPane=faceInspectorField('faceProjectionEditor');if(projectionPane){projectionPane.replaceChildren();projectionPane._projectionEdit=e;}
+  const schedulePane=inspectorStep(()=>faceInspectorField('faceTimberSchedule'));if(schedulePane)schedulePane.replaceChildren();
+  const projectionPane=inspectorStep(()=>faceInspectorField('faceProjectionEditor'));if(projectionPane){projectionPane.replaceChildren();projectionPane._projectionEdit=e;}
   if (feReadonly()) {
     list.replaceChildren();
     $("faceLayerCount").textContent=String(fe.skeleton.members.length);
@@ -8621,9 +8706,9 @@ function renderFaceLayers(projectionDraft = feProjectionDraft()) {
 
 /* 勾選狀態 → 套用按鈕文案(勾選即確認清單)。 */
 function feSyncObApply() {
-  const btn = faceInspectorField("feApplyProj");
+  const btn = inspectorStep(() => faceInspectorField("feApplyProj"));
   if (!btn) return;
-  const n = (faceInspectorField("faceProjectionEditor")?.querySelectorAll(".fe-ob-check:checked") || []).length;
+  const n = (inspectorStep(() => faceInspectorField("faceProjectionEditor"))?.querySelectorAll(".fe-ob-check:checked") || []).length;
   btn.textContent = n ? `套用 ${n} 項投影` : "套用投影";
   btn.disabled = n === 0;
 }
@@ -9625,9 +9710,9 @@ function renderGridObjectInspector(pane, object) {
   const source=binding ? oc.gridSystems.find(g=>g.id === object.system) : object;
   const definitions=source ? ["u","v"].map(a=>{const d=source[a+"Definition"];return `${a}：${!d || d.source === "none" ? "未設定" : d.source === "repeat" ? `每 ${d.step} mm · 基準 ${d.phase} mm` : `面材 ${d.panel}＋縫 ${d.gap} mm · 起點 ${d.anchor} mm`}`;}) : [];
   pane.innerHTML=`<section class="inspector-block ig-inspector-summary"><h2>${binding ? "網格配置 "+object.id : esc(object.name)}</h2><p>${binding ? `引用「${esc(source?.name || object.system)}」 · 面 ${object.boundary}` : "每條格線向兩端無限延伸，兩軸按固定規則重複。"}</p>${definitions.map(t=>`<p>${t}</p>`).join("")}${binding ? `<p>頂點 key ${object.vertexKey} ↔ cell (${object.cell.join(", ")})<br>格內比例 ${object.anchor.map(a=>a.num+"/"+a.den).join(", ")}</p>` : `<p>${oc.gridBindings.filter(b=>b.system === object.id).length} 個配置 · ${object.applications.length} 個承載面套用</p>`}<button type="button" id="gridObjectOpen" class="primary-button">開啟${binding ? "配置" : "網格"}工作區</button>${!binding ? '<button type="button" id="gridObjectNewBinding" class="btn wide">＋ 選邊界建立配置</button>' : ''}<button type="button" id="gridObjectDelete" class="btn danger wide">刪除${binding ? "配置" : "來源"}</button></section>`;
-  inspectorField(pane, "gridObjectOpen").onclick=()=>binding ? window.InfiniteGridWorkspace.openBinding(object.id) : window.InfiniteGridWorkspace.openSystem(object.id);
-  inspectorField(pane, "gridObjectNewBinding")?.addEventListener("click",()=>window.InfiniteGridWorkspace.createBinding(object.id));
-  inspectorField(pane, "gridObjectDelete").onclick=()=>deleteObject(object.kind,object.id);
+  inspectorStep(()=>{inspectorField(pane, "gridObjectOpen").onclick=()=>binding ? window.InfiniteGridWorkspace.openBinding(object.id) : window.InfiniteGridWorkspace.openSystem(object.id);});
+  inspectorStep(()=>inspectorField(pane, "gridObjectNewBinding")?.addEventListener("click",()=>window.InfiniteGridWorkspace.createBinding(object.id)));
+  inspectorStep(()=>{inspectorField(pane, "gridObjectDelete").onclick=()=>deleteObject(object.kind,object.id);});
 }
 
 /* 右欄檢視器（§5.5.3 + 5.5.3a 放置 + 5.5.4 投影） */
@@ -9648,8 +9733,7 @@ function renderFaceInspector() {
     window.PanelFillWorkspace.render(pane,e.bid);
     return;
   }
-  const disarmed = disarmEdgeInputs(pane);
-  if (window.TimberEdit?.renderInspector(pane)) return;
+  if (timberEditKeepsInspector(pane)) return;
   const projectionDraft = feProjectionDraft();
   if (fe.timberSelection.size > 1 && !window.TimberEdit) {
     GridEditor.clear();
@@ -9658,11 +9742,8 @@ function renderFaceInspector() {
     return;
   }
   const bid = e.bid;
-  let dirtyInputs, saved;
-  try {
-    dirtyInputs = captureDirtyInputs(pane);
-    saved = inspectorState(pane, bid);
-  } catch (error) { rearmEdgeInputs(disarmed); throw error; }
+  const dirtyInputs = captureDirtyInputs(pane);
+  const saved = inspectorState(pane, bid);
   ++fe.gridPreviewSeq;
   pane.dataset.bid = String(bid);
   pane.dataset.referencePage = ReferenceWorkspace.active(bid)?.id || "";
@@ -9949,7 +10030,7 @@ function renderFaceInspector() {
     });
   if (fe.projOpen) feRenderProjection();
   restoreInspectorState(pane, saved);
-  if (guideCreate) {
+  if (guideCreate) inspectorStep(() => {
     const source = faceInspectorField("refGuideSource"), axis = faceInspectorField("refGuideAxis"), mode = faceInspectorField("refGuideMode"), ratio = faceInspectorField("refGuideRatio");
     const updateGuideSource = (rebuild = false, preferred = source.value) => {
       if (rebuild) {
@@ -9969,14 +10050,16 @@ function renderFaceInspector() {
     axis.onchange = () => updateGuideSource(true);
     source.onchange = mode.onchange = ratio.onchange = () => updateGuideSource();
     updateGuideSource(true, saved?.drafts.find(([key]) => key.id === "refGuideSource")?.[1]);
-  }
+  });
   GridEditor.bind(pane, bid, currentGrid, surf);
   for(const button of pane.querySelectorAll('[data-component-tab]'))button.onclick=()=>fiShowTab(button.dataset.componentTab);
   renderFaceLayers(projectionDraft);
   feTimberAutoBadges(pane);
   ReferenceWorkspace.present();
-  if (!saved || (saved.placement === "null" && surf)) feTimberSuggestForm();
-  else feTimberShowSuggestion();
+  inspectorStep(() => {
+    if (!saved || (saved.placement === "null" && surf)) feTimberSuggestForm();
+    else feTimberShowSuggestion();
+  });
   updatePlaceValid(pane);
   const pri = pane.querySelector("#tbPriLabel"); if (pri) pri.hidden = pane.querySelector("#tbRole").value !== "custom";
   reapplyInspectorFocus(pane, saved);
@@ -10185,7 +10268,7 @@ function feDefaultView(bid) {
 }
 async function feRenderProjection() {
   hoverPickScheduler.cancel();
-  const box = faceInspectorField("projViews");
+  const box = inspectorStep(() => faceInspectorField("projViews"));
   if (!box || !fe.projOpen) return;
   const r = await api("render");
   if (!r.ok) { box.textContent = "（無可投影的表面）"; return; }
@@ -10800,10 +10883,8 @@ function renderInspectorBody(presentation = null) {
   const readonly = presentation?.readonly === true;
   if (!readonly) syncCompositionLayout();
   const pane = presentation?.pane || $("inspectorContent"); if (!pane) return;
-  const disarmed = readonly ? [] : disarmEdgeInputs(pane);
-  let dirtyInputs = [];
-  try { if (!readonly) dirtyInputs = captureDirtyInputs(pane); }
-  catch (error) { rearmEdgeInputs(disarmed); throw error; }
+  if (!readonly) disarmEdgeInputs(pane);
+  const dirtyInputs = readonly ? [] : captureDirtyInputs(pane);
   const empty = readonly ? null : $("inspectorEmpty");
   if(!readonly && oc.parameterCreating){pane.dataset.redrawOwner="";if(empty)empty.hidden=true;pane.hidden=false;window.ParameterUI?.render(pane);return;}
   if (!readonly && oc.gridSystemCreating && !oc.selection.length) {
