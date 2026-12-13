@@ -15,8 +15,8 @@
  * 取不到那個 commit（淺層 clone、物件不在本機）時記成「未查證」（測具 exit 2），不當成通過；
  * 先 `git fetch origin 87842a9619066504046dad5f89f035a035881f1a` 再跑。
  *
- * 不在 CI：.github 只跑 r13 兩支診斷，這一支要手動跑。動到頂列、project-ui.css 或 app.css 的名稱規則之後，
- * 對專用的本機服務（python geometry-web/serve.py <port>）隱藏捲軸、顯示捲軸各跑一輪（常駐捲軸的回歸只有後者抓得到）：
+ * 不在 CI：integration-tests.yml 的 diagnostics 工作只跑 r13 兩支，沒有任何 user_name_layout 腳本；這一支要手動跑。動到頂列、project-ui.css 或 app.css 的名稱規則之後，
+ * 對專用的本機服務（python geometry-web/serve.py <port>；沒有同目錄 web_bridge.exe 的環境要設 GEOMETRY_BRIDGE_EXECUTABLE）隱藏捲軸、顯示捲軸各跑一輪（常駐捲軸的回歸只有後者抓得到）：
  *   GEOMETRY_TEST_URL=http://127.0.0.1:<port>/ NAME_LAYOUT_FIXTURES=tests/diagnostics/user_name_layout_topbar.cjs \
  *     NAME_LAYOUT_MODULES=topbar node tests/diagnostics/user_name_layout_browser.cjs
  *   同一行前面加 NAME_LAYOUT_SHOW_SCROLLBARS=1 再跑一次。
