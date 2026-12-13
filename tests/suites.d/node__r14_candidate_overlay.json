@@ -1,0 +1,24 @@
+{
+  "execution": {
+    "cmd": [
+      "--test",
+      "--test-reporter=spec",
+      "tests/test_r14_candidate_overlay.js"
+    ],
+    "extra_env": {},
+    "kind": "node-test",
+    "label": "tests/test_r14_candidate_overlay.js",
+    "needs": [],
+    "needs_node": true,
+    "timeout": 300
+  },
+  "expected": {
+    "mode": "pending-ci-census"
+  },
+  "files": [
+    "tests/test_r14_candidate_overlay.js"
+  ],
+  "name": "node:r14_candidate_overlay",
+  "order": "new/node__r14_candidate_overlay",
+  "schema": "geometry-native-suite/1"
+}

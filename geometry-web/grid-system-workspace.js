@@ -13,6 +13,11 @@
   const MODE_LABEL = [['repeat','固定間距'], ['repeat-panel','面材＋縫'], ['none','不設此軸']];
   const REF_ICON = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><circle cx="7" cy="7" r="1.2" fill="currentColor" stroke="none"></circle><circle cx="7" cy="12" r="1.2" fill="currentColor" stroke="none"></circle><circle cx="7" cy="17" r="1.2" fill="currentColor" stroke="none"></circle><path d="M10.5 7h7M10.5 12h7M10.5 17h4"></path></svg>';
   let state = null, serial = 0, resizeWatch = null, quietDraft = false, invalidField = null;
+  // H4-01 / I8a: this editor's ordinary preview exists only from its explicit
+  // `line preview` request until the impact dialog settles. External exclusive
+  // previewers wait in ReferenceWorkspace.prepareExternalPreview and are refused
+  // while it is held; this editor never cancels another owner's candidate.
+  let candidateHold = null, overlaySerial = 0;
   const dialog = document.createElement('dialog');
   dialog.id = 'infiniteGridWorkspace'; dialog.className = 'ig-workspace';
   dialog.setAttribute('aria-labelledby', 'igTitle');
@@ -439,7 +444,8 @@
       command=`grid-source-rule ${s.source.id} ${rule.intent==='create'?'create':'key '+rule.ruleKey} name-hex ${hex} selector ${selector} divide ${u} ${v}`;
     }
     s.publishTarget={kind:'grid-system',id:s.source.id};
-    if(await commit(s,command,`來源 ${s.source.id} 的共用子規則；確認才改全部配置`,null,true))await reopen(s);
+    const overlay={intent:rule.intent,ruleKey:rule.intent==='create'?null:rule.ruleKey,systemId:s.source.id};
+    if(await commit(s,command,`來源 ${s.source.id} 的共用子規則；確認才改全部配置`,null,true,overlay))await reopen(s);
   }
   function syncOrphanDraft(s){
     if(!s.orphaned||!current(s))return;
@@ -1261,13 +1267,85 @@
     if(s.source&&sourceKey(objects.gridSystems.find(o=>o.id===s.source.id))!==sourceKey(s.source))throw Error('來源已更新。請返回畫布，再重新開啟工作區。');
     if(s.binding&&bindingKey(objects.gridBindings.find(o=>o.id===s.binding.id))!==bindingKey(s.binding))throw Error('配置已更新。請返回畫布，再重新開啟工作區。');
   }
-  async function commit(s,line,title,expectNew=null,clearDraft=false) {
+  /* R14 / D19a: overlay the native candidate's child lines inside the same I8a
+   * impact dialog. Reads only this editor's own token (grid-rule-candidate-query
+   * is read-only, R32); system lines carry no formal reference and the overlay
+   * offers no picking. Late, stale or foreign replies are dropped, never drawn.
+   * Each side is read in a cell its own rule covers (I25a: a selector change is
+   * a legal edit); differing cells are drawn as two labelled views. Text, title
+   * and aria-label name each side by its selector (GridRuleLines.candidateLabels);
+   * the cell sampled for an all-cells rule is only called an example. The box
+   * sits after the dialog's actions, so it never pushes confirm/cancel away. */
+  function candidateOverlay(s,hold,impact,preview,spec){
+    const ticket=++overlaySerial,token=preview.token,NS='http://www.w3.org/2000/svg';
+    const owns=()=>overlaySerial===ticket&&candidateHold===hold&&hold.token===token&&impact.isConnected&&impact.open&&current(s);
+    const section=document.createElement('section');section.className='ig-candidate-overlay';section.setAttribute('aria-label','候選子線 · 尚未寫入');
+    section.dataset.candidateToken=String(token);section.dataset.candidateState='loading';
+    const heading=document.createElement('h3');heading.textContent='候選子線 · 尚未寫入';
+    const note=document.createElement('p');note.dataset.candidateStatus='';note.setAttribute('role','status');note.textContent='正在讀取原生候選子線…';
+    const views=document.createElement('div');views.className='ig-candidate-views';
+    const svg=()=>{const v=document.createElementNS(NS,'svg');v.setAttribute('class','ig-candidate-view');v.setAttribute('role','img');v.style.visibility='hidden';views.append(v);return v;};
+    section.append(heading,note,views);
+    const actions=impact.querySelector('.impact-actions');if(actions)actions.after(section);else impact.append(section);
+    const finish=(stateName,text)=>{if(!owns())return false;section.dataset.candidateState=stateName;note.textContent=text;return true;};
+    const row=(preview.gridSystems||[]).find(r=>r.id===spec.systemId);
+    const beforeKeys=new Set((row?.before?.rules||[]).map(r=>r.ruleKey));
+    const keys=spec.intent==='create'?(row?.after?.rules||[]).map(r=>r.ruleKey).filter(k=>!beforeKeys.has(k)):[spec.ruleKey];
+    const ruleOn=side=>keys.length===1?(row?.[side]?.rules||[]).find(r=>r.ruleKey===keys[0])||null:null;
+    const before=spec.intent==='create'?null:ruleOn('before'),after=spec.intent==='delete'?null:ruleOn('after'),rule=after||before;
+    if(!rule||spec.intent==='edit'&&!(before&&after)){svg();finish('error','候選缺少唯一的規則身分，未顯示子線。');return;}
+    let cells,labels;try{cells=GridRuleLines.candidateCells({intent:spec.intent,before,after,selected:s.sel});
+      labels=GridRuleLines.candidateLabels({intent:spec.intent,before,after,cells});}catch(error){svg();finish('error',error.message);return;}
+    const cell=cells.after||cells.before;
+    section.dataset.candidateRule=String(rule.ruleKey);section.dataset.candidateCell=cell.join(',');
+    if(cells.before)section.dataset.candidateBeforeCell=cells.before.join(',');
+    // Placeholders are sized before any reply: lines arriving never reflow the box.
+    const figures=labels.figures.map(figure=>({...figure,view:svg()}));
+    const sides=spec.intent==='create'?['after']:['before','after'];
+    (async()=>{
+      const read={};
+      for(const side of sides){
+        const target={token,side,systemId:spec.systemId,ruleKey:rule.ruleKey,cell:cells[side]||cells.before};
+        const response=await apiRequest(GridRuleLines.candidateCommand(target));if(!owns())return;
+        if(side==='after'&&spec.intent==='delete'){
+          if(response?.code!=='QUERY_NOT_FOUND')throw Error('刪除候選仍回傳這條規則，未顯示子線。');
+          continue;
+        }
+        read[side]=GridRuleLines.candidateRows(response,target);
+      }
+      for(const {view,sides:drawn,name,kind} of figures){
+        const base=drawn.map(side=>read[side]).filter(Boolean).at(-1),b=base.bounds,pad=Math.max(b[2]-b[0],b[3]-b[1])*.06;
+        view.setAttribute('viewBox',`${b[0]-pad} ${b[1]-pad} ${b[2]-b[0]+2*pad} ${b[3]-b[1]+2*pad}`);
+        view.setAttribute('aria-label',`來源 ${spec.systemId}／rule ${rule.ruleKey} · ${name} · ${kind}`);
+        const add=(tag,attrs,parent=view)=>{const n=document.createElementNS(NS,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,String(v));parent.append(n);return n;};
+        add('title',{}).textContent=name;
+        add('rect',{x:b[0],y:b[1],width:b[2]-b[0],height:b[3]-b[1],class:'ig-candidate-cell','vector-effect':'non-scaling-stroke'});
+        for(const side of drawn)for(const l of read[side]?.lines||[])for(const [a,c] of l.segments){
+          const line=add('line',{x1:a[0],y1:a[1],x2:c[0],y2:c[1],class:'ig-candidate-'+side,'vector-effect':'non-scaling-stroke',
+            'data-candidate-side':side,'data-candidate-axis':l.axis,'data-candidate-index':l.innerIndex,'data-candidate-coordinate':l.coordinate});
+          add('title',{},line).textContent=`${side==='before'?'原':'候選'} ${l.axis} 子線 ${l.innerIndex} · ${l.axis}=${l.coordinate} mm`;
+        }
+        view.style.visibility='';
+      }
+      const m=read.after?.metrics,size=m?['u','v'].map(a=>`${a}：${m[a].pitch} mm，${m[a].divisions} 等分，每份 ${m[a].innerStep} mm`).join('；'):'';
+      finish('ready',`${labels.what}${size?'；'+size:''}。候選線只供核對，不能用來放材或建立參考線；確認後才成為正式子線。`);
+    })().catch(error=>finish(error.code==='CANDIDATE_STALE'?'stale':'error',
+      error.code==='CANDIDATE_STALE'?'候選已失效或已被其他預覽取代，未顯示子線；請取消後重新預覽。':error.message));
+  }
+  async function commit(s,line,title,expectNew=null,clearDraft=false,overlay=null) {
+    if(candidateHold)throw Error('網格候選尚未結束，請先確認或取消。');
+    const hold=candidateHold={state:s,token:null};
+    try{return await commitHeld(s,hold,line,title,expectNew,clearDraft,overlay);}
+    finally{if(candidateHold===hold)candidateHold=null;}
+  }
+  async function commitHeld(s,hold,line,title,expectNew,clearDraft,overlay) {
     status('正在檢查完整依賴，場景尚未改動…');
     const result=await apiRequest('line preview '+line);
     // Cancellation is unscoped in native. An old editor must not cancel a
     // newer context's candidate after its delayed preview response arrives.
     if(!current(s))return false;
     if(!result.preview)throw Error(window.GeometryRefusalMessages?.text(result.error,{command:line})||result.error||'無法取得預覽。');
+    hold.token=result.preview.token;
     if(expectNew&&result.preview[expectNew[0]]?.some(row=>row.id===expectNew[1]&&row.before!=null)){await apiRequest('line cancel-preview');throw Error('新編號已被其他操作使用，請重新預覽建立。');}
     try{if(clearDraft&&result.preview.valid){await validateDraftPins(s);await stillSame(s);
       const draft=ReferenceWorkspace.readGridDrafts().drafts.find(d=>d.draftId===s.draftId);
@@ -1275,7 +1353,8 @@
     catch(error){if(!current(s))throw error;const cancelled=await apiRequest('line cancel-preview');
       if(!cancelled.ok)throw Error(error.message+' 預覽取消结果尚未確認，請重新連線。');throw error;}
     const promise=confirmReferenceImpact(result.preview),impact=document.querySelector('dialog.reference-impact:last-of-type');
-    if(impact){const p=document.createElement('p');p.className='ig-impact-title';p.textContent=title;impact.querySelector('h2')?.after(p);const code=impact.querySelector(':scope > code');if(code){const details=document.createElement('details'),summary=document.createElement('summary');summary.textContent='進階：完整指令';details.append(summary);code.replaceWith(details);details.append(code);}}
+    if(impact){const p=document.createElement('p');p.className='ig-impact-title';p.textContent=title;impact.querySelector('h2')?.after(p);const code=impact.querySelector(':scope > code');if(code){const details=document.createElement('details'),summary=document.createElement('summary');summary.textContent='進階：完整指令';details.append(summary);code.replaceWith(details);details.append(code);}
+      if(overlay&&result.preview.valid)candidateOverlay(s,hold,impact,result.preview,overlay);}
     let done;try{done=await promise;}catch(error){if(!ReferenceWorkspace.featureConfirmationPending())await apiRequest('line cancel-preview');throw error;}
     finally{ReferenceWorkspace.cancelFeatureConfirmation(result.preview.token);}
     if(!done.ok){status(done.error||'未套用',true);return false;}return true;
@@ -1498,6 +1577,11 @@
       }
     })().catch(error=>{if(chooser.isConnected)toast(error.message);});
   }
-  window.InfiniteGridWorkspace={openSystem:(id,options={})=>selectedOpen({...options,system:id}),openBinding:id=>selectedOpen({binding:id}),create,createBinding:id=>selectedOpen({system:id,mode:'binding'}),cardBinding,close,flush,setProjectBusy,lessonSurface,get isOpen(){return dialog.open;}};
+  function retireForExternalPreview(){
+    // Never cancel the user's open confirmation; mirror native PENDING instead.
+    return candidateHold?{ok:false,code:'PENDING',pendingOwner:'grid-rule-preview',
+      error:'網格工作區有候選待確認；請回網格工作區確認或取消後再預覽。'}:{ok:true};
+  }
+  window.InfiniteGridWorkspace={retireForExternalPreview,openSystem:(id,options={})=>selectedOpen({...options,system:id}),openBinding:id=>selectedOpen({binding:id}),create,createBinding:id=>selectedOpen({system:id,mode:'binding'}),cardBinding,close,flush,setProjectBusy,lessonSurface,get isOpen(){return dialog.open;}};
   if(oc.gridBindings.length)drawObjects();
 })();
