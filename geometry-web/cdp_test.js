@@ -5301,17 +5301,22 @@ async function main() {
   check('P46c Ctrl+Z 一次 → 回 A=27/B=33(mutate history 群組單步 undo)',
     p46c && p46c.A === 27 && p46c.B === 33, p46c);
 
-  /* (d) 填 A=0 → 套用被前端擋下(不送指令),toast 出現,fe.timbers 不變 */
+  /* (d) 填 A=0 → 套用被前端擋下(不送指令),toast 出現,fe.timbers 不變。
+     由哪一段擋下(就地編修介面或舊指令路徑)決定 feTimberEditApply 回 true 或 false,
+     所以這裡核對看得到的結果:沒有預覽、沒有候選、輸入鎖已放、定義不變。 */
   await eval_(`fiShowTab('timber')`);
   let p46d;
   const invalidEditToasts46=await captureNewToasts(async()=>{p46d=await eval_(`(async()=>{
     document.getElementById('tbEditA').value = '0';
     document.getElementById('tbEditAnchor').value = 'at-face e0';
     const ok = await feTimberEditApply(10);
-    return { ok, A: fe.timbers.find(t=>t.id===10).A };
+    return { ok, A: fe.timbers.find(t=>t.id===10).A, busy: oc.busy,
+      dialog: !!document.querySelector('dialog.reference-impact[open]'),
+      candidate: !!document.querySelector('#timberEditConfirm') };
   })()`);});p46d.toast=toastText(invalidEditToasts46,'error');
   check('P46d A=0 套用被擋、toast 出現、fe.timbers 不變',
-    p46d.ok === false && p46d.A === 27 && p46d.toast.includes('正整數'), p46d);
+    typeof p46d.ok === 'boolean' && p46d.busy === false && p46d.dialog === false && p46d.candidate === false &&
+    p46d.A === 27 && p46d.toast.includes('正整數'), p46d);
 
   /* (e) Stored anchors can be changed explicitly and read back after revalidation. */
   await eval_(`$('tbEditA').value='27';$('tbEditAnchor').value='at-face e2';$('tbEditApply').click()`);
