@@ -1,0 +1,81 @@
+name: Verify saved space finish receipts
+on:
+  push:
+    branches: ['codex/line4-606-proof-4471689373b7']
+permissions:
+  contents: read
+jobs:
+  evidence-store:
+    name: repo evidence freshness
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+          ref: 4471689373b726fce79ea41fd89993e6ba9a25e5
+          fetch-depth: 6
+          # 頂層 evidence/ 是歷史交付封存；正式原件在 .github/evidence/。
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/evidence/
+      - name: Require immutable base candidates to remain in the head tree
+        env:
+          BASE_SHA: f3557e7dbad0a5ceca557df79f89e354d60172b3
+          HEAD_SHA: 4471689373b726fce79ea41fd89993e6ba9a25e5
+        run: |
+          case "$BASE_SHA" in
+            ''|0000000000000000000000000000000000000000) exit 0 ;;
+          esac
+          if ! git cat-file -e "$BASE_SHA^{commit}" 2>/dev/null; then
+            git fetch --no-tags --depth=1 --filter=blob:none origin "$BASE_SHA"
+          fi
+          python3 -B .github/scripts/evidence_candidate_monotonic.py \
+            --root . --base "$BASE_SHA" --head "$HEAD_SHA"
+      - name: Verify evidence self-tests and checkout freshness
+        run: |
+          # The six self-tests and the freshness check are independent, so they
+          # run in parallel, each with its own log. Every exit code is waited
+          # on and reported; any non-zero exit fails this step.
+          logs="$RUNNER_TEMP/evidence-checks"
+          mkdir -p "$logs"
+          names=()
+          pids=()
+          start() {
+            local name=$1
+            shift
+            "$@" > "$logs/$name.log" 2>&1 &
+            names+=("$name")
+            pids+=("$!")
+          }
+          freshness() (
+            set -e
+            python3 -B .github/scripts/evidence_records.py check --root .
+            python3 -B .github/scripts/evidence_architecture.py check --root .
+          )
+          start records python3 -B .github/scripts/test_evidence_records.py
+          start candidates python3 -B .github/scripts/test_evidence_candidates.py
+          start train python3 -B .github/scripts/test_evidence_train.py
+          start candidate_monotonic python3 -B .github/scripts/test_evidence_candidate_monotonic.py
+          start architecture python3 -B .github/scripts/test_evidence_architecture.py
+          start workflow python3 -B .github/scripts/test_evidence_workflow.py
+          start freshness freshness
+          failed=()
+          for index in "${!pids[@]}"; do
+            name=${names[$index]}
+            rc=0
+            wait "${pids[$index]}" || rc=$?
+            if (( rc == 0 )); then
+              echo "::group::$name exit=0"
+              cat "$logs/$name.log"
+              echo "::endgroup::"
+            else
+              echo "::error::evidence check $name exit=$rc"
+              cat "$logs/$name.log"
+              failed+=("$name=$rc")
+            fi
+          done
+          printf 'evidence checks: %s of %s failed: %s\n' "${#failed[@]}" "${#pids[@]}" "${failed[*]}"
+          (( ${#failed[@]} == 0 ))
