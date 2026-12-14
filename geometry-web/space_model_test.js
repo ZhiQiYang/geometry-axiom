@@ -1153,7 +1153,12 @@ async function timberRegression() {
   await example('#smTryTimberFrame');
   const frameSetup=await evaluate(`({selected:document.querySelector('#smIncludeTimbers').checked,count:document.querySelector('#smTimberCount').textContent,height:document.querySelector('#smHeight').value,version:document.querySelector('#smVersion').textContent,versionHidden:document.querySelector('#smVersion').hidden})`);
   check('GEO208 ready-to-use timber example advertises 7 selected members and independent wall height 3000',frameSetup.selected&&frameSetup.count==='7'&&frameSetup.height==='3000'&&frameSetup.versionHidden&&frameSetup.version==='',frameSetup);
-  await checked('#smShowSpace',true);await checked('#smShowWalls',true);await checked('#smShowTimbers',true);await click('[data-sm-view="iso"]');await viewport(1280,720);await click('#smFit');
+  await checked('#smShowSpace',true);await checked('#smShowWalls',true);await checked('#smShowTimbers',true);await click('[data-sm-view="iso"]');
+  await viewport(1280,720);
+  // CDP can resize before the workspace's resize listener updates the scrollable dock.
+  // Wait for its new bounds so the original pointer click scrolls against the 720px layout.
+  await wait("innerWidth===1280 && innerHeight===720 && document.querySelector('#smHeightDock')?.getBoundingClientRect().bottom===innerHeight", 'timber preview dock resized to 1280x720');
+  await click('#smFit');
   const frameSummary=(await snapshot()).resultSummary;
   check('GEO208 ready frame has exact separate room, wall and seven-member quantities',frameSummary.volume_mm3==='36000000000'&&frameSummary.clearance_mm3==='36000000000'&&frameSummary.wall_volume_mm3==='4320000000'&&frameSummary.timber_count===7&&frameSummary.timber_volume_mm3==='18494487',frameSummary);
   await shot('timber-frame-desktop-all');
