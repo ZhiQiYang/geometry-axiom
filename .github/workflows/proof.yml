@@ -1,0 +1,145 @@
+name: Verify PR 606 current viewport receipts
+on:
+  push:
+    branches: ['codex/line4-606-proof-88ecd0056c61']
+permissions:
+  contents: read
+jobs:
+  evidence-store:
+    name: repo evidence freshness
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+          ref: 88ecd0056c61feb82136e3562497677e0346e6f1
+          fetch-depth: 4
+          # 頂層 evidence/ 是歷史交付封存；正式原件在 .github/evidence/。
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/evidence/
+      - name: Require immutable base candidates to remain in the head tree
+        env:
+          BASE_SHA: 0eac0444cd6dac30745d30bdfed75e505d60c9db
+          HEAD_SHA: 88ecd0056c61feb82136e3562497677e0346e6f1
+        run: |
+          case "$BASE_SHA" in
+            ''|0000000000000000000000000000000000000000) exit 0 ;;
+          esac
+          if ! git cat-file -e "$BASE_SHA^{commit}" 2>/dev/null; then
+            git fetch --no-tags --depth=1 --filter=blob:none origin "$BASE_SHA"
+          fi
+          python3 -B .github/scripts/evidence_candidate_monotonic.py \
+            --root . --base "$BASE_SHA" --head "$HEAD_SHA"
+      - name: Verify evidence self-tests and checkout freshness
+        run: |
+          # The six self-tests and the freshness check are independent, so they
+          # run in parallel, each with its own log. Every exit code is waited
+          # on and reported; any non-zero exit fails this step.
+          logs="$RUNNER_TEMP/evidence-checks"
+          mkdir -p "$logs"
+          names=()
+          pids=()
+          start() {
+            local name=$1
+            shift
+            "$@" > "$logs/$name.log" 2>&1 &
+            names+=("$name")
+            pids+=("$!")
+          }
+          freshness() (
+            set -e
+            python3 -B .github/scripts/evidence_records.py check --root .
+            python3 -B .github/scripts/evidence_architecture.py check --root .
+          )
+          start records python3 -B .github/scripts/test_evidence_records.py
+          start candidates python3 -B .github/scripts/test_evidence_candidates.py
+          start train python3 -B .github/scripts/test_evidence_train.py
+          start candidate_monotonic python3 -B .github/scripts/test_evidence_candidate_monotonic.py
+          start architecture python3 -B .github/scripts/test_evidence_architecture.py
+          start workflow python3 -B .github/scripts/test_evidence_workflow.py
+          start freshness freshness
+          failed=()
+          for index in "${!pids[@]}"; do
+            name=${names[$index]}
+            rc=0
+            wait "${pids[$index]}" || rc=$?
+            if (( rc == 0 )); then
+              echo "::group::$name exit=0"
+              cat "$logs/$name.log"
+              echo "::endgroup::"
+            else
+              echo "::error::evidence check $name exit=$rc"
+              cat "$logs/$name.log"
+              failed+=("$name=$rc")
+            fi
+          done
+          printf 'evidence checks: %s of %s failed: %s\n' "${#failed[@]}" "${#pids[@]}" "${failed[*]}"
+          (( ${#failed[@]} == 0 ))
+
+  strict:
+    name: Materialize and run original mutation judge on the receipt commit
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 88ecd0056c61feb82136e3562497677e0346e6f1
+          persist-credentials: false
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/evidence/
+      - name: Apply original judge to the unmodified candidate
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = 88ecd0056c61feb82136e3562497677e0346e6f1
+          python3 -B .github/scripts/evidence_records.py materialize --root .
+          timeout 120s python3 -B tests/mutate.py --check
+          echo "STRICT_OK 88ecd0056c61feb82136e3562497677e0346e6f1"
+  inventory:
+    name: Verify exact inventories then check registry inputs with PR 598
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: audit
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: product
+          ref: 88ecd0056c61feb82136e3562497677e0346e6f1
+          persist-credentials: false
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/evidence/
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Inventory actual receipts and compare the combined registry inputs
+        working-directory: product
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = 88ecd0056c61feb82136e3562497677e0346e6f1
+          mkdir ../out
+          export OUT="$(realpath ../out)"
+          cp ../audit/inputs.json "$OUT"
+          git fetch --no-tags --depth=1 https://github.com/ZhiQiYang/geometry-axiom.git 87842a9619066504046dad5f89f035a035881f1a 51c6bd7ff8467f4498ad96b3ec4f06503ab2954b
+          python3 -I -u ../audit/current_registry.py 2>&1 | tee "$OUT/registry.log"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: registry-review-88ecd0056c61feb82136e3562497677e0346e6f1
+          path: out/
+          if-no-files-found: error
+          retention-days: 30
