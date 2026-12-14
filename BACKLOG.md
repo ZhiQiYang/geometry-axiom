@@ -1,5 +1,32 @@
 # BACKLOG — current_geometry.c 工單庫
 
+## 2026-12-14 角材編修表單換選後沿用上一支的輸入（疊在 `87842a96` 上）
+
+- 現象（堆疊頭 `87842a96`，真實 Chromium 1400 與 390）：
+  - 選角材 A，在右欄「寬 A」輸入後不套用，改選角材 B：題名是 B，表單各欄卻全是 A 的（尺寸、延伸方向、角色、優先級、定位引用）。沒輸入過、只是換選也一樣。
+  - 圖層列滑鼠點選、畫布點選、觸控點選、鍵盤 Enter 都會發生，不限程式 `.click()`。
+  - 同一支也會：把 27×33 改成 40×60、厚度朝向改 -n，套用後復原，定義回到 27×33／+n，表單仍留著 40／60／-n。
+  - 此時按「套用變更」：表單的定位引用是 A 的，和 B 的定位不同，於是走「刪除再宣告」舊路徑，跳出刪除 B 的連動預覽。實測一例題名「變更無法套用」、「確認套用」不可按；另一例可確認，確認後送出的是 A 的尺寸與定位，被核心以碰撞拒絕，World 未變。輸入鎖在對話框關閉前不放，這是既有連動預覽的行為，不是程序卡死；畫面上有對話框，不是沒有訊息。
+- 根因（`geometry-web/app.js`，行號為修正前）：
+  - `inspectorState`（:372）與 `restoreInspectorState`（:385）以元素 id 保存、還原所有 `tb*` 欄位；`tbEdit*` 沒有目標鍵，右欄重畫後把上一支的值寫回新表單。
+  - `feTimberEditApply`（:7961）與 `TimberEdit.applyLegacyFields`（`geometry-web/timber-edit.js:575`）直接讀畫面欄位，不核對表單屬於哪一支。
+- 依據：D56（`公理層.md:1169`–`:1176`）草稿記錄「對某個目標」的原始輸入，目標含基底身分與內容（`:1171`）；只有經該目標的正式預覽與確認才產生 World 變更（`:1175`）。D7（`:227` 起）定位引用是角材自己的位置依據。I8a（`:1383` 起）移動或刪除已放角材要先預覽。
+- 改動（`geometry-web/app.js`）：
+  - 編修表單記下自己的目標：角材 id＋所編修的定義內容。
+  - 右欄重畫時，`tbEdit*` 輸入只還給同一個目標；換選另一支或定義已變（例如復原）就顯示現況。
+  - 套用前核對表單目標與目前定義一致；不一致就不送任何指令，提示「表單內容不是角材 N 目前的定義，沒有送出。已重新讀取，請核對後再套用。」並重讀表單，輸入鎖不占用。
+  - 同一支、同一版定義的重畫照舊保留未套用輸入；新角材放置表單與參考線欄位不受影響。
+- 實作取捨（條文沒有規定）：D56 `:1176` 把過期處理留給各自條文，角材編修表單沒有對應條文，輸入也不存進專案。換選時前一支未套用的輸入直接捨棄，回到原角材顯示它的定義。理由：不寫入、不流到別的物件，和既有「取消選取就丟掉」一致，也不必新增提示或入口。要改成「換選前提示」或「每支各留一份」需另行決定。
+- **拿掉／合併（GEO-219）**：沒有新增入口、按鈕或常駐說明；只多一句拒絕時才出現的提示訊息。
+- 測試：
+  - `tests/test_timber_edit_draft_target.js`（node 8 項，`node:timber_edit_draft_target`，以 `--init-suite` 登記，pending-ci-census）。修正前 3 過 5 紅，修正後 8 過。
+  - `tests/diagnostics/timber_edit_selection_draft_browser.cjs`（真實 Chromium，1400 與 390 各 8 項，滑鼠與鍵盤操作）。修正前兩個寬度都紅在 `TBEDIT_BROWSER_SWITCH_SHOWS_NEW_TIMBER_ONLY`，修正後都過。作者診斷，尚未接進 CI。
+  - `tests/diagnostics/timber_edit_draft_target_withdrawals.py`：8 組具名撤回，node 8/8、瀏覽器 5/5 都是 0/1/0。
+  - `geometry-web/cdp_test.js` P46d：原本核對 `feTimberEditApply` 回 false；那個 false 來自復原後表單殘留的 -n 把套用導向舊指令路徑。改為核對看得到的結果（沒有預覽、沒有候選、輸入鎖已放、定義不變、提示出現），斷言數不變，修正前後都通過。同步更新 `geometry-core/domain-decoupling/product-architecture.d/exclusions/geometry-web/cdp_test.js.json` 的 LF 指紋。
+- 本機對照（堆疊頭 → 新 head）：畫布套件 P31 起 759 過 7 紅 → 759 過 7 紅，逐項相同（7 紅是 P53-3 與 P67 六項，修正前就紅）；`node:timber_edit_ui` 6、`node:h4_timber_preflight` 19、architecture 三套 205／18／4、`py:test_geo314_commit_paths` 12 都通過。
+- 未查證：畫布套件 P1–P30 與正式分片（稀疏簽出缺成本收據，分片模式起不來）；Windows；CI（本分支未開 PR）；實機 L4 重走；新 suite 的 CI 計數與成本收據（待維護方 `--import-suite`）；瀏覽器腳本接進 `integration-tests.yml`（待維護方）；Mutation／Architecture evidence 重產（待維護方）；與 `claude/inspector-pane-…` 同改 `inspectorState`／`restoreInspectorState` 的合流；使用者真的改定位引用時走的舊路徑（先刪除再宣告）這次沒有動，也沒有另外核對。
+- 層級：L1（分支 `claude/timber-edit-stale-1797205146`，PR 未開）。
+
 ## 2026-12-10 NSN：native 分片六片改十二片（時間預算；疊在列車三上）
 
 - 依據：`決策佇列.md` 🔒 2026-11-02「native job 拆成並行、不放寬時限」：每個 job 仍 35 分鐘，片數屬實作細節。
