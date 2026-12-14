@@ -1,5 +1,165 @@
 # BACKLOG — current_geometry.c 工單庫
 
+## 2026-12-14 空間測具 `viewport()` 的競態（#606 `browser (timber)` 間歇紅）
+
+- 現象：draft PR #606 head `f3557e7db` 的 `browser (timber)` 兩輪一過一敗。敗的那輪停在角材段「角材範例 → 立體 → 1280×720 → 置中」：`Control is not usable: #smFit {"x":1197.5,"y":720.375,"width":99,"height":44,"disabled":false,"hit":false}`。
+- 根因在測具：`geometry-web/space_model_test.js` 的 `viewport()` 送出 `Emulation.setDeviceMetricsOverride` 後只等 `settle()`；`settle()` 只看 fetch 與 `<body>` 底下的 DOM 變動。App 的版面高度 `--r123h-layout-height` 只在它自己的 `resize` 監聽裡更新（`geometry-web/workspace-height.js:55`、`:75`），寫在 `<html>` 上，`settle()` 看不到。視窗剛改成 720 高、`resize` 還沒送達的那一刻，對話框仍是 900 高，緊接著的 `click()` 量到的按鈕中心落在視窗外。
+- 為什麼不是產品：
+  - 這個競態整疊（`87842a961`）就有，測具檔在整疊與本分支逐位元相同。整疊上測試走到這一步時右側欄剛好留著前一步的 55px 捲動，按鈕中心在 665.375，舊版面也點得到；本分支把 `#smFit` 下方的常駐說明縮短（UI 減重的本意）後不必捲，右側欄停在 0，才露出來。**其他 PR 目前過，是靠那 55px 殘留捲動，不是靠測具正確**；之後誰再縮短右側欄，一樣會露出來。
+  - App 處理完 `resize` 之後，同一個 `point()` 判定在 1280×720 點得到 `#smFit`（中心 y=688.375）。產品沒有改，被拿掉的說明沒有加回去。
+- 修法：`viewport()` 在 `settle()` 之前等兩個 `requestAnimationFrame`，讓 App 先做完自己的 `resize` 處理（瀏覽器在同一次畫面更新裡先送 `resize` 再跑動畫影格回呼）。不依賴 App 內部變數名稱。`point()`／`click()` 的可點判定、所有斷言、固定檢查數都沒動。檔內 33 處與同組模組 9 處改視窗都經過這個 `viewport()`；唯一直接送 override 的 `:1272` 在 `Page.navigate` 之前，沒有 App 可等，沒改。架構排除片段 `product-architecture.d/exclusions/geometry-web/space_model_test.js.json` 的 LF sha256 重算（`0d87d9000a6e…` → `0540e0bf1248…`）。
+- 驗證（本機自起服務，Chrome for Testing 158 headless，node 24；節流＝診斷複本裡用 CDP `Emulation.setCPUThrottlingRate`，從每次改視窗起到下一次點擊量完為止，診斷複本不提交）：
+  - 修前、3 倍節流、角材段 8 次：6 次敗，訊息與 CI 逐字相同；頁面內記到按鈕被量的那一刻版面高度仍是 `900px`（視窗已是 720）。同一步原地重複 40 次：3 倍 24 次敗、4 倍 3 次敗。
+  - 修後、同樣節流：角材段 3 倍 8 次、4 倍 2 次，全部 79 過／0 敗，量到舊版面 0 次；同一步重複 3 倍、4 倍各 40 次，0 敗。
+  - 修後、不節流、提交的檔：角材段 8 次全 79 過／0 敗；空間全段 1 次 323 過／0 敗。
+  - 整疊基準（`87842a961` 的產品＋同一份修改，診斷複本）：修前 3 倍重複 40 次，右側欄捲 0 時 7 次敗（同一訊息）、捲 55 時量到舊版面 11 次但 0 敗；修後 3 倍、4 倍、捲 0 與 55 共 160 次，量到舊版面 0 次、0 敗；修後角材段 3 倍節流 4 次全 79 過／0 敗。
+  - 沒有放寬的兩個撤回（修後的測具、產品暫改、不提交）：(a) 720 高以下把 `#smFit` 固定到視窗外 → 同一步照樣紅，`Control is not usable: #smFit {"x":1171,"y":750,…,"hit":false}`（量到的是新版面的位置）；(b) 拿掉 `workspace-height.js` 的 `resize` 監聽，版面永遠不更新 → 3 次都紅，訊息與 CI 那一行相同。(b) 紅在 `point()` 拋錯（`complete browser flow` 與完整性檢查），沒有另一條專門量「版面高度跟上視窗」的斷言。
+- 未查證：
+  - 推上去之後 CI 的結果；CI runner 上原本的發生率（樣本只有一過一敗）。
+  - 本機沒有 Noto CJK（CI 有）；失敗座標與 CI 相同，判斷這一欄高度不受字型影響，沒有在 CI 字型下量。
+  - 其他瀏覽器測具（`cdp_test.js`、`assembly_*_test.js` 等）各自直接送 override 再操作，有沒有同型競態沒查、沒改。
+  - 1280×720 下「置中」貼在右側欄摺線上（要捲 32px 才完整露出）是既有版面，整疊與本分支同值；要不要調整是另一題，這次沒動。
+- 需要維護方：`repo evidence freshness` 在 `f3557e7db` 就是紅的（本分支先前已改架構輸入）；這次又改了一個排除片段的釘，仍要跑 `Architecture evidence` 採入。
+- 層級：這是 CI 測具修正，不是需求項；H4-9 維持 L2（draft PR #606）。
+
+## 2026-12-13 H4-9 第四輪審查：收合區字級回到 11px 以上（B1）、常駐說明各組合狀態收到 3 塊以內（B2）
+
+- 依據：🔒 UI 減重 2026-09-29（AGENTS.md）；P20 最小字級 11px（`geometry-web/space_model_test.js` 的固定檢查）；R59（`公理層.md` LF 行號 :2984–2995，拉伸件總量須標明未扣重疊）、I73（:2208–2210，未定位拉伸件不得納入）。分支 `claude/space-finish-copy-1797026372`，接在 `e6010885c` 之後；先測試、再產品、再文件。沒有新增可見入口或按鈕。
+- **B1 字級**：上一輪把頂面顯示句（`<small>`）搬進收合的 `#smGuideNotes`，它離開 `.sm-display-options` 後吃不到原本的 11px 規則，退回瀏覽器的 `smaller`（10px）。CI 瀏覽器矩陣的 `space_model_test.js` 因此紅（空間段 321 過／3 敗、角材段 76 過／4 敗）。
+  - 修法：`space-workspace.css` 的 `#smGuideNotes>*` 一律 12px（不論原本是 `p`、`small` 或 `div`），之後再搬進去的元素不必各自補規則。
+  - 同型檢查：收合區展開後逐塊量字級（診斷腳本每個狀態都查 `TEXT_AT_LEAST_11PX`，含「操作說明與幾何定義」展開的狀態），沒有其他低於 11px 的字。
+  - 改後自起服務實跑：空間段 323 過／0 敗，角材段（`GEOMETRY_TIMBER_ONLY=1`）79 過／0 敗。
+- **B2 常駐說明，只用協調者這一輪裁定的一條口徑**（清單與測試同一條）：
+  1. 常駐說明＝預設狀態（不展開任何收合區）下一直看得到的說明性文字，不論 class。捲動後才看得到的照算。
+  2. 隨狀態變動的讀數不計；讀數後面接的固定說明句照算（整塊算一塊說明）。空態提示計入。錯誤與警告、`#smSaveNotice`、`#smBoundarySummary`、預覽後的候選內容不計。
+  3. 使用者自己展開的收合區，內容不計（清單也不把展開後的內容算進去）；產品自動展開的照算。`#smTimberSettings` 預設展開，內容照算；已保存模型的「保存角材料單」由產品展開，裡面那句操作說明照算。
+  - 上一節的口徑少了第 2 點後半（讀數後的固定句）與「產品自動展開照算」，並把展開後的內容列進清單；那一節的數字作廢，以本節為準。
+  - 逐塊算或不算（真 Chromium 列出對話框每一個有字的塊逐一分類；沒分類到的塊會讓量測失敗；讀數另逐一比對「只能長成這幾種樣子」，多出固定句就算說明並讓 `READINGS_CARRY_NO_FIXED_SENTENCE` 失敗）：
+    - 計入（說明）：模型庫標題下「模型保存在目前專案中…」；歡迎區兩句；`#smProjectionHelp`；`#smReconstructionEntry`（明選筆數後接固定句，整塊算）；已保存模型摘要的「可用『修改牆高』更新此模型…」；`#smHeightEditSummary`（目前牆高後接固定句，整塊算）；舊模型與非水平面投影框裡的 `<p>`；組合既有面的 `.sm-help`；「保存角材料單」裡「CSV 尺寸保持整數 mm…」那句；其餘任何 `.sm-help`。
+    - 計入（空態）：「尚未選擇來源…」、模型庫「選一個範例…」、`#smTimberEmpty`、RC 欄位標題的空集合句。
+    - 不計（讀數，括號內是它只能有的樣子）：`#smViewDirection`（四種視角各一句，例「俯視：沿 −Z 看，來源 U 軸朝右。」）、`#smProfileUnavailable`（「已定位拉伸件 N 條；未定位 M 條。」）、`#smProfileReview`（「本次納入 N 條拉伸件，共 M 個構件；材料量 V mm³（未扣拉伸件間重疊）。」，括號是 R59 規定總量要帶的標示，不是說明句）、`#smTimberReview`、`#smPreviewDescription`（面數、牆底牆頂、「邊界已封閉。」或開放時的結果句）、`#smProjectionSummary` 已定義時的一行、四個量體讀數、來源名稱與來源讀數、各面清單、模型卡資料、料單列。
+    - 不計：`#smSaveNotice`、`#smBoundarySummary`、候選內容、`#smStatus` 與 `role=status`／`.sm-missing`、標題與欄位按鈕名稱（同上一節）。
+  - 改前（`e6010885c`，本節口徑）：1400 最大 6 塊，19 個狀態超過 3；390 最大 5 塊，10 個狀態／分頁超過 3。審查方指出的三個組合：含孔洞的面＋房間重建入口 4（已預覽 5）、含孔洞且無角材的面＋場景有拉伸件 4（已預覽 5）、三者同時 5（已預覽 6）。多出來的是 `#smHolesWrap` 的孔洞說明、`#smProfileUnavailable` 的規則句、`#smViewDirection` 後的「只改視角，不改幾何。」；另有 `#smProfileReview` 與 `#smPreviewDescription` 的說明尾巴（改前由讀數檢查抓出，未計進上面的塊數，所以改前數字是下限）。
+  - 改後：1400 走 66 個狀態、390 走 129 個狀態／分頁，最大都是 3，沒有超過的；`pageerror` 0。到 3 的只有：尚未選來源（歡迎區兩句＋空態）、舊模型修改牆高、有房間重建入口且投影框與角材空態同時在的狀態（含與孔洞、拉伸件的組合）。
+  - 「含孔洞＋拉伸件・已預覽」上一輪量不到的原因：含材料牆與貫通孔的模型要 10 個空間面＋5 個牆承載面，審查方的場景另有其他面，超過場景 16 面的容量（`SPACE_CAPACITY`），預覽被拒。這一輪讓該狀態自己一個最小場景，量到了：改前 5、改後 2。
+  - **拿掉／合併**（沒有新增入口；搬走的句子都還在，鍵盤 Enter 可展開「操作說明與幾何定義」讀到）：
+    - 孔洞說明「孔洞不自動當成門窗或柱。選擇貫通孔會明確生成孔邊內壁。」：由 `#smHolesWrap` 移進收合區，成為 `#smHolesHelp`；`#smHoles` 以 `aria-describedby` 指向它。
+    - `#smProfileUnavailable` 只留數字；「均需逐條明選」「未定位的沒有世界位置，不能納入」併進既有的 `#smTimberHelp`（收合區），`#smIncludeTimbers` 與拉伸件清單以 `aria-describedby` 指向它。
+    - `#smViewDirection` 的「只改視角，不改幾何。」併進既有的 `#smGestureHelp`（收合區）；視角按鈕組以 `aria-describedby` 指向它。初始句由「立體檢視；切換視角不改動模型幾何。」改為「立體檢視。」。
+    - `#smProfileReview` 的尾巴「不含角材與牆；參考包絡不計材料，原位置不隨牆高改變。未檢查碰撞、貼合或包含。」併進既有的 `#smTimberReviewHelp`（收合區），`#smProfileReview` 以 `aria-describedby` 指向它。「未扣拉伸件間重疊」留在總量旁（R59）。
+    - `#smPreviewDescription` 封閉時的「空間體積、扣除後淨空與材料量分別呈現。」併進既有的 `#smMetricHelp`（收合區），`#smPreviewDescription` 以 `aria-describedby` 指向它。
+  - 沒走到、未查證：舊模型（未保存投影定義）同時含角材的已保存模型。第 2 版專案檔帶不了這種模型（匯入回「工程能力與草稿必須使用第 5 版格式。」），無法用真檔案造出；依各塊推算是 3（摘要提示、舊模型投影框那句、料單操作句；修改牆高時料單收起，換成牆高那句，仍是 3），沒有實測。
+- 測試（CI 的 node 層，`tests/test_pf5_space_face.js`，用小型文件模型跑真的範本、`organizeSetup` 與各 render 函式）：
+  - `SPACE_RESIDENT_HELP_AT_MOST_3_PER_STATE`：審查方三個組合各自釘住塊數與是哪幾塊；另跑孔洞×拉伸件×重建入口×角材×投影（未確認／已定義／上下相反）×是否已預覽共 80 個狀態，對獨立算出的預期逐塊比對；讀數的確切文字、搬走的句子仍在收合區、`aria-describedby` 關係都釘住。尚未選來源時不顯示 `#smTimberEmpty`、「返回面內放置角材」、`#smProfileUnavailable`、孔洞欄、重建入口（上一輪存活的撤回「返回面內放置角材拿掉 hidden」現在會紅）。在 `e6010885c` 的產品上是紅的。
+  - `SPACE_GUIDE_NOTES_AT_LEAST_11PX`：收合區字級規則與拉伸件讀數的類別。在 `e6010885c` 上是紅的。
+  - `N9_NARROW_HOST_STARTS_BELOW_NOTICE`：900px 以下宿主下移的 CSS 規則與 `app.js` 的設定（上一輪存活的撤回「CSS 拿掉 900px 以下宿主下移」現在會紅）。只釘規則存在，實際位置仍只有真 Chromium 診斷腳本量得到。
+  - `tests/test_space_finish_provenance.js` 補釘容量邊界：非 ASCII 最長 id 的 61 筆裝得下、第 62 筆被通用附件上限擋下。上一節「測試釘住這兩件事」當時說多了（只釘 32 筆可、64 筆拒），現在屬實。
+  - `tests/r12_browser_evidence.py` 的 R12-B05 撤回錨點跟著新句改成「拿掉總量旁的（未扣拉伸件間重疊）」；這是頂層 `tests/*.py`，動到它會讓既有的 R12 撤回證據過期，要重採由維護方決定。
+  - 真 Chromium 診斷腳本 `tests/diagnostics/h49_space_resident_help_browser.cjs`（不在 CI）：狀態矩陣含四種視角、舊模型、角材範例、組合既有面、非水平面、含孔洞的面、房間重建入口、含拉伸件、以及上述組合；每個狀態查塊數、讀數不帶固定句、字級、產品沒有自動展開收合區。
+- 後續（沒做）：
+  - 連線提示的重試鈕用鍵盤 Tab 走不到（既有行為，有沒有 modal 都一樣，`b8ea801e0` 也一樣；審查方指出是 `app.js` 阻擋期間對提示以外的目標 `preventDefault`，Tab 進不了提示，我沒有另外查證原因）。`h49_connection_notice_browser.cjs` 用程式聚焦，量不到這點。要另開一項處理，這一輪沒修。
+  - 兩支真 Chromium 診斷腳本仍不在 CI 的瀏覽器矩陣（要動固定檢查數與三處釘，交維護方）。
+  - `space-workspace.css` 裡 `.sm-gesture`、`.sm-metrics small`、`.sm-display-options small` 的規則已無對象，可清。
+- 層級：L2（draft PR #606，head `677a28983`，疊在整疊 #593 上；第五輪獨立審查沒有阻擋，結果貼在 PR）。以下各節寫的「L1（分支，PR 未開）」是當時的狀態，現在都在這張 PR 裡。
+
+## 2026-12-13 H4-9 第三輪審查：連線提示不離開文件（B3）、常駐說明改用新口徑收斂（B2）
+
+> 本節 B2 的口徑與塊數已由上一節（第四輪）取代：少算了讀數後的固定句與幾個組合狀態。B3 不變。
+
+- 依據：🔒 UI 減重 2026-09-29（AGENTS.md）；D41a／I52a（`公理層.md` LF 行號 :865–877、:1887–1893）。分支 `claude/space-finish-copy-1797026372`，接在 `b8ea801e0` 之後；先測試、再產品、再文件。沒有新增可見入口或按鈕。
+- **B3 連線提示（上一輪 (e) 的回歸）**：上一輪把 `#connectionNotice` 搬進最上層 modal，但十個關閉點是 `dialog.close(); dialog.remove();`，提示跟著被移出文件，之後 `showConnectionState()` 丟 TypeError、`#app` 維持 inert，只能重新載入。
+  - 修法是一個集中機制，十個關閉點都沒改（`geometry-web/app.js` `connectionNoticeParts`／`placeConnectionNotice`／`connectionNoticeWatch`）：
+    1. 提示與其標題、訊息、重試鈕的元素參照留在模組層，不再用 id 查。
+    2. 放置位置每次都從「目前文件裡開著的 modal」重新導出；宿主永遠是 `body` 或文件裡查得到的 modal，所以留在已移除對話框裡的提示一定被判為「沒放好」而接回。
+    3. 一個 `MutationObserver` 看整份文件的 `open` 屬性變動；提示在 modal 裡時另看所有節點移除。
+  - 為何所有關閉路徑都涵蓋：對話框的每一種開與關（`showModal()`、`close()`、Esc、`<form method=dialog>`）都會改 `open` 屬性；不改 `open` 的只剩把對話框或其祖先直接移出文件，這由節點移除的觀察涵蓋；觀察者還沒收到通知前就同步呼叫 `showConnectionState()` 的情形由第 2 點涵蓋。關閉點不需要配合，之後新增的對話框也不必知道這件事。
+  - 疊兩層 modal 時依 `showModal()` 的先後決定最上層（top layer 的順序），不依 DOM 順序；上層關掉落到下一層，都關掉回 `body`。
+  - 鍵盤：提示內的焦點（重試鈕）在宿主關閉後跟著提示回到重試鈕。
+  - 390：提示在宿主 modal 裡時，宿主加 class `connection-notice-host`，900px 以下整個下移到提示下方（`app.css`），宿主自己的關閉鈕不被蓋住。改前 390 的共用基準與空間建模兩個對話框，關閉鈕都被提示蓋住、點不到。
+- **B2 常駐說明，計數法改為協調者裁定的口徑**：常駐說明＝該畫面不需操作就一直看得到的說明性文字塊，不論 class。隨狀態變動的讀數算狀態，不計；空態提示計入；狀態列、錯誤與警告不計（🔒 原文）；捲動後才看得到的照算；收合的 `<details>` 裡的不算。上一節的「實際有字的 `.sm-help`」數字是舊口徑，作廢。
+  - 逐塊算或不算（真 Chromium 列出對話框每一個有字的塊，逐一分類；沒分類到的塊會讓量測失敗）：
+    - 計入（說明）：模型庫標題下「模型保存在目前專案中…」；歡迎區兩句（「輪廓、牆高與牆厚已填好…」「範例獨立預覽…」）；`#smProjectionHelp`；已保存模型摘要的「可用『修改牆高』更新此模型…」；`#smHeightEditSummary`；任何 `.sm-help`、投影框內的 `<p>`。
+    - 計入（空態）：「尚未選擇來源…」、模型庫「選一個範例…它就會出現在這裡」、`#smTimberEmpty`、RC 欄位標題「RC 障礙：目前場景沒有柱或樑（空集合）」。
+    - 不計（讀數／狀態）：來源名稱與來源讀數、`#smProjectionSummary`（已保存的投影定義）、`#smBoundarySummary`（句尾隨選取在「保留未選處的開口」與「預覽時再檢查是否封閉」間變）、`#smCommitSummary`、`#smPreviewDescription`、`#smViewDirection`（目前視角）、`#smTimberReview` 與清單、四個量體讀數、各面清單、面板的來源讀數、模型卡資料、`#smSaveNotice`（存檔狀態，三種文字隨專案是否已保存而變）。
+    - 不計（操作結果）：按下「預覽新面」後才出現的候選內容（含「確認後…之後不隨模型變動」，D41a 揭露，受 `D41A_PREVIEW_DISCLOSES_INDEPENDENCE` 釘住）。
+    - 不計（狀態列／警告）：`#smStatus`、面板的 `role=status` 階段句、`.sm-missing`。
+    - 不計（名稱）：標題、步驟名、欄位與按鈕文字。
+    - 其中 `#smSaveNotice`、`#smBoundarySummary` 與候選內容是我的判斷；即使把 `#smSaveNotice` 也算進去，走過的狀態最大仍是 3。
+  - 改前（`b8ea801e0`，新口徑）：1400 最大 5 塊（12 個狀態超過 3）；390 最大 4 塊（19 個狀態／分頁超過 3，其中 3D 預覽分頁 4 塊都是量體讀數下的定義句）。
+  - 改後：1400 最大 3 塊（只有「尚未選來源」是 3，其餘 0–2）；390 兩個分頁最大 2 塊。完成面面板開與不開都在內。
+  - **拿掉／合併**：
+    - 刪：投影框已定義時重複的「輪廓內為室內淨空，材料牆朝外側加厚；圖面高度與牆高獨立。」（收合區已有同義句）。讀數行改成「空間邊界平面投影 · 俯視（沿 −Z）· 輪廓內淨空 · 牆朝外側」。
+    - 移進收合的「操作說明與幾何定義」（預設不展開）：3D 手勢提示（原 `.sm-gesture`，現 `#smGestureHelp`）；四個量體讀數下的定義句（現 `#smMetricHelp`，各讀數格另有 `title`）；身分追蹤提示 `#smIdentityNote`（按鈕以 `aria-describedby`／`title` 指向它）；角材核對句的說明尾巴（現 `#smTimberReviewHelp`；`#smTimberReview` 只留「本次納入 N 支角材。」／「本次未納入角材。」）。
+    - 還沒選來源時不再顯示 `#smTimberEmpty` 與「返回面內放置角材」（那時沒有「此放置面」可言）；選了來源照舊。
+    - 上一輪搬的六段（牆底、牆高、牆厚、角材、頁尾重開句、頂面顯示句）不變。
+  - 沒走到、未查證：組合既有面模式、重建入口（R13 房間重建）、含拉伸件的模型（`#smProfileReview` 的限定句受測試與白話條文釘住，分類為讀數）、舊模型未保存投影定義的框、非水平面的警告框。
+- 順手收：
+  - 原生候選的拒絕句是英文。面板先用中文說原因，再附原碼與原句（`panel-fill-space-face.js` `NATIVE_REFUSALS`，原生 14 個代碼全有對照，測試由原生來源讀出代碼清單比對）；原句已是中文或代碼不在表內時原樣顯示。原生與轉接沒有改。
+  - `space-finish-provenance.js` 的容量註解改正：64 筆裝得下只對 ASCII id 成立；id 上限以字元計，最長 id 全用 3-byte UTF-8 時只裝得下 61 筆，第 62 筆由通用功能附件上限擋下（訊息是通用的）。測試釘住這兩件事與 64 這個值。
+  - 補釘：取值說明無法顯示時的警示（`D41A_UNREADABLE_EXPLANATION_IS_SAID`）、`unverified`／`opening`／`opened` 階段不給預覽與確認鈕（`D41A_NO_PREVIEW_OR_CONFIRM_WHEN_*`）、容量值（`I52A_CAPACITY_IS_64_EXPLANATIONS`）、常駐說明收斂（`SPACE_RESIDENT_HELP_COLLAPSED`）。
+- 測試：`tests/test_pf5_space_face.js`（CI 的 node 層：`N9_*` 三個用小型文件模型跑真的 `showConnectionState`／`placeConnectionNotice`；`SPACE_RESIDENT_HELP_COLLAPSED`）、`tests/test_space_finish_provenance.js`。真 Chromium 是作者診斷腳本，不在 CI：`tests/diagnostics/h49_connection_notice_browser.cjs`（真斷網；共用基準、Esc、guide-editor 上疊 reference-impact、網格草稿選擇框的按鈕與 Esc、房間集合確認框的取消與 Esc、空間建模）、`tests/diagnostics/h49_space_resident_help_browser.cjs`（16 個狀態逐塊分類與計數）。
+- 後續（沒做）：把這兩支真 Chromium 檢查接進 CI 的瀏覽器矩陣（要動固定的檢查數與三處釘，交維護方）；原生與轉接其餘英文診斷是否統一改中文；`space-workspace.css` 裡 `.sm-gesture`、`.sm-metrics small` 的規則已無對象，可清。
+- 層級：L1（分支，PR 未開）。
+
+## 2026-12-12 H4-9 審查缺口（取值說明唯讀顯示、D1 上限、拒絕原因、再開啟核對、重新連線、常駐說明收斂）
+
+- 依據（`公理層.md` LF 行號）：D41a :865–877（:867 D63 plan 模型、:871 d 必填非負、:877 取值說明只作歷史）、D1 :94–96、I52a :1887–1893、D62（只能說「同編號」）。分支 `claude/space-finish-copy-1797026372`，接在 `297f187c9` 之後；先測試、再產品、再文件。
+- B1 取值說明（D41a :877）：既有完成面檢查器（面設定… → 完成面與鋪排）在該完成面下方唯讀顯示「取值說明（歷史，唯讀）」。只比對建立時記下的邊界 id 與完成面 id 這兩個號碼，並寫明「與此面只是同編號，身分未證明」；不依 id 自動定位。內容寫明「建立當時的歷史紀錄：新面不隨模型變動，也不表示目前與來源同步」；模型還在時只說「仍有同 id 的保存模型，本說明不核對它是否仍為當時版本」，刪了就說「目前專案已沒有此保存模型」。`space-finish-provenance.js` 的 `presentation`／`render`；`panel-fill-workspace.js` 的 `savedExplanation`。
+- (a) d 上限：JS 面板（`panel-fill-space-face.js`）與取值說明驗證都由 2×LIMIT 改為 D1 的 LIMIT（100,000,000 mm）。
+- (b) d＝100,000,000 在轉接與原生都接受（新測試 `test_retreat_equal_to_d1_limit_is_accepted_by_transport_and_native`）；轉接 `>` 改 `>=` 或原生 `retreat+1` 都轉紅。
+- (c) 拒絕原因：轉接 `_error` 由既有診斷組出 `code` 與 `message`（訊息＋條文＋代碼）；面板 `refusalText` 顯示 message，沒有就 error，再沒有就逐條診斷。
+- (d) 再開啟核對：確認時記下 World（專案、工作階段、場景修訂、復原／重做深度、無未結群組），開啟前再比一次；不同就不依編號開啟，寫「同一性未證明，請由場景自行選取」。
+- (e) 重新連線：`#connectionNotice` 在連線未就緒時移進最上層的 modal 對話框（top layer），就緒或對話框關閉時移回 body。1400／390 在空間模型對話框開著時，`#connectionRetry` 都點得到。（2026-12-13：這個做法在對話框 `close()` 後 `remove()` 時會把提示帶離文件，已由上一節 B3 取代。）
+- (f) 補測試：kind 4 確認收不到 kind 0／kind 3 候選、kind 4 取消不動 kind 0；只收 plan 模型（轉接與 JS 兩層）；World 滿時不產生候選（原生 CAPACITY → UNSUPPORTED）；取值說明超過容量拒絕且零寫入。
+- 容量：原 `MAX_RECORDS=128` 實際到不了。每筆約 41 個節點、918 bytes，通用功能附件上限 4096 節點／128 KiB，約 99 筆就先被「功能附件過大或巢狀過深」擋下。改為 64，並用最壞情況的記錄（長 id、D1 極值座標）驗證 64 筆裝得下、第 65 筆以「容量」拒絕。I52a 沒有寫定數字，64 是實作上限。
+- **拿掉／合併（UI 減重 🔒 2026-09-29）**：空間模型對話框的常駐說明，真 Chromium 量測（實際有字的 `.sm-help`；2026-12-13 起這個計數法作廢，下面三行的塊數是舊口徑，新口徑與數字見上一節 B2）：
+  - 改前：1400 與 390 都是 8 塊；開著「完成面與鋪排…」面板時 10 塊。
+  - 改後：1400 與 390 都是 3 塊（身分追蹤提示（條件顯示）、`smTimberEmpty`（GEO208 要求在設定頁可見）、`smPreviewDescription`）；開著面板時仍 3 塊。
+  - 拿掉：`space-workspace.js:44` 的「新面是獨立定義…」段，併入收合的「操作說明與幾何定義」；「目前場景沒有 RC 柱或樑。」併進 RC 欄位標題「RC 障礙：目前場景沒有柱或樑（空集合）」。
+  - 移進收合說明：牆底、牆高、牆厚、角材說明、「保存後可由…」頁尾句、「頂面僅在檢視中隱藏…」。原 id 與 `aria-describedby` 不變。
+  - `smProfileUnavailable` 在 0 條已定位、0 條未定位時隱藏。
+  - 新增：完成面檢查器多一段唯讀資料（只在有取值說明時出現）。它是紀錄內容，不是操作說明；沒有新增入口或按鈕。
+- 走查（真 Chromium，自起 serve）：改後 1400、390 各 13 項全過（PDF→校準→描面→放置→建空間→量常駐說明→面板確認→回覆遺失時點重新連線→檢查器取值說明→改模型牆高 3100→刪模型→另存再開）。改前 1400、390：重新連線點不到（被對話框蓋住）、檢查器沒有取值說明。
+- 走查發現（本片未修，是否早於本片未查證）：390 時面內工作區的「檢查器」切換鈕在視窗外（x＝459），走查改用程式點擊；按「更新空間」後會回到來源面。
+- 走查事故：第一次重跑時 18961／18962 埠已有別的服務，after-1400、after-390、before-390 三份打到不是我起的服務，結果已作廢，那是誰的服務未查證。之後加了埠占用檢查，改用 47311／47312。
+- 層級：L1（分支，PR 未開）。
+
+## 2026-12-11 H4-9 依 D41a 重做：第二片（取值說明附件、路由、App 流程與能力宣告）
+
+- 依據（整疊 `公理層.md` LF 行號）：D41a :865–877、I52a :1887–1893、D1 :94–96。分支 `claude/space-finish-copy-1797026372`，接在第一片 `cf8e6c16a` 之後。
+- 對照第一片「剩下」：
+  - (1) 取值說明：`geometry-web/space-finish-provenance.js`（新檔）定 `saved-space-finish-provenance-set/1` 與逐筆 `saved-space-finish-provenance/1`（專案、模型 id、輸入／結果指紋、面鍵、來源值指紋、O_s、s、d、O_t、三個具型別目標）。`feature-attachments.js:353–356` 載入時逐欄驗證；`project-store.js:620–622` 有取值說明就必須要求能力且格式 ≥ `geometry-canvas/19`，反之亦拒；未知版本、欄位、能力一律拒絕載入。附件只在確認回執抵達時由 `reference-workspace.js` 寫入，與原生確認同一歷史步驟（`ContextHistory` 已推前一框）；回執的 token 或取值說明不符就不寫。
+  - (2) 路由：`serve.py:807` `/space-finish-copy/read`、`/space-finish-copy/preview`。預覽走 `recorded_api` 回執，回覆遺失時用同一操作 id 取回。`/api` 拒收客戶端的 `space-finish-copy-preview`（:926）；`space-finish-copy-confirm|cancel` 經 `space_finish_copy_transport.terminal_request`（:947），要目前版本、精確候選、UUID 操作 id 與原工作階段，其他欄位一律拒。
+  - (3) App：`panel-fill-space-face.js` 重寫為一次取值控制器。名稱、分類、逐邊 fixity、結構側、d 都要明選；d 留空就拒絕預覽。面板寫明模型版本、退縮方向與距離、新面不跟隨模型。確認只送同一 token；確認前若保存模型、專案、場景或工作階段改了，候選取消、不確認。確認成功後開啟新建的 D41。
+  - (4) 能力 `saved-space-finish-copy/1`：最後一個 commit 才把原生 `SFC_CAPABILITY_DECLARED` 與讀檔 `DECLARED` 一起打開。
+- 第一片審查（wh49rev）處理：
+  - B1：退縮 d 改用 `geo_coord_in_range`（原生 `space_finish_copy_bridge.inc:176`），轉接 `_retreat` 加上 D1 上限（`space_finish_copy_transport.py:123`）。來源與新面每個頂點的世界座標也要在 D1 內（:153、:232）。
+  - N1：補三個測試——兩個 id 空間不同號時新 id 都避開；其他種類的確認收不到這個候選；保存紀錄被改過，重播就拒絕。
+  - N2：`/api` 拒收段補測試（含前導空白、tab、附回執欄位）。
+  - N3：確認前來源改變就取消候選（見上）。
+  - N4：confirm／cancel 在 `/api` 要過受控閘門。
+  - N5：新路徑擋越界頂點。既有 `surface` 指令仍接受越界，未動。
+  - N6：見 `PF5-SPATIAL.md` 與 `需求帳.md` R02。
+  - N7：`sfc_next_surface_id` 拿掉，原生改共用 `web_bridge.c` 的 `next_surface_ids`（`newid` 同一條規則）。
+- **拿掉／合併**：恢復既有入口（6 個可見按鈕：「核對各面」清單每個實際邊界面一列一顆，1400／390 走查都是 placement 2–7）。拿掉／合併的見下一節（2026-12-12 審查缺口）。恢復的只有原位置：空間模型「核對各面」清單裡實際邊界面那一列的「完成面與鋪排…」，能力未宣告時不呈現。拿掉 `SPACE_FACE_COPY_ENABLED` 閘門與 `H4_9_*` 守門（改成 `D41A_*`／`I52A_*`，跟隨條文）；拿掉完成面表單的 `data-pf-space-source` 舊路徑與 `spaceFace` 預填（562-2），表單框架只從 World 讀。常駐說明：一次取值面板 2 塊（1400、390 量測）。
+- 走查發現（本片未修）：1400 與 390 寬時，浮動「回報」鈕都蓋住面內工具列的「重做」（`#fbButton` 與 `#faceRedoButton` 重疊）；完成面表單開著時對新面按復原，`app.js` `loopsBBox` 讀到 undefined 丟 pageerror。是否早於本片：未查證。
+- 層級：L1（實作在分支，PR 未開；需求帳 L2 要 PR 與 head）。第一片段落寫的 L2 依同一定義應為 L1。
+
+## 2026-12-11 H4-9 依 D41a 重做：第一片（原生候選＋伺服器轉接；App 入口仍不渲染）
+
+- 依據（整疊 `公理層.md` LF 行號）：D41a :865–877、D9 附加段 :294、D63 附加段 :1287、I52a :1887–1893、R41a :2728–2732；決定：`決策佇列.md` :681–683（決策包第 10 題）。分支 `claude/space-finish-copy-1797026372`，從整疊 `87842a961` 開。
+- 對照下方 12-05 差異清單：
+  - 867 能力與來源：新原生交易 `saved-space-finish-copy-transaction/1`（`space-finish-copy-preview|confirm|cancel`，`geometry-web/space_finish_copy_bridge.inc`）。來源值只由伺服器轉接 `geometry-web/space_finish_copy_transport.py` 取得：先重播保存紀錄（`replay_stored`，D63／I31），再驗包取面（`saved_hosts`）。具型別鍵 `{kind:"generated-face",placementId}`；只收 plan 模型、用途 boundary 的生成面，計算封口拒絕。`serve.py` 的 `/api` 拒收客戶端直接送 preview 檔案路徑。
+  - 871 明選：名稱、分類（room_plan／wall_elevation／unspecified）、外環與每個孔環逐邊 fixity、結構側 s、退縮 d 都必填。d 未填、null、負、非整數、文字一律拒絕，不預設 0，不產生可確認候選。
+  - 873 同一候選：原生在候選內配發同時空閒的 surface id 與完成面 id，建 D3＋普通 D4＋D41（D41 經 W 的 put-finish-surface 路徑），兩面同一 O_t=O_s−d·n；U／V／N 與環座標不變。確認是一筆原生歷史，一步 undo／redo。
+  - 877 取值說明：預覽與確認回覆帶 `saved-space-finish-provenance/1`（模型 id、輸入／結果指紋、面鍵、來源值指紋、O_s、s、d、O_t、三個目標的具型別 id 與定義指紋）。**尚未**存成專案附件，也還沒和確認放在同一歷史步驟（下一片）。
+- 指紋：轉接比對讀取時的輸入、結果、來源值指紋，不符拒絕；原生再由收到的來源值重算 `saved-space-finish-source/1` 指紋，不符拒絕。
+- 能力：`saved-space-finish-copy/1` 未宣告（`space-finish-copy-read` 回 `capability:null`、`declared:false`）。I52a 要求另行宣告；附件與 App 流程完成前不宣告，留到最後一片的最後一個 commit。
+- **拿掉／合併**：沒有新增可見入口、按鈕或常駐說明。`SPACE_FACE_COPY_ENABLED=false` 與 `H4_9_*` 守門不動，面清單仍無入口。
+- 剩下：(1) 專案附件 `saved-space-finish-provenance/1`、讀檔能力（未知格式拒絕載入）、與確認同一歷史步驟（JS 歷史 observe 要認 `space-finish-copy-confirm`，附件不另推本地步驟）；(2) serve 路由 `/space-finish-copy/read`、`/space-finish-copy/preview`；(3) 重寫 `panel-fill-space-face.js`，恢復既有「完成面與鋪排…」入口位置，表單明選名稱、分類、逐邊 fixity、s、d、現行 World 障礙，預覽並列來源面與新面框架、退縮方向與距離；改寫 `H4_9_*` 守門與 562-2 閉包測試；(4) 確認回覆遺失時沿同一操作識別查回（I52a）；(5) 真 Chromium PDF→3D→頂面→完成面 1400／390 走查；(6) 宣告能力；(7) `geometry-web/docs/PF5-SPATIAL.md` 入口段改寫成新流程。
+- 測試：`tests/test_saved_space_finish_copy_native.py` 10 項（官方 `--init-suite` 登錄，pending-ci-census）。架構 manifest 加兩個 H 來源；`serve.py` 變動使 scenario 嵌入路由的 `routerSha256` 照實重算（只加 `/api` 拒收段，未動 urlsplit／query 選擇）。
+- 層級：L2（分支未合併）。
+
 ## 2026-12-10 NSN：native 分片六片改十二片（時間預算；疊在列車三上）
 
 - 依據：`決策佇列.md` 🔒 2026-11-02「native job 拆成並行、不放寬時限」：每個 job 仍 35 分鐘，片數屬實作細節。
@@ -128,6 +288,7 @@
 ## 2026-12-05 H4-9 待 D41a 落地後重做（決策包第 10 題）
 
 - 使用者 2026-12-05 對決策包回「都照你的建議，推」。第 10 題：H4-9「從保存空間模型的 boundary 面複製為獨立面並開啟鋪排」與 562-2「模型 frame 預填進完成面草稿」條文推不出（D63:1186「不回寫 World」、:1190；D41:853「沒有高度預設」）。#540 的候選 D41a（head `b3b21eb8`，`公理層.md:865–877`）正是這條的條文，等它合併後照 D41a 重做。
+- 2026-12-11：依 D41a 重做的第一片（原生候選＋伺服器轉接）見上方同名條目；入口仍停用。
 - 現況：`space-workspace.js` 的 `SPACE_FACE_COPY_ENABLED=false`。面清單上既有的「完成面與鋪排…」入口改為停用狀態，文字「完成面與鋪排（這一版未開放）」，title 寫範圍說明。兩個 click handler 都不再進到複製控制器，所以 `openFinishFaceCopy` → `PanelFillWorkspace.open(…,{spaceFace})` 與返回書籤帶 `spaceFace` 的預填都走不到。`panel-fill-space-face.js` 與工作區內的 `spaceFace` 程式碼保留未刪，重做時依下列差異改寫，不是直接打開開關。
 - **拿掉／合併**：沒有新增入口、按鈕或常駐說明；既有入口改成停用，選面後的來源說明窗格因此不再出現。
 - **2026-12-10 列車四（段三）再拿掉（GEO-219）**：停用的「完成面與鋪排（這一版未開放）」按鈕整個不渲染。依據：決策佇列 2026-12-10 委由雲端判斷表與任務要求「沒有入口、沒有呈現」；停用按鈕仍是可見控制，UI 減重 🔒 不留沒作用的按鈕。面清單只剩面名、編號、朝向與用途。守門：`node:pf5_space_face` 的 `H4_9_NO_SPACE_FACE_ENTRY`（不得有 `data-sm-finish-face`、按鈕或入口文字）與 `H4_9_SPACE_FACE_COPY_UNREACHABLE_UNTIL_D41A`（開關關閉、強制點擊到不了複製）；`tests/pf5_space_face_withdrawals.py` 第一項改為撤回本守門，本機 0/1/0。

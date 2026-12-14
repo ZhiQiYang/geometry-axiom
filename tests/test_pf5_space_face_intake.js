@@ -1,6 +1,8 @@
-/* One direct intake case supplements the original 13 tests unchanged.
- * T fails in the real renderer before requiring the new module, so missing
- * product code is a named assertion, never a skipped test or import error.
+/* One direct intake case for D41a (decision package item 10, H4-9 redone).
+ * The real renderer shows the original per-face entry once the capability is
+ * declared; the product module then turns a server read and explicit choices
+ * into one request and accepts only the native candidate whose target frame is
+ * O_t=O_s-d*n (n=s*N) with U/V/N and all loops unchanged.
  */
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),test=require('node:test');
@@ -9,82 +11,55 @@ function fixture(){
   const frame={origin:[17,-23,2800],U:'+X',V:'+Y',N:'+Z'};
   const region={outline:[[0,0],[120,0],[120,100],[0,100]],holes:[[[20,20],[20,40],[40,40],[40,20]]]};
   const record={id:'model-opaque',name:'明選真頂面',source:{boundary_id:1},input:{mode:'plan'},result:{space:{schema:'native-verified-fixture'},summary:{generated_faces:[{placement_id:902,purpose:'boundary',label:'頂面'},{placement_id:903,purpose:'calculation-cap',label:'計算封口'}]}}};
-  return {record,reply:{ok:true,hosts:[{placementId:902,frame,region}]}};
+  const read={ok:true,source:{schema:'saved-space-finish-copy-read/1',modelId:record.id,modelName:record.name,faceKey:{kind:'generated-face',placementId:902},
+    purpose:'boundary',orientation:1,label:'頂面',frame,region,sourceSha256:'1'.repeat(64),inputSha256:'2'.repeat(64),resultSha256:'3'.repeat(64)},
+    native:{capability:'saved-space-finish-copy/1',declared:true,revision:12,capacity:{}}};
+  return {record,read,frame,region};
 }
 function excerpt(file,first,last){
   const code=fs.readFileSync(path.join(web,file),'utf8'),start=code.indexOf(first),end=code.indexOf(last,start);
   assert.ok(start>=0&&end>start,'PF5_INTAKE_REAL_PRODUCT_FUNCTION');return code.slice(start,end);
 }
-function environment(){
-  const f=fixture(),state={context:{},session:'service',phase:'ready',frame:{},view:{},navigation:5,undo:{},redo:null,group:null,projectId:'project',contextToken:'context',projectRevision:1,nativeRevision:8};
-  const calls=[],e={record:f.record,state,calls,reply:f.reply};
-  e.host={getRecord:()=>e.record,getState:()=>({...state}),assertEditable(){assert.equal(state.phase,'ready');},
-    readHosts:async()=>{calls.push('read');return clone(e.reply);},allocate:async()=>{calls.push('allocate');return {ok:true,surfaces:[71]};},
-    mutate:async(command,op)=>{assert.ok(op.current());state.group={dirty:false};assert.ok(op.beginTransaction());
-      calls.push(['surface',command]);state.group.dirty=true;state.projectRevision++;state.nativeRevision++;
-      assert.ok(op.transactionCurrent());state.group=null;return true;},
-    openCopied:async(source,id)=>{calls.push(['open',id,source.frame]);return true;}};
-  return e;
+function nativePreview(source,target,origin){
+  const frame={origin,U:'+X',V:'+Y',N:'+Z'};
+  return {ok:true,preview:{token:9,valid:true,revision:12,schema:'saved-space-finish-copy-preview/1',capability:'saved-space-finish-copy/1',
+    retreat:{distance:target.retreat,structureSide:target.structureSide,n:target.structureSide===1?'+Z':'-Z',direction:target.retreat?'-n':'coplanar'},
+    sourceFrame:clone(source.frame),targetFrame:clone(frame),
+    created:{boundary:{id:31,kind:target.kind,outline:{vertices:clone(source.region.outline),fixity:clone(target.fixity.outline)},
+      holes:source.region.holes.map((hole,i)=>({vertices:clone(hole),fixity:clone(target.fixity.holes[i])}))},
+      placement:{id:31,boundaryId:31,frame:clone(frame)},finishSurface:{id:4,boundaryId:31,name:target.name,frame:clone(frame),structureSide:target.structureSide,obstacles:[]}},
+    provenance:{schema:'saved-space-finish-provenance/1',modelId:source.modelId,inputSha256:source.inputSha256,resultSha256:source.resultSha256,faceKey:clone(source.faceKey),
+      sourceSha256:source.sourceSha256,sourceFrame:clone(source.frame),structureSide:target.structureSide,retreat:target.retreat,targetFrame:clone(frame),
+      targets:[{type:'boundary',id:31,definitionSha256:'4'.repeat(64)},{type:'placement',id:31,definitionSha256:'5'.repeat(64)},{type:'finish-surface',id:4,definitionSha256:'6'.repeat(64)}]},violations:[]}};
 }
 
-test('PF5_INTAKE_CEILING_COPY_EXACT_FRAME_AND_SINGLE_TRANSACTION',async()=>{
+test('PF5_INTAKE_D41A_ONE_VALUE_TAKE_EXACT_RETREATED_FRAME',()=>{
   const f=fixture(),nodes=new Map(),node=id=>{if(!nodes.has(id))nodes.set(id,{options:[],dataset:{},after(){},replaceChildren(){}});return nodes.get(id);};
-  const state={input:{mode:'plan'},createdId:f.record.id,readonly:false,editing:null};
+  const product=require(path.join(web,'panel-fill-space-face.js'));
+  const state={input:{mode:'plan'},createdId:f.record.id,readonly:false,editing:null,spaceFinishCopyDeclared:true};
   const context={state,$:node,metric:()=>'',esc:String,drawResult(){},wallRequirementMissing:()=>false,
-    dialog:{querySelector:()=>({append(){}})},PanelFillSpaceFace:null,window:{PanelFillSpaceFace:null},
+    dialog:{querySelector:()=>({append(){}})},PanelFillSpaceFace:product,window:{PanelFillSpaceFace:product},
     result:{summary:{...f.record.result.summary,closed:true,face_count:2,bottom:0,top:2800},space:{}}};
   vm.runInNewContext(excerpt('space-workspace.js','  function renderResult(','  function drawResult(')+'\nrenderResult(result);',context);
   const html=node('smGeneratedFaces').innerHTML;
-  // 決策包第 10 題 H4-9 不帶入：面清單沒有任何入口；下面只核對停用中的副本模組本身。
-  assert.doesNotMatch(html,/data-sm-finish-face/,'PF5_INTAKE_H4_9_NO_ENTRY');
+  assert.deepEqual([...html.matchAll(/data-sm-finish-face="(\d+)"/g)].map(m=>m[1]),['902'],'PF5_INTAKE_D41A_ENTRY_ON_BOUNDARY_FACE_ONLY');
 
-  const product=require(path.join(web,'panel-fill-space-face.js'));
-  const source=product.select(f.record,902,f.reply);
-  assert.deepEqual(source.frame,{origin:[17,-23,2800],U:'+X',V:'+Y',N:'+Z'},'PF5_INTAKE_EXACT_NATIVE_FRAME');
-  const expected='surface 71 origin 17 -23 2800 u +x v +y outline 0,0 120,0 120,100 0,100 hole 20,20 20,40 40,40 40,20';
-  assert.equal(product.surfaceCommand(source,{ok:true,surfaces:[71]}).command,expected,'PF5_INTAKE_ALL_NATIVE_HOLES');
-  const zero=clone(f);zero.record.result.summary.generated_faces[0].placement_id=0;zero.reply.hosts[0].placementId=0;
-  assert.equal(product.select(zero.record,0,zero.reply).sourcePlacementId,0,'PF5_INTAKE_ZERO_PLACEMENT_LEGAL');
-  assert.throws(()=>product.surfaceCommand(source,{ok:true,surfaces:[0]}),'PF5_INTAKE_SURFACE_ZERO_NOT_BOUNDARY');
-
-  const e=environment(),entry=product.create(e.host),before=clone(e.record);
-  await entry.prepare(902);assert.deepEqual(e.calls,['read'],'PF5_INTAKE_SELECTION_ZERO_WRITE');
-  assert.equal(entry.cancel(),true);assert.deepEqual(e.calls,['read'],'PF5_INTAKE_CANCEL_ZERO_WRITE');
-  await entry.prepare(902);const copied=await entry.copy();
-  assert.equal(copied.id,71,'PF5_INTAKE_FRESH_SURFACE_ID');
-  assert.deepEqual(e.calls.filter(call=>Array.isArray(call)&&call[0]==='surface'),[['surface',expected]],'PF5_INTAKE_ONE_SURFACE_TRANSACTION');
-  assert.deepEqual(e.record,before,'PF5_INTAKE_MODEL_NOT_REBOUND');
-  assert.deepEqual(e.calls.filter(call=>Array.isArray(call)&&call[0]==='open'),[['open',71,source.frame]],'PF5_INTAKE_OPEN_EXACT_COPY');
-
-  const stale=environment(),staleEntry=product.create(stale.host);await staleEntry.prepare(902);let dispatched=0;
-  stale.host.allocate=async()=>{stale.record.name='changed after selection';return {ok:true,surfaces:[71]};};
-  stale.host.mutate=async()=>{dispatched++;return false;};
-  await staleEntry.copy().catch(()=>{});
-  assert.equal(dispatched,0,'PF5_INTAKE_RECHECK_BEFORE_WRITE');
-
-  const s={snapshot:{finishSurfaces:[]},ids:{finishSurface:7},spaceFace:{frame:source.frame}};
-  // 列車三已依決策包第 6 題第 2 項拿掉普通面的放置預填 helper；這裡只核對停用中的 spaceFace 值。
-  assert.equal(fs.readFileSync(path.join(web,'panel-fill-workspace.js'),'utf8').indexOf('  const axisWord='),-1,'PF5_INTAKE_NO_ORDINARY_PLACEMENT_HELPERS');
-  vm.runInNewContext(excerpt('panel-fill-workspace.js','  function selectFinish(','  function selectFill(')+'\nselectFinish(s,"new");',
-    {s,list:v=>Array.isArray(v)?v:[],A:{definition:value=>value},clone,finishRecords:value=>value.snapshot.finishSurfaces,selectFill(){}});
-  assert.deepEqual(clone([s.draft.origin,s.draft.U,s.draft.V,s.draft.N]),[['17','-23','2800'],'+X','+Y','+Z'],'PF5_INTAKE_FORM_EXACT_FRAME');
-  assert.equal(s.draft.side,'','PF5_INTAKE_SIDE_EXPLICIT');assert.deepEqual(clone(s.draft.obstacles),[],'PF5_INTAKE_OBSTACLES_EXPLICIT');
-
-  const navigation=excerpt('space-workspace.js','  async function openFinishFaceCopy(','  function clearSnapshotNavigation(');
-  for(const changeAt of ['none','render','focus','form']){
-    const record=fixture().record,oc={navigationSequence:5,focus:null,edit:null},state={sequence:3},calls=[];
-    const pin={context:{},session:'service',phase:'ready',frame:{},view:3,navigation:5,undo:{},redo:null,group:null,projectId:'p',contextToken:'c',projectRevision:4,nativeRevision:8};
-    let opened=true;const snapshot=()=>({...pin,navigation:oc.navigationSequence,view:opened?3:null});
-    const context={state,oc,finishFaceOperationState:snapshot,finishFaceRecord:()=>record,ReferenceWorkspace:{getSpaceModels:()=>[record]},
-      renderObjects:async options=>{calls.push('render');assert.equal(options.persistPositions,false);assert.ok(options.current());if(changeAt==='render')pin.session='changed';},
-      close:()=>{calls.push('close');opened=false;},enterFocus:async(type,id)=>{calls.push('focus');oc.navigationSequence++;oc.focus={t:type,id};oc.edit={bid:id};if(changeAt==='focus')oc.navigationSequence++;},
-      fiShowTab:()=>calls.push('tab'),PanelFillWorkspace:{open:async(id,trigger,third,fourth)=>{const options=fourth===undefined?third:fourth;if(fourth!==undefined)assert.equal(third,null);calls.push('form');assert.ok(options.isCurrent());if(changeAt==='form')pin.session='changed';return true;}},
-      innerWidth:390,openPanel:()=>calls.push('drawer'),$:()=>null};
-    vm.runInNewContext(navigation+'\nglobalThis.run=openFinishFaceCopy;',context);
-    const result=await context.run({frame:source.frame},71,{ownsPresentation:()=>opened&&pin.session==='service'});
-    assert.equal(result,changeAt==='none','PF5_INTAKE_NAVIGATION_SESSION');
-    if(changeAt==='render')assert.deepEqual(calls,['render'],'PF5_INTAKE_LATE_RENDER_ZERO_NAVIGATION');
-    if(changeAt==='focus')assert.deepEqual(calls,['render','close','focus'],'PF5_INTAKE_LATE_FOCUS_ZERO_FORM');
-    if(changeAt==='form')assert.ok(!calls.includes('drawer'),'PF5_INTAKE_LATE_FORM_ZERO_PRESENTATION');
-  }
+  const source=product.checkedSource(f.read,f.record,902);
+  assert.deepEqual(source.frame,f.frame,'PF5_INTAKE_EXACT_SOURCE_FRAME');
+  assert.deepEqual(source.region,f.region,'PF5_INTAKE_ALL_LOOPS');
+  const choices=product.emptyChoices(source);
+  assert.equal(product.target(choices,source).target,null,'PF5_INTAKE_NOTHING_DEFAULTED');
+  Object.assign(choices,{name:'頂面完成面',kind:'room_plan',side:'-1',retreat:'0'});
+  choices.fixity={outline:['FIXED','FREE','FIXED','FIXED'],holes:[['FIXED','FIXED','FIXED','FIXED']]};
+  const zero=product.target(choices,source).target;
+  assert.equal(zero.retreat,0,'PF5_INTAKE_EXPLICIT_ZERO');
+  assert.ok(product.checkedPreview(nativePreview(source,zero,[17,-23,2800]),source,zero).preview,'PF5_INTAKE_ZERO_COPLANAR');
+  choices.retreat='30';
+  const down=product.target(choices,source).target,request=product.request(f.record,source,down);
+  assert.deepEqual(request,{schema:'saved-space-finish-copy-request/1',expectedRevision:12,record:f.record,faceKey:{kind:'generated-face',placementId:902},
+    expected:{inputSha256:'2'.repeat(64),resultSha256:'3'.repeat(64),sourceSha256:'1'.repeat(64)},target:down},'PF5_INTAKE_REQUEST_HAS_NO_SOURCE_VALUES');
+  // s=-1: n=-N=-Z, O_t=O_s-30*(-Z) moves the new face up by 30 mm.
+  assert.ok(product.checkedPreview(nativePreview(source,down,[17,-23,2830]),source,down).preview,'PF5_INTAKE_NEGATIVE_SIDE_FRAME');
+  assert.throws(()=>product.checkedPreview(nativePreview(source,down,[17,-23,2770]),source,down),/不符/,'PF5_INTAKE_WRONG_DIRECTION_REFUSED');
+  assert.deepEqual(f.record.source,{boundary_id:1},'PF5_INTAKE_MODEL_NOT_REBOUND');
 });

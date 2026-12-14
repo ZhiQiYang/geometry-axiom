@@ -1,4 +1,4 @@
-"""Local PF5 ceiling-entry 0/1/0 checks using the existing exact Node judge.
+"""Local D41a value-take 0/1/0 checks using the existing exact Node judge.
 
 Copies only the selected source closure, retains the original 60 second child
 limit and structured event reporter, and never treats setup/runtime failures as
@@ -20,39 +20,41 @@ MODULE = 'geometry-web/panel-fill-space-face.js'
 SPACE = 'geometry-web/space-workspace.js'
 FORM = 'geometry-web/panel-fill-workspace.js'
 FILES = [TEST, MODULE, SPACE, FORM]
-SOURCE_TEST = 'PF5_SPACE_EXACT_FRAME_AND_REGION: selected native face is copied without model-to-World identity inference'
 CASES = [
-    {'id': 'H4_9_WITHDRAW_NO_SPACE_FACE_ENTRY', 'test': 'H4_9_NO_SPACE_FACE_ENTRY: the real saved-model renderer lists faces without any finish or copy entry',
-     'path': SPACE, 'before': '實際邊界"}</span></li>`).join(""); // H4_9_NO_SPACE_FACE_ENTRY',
-     'after': '實際邊界"}</span><button type="button" class="sm-button" data-sm-finish-face="${f.placement_id}" disabled>完成面與鋪排（這一版未開放）</button></li>`).join(""); // H4_9_NO_SPACE_FACE_ENTRY',
-     'marker': 'H4_9_NO_FINISH_FACE_ENTRY', 'assertion_source': "assert.doesNotMatch(html,/data-sm-finish-face/,'H4_9_NO_FINISH_FACE_ENTRY')",
-     'operator': 'doesNotMatch', 'expected': {'kind': 'regexp', 'source': 'data-sm-finish-face', 'flags': ''}},
-    {'id': 'PF5_SPACE_WITHDRAW_EXACT_NATIVE_FRAME', 'test': SOURCE_TEST, 'path': MODULE,
-     'before': 'frame:checkedFrame(host.frame)', 'after': 'frame:checkedFrame({...host.frame,origin:[0,0,0]})',
-     'marker': 'PF5_SPACE_EXACT_CEILING_HEIGHT', 'assertion_source': "assert.equal(source.frame.origin[2],2800,'PF5_SPACE_EXACT_CEILING_HEIGHT')",
-     'operator': 'strictEqual', 'expected': {'kind': 'number', 'value': 2800}, 'actual': {'kind': 'number', 'value': 0}},
-    {'id': 'PF5_SPACE_WITHDRAW_ALL_NATIVE_HOLES', 'test': SOURCE_TEST, 'path': MODULE,
-     'before': "region.holes.map(hole=>' hole '+ring(hole)).join('')", 'after': "region.holes.slice(0,0).map(hole=>' hole '+ring(hole)).join('')",
-     'marker': 'PF5_SPACE_ALL_LOOPS_IN_SINGLE_SURFACE',
-     'assertion_source': "assert.equal(command.command,'surface 71 origin 17 -23 2800 u +x v +y outline 0,0 120,0 120,100 0,100 hole 20,20 20,40 40,40 40,20','PF5_SPACE_ALL_LOOPS_IN_SINGLE_SURFACE')",
-     'operator': 'strictEqual', 'expected': {'kind': 'string', 'value': 'surface 71 origin 17 -23 2800 u +x v +y outline 0,0 120,0 120,100 0,100 hole 20,20 20,40 40,40 40,20'},
-     'actual': {'kind': 'string', 'value': 'surface 71 origin 17 -23 2800 u +x v +y outline 0,0 120,0 120,100 0,100'}},
-    {'id': 'PF5_SPACE_WITHDRAW_SOURCE_RECHECK', 'test': 'PF5_SPACE_STALE_ALLOCATION_NEVER_DISPATCHES_SURFACE', 'path': MODULE,
-     'before': 'assert(run===generation&&owner.current()); // PF5_SPACE_RECHECK_BEFORE_WRITE',
-     'after': 'assert(run===generation); // PF5_SPACE_RECHECK_BEFORE_WRITE withdrawn',
-     'marker': 'PF5_SPACE_STALE_ALLOCATION_ZERO_DISPATCH', 'assertion_source': "assert.equal(dispatched,0,'PF5_SPACE_STALE_ALLOCATION_ZERO_DISPATCH')",
-     'operator': 'strictEqual', 'expected': {'kind': 'number', 'value': 0}, 'actual': {'kind': 'number', 'value': 1}},
-    {'id': 'PF5_SPACE_WITHDRAW_FORM_FRAME', 'test': 'PF5_SPACE_FORM_PREFILL: the real finish selector keeps exact copied frame and leaves side and obstacles explicit',
-     'path': FORM, 'before': 'const frame=value?.frame||s.spaceFace?.frame;', 'after': 'const frame=value?.frame;',
-     'marker': 'PF5_SPACE_FORM_EXACT_CEILING_HEIGHT', 'assertion_source': "assert.equal(s.draft.origin[2],'2800','PF5_SPACE_FORM_EXACT_CEILING_HEIGHT')",
-     'operator': 'strictEqual', 'expected': {'kind': 'string', 'value': '2800'}, 'actual': {'kind': 'string', 'value': ''}},
-    {'id': 'PF5_SPACE_WITHDRAW_NAVIGATION_SESSION', 'test': 'PF5_SPACE_NAVIGATION_OWNS_EVERY_AWAIT: late render, focus or form reads cannot navigate a different session',
-     'path': SPACE, 'before': 'now.context===pin.context&&now.session===pin.session&&now.phase===\'ready\'&&now.frame===pin.frame&&',
-     'after': 'now.context===pin.context&&now.phase===\'ready\'&&now.frame===pin.frame&&',
-     'marker': 'PF5_SPACE_STALE_NAVIGATION_REJECTED_form', 'assertion_source': "assert.equal(result,changeAt==='none','PF5_SPACE_STALE_NAVIGATION_REJECTED_'+changeAt)",
+    {'id': 'D41A_WITHDRAW_ENTRY_DECLARATION_GATE',
+     'test': 'D41A_SPACE_FACE_ENTRY_ORIGINAL_POSITION_ONLY_WHEN_DECLARED: the face list shows the per-face entry only for boundary faces once the capability is declared',
+     'path': SPACE, 'before': "${state.spaceFinishCopyDeclared===true&&state.input?.mode==='plan'&&f.purpose==='boundary'?",
+     'after': "${state.input?.mode==='plan'&&f.purpose==='boundary'?",
+     'marker': 'D41A_NO_ENTRY_BEFORE_DECLARATION', 'assertion_source': "assert.doesNotMatch(hidden,/data-sm-finish-face|<button/,'D41A_NO_ENTRY_BEFORE_DECLARATION')",
+     'operator': 'doesNotMatch', 'expected': {'kind': 'regexp', 'source': 'data-sm-finish-face|<button', 'flags': ''}},
+    {'id': 'D41A_WITHDRAW_RETREAT_REQUIRED',
+     'test': 'D41A_RETREAT_REQUIRED_NO_DEFAULT: an empty, negative or fractional d never yields a candidate; an explicit 0 does',
+     'path': MODULE, 'before': "if(text==='')missing.push('請明填退縮距離 d（mm，可明填 0）；未填不會預設為 0。');",
+     'after': "if(text==='')retreat=0;",
+     'marker': 'D41A_EMPTY_RETREAT_NO_CANDIDATE', 'assertion_source': "assert.equal(await entry.preview(),false,'D41A_EMPTY_RETREAT_NO_CANDIDATE')",
      'operator': 'strictEqual', 'expected': {'kind': 'boolean', 'value': False}, 'actual': {'kind': 'boolean', 'value': True}},
+    {'id': 'D41A_WITHDRAW_TARGET_FRAME_CHECK',
+     'test': 'D41A_PREVIEW_CHECKED_AGAINST_SOURCE_AND_CHOICES: a candidate that differs from the read source or the formula is cancelled, never confirmable',
+     'path': MODULE, 'before': "v.retreat!==value.retreat||!same(v.targetFrame,t)||!same(p.targetFrame,t)||!same(p.sourceFrame,source.frame)||\n       !c||!same(c.placement?.frame,t)||!same(c.finishSurface?.frame,t)||",
+     'after': "v.retreat!==value.retreat||!same(p.sourceFrame,source.frame)||\n       !c||",
+     'marker': 'D41A_CANDIDATE_MISMATCH_REFUSED_WRONG_DIRECTION', 'assertion_source': "assert.match(outcome,/不符|不完整/,'D41A_CANDIDATE_MISMATCH_REFUSED_'+label)",
+     'operator': 'match', 'expected': {'kind': 'regexp', 'source': '不符|不完整', 'flags': ''}, 'actual': {'kind': 'string', 'value': 'accepted'}},
+    {'id': 'I52A_WITHDRAW_INPUT_EXPIRES_CANDIDATE',
+     'test': 'I52A_INPUT_CHANGE_EXPIRES_CANDIDATE: changing s, d or any other input cancels the candidate before the value changes',
+     'path': MODULE, 'before': "        if(preview)await discard();\n        // Typing", 'after': "        // Typing",
+     'marker': 'I52A_CHANGED_retreat_CANCELS', 'assertion_source': "assert.equal(e.of('cancel').length,1,'I52A_CHANGED_'+field+'_CANCELS')",
+     'operator': 'strictEqual', 'expected': {'kind': 'number', 'value': 1}, 'actual': {'kind': 'number', 'value': 0}},
+    {'id': 'I52A_WITHDRAW_NO_RESEND_AFTER_LOST_REPLY',
+     'test': 'I52A_LOST_CONFIRM_REPLY_SETTLED_BY_SAME_OPERATION_ID: no resend, no rollback claim; the recovered receipt decides once',
+     'path': MODULE, 'before': "if(phase!=='confirmable'||!preview||uncertain)fail(", 'after': "if(!preview)fail(",
+     'marker': 'I52A_UNKNOWN_NO_RESEND', 'assertion_source': "assert.equal(again,'refused','I52A_UNKNOWN_NO_RESEND')",
+     'operator': 'strictEqual', 'expected': {'kind': 'string', 'value': 'refused'}, 'actual': {'kind': 'string', 'value': 'resent'}},
+    {'id': 'D41A_WITHDRAW_562_2_NO_MODEL_FRAME',
+     'test': 'D41A_562_2_NO_MODEL_FRAME_PREFILL_PATH: no product carries a model frame into a finish draft',
+     'path': FORM, 'before': 'const frame=value?.frame;', 'after': 'const frame=value?.frame||s.spaceFace?.frame;',
+     'marker': '562_2_NO_SPACE_FACE_CARRIER', 'assertion_source': "assert.deepEqual(files.filter(name=>/\\bspaceFace\\b/.test(fs.readFileSync(path.join(web,name),'utf8'))),[],'562_2_NO_SPACE_FACE_CARRIER')",
+     'operator': 'deepStrictEqual', 'expected': {'kind': '[object Array]', 'value': ''}, 'actual': {'kind': '[object Array]', 'value': 'panel-fill-workspace.js'}},
 ]
-
 
 def location(raw, case, tree):
     source = raw.decode('utf-8')
@@ -77,7 +79,7 @@ def main():
     out = args.out.resolve()
     out.mkdir(parents=True, exist_ok=False)
     original = {name: (ROOT / name).read_bytes() for name in FILES}
-    report = {'schema': 'pf5-space-face-withdrawals/1', 'scope': 'local Node; Chromium and official ME unverified',
+    report = {'schema': 'pf5-space-face-withdrawals/2', 'scope': 'local Node; Chromium and official ME unverified',
               'inputs': {name: {'bytes': len(raw), 'sha256': judge.digest(raw)} for name, raw in original.items()},
               'childTimeoutSeconds': 60, 'mutations': [], 'ok': False}
     try:

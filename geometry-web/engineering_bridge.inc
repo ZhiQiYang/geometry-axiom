@@ -229,7 +229,7 @@ static void batch_preview(const char *path,const char *schema_name,const char *s
         app_world_candidate_destroy(transaction);geo_json_free(&j);free(text);
         if(g_reference_preview_blocked)preview_pending_error();else eng_bridge_error("CAPACITY","Preview token capacity exhausted; restart the service");return;
     }
-    g_preview.engineering_batch=true;g_preview.assembly_batch=kind==1;g_preview.profile_batch=kind==2;g_preview.finish_batch=kind==3;
+    g_preview.engineering_batch=true;g_preview.assembly_batch=kind==1;g_preview.profile_batch=kind==2;g_preview.finish_batch=kind==3;g_preview.space_finish_copy_batch=kind==4;
     g_preview.panel_fill_snapshot_batch=panel_fill_snapshot;
     g_deleted_fields_token=g_preview.token;
     if(!ok)g_preview.assembly_diagnostic=g_asm_diagnostic;
@@ -238,7 +238,7 @@ static void batch_preview(const char *path,const char *schema_name,const char *s
 }
 static bool batch_token_kind(int kind)
 {
-    return g_preview.engineering_batch && !g_preview.timber_batch && !g_preview.pf6_batch && strcmp(g_preview.command,"framing-template-transaction") && (kind==3?g_preview.finish_batch:kind==2?g_preview.profile_batch:kind==1?g_preview.assembly_batch:!g_preview.assembly_batch&&!g_preview.profile_batch&&!g_preview.finish_batch);
+    return g_preview.engineering_batch && !g_preview.timber_batch && !g_preview.pf6_batch && strcmp(g_preview.command,"framing-template-transaction") && (kind==4?g_preview.space_finish_copy_batch:kind==3?g_preview.finish_batch:kind==2?g_preview.profile_batch:kind==1?g_preview.assembly_batch:!g_preview.assembly_batch&&!g_preview.profile_batch&&!g_preview.finish_batch&&!g_preview.space_finish_copy_batch);
 }
 static void batch_confirm(const char *arg,int kind,const char *token_message,const char *stale_message)
 {
@@ -260,7 +260,9 @@ static void batch_confirm(const char *arg,int kind,const char *token_message,con
     else identity_drop_serials();
     g_preview.ready=false;app_world_candidate_clear_stagger(g_preview.transaction);char hash[65];bool hashed=eng_definition_hash(&g_world,hash);
     printf("{\"ok\":true,\"history_changed\":%s,\"revision\":%llu,\"before_revision\":%llu,\"transaction_id\":%u",changed?"true":"false",(unsigned long long)g_definition_revision,(unsigned long long)before,token);
-    if(hashed)printf(",\"definition_sha256\":\"%s\"",hash);json_deleted_objects(&g_preview.transaction->before,false);fputs("}\n",stdout);
+    if(hashed)printf(",\"definition_sha256\":\"%s\"",hash);json_deleted_objects(&g_preview.transaction->before,false);
+    if(kind==4)json_space_finish_copy_confirmed(token); /* D41a: the explanation of the exact committed candidate */
+    fputs("}\n",stdout);
 }
 static void batch_cancel(const char *arg,int kind,const char *token_message)
 {

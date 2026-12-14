@@ -694,6 +694,12 @@ async function recoverApiResults() {
     }
     if (current && /^(boundary-pair-preview|boundary-pair-cancel) /.test(cmd))
       await window.BoundaryPairWorkspace?.settleRecovered(cmd,result);
+    if (current && /^space-finish-copy-(preview|confirm|cancel) /.test(cmd)) {
+      // D41a/I52a: settle the same operation id once; never resend the commit.
+      if (cmd.startsWith('space-finish-copy-confirm ') && result.ok && result.history_changed !== false)
+        window.dispatchEvent(new CustomEvent('geometry-definition-changed',{detail:{command:cmd}}));
+      await window.SpaceModelWorkspace?.settleSpaceFinishCopy?.(cmd,result);
+    }
     if (current && /^(framing-template-preview|framing-template-confirm|framing-template-cancel) /.test(cmd)) {
       if (cmd.startsWith('framing-template-confirm ') && result.ok && result.history_changed !== false)
         window.dispatchEvent(new CustomEvent('geometry-definition-changed',{detail:{command:cmd}}));
@@ -780,7 +786,8 @@ for (const type of ["resize", "scroll"]) window.addEventListener(type, () => {
 }, {capture:true, passive:true});
 function showConnectionState() {
   const blocked = connection.phase !== "ready";
-  $("connectionNotice").hidden = !blocked;
+  const {notice: connectionNotice, title: connectionTitle, message: connectionMessage, retry: connectionRetry} = connectionNoticeParts;
+  connectionNotice.hidden = !blocked;
   const focused = document.activeElement;
   for (const id of ["app", "objectWorkspace"]) $(id).inert = blocked;
   syncConnectionCanvasView(focused);
@@ -790,18 +797,87 @@ function showConnectionState() {
   window.WorkspaceView?.connectionChanged();
   window.TimberEdit?.connectionChanged();
   document.body.classList.toggle("connection-blocked", blocked);
-  $("connectionTitle").textContent = connection.phase === "error" ? "無法連線，編輯已暫停" : "正在讀取場景";
-  $("connectionMessage").textContent = connection.phase === "error"
+  connectionTitle.textContent = connection.phase === "error" ? "無法連線，編輯已暫停" : "正在讀取場景";
+  connectionMessage.textContent = connection.phase === "error"
     ? connection.error + (connection.known ? " 目前保留最後讀取的畫面，內容可能已過期。" : " 尚未取得場景，無法確認物件數量。")
     : "連線完成後即可編輯。";
-  $("connectionRetry").hidden = connection.phase !== "error";
-  $("connectionRetry").disabled = connection.recovering;
+  connectionRetry.hidden = connection.phase !== "error";
+  connectionRetry.disabled = connection.recovering;
   if (blocked) $("emptyState").hidden = true;
   if (!connection.known) {
     for (const id of ["sourceCount", "bindingCount", "structureCount", "objectCountBadge"]) $(id).textContent = "—";
   }
   updateStatusSummary();
+  placeConnectionNotice();
 }
+// A modal dialog puts the rest of the page under the top layer, so while blocked
+// the notice (with 「重新連線」) lives inside the topmost modal. It is one
+// page-lifetime element and must never leave the document, yet its host may
+// close or be removed by any path: its own buttons, Esc/cancel, a programmatic
+// close(), close()+remove(), or an ancestor being replaced. No close site is
+// asked to hand it back. Placement is re-derived from the document itself:
+//   - the element references are kept here, never looked up by id again;
+//   - one MutationObserver sees every `open` attribute change (each way a
+//     dialog opens or closes) and, while the notice sits in a modal, every
+//     removal under the document;
+//   - the host is always either the page or a modal found in the live
+//     document, so a notice left inside a removed host never counts as placed:
+//     a synchronous showConnectionState() right after a removal brings it back.
+const connectionNoticeParts = Object.freeze({notice: $("connectionNotice"), title: $("connectionTitle"), message: $("connectionMessage"), retry: $("connectionRetry")});
+const connectionNoticeHome = document.body;
+// Top-layer order is the order of showModal(), not document order.
+const connectionModalOrder = [];
+let connectionNoticeHost = null, connectionNoticeFocused = false, connectionNoticeWatchesRemoval = null;
+function connectionTopModal() {
+  const open = [...document.querySelectorAll("dialog[open]")].filter(dialog => dialog.matches(":modal"));
+  for (let i = connectionModalOrder.length - 1; i >= 0; i--) if (!open.includes(connectionModalOrder[i])) connectionModalOrder.splice(i, 1);
+  for (const dialog of open) if (!connectionModalOrder.includes(dialog)) connectionModalOrder.push(dialog);
+  return connectionModalOrder.at(-1) || null;
+}
+function placeConnectionNotice(measure = true) {
+  const {notice, retry} = connectionNoticeParts, blocked = connection.phase !== "ready";
+  const modal = connectionTopModal(), host = blocked && modal ? modal : connectionNoticeHome;
+  const moved = notice.parentNode !== host;
+  if (!blocked) connectionNoticeFocused = false;
+  if (moved) {
+    const refocus = connectionNoticeFocused || notice.contains(document.activeElement);
+    host === connectionNoticeHome ? host.prepend(notice) : host.append(notice);
+    if (refocus && blocked && !retry.hidden && !retry.disabled) retry.focus({preventScroll:true});
+  }
+  // Narrow screens: the notice spans the width, so its host starts below it
+  // and keeps its own close control reachable (app.css .connection-notice-host).
+  if (connectionNoticeHost && connectionNoticeHost !== host) {
+    connectionNoticeHost.classList.remove("connection-notice-host");
+    connectionNoticeHost.style.removeProperty("--connection-notice-band");
+  }
+  connectionNoticeHost = host === connectionNoticeHome ? null : host;
+  if (connectionNoticeHost && (moved || measure)) {
+    connectionNoticeHost.classList.add("connection-notice-host");
+    // Height plus its own top offset: independent of where the host ends up.
+    const band = Math.ceil(notice.offsetHeight + (parseFloat(getComputedStyle(notice).top) || 0)) + 8 + "px";
+    if (connectionNoticeHost.style.getPropertyValue("--connection-notice-band") !== band) connectionNoticeHost.style.setProperty("--connection-notice-band", band);
+  }
+  // `open` changes are always watched (cheap); removals only while a dialog holds the notice.
+  if (connectionNoticeWatchesRemoval !== !!connectionNoticeHost) {
+    connectionNoticeWatchesRemoval = !!connectionNoticeHost;
+    connectionNoticeWatch.observe(document, {subtree:true, attributes:true, attributeFilter:["open"], childList:connectionNoticeWatchesRemoval});
+  }
+}
+const connectionNoticeWatch = new MutationObserver(records => {
+  for (const record of records) {
+    const dialog = record.type === "attributes" && record.target.localName === "dialog" ? record.target : null;
+    if (!dialog) continue;
+    const at = connectionModalOrder.indexOf(dialog);
+    if (at >= 0) connectionModalOrder.splice(at, 1);
+    if (dialog.isConnected && dialog.open && dialog.matches(":modal")) connectionModalOrder.push(dialog);
+  }
+  placeConnectionNotice(false);
+});
+// Closing or removing the host drops focus without giving it to anything else;
+// only another element actually taking focus ends the notice's claim to it.
+document.addEventListener("focusin", event => { connectionNoticeFocused = connectionNoticeParts.notice.contains(event.target); }, true);
+window.addEventListener("resize", () => { if (connectionNoticeHost) placeConnectionNotice(); }, {passive:true});
+placeConnectionNotice();
 function connectionFailed(message) {
   connection.phase = "error"; connection.error = message;
   window.PanelFillWorkspace?.invalidate("連線已中斷；舊預覽失效。若正在確認，保留原回執，禁止重送。");
@@ -887,7 +963,12 @@ document.addEventListener("keydown", e => {
     if (gridWorkspace && e.target === $("igClose") && !e.target.disabled &&
         !gridWorkspace.querySelector("#igDiscardConfirmation") && (e.key === "Enter" || e.key === " ")) return;
     if (e.key === "Escape" && window.AssemblyWorkspace?.canCloseForRecovery) {
-      e.preventDefault();AssemblyWorkspace.close();$("connectionRetry").focus();return;
+      e.preventDefault();
+      AssemblyWorkspace.close();
+      // The closed dialog can still own the notice until the mutation observer runs.
+      placeConnectionNotice();
+      connectionNoticeParts.retry.focus();
+      return;
     }
     if (!e.target.closest?.("#connectionNotice")) e.preventDefault();
   }
@@ -909,8 +990,9 @@ async function apiRequest(cmd, roomLease = null) {
     }
     catch (error) { return {ok:false,error:error.message}; }
   }
-  if (/^(line |drag |reset$|default$|undo$|redo$|loadfile |engineering-confirm |assembly-confirm |section-profile-confirm |panel-fill-confirm |definition-import-confirm |timber-edit-confirm |boundary-pair-confirm |framing-template-confirm |pf6-confirm )/.test(cmd)) {
+  if (/^(line |drag |reset$|default$|undo$|redo$|loadfile |engineering-confirm |assembly-confirm |section-profile-confirm |panel-fill-confirm |definition-import-confirm |timber-edit-confirm |boundary-pair-confirm |framing-template-confirm |pf6-confirm |space-finish-copy-confirm )/.test(cmd)) {
     try { if (presentation) ReferenceWorkspace.assertTimberPresentation(cmd);
+      else if (cmd.startsWith('space-finish-copy-confirm ')) ReferenceWorkspace.assertTimberPreviewToken(cmd.split(' ')[1],'space-finish-copy');
       else if (snapshotCommand && cmd.startsWith('engineering-confirm ')) ReferenceWorkspace.assertTimberPreviewToken(snapshotToken,'pf4b');
       else if (cmd.startsWith('pf6-confirm ')) ReferenceWorkspace.assertTimberPreviewToken(cmd.split(' ')[1],'pf6');
       else if (/^(boundary-pair|framing-template)-confirm /.test(cmd)) ReferenceWorkspace.assertTimberPreviewToken(cmd.split(' ')[1]);
@@ -936,7 +1018,7 @@ async function apiRequest(cmd, roomLease = null) {
   try {
   return roomNativeResult = await (async () => {
   const t0 = performance.now();
-  const requestId = originSession && (snapshotCommand || /^(preview-recover-exclusive$|line |drag |reset$|default$|loadfile |engineering-confirm |assembly-confirm |section-profile-confirm |panel-fill-confirm |definition-import-confirm |timber-edit-confirm |timber-edit-cancel |boundary-pair-confirm |boundary-pair-cancel |framing-template-confirm |framing-template-cancel |pf6-confirm |pf6-cancel )/.test(cmd)) ? crypto.randomUUID() : null;
+  const requestId = originSession && (snapshotCommand || /^(preview-recover-exclusive$|line |drag |reset$|default$|loadfile |engineering-confirm |assembly-confirm |section-profile-confirm |panel-fill-confirm |definition-import-confirm |timber-edit-confirm |timber-edit-cancel |boundary-pair-confirm |boundary-pair-cancel |framing-template-confirm |framing-template-cancel |pf6-confirm |pf6-cancel |space-finish-copy-confirm |space-finish-copy-cancel )/.test(cmd)) ? crypto.randomUUID() : null;
   const ack = [...acknowledgedApiResults];
   let confirmation = null;
   const featureToken=cmd.match(/^line confirm (\S+)$/)?.[1];
@@ -956,9 +1038,9 @@ async function apiRequest(cmd, roomLease = null) {
     try{confirmation=ReferenceWorkspace.beginTimberConfirmation(snapshotToken,cmd);}catch(error){return {ok:false,error:error.message};}
     pendingAssemblyConfirmations.set(requestId,confirmation);
   }
-  if (/^(assembly-confirm|section-profile-confirm|panel-fill-confirm|definition-import-confirm|timber-edit-confirm|boundary-pair-confirm|framing-template-confirm|pf6-confirm) /.test(cmd)) {
+  if (/^(assembly-confirm|section-profile-confirm|panel-fill-confirm|definition-import-confirm|timber-edit-confirm|boundary-pair-confirm|framing-template-confirm|pf6-confirm|space-finish-copy-confirm) /.test(cmd)) {
     if (!requestId) return {ok:false,error:"請先確認服務連線，再確認組構變更。"};
-    try { confirmation = /^(boundary-pair|framing-template|pf6)-confirm /.test(cmd) ? ReferenceWorkspace.beginTimberConfirmation(cmd.split(' ')[1],cmd) :
+    try { confirmation = /^(boundary-pair|framing-template|pf6|space-finish-copy)-confirm /.test(cmd) ? ReferenceWorkspace.beginTimberConfirmation(cmd.split(' ')[1],cmd) :
       cmd.startsWith('timber-edit-confirm ') ? ReferenceWorkspace.beginTimberConfirmation(cmd.slice(20)) : ReferenceWorkspace.beginAssemblyConfirmation(); }
     catch (error) { return {ok:false,error:error.message}; }
     // Keep this lease through an unknown response, including workspace closure.
@@ -1015,7 +1097,7 @@ async function apiRequest(cmd, roomLease = null) {
   if (current) ReferenceWorkspace.observe(cmd, res);
   if (confirmation) { ReferenceWorkspace.finishAssemblyConfirmation(confirmation,res); pendingAssemblyConfirmations.delete(requestId); }
   if (current && res.ok && !res.preview && res.history_changed !== false &&
-      /^(line |drag |reset$|default$|loadfile |engineering-confirm |assembly-confirm |section-profile-confirm |panel-fill-confirm |definition-import-confirm |timber-edit-confirm |boundary-pair-confirm |framing-template-confirm |pf6-confirm )/.test(cmd) &&
+      /^(line |drag |reset$|default$|loadfile |engineering-confirm |assembly-confirm |section-profile-confirm |panel-fill-confirm |definition-import-confirm |timber-edit-confirm |boundary-pair-confirm |framing-template-confirm |pf6-confirm |space-finish-copy-confirm )/.test(cmd) &&
       !/^line\s+(?:$|#|preview\b|cancel-preview\b|history-(?:begin|end)\b|canvas\b)/.test(cmd))
     window.dispatchEvent(new CustomEvent('geometry-definition-changed',{detail:{command:cmd}}));
   window.fbRecord?.("api", { cmd: String(cmd).slice(0, 500), ok: res.ok !== false, error: res.error,

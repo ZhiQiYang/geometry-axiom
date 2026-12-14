@@ -6,14 +6,22 @@ window.SpaceModelWorkspace = (() => {
   const copy = v => JSON.parse(JSON.stringify(v));
   const DEFAULT_WALL_HEIGHT = 3000;
   const EXAMPLE_PROJECTION = {kind:"space-boundary-plan",view:"top",region:"interior",wallSide:"outside"};
-  const state = { source: null, reconstruction: null, result: null, input: null, revision: 0, previewRevision: -1, sequence: 0, phase: "empty", createdId: null, examples: null, viewer: null, controller: null, readonly: false, editing: null, committingId: null, recordSignature: null, projectionPending: false, projectionSequence: 0 };
+  const state = { source: null, reconstruction: null, result: null, input: null, revision: 0, previewRevision: -1, sequence: 0, phase: "empty", createdId: null, examples: null, viewer: null, controller: null, readonly: false, editing: null, committingId: null, recordSignature: null, projectionPending: false, projectionSequence: 0, spaceFinishCopyDeclared: false };
   let draft = null, viewerLoad = null, viewerOpenSequence = 0;
   let savedContext=null, snapshotNavigation=null, libraryLease=null, finishFaceEntry=null;
-  // H4-9 (decision package item 10): copying a saved-model face into a new D3/D4
-  // and prefilling its frame into a finish draft (562-2) is not derivable until
-  // D41a lands; redo it per D41a then. Until then the entry is a disabled scope note.
-  // renderResult paints the entry disabled with this scope note.
-  const SPACE_FACE_COPY_ENABLED=false;
+  // D41a/R41a (decision package item 10, redone): the original per-face entry
+  // creates one independent D3 + ordinary D4 + D41 from a server-rebuilt saved
+  // model face. It renders only when both the native operation and this
+  // reader declare saved-space-finish-copy/1 (I52a).
+  // state.spaceFinishCopyDeclared is true only when native and this reader both declare it.
+  const spaceFinishCopyAvailable=()=>state.spaceFinishCopyDeclared===true;
+  async function probeSpaceFinishCopy(){
+    const deadline=Date.now()+30000;
+    while(connection.phase!=='ready'&&Date.now()<deadline)await new Promise(resolve=>setTimeout(resolve,200));
+    const reply=connection.phase==='ready'?await apiRequest('space-finish-copy-read').catch(()=>null):null;
+    const declared=reply?.ok===true&&reply.declared===true&&reply.capability==='saved-space-finish-copy/1'&&window.GeometrySpaceFinishProvenance?.DECLARED===true;
+    if(declared!==state.spaceFinishCopyDeclared){state.spaceFinishCopyDeclared=declared;if(state.result)renderResult(state.result);}
+  }
   function finishFaceRecord(){
     if(!dialog.open||$('smMain').hidden||state.editing||!state.createdId)return null;
     const records=ReferenceWorkspace.getSpaceModels().filter(record=>record.id===state.createdId);
@@ -25,23 +33,78 @@ window.SpaceModelWorkspace = (() => {
       frame:h.frame,view:dialog.open?state.sequence:null,navigation:oc.navigationSequence,undo:h.undo.at(-1),redo:h.redo.at(-1),group:h.group,
       projectId:p.id,contextToken:p.contextToken,projectRevision:p.revision,nativeRevision:e.nativeRevision};
   }
+  const frameText=f=>`原點 ${f.origin.map(esc).join('、')} mm；U ${esc(f.U)}、V ${esc(f.V)}、N ${esc(f.N)}`;
   function renderFinishFaceSource(value){
     const pane=$('smFinishFaceSource');pane.hidden=value.phase==='empty';
-    const source=value.source,busy=value.phase==='copying'||value.phase==='loading';
-    pane.innerHTML=`<p role="status">${esc(value.reason)}</p>${source?`<p><strong>${esc(source.modelName)}／${esc(source.label)}</strong> · 模型面 #${source.sourcePlacementId}</p><p>複製此面的完整輪廓、孔與框架為獨立面，邊界採預設固定。副本不跟隨空間模型；原模型保持不變。</p><p>原點 ${source.frame.origin.map(esc).join('、')} mm；U ${esc(source.frame.U)}、V ${esc(source.frame.V)}、N ${esc(source.frame.N)}。</p><p>複製本身是一筆可復原的操作。稍後取消鋪排不會刪除這個副本；結構側、材料、厚度與障礙仍需明選。</p><button type="button" class="sm-button sm-primary" data-sm-finish-copy${busy||value.uncertain?' disabled':''}>${value.copiedId===null?'複製為獨立面並開啟鋪排':'開啟已建立的獨立面'}</button>`:''}<button type="button" class="sm-button" data-sm-finish-cancel${busy||value.uncertain?' disabled':''}>返回面清單</button>`;
-    for(const button of $('smGeneratedFaces').querySelectorAll('[data-sm-finish-face]'))button.disabled=busy||value.uncertain;
+    const source=value.source,c=value.choices,p=value.preview,locked=value.uncertain||['loading','previewing','confirming','cancelling','opening'].includes(value.phase);
+    const dis=locked?' disabled':'',option=(list,selected)=>`<option value="">請選擇</option>`+list.map(([v,label])=>`<option value="${esc(v)}"${v===selected?' selected':''}>${esc(label)}</option>`).join('');
+    const loop=(points,fixity,index,label)=>points.map((point,edge)=>{const next=points[(edge+1)%points.length];
+      return `<label class="sm-edge">${esc(label)} e${edge}<small>${esc(point.join(','))}→${esc(next.join(','))}</small><select data-sm-sfc-fixity="${index}:${edge}" aria-label="${esc(label)} e${edge} fixity"${dis}>${option(PanelFillSpaceFace.FIXITY,fixity[edge])}</select></label>`;}).join('');
+    const form=source&&c?`<div class="sm-source-summary"><strong>${esc(source.modelName)}／${esc(source.label)}</strong><span>保存模型 ${esc(source.modelId)} 的此版（輸入 ${esc(source.inputSha256.slice(0,12))}…、結果 ${esc(source.resultSha256.slice(0,12))}…）· 模型面 #${esc(source.faceKey.placementId)} · 使用朝向 ${source.orientation===-1?'−1':'+1'} · 用途：實際邊界</span><span>來源框架：${frameText(source.frame)}</span><small>外環 ${source.region.outline.length} 點、孔 ${source.region.holes.length} 個；由保存定義重建核對。</small></div>
+      <label class="sm-field">新面名稱<input data-sm-sfc="name" value="${esc(c.name)}" maxlength="63"${dis}></label>
+      <label class="sm-field">邊界分類<select data-sm-sfc="kind"${dis}>${option(PanelFillSpaceFace.KINDS,c.kind)}</select></label>
+      <div class="sm-field-pair"><label class="sm-field">結構側 s<select data-sm-sfc="side"${dis}>${option([['1','+1（沿 +N）'],['-1','−1（沿 −N）']],c.side)}</select></label>
+      <label class="sm-field">退縮距離 d（mm）<input data-sm-sfc="retreat" inputmode="numeric" autocomplete="off" placeholder="必填，可填 0" value="${esc(c.retreat)}"${dis}></label></div>
+      <p class="sm-field-label">各邊 fixity（逐邊明選）</p><div class="sm-edge-list sm-fixity-list">${loop(source.region.outline,c.fixity.outline,0,'外環')}${source.region.holes.map((hole,h)=>loop(hole,c.fixity.holes[h],h+1,'孔 '+(h+1))).join('')}</div>
+      <fieldset>${value.obstacles.length?`<legend class="sm-field-label">明選目前場景的 RC 障礙（未勾即空集合）</legend>${value.obstacles.map(o=>`<label class="sm-check"><input type="checkbox" data-sm-sfc-obstacle="${esc(o.ref)}"${c.obstacles.includes(o.ref)?' checked':''}${dis}>${esc(o.name)} · ${esc(o.ref)}</label>`).join('')}`:'<legend class="sm-field-label">RC 障礙：目前場景沒有柱或樑（空集合）</legend>'}</fieldset>`:'';
+    const missing=value.missing.length?`<div class="sm-missing">${value.missing.map(m=>`<p>${esc(m)}</p>`).join('')}</div>`:'';
+    const created=p?.created,result=p?`<div class="sm-confirm" data-sm-sfc-preview><p><strong>本次退縮：</strong>${p.retreat.distance?`沿 ${esc(p.retreat.n)} 的反方向退縮 ${esc(p.retreat.distance)} mm`:'d＝0，新面與來源面共面'}（s＝${p.retreat.structureSide===-1?'−1':'+1'}）。</p><p>來源框架：${frameText(p.sourceFrame)}</p><p>新面框架：${frameText(p.targetFrame)}</p>
+      <p>將新建：邊界 #${esc(created.boundary.id)}（${esc(created.boundary.kind)}）、普通承載面 #${esc(created.placement.id)}、完成面 #${esc(created.finishSurface.id)}「${esc(created.finishSurface.name)}」· 障礙 ${created.finishSurface.obstacles.length?created.finishSurface.obstacles.map(esc).join('、'):'無'}。</p>
+      <p>取值說明：取自模型 ${esc(p.provenance.modelId)} 此版、面 #${esc(p.provenance.faceKey.placementId)}；確認後新增一筆可復原歷史，之後不隨模型變動。</p></div>`:'';
+    const buttons=source?(value.phase==='created'?`<button type="button" class="sm-button sm-primary" data-sm-finish-open${dis}>開啟已建立的完成面</button>`:
+      ['opening','opened','unverified'].includes(value.phase)?'':`<button type="button" class="sm-button" data-sm-finish-preview${dis}>預覽新面</button><button type="button" class="sm-button sm-primary" data-sm-finish-confirm${value.phase!=='confirmable'||locked?' disabled':''}>確認建立（一筆歷史）</button>`):'';
+    const active=pane.contains(document.activeElement)?document.activeElement:null,key=active&&(active.dataset.smSfc||active.dataset.smSfcFixity||active.dataset.smSfcObstacle);
+    const caret=active?.tagName==='INPUT'&&active.type!=='checkbox'?[active.selectionStart,active.selectionEnd]:null;
+    pane.innerHTML=`<p role="status">${esc(value.reason)}</p>${form}${missing}${result}<div class="sm-footer-actions">${buttons}<button type="button" class="sm-button" data-sm-finish-cancel${locked?' disabled':''}>返回面清單</button></div>`;
+    const again=key?[...pane.querySelectorAll('[data-sm-sfc],[data-sm-sfc-fixity],[data-sm-sfc-obstacle]')].find(e=>(e.dataset.smSfc||e.dataset.smSfcFixity||e.dataset.smSfcObstacle)===key):null;
+    if(again&&!again.disabled){again.focus({preventScroll:true});if(caret)again.setSelectionRange(...caret);}
+    for(const button of $('smGeneratedFaces').querySelectorAll('[data-sm-finish-face]'))button.disabled=locked||!state.createdId||!!state.editing;
+  }
+  async function spaceFinishPost(path,body,receipt){
+    const session=connection.session,requestId=receipt?crypto.randomUUID():null;
+    try{
+      const response=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json','X-Geometry-Version':pageRuntimeVersion,
+        ...(requestId?{'X-Geometry-Request-Id':requestId,'X-Geometry-Session':session,'X-Geometry-Ack':JSON.stringify([])}:{})},body:JSON.stringify(body),signal:AbortSignal.timeout(60000)});
+      checkApiSession(response);
+      if(!session||session!==connection.session||response.headers.get('X-Geometry-Session')!==session)throw new Error('服務識別已改變；請重新載入後再核對。');
+      const result=await response.json();
+      if(!response.ok||!result||typeof result.ok!=='boolean')throw new Error('無法確認服務回應；請重新連線。');
+      if(requestId)acknowledgedApiResults.add(requestId);
+      return result;
+    }catch(error){
+      if(!requestId)throw error;
+      // I52a: a lost preview reply is read back by the same operation id only.
+      pendingApiResults.set(requestId,'space-finish-copy-preview '+requestId);pendingApiSessions.set(requestId,session);
+      try{
+        if(session!==connection.session)throw error;
+        const result=await readApiReceipt(requestId,session);
+        pendingApiResults.delete(requestId);pendingApiSessions.delete(requestId);acknowledgedApiResults.add(requestId);return result;
+      }catch(_){
+        connectionFailed('一次取值預覽結果尚未取得；重新連線將查本次回執，不重送。');
+        throw Object.assign(new Error('預覽結果尚未取得。'),{uncertain:true});
+      }
+    }
   }
   function finishFaceController(){
     if(finishFaceEntry)return finishFaceEntry;
     finishFaceEntry=PanelFillSpaceFace.create({getRecord:finishFaceRecord,getState:finishFaceOperationState,
-      assertEditable(){ReferenceWorkspace.assertEditable();if(ReferenceWorkspace.getEvidenceState().blocked)throw new Error('請先完成目前操作，再複製空間面。');},
-      readHosts:packageValue=>request('/section-profile/hosts',packageValue),allocate:()=>apiRequest('newid 1'),
-      mutate:(command,operation)=>mutate([command],{operation}),onChange:renderFinishFaceSource,
-      openCopied:openFinishFaceCopy});
+      assertEditable(){ReferenceWorkspace.assertEditable();if(ReferenceWorkspace.getEvidenceState().blocked)throw new Error('請先完成目前操作，再由空間面取值。');},
+      read:body=>spaceFinishPost('/space-finish-copy/read',body,false),
+      obstacles:()=>[...(oc.columns||[]).map(c=>({ref:'c'+c.id,name:c.name||'柱 '+c.id})),...(oc.beams||[]).map(b=>({ref:'b'+b.id,name:b.name||'樑 '+b.id}))],
+      beginLease:()=>ReferenceWorkspace.beginTimberPreview('space-finish-copy'),releaseLease:lease=>ReferenceWorkspace.finishTimberPreview(lease),
+      preview:body=>spaceFinishPost('/space-finish-copy/preview',body,true),
+      prepareConfirmation:(lease,preview)=>ReferenceWorkspace.prepareSpaceFinishCopy(lease,preview),
+      confirm:token=>apiRequest('space-finish-copy-confirm '+token),cancel:token=>apiRequest('space-finish-copy-cancel '+token),
+      openCreated:openCreatedFinishFace,onChange:renderFinishFaceSource});
     return finishFaceEntry;
   }
-  async function openFinishFaceCopy(source,id,operation){
-    const pin=finishFaceOperationState(),record=finishFaceRecord();if(!record||!operation.ownsPresentation())return false;
+  // Navigation only: the created D41 already holds its own frame, so the
+  // finish form reads it from World; no model frame reaches a draft (562-2).
+  async function openCreatedFinishFace(created,world){
+    const pin=finishFaceOperationState(),record=finishFaceRecord();if(!record)return false;
+    // D41a (公理層.md:877): historical target ids locate nothing by themselves;
+    // only the World the confirm receipt produced may be navigated by them.
+    if(!world||['context','session','projectId','contextToken','nativeRevision','undo','redo'].some(key=>pin[key]!==world[key])||pin.group!==null)return false;
     const signature=JSON.stringify(record),modelCurrent=()=>{
       const records=ReferenceWorkspace.getSpaceModels().filter(value=>value.id===record.id);
       return records.length===1&&JSON.stringify(records[0])===signature;
@@ -50,15 +113,19 @@ window.SpaceModelWorkspace = (() => {
       now.context===pin.context&&now.session===pin.session&&now.phase==='ready'&&now.frame===pin.frame&&
       now.projectId===pin.projectId&&now.contextToken===pin.contextToken&&now.projectRevision===pin.projectRevision&&
       now.nativeRevision===pin.nativeRevision&&now.undo===pin.undo&&now.redo===pin.redo&&now.group===null&&state.sequence===pin.view;};
-    const beforeNavigation=()=>sourceCurrent()&&oc.navigationSequence===pin.navigation&&operation.ownsPresentation();
+    const beforeNavigation=()=>sourceCurrent()&&oc.navigationSequence===pin.navigation;
     await renderObjects({persistPositions:false,current:beforeNavigation});if(!beforeNavigation())return false;
     close();if(!sourceCurrent()||oc.navigationSequence!==pin.navigation)return false;
-    const pending=enterFocus('face',id),focus=oc.focus,navigation=oc.navigationSequence;
+    const id=created.boundaryId,pending=enterFocus('face',id),focus=oc.focus,navigation=oc.navigationSequence;
     const current=()=>sourceCurrent()&&navigation===pin.navigation+1&&oc.navigationSequence===navigation&&oc.focus===focus&&focus?.t==='face'&&focus.id===id;
     await pending;if(!current()||oc.edit?.bid!==id)return false;
-    fiShowTab('prop');const opened=await PanelFillWorkspace.open(id,null,null,{spaceFace:source,isCurrent:current});
+    fiShowTab('prop');const opened=await PanelFillWorkspace.open(id,null,null,{isCurrent:current});
     if(!current()||!opened)return false;
     if(innerWidth<=680)openPanel('right',$('workspaceToggleRight'));return true;
+  }
+  async function settleSpaceFinishCopy(command,result){
+    if(!finishFaceEntry)return false;
+    return finishFaceEntry.settle(command,result);
   }
   function clearSnapshotNavigation(){snapshotNavigation=null;state.viewer?.setSelectableRoots([]);state.viewer?.selectRoot(null);}
   function snapshotRecord(){
@@ -92,15 +159,15 @@ window.SpaceModelWorkspace = (() => {
     <div id="smMain" class="sm-layout" data-tab="preview">
       <section class="sm-stage" aria-label="三維模型預覽"><div class="sm-stage-head"><div><p class="sm-eyebrow">模型預覽</p><h2 id="smPreviewTitle">讓平面，成為空間。</h2></div><span id="smResultBadge" class="sm-badge">尚未選取來源</span></div>
         <div class="sm-canvas-wrap"><canvas id="smCanvas" aria-label="空間三維預覽；拖曳旋轉，滾輪縮放"></canvas><div id="smWelcome" class="sm-welcome"><div class="sm-wire-cube" aria-hidden="true">◇</div><h2>先用現成範例，走一次完整流程</h2><p>輪廓、牆高與牆厚已填好。<br>預覽完成後，確認各面並按「建立空間」。</p><button id="smWelcomeTry" class="sm-button sm-primary" type="button">開始試用 4 × 3 m 房間 →</button><small>範例獨立預覽，不會改動畫布裡的面。</small></div></div>
-        <div class="sm-view-tools"><div class="sm-view-segment" role="group" aria-label="預覽角度"><button data-sm-view="iso" class="active" aria-pressed="true" type="button">立體</button><button data-sm-view="top" aria-pressed="false" type="button" title="由上往下，沿 −Z 看">俯視</button><button data-sm-view="bottom" aria-pressed="false" type="button" title="由下往上，沿 +Z 看">仰視</button><button data-sm-view="front" aria-pressed="false" type="button">正視</button><button id="smFit" type="button">置中</button></div><span class="sm-gesture">拖曳旋轉 · 滾輪縮放 · Shift 拖曳平移</span></div>
-        <p id="smViewDirection" class="sm-view-direction">立體檢視；切換視角不改動模型幾何。</p><div class="sm-display-options"><label><input id="smShowSpace" type="checkbox" checked>空間邊界</label><label><input id="smShowWalls" type="checkbox" checked>材料牆</label><label><input id="smShowTimbers" type="checkbox" checked>角材與拉伸件</label><label><input id="smShowRoof" type="checkbox">顯示頂面</label><small>頂面僅在檢視中隱藏，幾何仍保留。</small></div>
+        <div class="sm-view-tools"><div class="sm-view-segment" role="group" aria-label="預覽角度" aria-describedby="smGestureHelp"><button data-sm-view="iso" class="active" aria-pressed="true" type="button">立體</button><button data-sm-view="top" aria-pressed="false" type="button" title="由上往下，沿 −Z 看">俯視</button><button data-sm-view="bottom" aria-pressed="false" type="button" title="由下往上，沿 +Z 看">仰視</button><button data-sm-view="front" aria-pressed="false" type="button">正視</button><button id="smFit" type="button">置中</button></div><span class="sm-gesture">拖曳旋轉 · 滾輪縮放 · Shift 拖曳平移</span></div>
+        <p id="smViewDirection" class="sm-view-direction">立體檢視。</p><div class="sm-display-options"><label><input id="smShowSpace" type="checkbox" checked>空間邊界</label><label><input id="smShowWalls" type="checkbox" checked>材料牆</label><label><input id="smShowTimbers" type="checkbox" checked>角材與拉伸件</label><label><input id="smShowRoof" type="checkbox">顯示頂面</label><small>頂面僅在檢視中隱藏，幾何仍保留。</small></div>
         <div class="sm-metrics"><div><span>空間體積</span><strong id="smVolume">—</strong><small>尚未扣除障礙物</small></div><div><span>扣除後淨空</span><strong id="smClearance">—</strong><small>只扣除明確選取的柱樑</small></div><div><span>材料牆體積</span><strong id="smWallVolume">—</strong><small>依指定厚度與外側方向</small></div><div><span>角材體積合計</span><strong id="smTimberVolume">—</strong><small>各支材料量，非布林聯集</small></div></div><button id="smMobileNext" class="sm-button sm-primary sm-mobile-next" type="button">下一步：設定與建立 →</button>
       </section>
       <aside class="sm-setup" aria-label="空間建模設定"><div class="sm-setup-scroll">
         <details class="sm-guide" open><summary>第一次使用？照這 3 步就能完成</summary><ol><li>點上方「試用角材骨架範例」，直接載入 z=2500、角材厚 33 mm、牆高 3000 mm 的模型。</li><li>查看 3D 預覽；可用「角材與拉伸件」開關獨立檢視。修改牆高、角材納入或邊界後，按「更新預覽」。</li><li>勾選核對面清單，按「建立空間」，再「保存專案」。之後從「已建立空間」重開。</li></ol><p>要用自己的圖：在畫布開啟一個已放置的面，再點面工具列的「建立空間」。先「設定平面投影」，明定俯視／仰視、輪廓內為淨空、牆在外側。圖面 z 是位置；牆底須另外填寫，牆高預設 3000 mm，可事後修改。</p></details>
         <section class="sm-section"><div class="sm-section-heading"><span>01</span><h2>來源與建模方式</h2></div><div id="smSourceSummary" class="sm-source-summary">尚未選擇來源，先試範例或使用目前面。</div><p id="smReconstructionEntry" class="sm-help" hidden></p><label id="smReconstructionSubsetWrap" class="sm-check" hidden><input id="smReconstructionSubset" type="checkbox"><span>只建立已定資料；仍有待補／待核對欄位，結果僅在本次範圍內成立。</span></label><p id="smReconstructionSummary" class="sm-help" hidden></p><p id="smIdentityNote" class="sm-help" hidden></p><button id="smActivateIdentity" class="sm-button" type="button" hidden>啟用物件身分追蹤</button><section id="smProjectionCallout" class="sm-projection-callout" hidden><div id="smProjectionSummary"></div><button id="smSetProjection" class="sm-button" type="button">設定平面投影</button></section><label class="sm-field">建模方式<select id="smMode"><option value="plan">由平面輪廓建立空間</option><option value="faces">組合已有的放置面</option></select></label><label id="smSourceSelectWrap" class="sm-field" hidden>來源放置面<select id="smSourceSelect"></select></label><label class="sm-field">空間名稱<input id="smModelName" maxlength="100" placeholder="例如：客廳空間" autocomplete="off"></label></section>
         <section id="smHeightEditPanel" class="sm-section sm-height-editor" hidden><div class="sm-section-heading"><span>02</span><h2>修改已建立空間</h2></div><p id="smHeightEditSummary" class="sm-help"></p><label class="sm-field">新牆高 <span>mm</span><input id="smEditHeight" type="number" min="1" step="1" inputmode="numeric" aria-describedby="smHeightEditSummary"></label><label id="smReleaseReconstructionWrap" class="sm-check" hidden><input id="smReleaseReconstruction" type="checkbox"><span>這次更新解除原房間高度核對；補資料保留，可一步復原模型與核對。</span></label><button id="smCurrentSourceUpdate" class="sm-button" type="button">採用現行來源…</button><button id="smCancelHeightEdit" class="sm-button" type="button">取消修改，保留原模型</button></section><fieldset id="smSettings" disabled><div id="smPlanSettings">
-          <section class="sm-section"><div class="sm-section-heading"><span>02</span><h2>高度與空間邊界</h2></div><div class="sm-field-pair"><label class="sm-field">牆底標高 <span>mm</span><input id="smBottom" type="number" step="1" inputmode="numeric" placeholder="請明確填寫" aria-describedby="smBottomHelp"></label><label class="sm-field">牆高 <span>mm</span><input id="smHeight" type="number" min="1" step="1" inputmode="numeric" value="3000" placeholder="預設 3000"></label></div><p id="smBottomHelp" class="sm-help">牆底標高是牆開始的位置；若從 z=0 起請填 0，不能以圖面 z 代替。</p><p class="sm-help">牆高預設 3000 mm，建立前可改，建立後可從「已建立空間 → 修改模型」調整。牆頂 = 牆底 + 牆高；圖面 z 不代替牆底。</p><div id="smPlanOutline" class="sm-plan-outline" aria-label="來源輪廓及邊編號"></div><p id="smOutlineViewHelp" class="sm-help"></p><div class="sm-field-label">哪些外環邊形成空間邊界？</div><p class="sm-help">逐邊勾選，未勾選處保持開放。FREE 邊初始不選，請依實際用途決定。</p><div id="smEdges" class="sm-edge-list"></div><div class="sm-field-pair"><label class="sm-field">底面用途<select id="smFloor"><option value="">尚未指定（請先確認用途）</option><option value="boundary">實際邊界</option><option value="calculation-cap">僅作體積計算封口</option><option value="none">不建立</option></select></label><label class="sm-field">頂面用途<select id="smCeiling"><option value="">尚未指定（請先確認用途）</option><option value="boundary">實際邊界</option><option value="calculation-cap">僅作體積計算封口</option><option value="none">不建立</option></select></label></div><details id="smTimberSettings" class="sm-timber-settings" open><summary>一併納入</summary><label class="sm-check"><input id="smIncludeTimbers" type="checkbox" disabled><span>一併納入來源角材（<b id="smTimberCount">0</b> 支）</span></label><p class="sm-help">納入此面及其面材骨架的已放置角材；清單顯示各支的實際承載面。保留真實尺寸、位置與方向，修改牆高不會搬移或拉伸角材。</p><div id="smTimberCandidateDetails" hidden><ul id="smTimberCandidates" class="sm-timber-list"></ul></div><div id="smTimberEmpty" class="sm-help">此放置面沒有已放置角材。可先建立空間，或返回面內工作區，在「構件 → 角材」完成放置再重新使用目前面。</div><button id="smBackToTimbers" class="sm-button" type="button">返回面內放置角材</button><div id="smProfileCandidates" class="sm-profile-candidates"></div><p id="smProfileUnavailable" class="sm-help"></p></details><div id="smHolesWrap" hidden><label class="sm-field">平面孔洞的用途<select id="smHoles"><option value="none">尚未指定（請先確認用途）</option><option value="through">形成上下貫通孔</option></select></label><p class="sm-help">孔洞不自動當成門窗或柱。選擇貫通孔會明確生成孔邊內壁。</p></div></section>
+          <section class="sm-section"><div class="sm-section-heading"><span>02</span><h2>高度與空間邊界</h2></div><div class="sm-field-pair"><label class="sm-field">牆底標高 <span>mm</span><input id="smBottom" type="number" step="1" inputmode="numeric" placeholder="請明確填寫" aria-describedby="smBottomHelp"></label><label class="sm-field">牆高 <span>mm</span><input id="smHeight" type="number" min="1" step="1" inputmode="numeric" value="3000" placeholder="預設 3000"></label></div><p id="smBottomHelp" class="sm-help">牆底標高是牆開始的位置；若從 z=0 起請填 0，不能以圖面 z 代替。</p><p class="sm-help">牆高預設 3000 mm，建立前可改，建立後可從「已建立空間 → 修改模型」調整。牆頂 = 牆底 + 牆高；圖面 z 不代替牆底。</p><div id="smPlanOutline" class="sm-plan-outline" aria-label="來源輪廓及邊編號"></div><p id="smOutlineViewHelp" class="sm-help"></p><div class="sm-field-label">哪些外環邊形成空間邊界？</div><p class="sm-help">逐邊勾選，未勾選處保持開放。FREE 邊初始不選，請依實際用途決定。</p><div id="smEdges" class="sm-edge-list"></div><div class="sm-field-pair"><label class="sm-field">底面用途<select id="smFloor"><option value="">尚未指定（請先確認用途）</option><option value="boundary">實際邊界</option><option value="calculation-cap">僅作體積計算封口</option><option value="none">不建立</option></select></label><label class="sm-field">頂面用途<select id="smCeiling"><option value="">尚未指定（請先確認用途）</option><option value="boundary">實際邊界</option><option value="calculation-cap">僅作體積計算封口</option><option value="none">不建立</option></select></label></div><details id="smTimberSettings" class="sm-timber-settings" open><summary>一併納入</summary><label class="sm-check"><input id="smIncludeTimbers" type="checkbox" disabled aria-describedby="smTimberHelp"><span>一併納入來源角材（<b id="smTimberCount">0</b> 支）</span></label><p class="sm-help">納入此面及其面材骨架的已放置角材；清單顯示各支的實際承載面。保留真實尺寸、位置與方向，修改牆高不會搬移或拉伸角材。</p><div id="smTimberCandidateDetails" hidden><ul id="smTimberCandidates" class="sm-timber-list"></ul></div><div id="smTimberEmpty" class="sm-help" hidden>此放置面沒有已放置角材。可先建立空間，或返回面內工作區，在「構件 → 角材」完成放置再重新使用目前面。</div><button id="smBackToTimbers" class="sm-button" type="button" hidden>返回面內放置角材</button><div id="smProfileCandidates" class="sm-profile-candidates" role="group" aria-label="逐條明選拉伸件" aria-describedby="smTimberHelp"></div><p id="smProfileUnavailable" class="sm-profile-count"></p></details><div id="smHolesWrap" hidden><label class="sm-field">平面孔洞的用途<select id="smHoles" aria-describedby="smHolesHelp"><option value="none">尚未指定（請先確認用途）</option><option value="through">形成上下貫通孔</option></select></label><p id="smHolesHelp" class="sm-help">孔洞不自動當成門窗或柱。選擇貫通孔會明確生成孔邊內壁。</p></div></section>
           <section class="sm-section"><div class="sm-section-heading"><span>03</span><h2>材料牆 <small>選用</small></h2></div><label class="sm-check"><input id="smWallsEnabled" type="checkbox" checked><span>同時建立有厚度的牆</span></label><label class="sm-field">牆厚 <span>mm</span><input id="smThickness" type="number" value="100" min="1" step="1" inputmode="numeric"></label><p id="smWallThicknessHelp" class="sm-help">朝空間外側加厚，採方角接合，保留輪廓內的淨尺寸。100 mm 是可修改的工作預設。</p></section>
         </div><section id="smFaceSettings" class="sm-section" hidden><div class="sm-section-heading"><span>02</span><h2>明確選取空間的各個面</h2></div><p class="sm-help">只使用下方勾選的已有放置面。方向是相對該面法向的正負；封閉空間的方向須朝外。</p><div id="smFaceUses"></div></section>
         <details class="sm-obstacles"><summary>納入淨空計算的柱樑 <span id="smObstacleCount">0</span></summary><p class="sm-help">只扣除明確選取且幾何完整的障礙物，不自動加入附近物件。</p><div id="smObstacles"></div></details></fieldset>
@@ -140,7 +207,8 @@ window.SpaceModelWorkspace = (() => {
     const material=$('smWallsEnabled').closest('.sm-section');material.classList.add('sm-material-common');material.querySelector('.sm-section-heading').remove();
     material.querySelector('.sm-help').textContent='材料牆向外增加，保留室內淨尺寸；牆厚可修改。';
     const timber=$('smTimberSettings'),holes=$('smHolesWrap');
-    timber.querySelector('.sm-help').textContent='角材包含此面及其面材骨架，清單保留各支的實際承載面；拉伸件逐條明選已定位內容。保留原尺寸、方向及位置，修改牆高不搬移。';
+    const timberHelp=timber.querySelector('.sm-help');timberHelp.id='smTimberHelp';
+    timberHelp.textContent='角材包含此面及其面材骨架，清單保留各支的實際承載面。已定位拉伸件均需逐條明選；未定位的沒有世界位置，不能納入。納入內容保留原尺寸、方向及位置，修改牆高不搬移。';
     const boundarySummary=document.createElement('p');boundarySummary.id='smBoundarySummary';boundarySummary.className='sm-boundary-summary';
     const boundaryWarning=document.createElement('p');boundaryWarning.id='smBoundaryWarning';boundaryWarning.className='sm-missing';boundaryWarning.hidden=true;
     common.append(material,timber,boundarySummary,boundaryWarning,holes,boundary);
@@ -156,6 +224,25 @@ window.SpaceModelWorkspace = (() => {
     commit.append($('smReviewJump'),confirm);$('smStatus').before(commit);
     for(const child of [...review.children])details.append(child);review.append(details);
     const saveNotice=document.createElement('p');saveNotice.id='smSaveNotice';saveNotice.className='sm-save-notice';saveNotice.textContent='已加入目前專案。還需要保存 .gcanvas 檔案，才能在下次開啟。';$('smCreatedActions').prepend(saveNotice);
+    // 🔒 UI 減重 2026-09-29: definitions that do not depend on the current state
+    // move into the collapsed 「操作說明與幾何定義」; ids, live text updates and
+    // aria-describedby links stay valid (I8a-style state lines stay resident).
+    const notes=document.createElement('div');notes.id='smGuideNotes';
+    const reopenNote=[...$('smCreatedActions').children].find(e=>e.tagName==='P'&&e.id!=='smSaveNotice');
+    const roofNote=dialog.querySelector('.sm-display-options small');
+    notes.append($('smBottomHelp'),$('smHeightHelp'),$('smWallThicknessHelp'),timberHelp,$('smHolesHelp'),reopenNote,roofNote);
+    // Resident text counts whatever its class. The gesture hint, the metric
+    // definitions, the reason for the identity offer and the timber-review
+    // caveats are definitions as well; the readings they describe stay put.
+    const noteLine=(id,text)=>{const p=document.createElement('p');p.id=id;p.className='sm-help';p.textContent=text;return p;};
+    const gesture=dialog.querySelector('.sm-gesture');gesture.remove();
+    const metrics=[...dialog.querySelectorAll('.sm-metrics > div')].map(tile=>{const note=tile.querySelector('small');tile.title=note.textContent;note.remove();return tile.querySelector('span').textContent+'：'+tile.title;});
+    notes.append($('smIdentityNote'),noteLine('smGestureHelp','3D 預覽：'+gesture.textContent+'。切換視角只改視角，不改幾何。'),noteLine('smMetricHelp','讀數定義——'+metrics.join('；')+'。空間體積、扣除後淨空與材料量分別呈現。'),
+      noteLine('smTimberReviewHelp','納入的角材各自保留原位置及尺寸，不會變成空間殼或自動扣除淨空；已保存模型不會自動補入來源中其他角材。納入的拉伸件材料量不含角材與牆；參考包絡不計材料，原位置不隨牆高改變。未檢查碰撞、貼合或包含。'));
+    $('smActivateIdentity').setAttribute('aria-describedby','smIdentityNote');$('smCanvas').setAttribute('aria-describedby','smGestureHelp');
+    $('smTimberReview').setAttribute('aria-describedby','smTimberReviewHelp');$('smProfileReview').setAttribute('aria-describedby','smTimberReviewHelp');$('smPreviewDescription').setAttribute('aria-describedby','smMetricHelp');
+    guide.querySelector('p').textContent+='由保存空間面建立獨立完成面時，新面框架 O_t＝O_s−d·n（n＝s·N），U／V／N 與外環、孔環不變；新面是獨立定義，不隨模型變動，也不改動模型。';
+    guide.append(notes);
   }
   organizeSetup();
   function organizeHeightViewport() {
@@ -238,7 +325,7 @@ window.SpaceModelWorkspace = (() => {
   function setTab(tab) { $("smMain").dataset.tab = tab; for (const [id, key] of [["smTabPreview", "preview"], ["smTabSetup", "setup"]]) $(id).setAttribute("aria-selected", String(tab === key)); }
   function viewChanged(viewState) {
     for(const button of dialog.querySelectorAll("[data-sm-view]")){const active=button.dataset.smView===viewState.view;button.classList.toggle("active",active);button.setAttribute("aria-pressed",String(active));}
-    $("smViewDirection").textContent=({top:"俯視：沿 −Z 看，來源 U 軸朝右。",bottom:"仰視：沿 +Z 看，來源 U 軸朝右。",front:"正視：沿 +Y 看，+Z 朝上。"}[viewState.view]||"立體檢視。")+"只改視角，不改幾何。";
+    $("smViewDirection").textContent=({top:"俯視：沿 −Z 看，來源 U 軸朝右。",bottom:"仰視：沿 +Z 看，來源 U 軸朝右。",front:"正視：沿 +Y 看，+Z 朝上。"}[viewState.view]||"立體檢視。");
   }
   function loadViewer() {
     if (window.GeometryModelViewer?.create) return Promise.resolve();
@@ -324,7 +411,7 @@ window.SpaceModelWorkspace = (() => {
     const showOffer = state.ledgerKnown === true && state.ledgerActive !== true;
     note.hidden = !showOffer;
     button.hidden = !showOffer;
-    if (showOffer) note.textContent = "啟用物件身分追蹤後，日後可證明來源延續";
+    if (showOffer) button.title = note.textContent = "啟用物件身分追蹤後，日後可證明來源延續";
   }
   async function refreshLedgerOffer() {
     try {
@@ -528,7 +615,7 @@ window.SpaceModelWorkspace = (() => {
     $("smProjectionCallout").setAttribute("aria-busy",String(state.projectionPending));
     $("smProjectionCallout").dataset.state=validProjection(def)?"defined":"missing";
     $("smSetProjection").textContent=validProjection(def)?"修改平面投影定義":horizontal?"更多投影設定／編輯圖面 z":"設定平面投影／編輯放置";
-    $("smProjectionSummary").innerHTML=validProjection(def)?`<strong>空間邊界平面投影 · ${def.view==="top"?"俯視（沿 −Z）":"仰視（沿 +Z）"}</strong><p>輪廓內為室內淨空，材料牆朝外側加厚；圖面高度與牆高獨立。</p>`:state.readonly||state.editing||state.createdId?'<strong>舊模型未保存投影定義</strong><p>沿用原模型的明確幾何；可修改牆高，不推測或補寫原圖用途及俯仰方向。</p>':horizontal?'<strong>先確認：這個面代表空間邊界的平面投影</strong>':'<strong>此面尚不能作為水平投影</strong><p>請先編輯為水平放置，或展開「其他建模方式」組合已有的放置面。</p>';
+    $("smProjectionSummary").innerHTML=validProjection(def)?`<strong>空間邊界平面投影 · ${def.view==="top"?"俯視（沿 −Z）":"仰視（沿 +Z）"} · 輪廓內淨空 · 牆朝外側</strong>`:state.readonly||state.editing||state.createdId?'<strong>舊模型未保存投影定義</strong><p>沿用原模型的明確幾何；可修改牆高，不推測或補寫原圖用途及俯仰方向。</p>':horizontal?'<strong>先確認：這個面代表空間邊界的平面投影</strong>':'<strong>此面尚不能作為水平投影</strong><p>請先編輯為水平放置，或展開「其他建模方式」組合已有的放置面。</p>';
   }
   function renderBoundarySummary() {
     if(!state.source||$('smMode').value!=="plan"||state.readonly)return;
@@ -635,7 +722,8 @@ window.SpaceModelWorkspace = (() => {
   function renderProfileCandidates(source) {
     const candidates=source.profileRuns||[];
     $("smProfileCandidates").innerHTML=candidates.map(run=>`<label class="sm-check sm-profile-choice"><input type="checkbox" data-sm-profile-run="${esc(run.id)}"><span><strong>拉伸件 #${esc(run.id)} · ${esc(run.profileName)}</strong><small>L ${esc(run.length)} mm · ${esc(run.memberCount)} 個構件 · ${esc(run.placement)}</small></span></label>`).join("");
-    $("smProfileUnavailable").textContent=`已定位拉伸件 ${candidates.length} 條，均需逐條明選。未定位 ${source.profileUnavailable||0} 條，沒有世界位置，不能納入。`;
+    $("smProfileUnavailable").hidden=!candidates.length&&!(source.profileUnavailable>0);
+    $("smProfileUnavailable").textContent=`已定位拉伸件 ${candidates.length} 條；未定位 ${source.profileUnavailable||0} 條。`;
   }
   async function checkProfileSource(source,sequence) {
     const reconstructionOwner=state.reconstruction?creationOwner():null;
@@ -871,7 +959,7 @@ window.SpaceModelWorkspace = (() => {
     $("smTimberVolume").textContent=result.timbers?metric(s.timber_volume_mm3,9):"未納入";
     $("smTimberVolume").title=result.timbers?`${s.timber_volume_mm3} mm³；各支角材材料量合計`:"";
     const timberObjects=result.timbers?.derived?.objects||[],count=s.timber_count||0;
-    $("smTimberReview").textContent=count?`本次納入 ${count} 支角材。它們各自保留原位置及尺寸，不會變成空間殼或自動扣除淨空。`:(state.input?.mode==="faces"?"本次組合已有面，未納入角材。":"本次未納入角材；已保存模型不會自動補入來源中其他角材。");
+    $("smTimberReview").textContent=count?`本次納入 ${count} 支角材。`:(state.input?.mode==="faces"?"本次組合已有面，未納入角材。":"本次未納入角材。");
     $("smTimberReviewList").hidden=!count;
     const list=$("smTimberReviewList");
     if(state.readonly&&!state.editing&&state.input?.mode==='plan'&&count){
@@ -883,18 +971,18 @@ window.SpaceModelWorkspace = (() => {
     }
     const runCount=s.profile_run_count||0;
     $("smProfileReview").hidden=!runCount;$("smProfileReviewList").hidden=!runCount;
-    $("smProfileReview").innerHTML=runCount?`本次納入 ${esc(runCount)} 條拉伸件，共 ${esc(s.profile_member_count)} 個構件；材料量 <strong id="smProfileVolume">${esc(s.profile_material_volume_mm3)}</strong> mm³。未扣拉伸件間重疊，不含角材與牆；參考包絡不計材料，原位置不隨牆高改變。未檢查碰撞、貼合或包含。`:"";
+    $("smProfileReview").innerHTML=runCount?`本次納入 ${esc(runCount)} 條拉伸件，共 ${esc(s.profile_member_count)} 個構件；材料量 <strong id="smProfileVolume">${esc(s.profile_material_volume_mm3)}</strong> mm³（未扣拉伸件間重疊）。`:"";
     const members=result.profile_runs?.derived?.objects?.filter(object=>object.role==="geometry")||[];
     $("smProfileReviewList").innerHTML=runCount?(members.length?'<ul>'+members.map(object=>`<li><strong>拉伸件 #${esc(object.root.id)} · 構件 #${esc(object.member_path[0])}</strong><span>世界 x/y/z：${[0,1,2].map(axis=>`${esc(object.section_profile.bounds_mm[0][axis])}～${esc(object.section_profile.bounds_mm[1][axis])}`).join('、')} mm</span><span>材料量 ${esc(object.section_profile.material_volume_mm3)} mm³ · 來源快照</span></li>`).join("")+'</ul>':'零構件；保留已明選拉伸件，參考包絡不計材料量。'):"";
     $("smResultBadge").textContent=wallMissing?"材料牆缺失 · 未滿足建模要求":s.closed?"已封閉 · 可計算體積":"開放空間 · 體積未定"; $("smResultBadge").dataset.state=wallMissing?"stale":s.closed?"complete":"open";
     $("smPreviewDetails").hidden=false;
-    $("smPreviewDescription").textContent=`${scopeNotice}共 ${s.face_count} 個面${typeof s.bottom==="number"?`，牆底 ${s.bottom} mm、牆頂 ${s.top} mm`:""}。${s.closed?"邊界已封閉。空間體積、扣除後淨空與材料量分別呈現。":"可建立部分空間；尚未封閉，因此沒有確定的內部體積。"}`;
+    $("smPreviewDescription").textContent=`${scopeNotice}共 ${s.face_count} 個面${typeof s.bottom==="number"?`，牆底 ${s.bottom} mm、牆頂 ${s.top} mm`:""}。${s.closed?"邊界已封閉。":"可建立部分空間；尚未封閉，因此沒有確定的內部體積。"}`;
     const purposes=(s.generated_faces||[]).reduce((totals,face)=>{totals[face.purpose]=(totals[face.purpose]||0)+1;return totals;},{});
     const purposeSummary=[purposes.boundary?`${purposes.boundary} 面實際邊界`:null,purposes['calculation-cap']?`${purposes['calculation-cap']} 面計算封口`:null].filter(Boolean).join('、');
     const wallSummary=wallMissing?'要求的材料牆未完整產生':result.walls?`材料牆 ${state.input?.settings?.wall_thickness} mm`:s.wall_diagnostics?.length?'材料牆未能建立':'未建立材料牆';
     $('smCommitSummary').textContent=`${scopeNotice}${s.closed?'封閉空間':'開放空間，體積未定'} · ${s.face_count} 個面${typeof s.bottom==='number'?` · z ${s.bottom}～${s.top} mm`:''}。${purposeSummary?purposeSummary+'。':''}${wallSummary}；角材 ${count} 支${runCount?`，拉伸件 ${runCount} 條 · 來源快照`:""}。`;
     $('smReviewFaces').open=false;
-    $("smGeneratedFaces").innerHTML=(s.generated_faces||[]).map(f=>`<li><strong>${esc(f.label||"放置面 #"+f.placement_id)}</strong><span>#${f.placement_id} · ${f.orientation===-1?"−1":"+1"} · ${f.purpose==="calculation-cap"?"僅作體積計算封口":"實際邊界"}</span></li>`).join(""); // H4_9_NO_SPACE_FACE_ENTRY：決策包第 10 題，D41a 落地前不呈現任何完成面／複製入口
+    $("smGeneratedFaces").innerHTML=(s.generated_faces||[]).map(f=>`<li><strong>${esc(f.label||"放置面 #"+f.placement_id)}</strong><span>#${f.placement_id} · ${f.orientation===-1?"−1":"+1"} · ${f.purpose==="calculation-cap"?"僅作體積計算封口":"實際邊界"}</span>${state.spaceFinishCopyDeclared===true&&state.input?.mode==='plan'&&f.purpose==='boundary'?`<button type="button" class="sm-button" data-sm-finish-face="${f.placement_id}"${!state.createdId||state.editing?' disabled':''}>完成面與鋪排…</button>`:''}</li>`).join(""); // D41a_SPACE_FACE_ENTRY：原位置；能力宣告前不呈現
     const missing=[...(s.missing||[]),...(s.wall_diagnostics||[]).map(d=>typeof d==="string"?d:d.message||d.code||"材料牆尚未確定"),...(wallMissing?['此保存模型要求材料牆，但結果未完整包含材料牆。原記錄保留；不能把它當成已完成材料的模型。']:[])];
     $("smMissing").hidden=!missing.length; $("smMissing").innerHTML=missing.map(d=>`<p>${esc(d)}</p>`).join("");
     for(const option of $("smExportKind").options)option.disabled=!result[option.value];
@@ -1133,17 +1221,30 @@ window.SpaceModelWorkspace = (() => {
   $("smSettings").addEventListener("input",()=>{stale();$("smObstacleCount").textContent=String(dialog.querySelectorAll("[data-sm-obstacle]:checked").length);});
   $("smModelName").addEventListener("input",()=>{if(state.createdId)message("若要以新名稱建立模型，請重新選擇來源。此處不會改動已保存的模型。","warning");});
   $("smExport").onclick=exportModel;
-  const finishFacePane=document.createElement('section');finishFacePane.id='smFinishFaceSource';finishFacePane.hidden=true;finishFacePane.className='sm-section';finishFacePane.setAttribute('aria-label','複製空間面輪廓');$('smGeneratedFaces').after(finishFacePane);
+  const finishFacePane=document.createElement('section');finishFacePane.id='smFinishFaceSource';finishFacePane.hidden=true;finishFacePane.className='sm-section';finishFacePane.setAttribute('aria-label','由保存空間面建立獨立完成面');$('smGeneratedFaces').after(finishFacePane);
   $('smGeneratedFaces').addEventListener('click',event=>{
-    const button=event.target.closest('[data-sm-finish-face]');if(!SPACE_FACE_COPY_ENABLED||!button||button.disabled)return;
+    const button=event.target.closest('[data-sm-finish-face]');if(!button||button.disabled||!spaceFinishCopyAvailable())return;
     void finishFaceController().prepare(Number(button.dataset.smFinishFace)).catch(error=>message(error.message,'error'));
   });
   finishFacePane.addEventListener('click',event=>{
-    if(!SPACE_FACE_COPY_ENABLED)return;
-    if(event.target.closest('[data-sm-finish-copy]'))void finishFaceController().copy().catch(error=>message(error.message,'error'));
-    if(event.target.closest('[data-sm-finish-cancel]'))finishFaceController().cancel();
+    if(!finishFaceEntry)return;
+    const run=action=>void action().catch(error=>message(error.message,'error'));
+    if(event.target.closest('[data-sm-finish-preview]'))run(()=>finishFaceEntry.preview());
+    else if(event.target.closest('[data-sm-finish-confirm]'))run(()=>finishFaceEntry.confirm());
+    else if(event.target.closest('[data-sm-finish-open]'))run(()=>finishFaceEntry.open());
+    else if(event.target.closest('[data-sm-finish-cancel]'))run(()=>finishFaceEntry.cancel());
   });
-  dialog.addEventListener('close',()=>{finishFaceEntry?.cancel();});
+  finishFacePane.addEventListener('change',event=>{
+    if(!finishFaceEntry)return;const el=event.target,run=action=>void action.catch(error=>message(error.message,'error'));
+    if(el.dataset.smSfc&&el.tagName==='SELECT')run(finishFaceEntry.update(el.dataset.smSfc,el.value));
+    else if(el.dataset.smSfcFixity){const [loop,edge]=el.dataset.smSfcFixity.split(':').map(Number);run(finishFaceEntry.update('fixity',{loop,edge,value:el.value}));}
+    else if(el.dataset.smSfcObstacle)run(finishFaceEntry.update('obstacle',{ref:el.dataset.smSfcObstacle,checked:el.checked}));
+  });
+  finishFacePane.addEventListener('input',event=>{
+    const el=event.target;if(!finishFaceEntry||el.tagName!=='INPUT'||!el.dataset.smSfc)return;
+    void finishFaceEntry.update(el.dataset.smSfc,el.value,{quiet:true}).catch(error=>message(error.message,'error'));
+  });
+  dialog.addEventListener('close',()=>{void finishFaceEntry?.cancel().catch(error=>message(error.message,'error'));});
   $("smLibraryList").addEventListener("click",e=>{const open=e.target.closest("[data-sm-open-model]"),edit=e.target.closest("[data-sm-edit-height]")||e.target.closest("[data-sm-edit-model]"),remove=e.target.closest("[data-sm-remove-model]"),trial=e.target.closest("[data-sm-library-trial]");if(!(open||edit||remove||trial)||!libraryActionAllowed(remove?'remove':'view'))return;if(open)openRecord(open.dataset.smOpenModel);else if(edit)beginHeightEdit(edit.dataset.smEditHeight||edit.dataset.smEditModel);else if(remove){ReferenceWorkspace.removeSpaceModel(remove.dataset.smRemoveModel);refresh();}else if(trial)openExample();});
   window.addEventListener("space-models-changed",refresh);
   window.addEventListener("face-projections-changed",projectionChanged);
@@ -1152,6 +1253,7 @@ window.SpaceModelWorkspace = (() => {
   window.addEventListener("geometry-definition-changed",()=>invalidateLiveSource(true));
   syncModelReadPresentation();
   probeCapabilities();
+  void probeSpaceFinishCopy();
   if(["#space-model-v1","#timber-space-v1"].includes(location.hash)) { const deadline=Date.now()+30000; const autoOpen=()=>{if(connection.phase==="ready")openExample(location.hash==="#timber-space-v1"?"timber-frame":"rectangle");else if(Date.now()<deadline)setTimeout(autoOpen,150);};setTimeout(autoOpen,0); }
-  return {openCurrentFace,openReconstruction,openLibrary,openExample,close,refresh,snapshotRecord,authorizeSnapshotSchedule,selectSnapshotTimber,snapshot:()=>({phase:state.phase,sourceKind:state.source?.kind||null,reconstructionRecordId:state.reconstruction?.recordId||null,resultSummary:state.result?copy(state.result.summary):null,createdId:state.createdId,editingId:state.editing?.record.id||null,supportsTimbers,supportsProfileRuns,timberCandidates:copy(state.source?.timbers||[]),profileRunCandidates:copy(state.source?.profileRuns||[]),profileUnavailable:state.source?.profileUnavailable||0,stale:state.previewRevision!==state.revision,previewRevision:state.previewRevision,inputRevision:state.revision,viewer:state.viewer?.getState()||null})};
+  return {openCurrentFace,openReconstruction,openLibrary,openExample,close,refresh,settleSpaceFinishCopy,snapshotRecord,authorizeSnapshotSchedule,selectSnapshotTimber,snapshot:()=>({phase:state.phase,sourceKind:state.source?.kind||null,reconstructionRecordId:state.reconstruction?.recordId||null,resultSummary:state.result?copy(state.result.summary):null,createdId:state.createdId,editingId:state.editing?.record.id||null,supportsTimbers,supportsProfileRuns,timberCandidates:copy(state.source?.timbers||[]),profileRunCandidates:copy(state.source?.profileRuns||[]),profileUnavailable:state.source?.profileUnavailable||0,stale:state.previewRevision!==state.revision,previewRevision:state.previewRevision,inputRevision:state.revision,viewer:state.viewer?.getState()||null})};
 })();

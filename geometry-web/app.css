@@ -63,6 +63,14 @@
 .connection-notice p { margin: 6px 0 0; line-height: 1.6; font-size: 13px; }
 .connection-notice button { flex-shrink: 0; min-height: 44px; }
 .connection-blocked #app, .connection-blocked #objectWorkspace { opacity: .55; }
+/* While blocked the notice joins the topmost modal (app.js placeConnectionNotice).
+   The host's own descendant rules (e.g. `.datum-manager section`) must not shift it. */
+dialog > #connectionNotice { margin: 0; border-top: 1px solid var(--warning); padding: 16px; }
+@media (max-width: 900px) {
+  /* The notice nearly spans the width here: its host starts below it, so the
+     host's own close control is never covered. */
+  dialog.connection-notice-host { top: var(--connection-notice-band, 0px) !important; max-height: calc(100dvh - var(--connection-notice-band, 0px)) !important; }
+}
 /* Keep existing floating inspectors above the detached SVG. Dimming #app
    itself would trap all its z-index layers below the body-level view host. */
 .connection-canvas-mounted #app { opacity: 1; }

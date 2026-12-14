@@ -13,6 +13,7 @@
  *   grid-preview grid|subgrid ... → 在 World 副本上驗證並推導格線，不寫入場景或 undo
  *   panel-fill-read              → D41 完成面定義＋每次重算的 R_k／q／平面關係（推導值不存檔）
  *   panel-fill-preview <json檔>  → panel-fill-transaction/1 候選預覽；panel-fill-confirm|cancel <token>
+ *   space-finish-copy-read|preview <json檔>|confirm|cancel → D41a 由保存空間模型面一次取值（只接伺服器轉接）
  *
  * ops 串流就是 DrawTarget 回呼的逐字序列化：begin/rect/poly/line/text/end。
  * 幾何本體在 current_geometry.c；本檔只做 stdin/JSON 橋。
@@ -36,6 +37,7 @@ static void json_engineering_capabilities(const World *);
 static bool eng_definition_hash(const World *,char[65]);
 static void json_section_profile_state(const World *);
 static void json_section_profile_impact(const World *,const World *);
+static void json_space_finish_copy_confirmed(uint32_t);
 
 /* ---------------- JSON 輸出小工具 ---------------- */
 
@@ -599,30 +601,31 @@ static void cmd_proj(int v, Coord u, Coord vv, uint32_t sid)
  */
 #define NEWID_MAX_SURFACES 16
 
-static bool surface_id_taken(uint32_t id, const uint32_t *reserved, size_t reserved_count)
+static bool surface_id_taken(const World *w, uint32_t id, const uint32_t *reserved, size_t reserved_count)
 {
-    for (size_t i = 0; i < world_boundary_count(&g_world); ++i)
-        if (world_boundary_at(&g_world,i)->id == id) return true;
-    for (size_t i = 0; i < world_placement_count(&g_world); ++i)
-        if (world_placement_at(&g_world,i)->id == id) return true;
+    for (size_t i = 0; i < world_boundary_count(w); ++i)
+        if (world_boundary_at(w,i)->id == id) return true;
+    for (size_t i = 0; i < world_placement_count(w); ++i)
+        if (world_placement_at(w,i)->id == id) return true;
     for (size_t i = 0; i < reserved_count; ++i)
         if (reserved[i] == id) return true;
     return false;
 }
 
-/* 取 n 個非零、boundary 與 placement 兩邊都沒占用、且彼此相異的 id。 */
-static bool next_surface_ids(uint32_t *out, size_t n)
+/* 取 n 個非零、boundary 與 placement 兩邊都沒占用、且彼此相異的 id。
+   w 可以是正式 World，也可以是批次候選 World（D41a 一次取值在候選內配發）。 */
+static bool next_surface_ids(const World *w, uint32_t *out, size_t n)
 {
     uint32_t id = 0;
 
-    for (size_t i = 0; i < world_boundary_count(&g_world); ++i)
-        if (world_boundary_at(&g_world,i)->id > id) id = world_boundary_at(&g_world,i)->id;
-    for (size_t i = 0; i < world_placement_count(&g_world); ++i)
-        if (world_placement_at(&g_world,i)->id > id) id = world_placement_at(&g_world,i)->id;
+    for (size_t i = 0; i < world_boundary_count(w); ++i)
+        if (world_boundary_at(w,i)->id > id) id = world_boundary_at(w,i)->id;
+    for (size_t i = 0; i < world_placement_count(w); ++i)
+        if (world_placement_at(w,i)->id > id) id = world_placement_at(w,i)->id;
     ++id;
 
     for (size_t k = 0; k < n; ++k) {
-        size_t used = world_boundary_count(&g_world) + world_placement_count(&g_world) + k;
+        size_t used = world_boundary_count(w) + world_placement_count(w) + k;
         bool found = false;
 
         /* 非零候選 used + 1 個且兩兩相異,被占用的至多 used 個 → 必定找得到。 */
@@ -630,7 +633,7 @@ static bool next_surface_ids(uint32_t *out, size_t n)
             /* D4:boundary_id=0 表示自帶矩形;surface 必須引用同 id 的邊界面。
                每次查找都跳過 0,包含第一個候選及同批後續候選的回繞。 */
             if (id == 0) id = 1;
-            if (!surface_id_taken(id, out, k)) { found = true; break; }
+            if (!surface_id_taken(w, id, out, k)) { found = true; break; }
             ++id;
         }
         if (!found) return false;
@@ -650,7 +653,7 @@ static void cmd_newid(size_t surface_count)
         fputs("{\"ok\":false,\"error\":\"newid 的數量必須是 1 到 16\"}\n", stdout);
         return;
     }
-    if (!next_surface_ids(surfaces, surface_count)) {
+    if (!next_surface_ids(&g_world, surfaces, surface_count)) {
         fputs("{\"ok\":false,\"error\":\"找不到足夠的空號\"}\n", stdout);
         return;
     }
@@ -1301,6 +1304,7 @@ static void cmd_host_gate_check(const char *arg)
 #include "definition_import_bridge.inc"
 #include "section_profile_bridge.inc"
 #include "panel_fill_bridge.inc"
+#include "space_finish_copy_bridge.inc"
 #include "scene-import-bridge.inc"
 #include "assembly_bridge.inc"
 #include "source-inspector-bridge.inc"
@@ -1405,6 +1409,14 @@ int GEOMETRY_BRIDGE_ENTRYPOINT(void)
             cmd_panel_fill_confirm(arg);
         } else if (strcmp(line,"panel-fill-cancel")==0) {
             cmd_panel_fill_cancel(arg);
+        } else if (strcmp(line,"space-finish-copy-read")==0 && !arg) {
+            cmd_space_finish_copy_read();
+        } else if (strcmp(line,"space-finish-copy-preview")==0 && arg) {
+            cmd_space_finish_copy_preview(arg);
+        } else if (strcmp(line,"space-finish-copy-confirm")==0) {
+            cmd_space_finish_copy_confirm(arg);
+        } else if (strcmp(line,"space-finish-copy-cancel")==0) {
+            cmd_space_finish_copy_cancel(arg);
         } else if (strcmp(line,"section-profile-read")==0) {
             cmd_section_profile_read();
         } else if (strcmp(line,"section-profile-preview")==0 && arg) {
