@@ -14,6 +14,6 @@ int main(int argc,char **argv)
     CHECK(sizeof(((World *)0)->wood.anchors)/sizeof(((World *)0)->wood.anchors[0])==512,"capacity-host-real-anchors-512");
     CHECK(STOP_FACE_MAX==3328&&WOOD_CONTACT_FACE_CAPACITY==3328,"capacity-host-contact-scratch-3328");
     CHECK(SPAN_CUT_MAX==3328&&WOOD_MEMBER_SPAN_CUT_CAPACITY==3328,"capacity-host-span-scratch-3328");
-    CHECK(WORLD_MAX_BOUNDARIES==16&&WORLD_MAX_PLACEMENTS==16&&WORLD_MAX_RC==32,"capacity-host-other-resources-unchanged");
+    CHECK(WORLD_MAX_BOUNDARIES==96&&WORLD_MAX_PLACEMENTS==96&&WORLD_MAX_RC==32,"capacity-host-other-resources-unchanged");
     return 0;
 }

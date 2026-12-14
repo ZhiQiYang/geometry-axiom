@@ -326,7 +326,7 @@ class H3SpaceSkeleton(unittest.TestCase):
         declarations = sm.Declarations(data)
         self.assertEqual({8, 10}, declarations.placements, "H3_SPACE_CAPACITY_COUNTS_DERIVED_HOST")
         with self.assertRaises(ModelError) as caught:
-            declarations.check_plan_capacity(15, 0, False)
+            declarations.check_plan_capacity(sm.MAX_FACES - 1, 0, False)  # 2 + 95 > 96 (A4)
         self.assertEqual("SPACE_CAPACITY", caught.exception.code, "H3_SPACE_CAPACITY_REFUSES_EARLY")
 
     def test_support_graph_preserves_complete_chain_and_edge_key(self):

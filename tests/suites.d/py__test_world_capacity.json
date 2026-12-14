@@ -1,0 +1,27 @@
+{
+  "execution": {
+    "cmd": [
+      "{python}",
+      "{root}/tests/_unittest_runner.py",
+      "{root}/tests/test_world_capacity.py"
+    ],
+    "extra_env": {},
+    "kind": "unittest",
+    "label": "tests/test_world_capacity.py",
+    "needs": [
+      "bridge",
+      "model-base"
+    ],
+    "needs_node": false,
+    "timeout": 1200
+  },
+  "expected": {
+    "mode": "pending-ci-census"
+  },
+  "files": [
+    "tests/test_world_capacity.py"
+  ],
+  "name": "py:test_world_capacity",
+  "order": "new/py__test_world_capacity",
+  "schema": "geometry-native-suite/1"
+}

@@ -2734,8 +2734,10 @@ static bool path_beside_source(char *buffer, size_t size, const char *name)
  * 上限都是常數，資料就放在呼叫者給的 World 裡，不做動態配置——
  * World 是 POD，整份 memcpy 就是交易用的快照。
  */
-#define WORLD_MAX_BOUNDARIES  16
-#define WORLD_MAX_PLACEMENTS  16
+/* A4／#509 V1-H：邊界面與承載面容量由 K 的唯一常數供應（整屋 8 間房殼＋天花下角材＋地板面材
+ * 實測 48／64，再容納 4 間同型房 → 96；算式見 tests/test_world_capacity.py）。 */
+#define WORLD_MAX_BOUNDARIES  GEO_REGION_CAPACITY
+#define WORLD_MAX_PLACEMENTS  GEO_PLACEMENT_CAPACITY
 #define WORLD_MAX_GUIDES      GEO_GUIDE_CAPACITY
 #define WORLD_MAX_GRIDS       16
 #define WORLD_MAX_TIMBERS     WOOD_MEMBER_CAPACITY
@@ -2958,6 +2960,9 @@ static bool apply_scene_line(
  */
 static void scene_error(const char *path, int line_no, const char *message);
 static void scene_guide_capacity_error(const char *path, int line_no, size_t used, size_t capacity);
+/* A4：邊界面／承載面滿額。容量拒絕不是幾何 INVALID，也不進 I8a 影響預覽（I33）。 */
+static bool g_world_capacity_refused;
+static void scene_world_capacity_error(const char *path, int line_no, bool placement, size_t used, size_t capacity);
 
 #include "geometry-app/native/history_unity.inc"
 #define HISTORY_MAX 32
@@ -6914,7 +6919,7 @@ static bool apply_boundary_line(
     }
 
     if (world_boundary_count(world) == WORLD_MAX_BOUNDARIES) {
-        scene_error(path, line_no, "邊界面的數量超過上限");
+        scene_world_capacity_error(path, line_no, false, world_boundary_count(world), WORLD_MAX_BOUNDARIES);
         return false;
     }
 
@@ -7097,7 +7102,7 @@ static bool apply_placement_line(
     }
 
     if (world_placement_count(world) == WORLD_MAX_PLACEMENTS) {
-        scene_error(path, line_no, "承載面的數量超過上限");
+        scene_world_capacity_error(path, line_no, true, world_placement_count(world), WORLD_MAX_PLACEMENTS);
         return false;
     }
 
@@ -7192,7 +7197,7 @@ static bool apply_surface_combined_line(
         }
 
         if (world_placement_count(world) == WORLD_MAX_PLACEMENTS) {
-            scene_error(path, line_no, "承載面的數量超過上限");
+            scene_world_capacity_error(path, line_no, true, world_placement_count(world), WORLD_MAX_PLACEMENTS);
             return false;
         }
 
@@ -7303,11 +7308,11 @@ static bool apply_surface_combined_line(
     }
 
     if (!replace_b && world_boundary_count(world) == WORLD_MAX_BOUNDARIES) {
-        scene_error(path, line_no, "邊界面的數量超過上限");
+        scene_world_capacity_error(path, line_no, false, world_boundary_count(world), WORLD_MAX_BOUNDARIES);
         return false;
     }
     if (!replace_p && world_placement_count(world) == WORLD_MAX_PLACEMENTS) {
-        scene_error(path, line_no, "承載面的數量超過上限");
+        scene_world_capacity_error(path, line_no, true, world_placement_count(world), WORLD_MAX_PLACEMENTS);
         return false;
     }
 
@@ -7824,6 +7829,16 @@ static void scene_guide_capacity_error(const char *path, int line_no, size_t use
     snprintf(message,sizeof message,
         "D6: guide capacity exceeded (CAPACITY). 位置：輔助線。原因：目前 %zu 條，上限 %zu 條，本次需要新增 1 條。"
         "修改：請刪除未被引用的輔助線，或拆分專案。",used,capacity);
+    scene_error(path,line_no,message);
+}
+static void scene_world_capacity_error(const char *path, int line_no, bool placement, size_t used, size_t capacity)
+{
+    const char *kind=placement?"承載面":"邊界面";
+    char message[512];
+    g_fs_diagnostic=FS_DIAGNOSTIC_CAPACITY;scene_capacity_note();g_world_capacity_refused=true;
+    snprintf(message,sizeof message,
+        "I33: %s capacity exceeded (CAPACITY). 位置：%s。原因：目前 %zu 個，上限 %zu 個，本次需要新增 1 個。"
+        "修改：請刪除未使用的%s，或拆分專案。",placement?"placement":"boundary",kind,used,capacity,kind);
     scene_error(path,line_no,message);
 }
 #include "geometry-core/panel_fill_layout.inc"
@@ -9311,10 +9326,12 @@ static bool proj_apply_one(
 
 #define APPLYPROJ_MAX_TOKENS 36
 /* #118：apply-proj 的固定容量集中在這裡，並在編譯期綁到它們要涵蓋的上限
- * （typedef 陣列而非 _Static_assert：MSVC 預設 C 模式沒有後者）。數值不變。 */
+ * （typedef 陣列而非 _Static_assert：MSVC 預設 C 模式沒有後者）。 */
 #define APPLYPROJ_MAX_ITEMS (APPLYPROJ_MAX_TOKENS - 2)   /* 指令字與面 id 之外的每個欄位 */
 #define APPLYPROJ_MAX_OBSTACLES 64                        /* 一個面上的全部柱與樑 */
-#define APPLYPROJ_MAX_PARTS 32                            /* 原面片加拆分出的新面片 */
+/* 原面片加拆分出的新面片；新片同時占一個邊界面與一個承載面，所以兩者的 World 上限
+ * 就是它的上限。A4 起隨容量放大，工作區改放堆積（#412 單框上限），不再放堆疊。 */
+#define APPLYPROJ_MAX_PARTS (WORLD_MAX_BOUNDARIES > WORLD_MAX_PLACEMENTS ? WORLD_MAX_BOUNDARIES : WORLD_MAX_PLACEMENTS)
 typedef char applyproj_items_cover_dispatcher_check[APPLYPROJ_MAX_ITEMS==34?1:-1];
 typedef char applyproj_obstacles_cover_world_check[
     sizeof(((World *)0)->wood.columns)/sizeof(((World *)0)->wood.columns[0])+
@@ -9324,6 +9341,19 @@ typedef char applyproj_parts_cover_placements_check[APPLYPROJ_MAX_PARTS>=WORLD_M
 /* 公理 R12：項目 id 加 c/b 前綴消歧（柱樑共用數值 id 空間）。
  * 公理 R15：列出的每個 id 都必須匹配到項目，否則整筆拒絕回滾——
  *           不靜默忽略、不部分套用。 */
+typedef struct {
+    SpaceBoundarySurface boundary_parts[APPLYPROJ_MAX_PARTS];
+    PlacementSurface placement_parts[APPLYPROJ_MAX_PARTS];
+    SpaceBoundarySurface *pb[APPLYPROJ_MAX_PARTS];
+    const PlacementSurface *pp[APPLYPROJ_MAX_PARTS];
+} ApplyProjParts;
+static bool applyproj_apply_items(
+    const char *path, int line_no, World *world, const World *backup,
+    SpaceBoundarySurface *b, const PlacementSurface *pl,
+    const FaceObstacle *items, size_t n,
+    const uint32_t *ids, const int *types, size_t nids, bool cut_strip,
+    ApplyProjParts *parts
+);
 static bool apply_applyproj_line(
     const char *path,
     int line_no,
@@ -9400,11 +9430,39 @@ static bool apply_applyproj_line(
     }
 
     /* 面片清單:拆分產生的新片與原片同平面同框,後續項要套到
-       含它的那片(一筆交易內多條帶的情境)。 */
-    SpaceBoundarySurface boundary_parts[APPLYPROJ_MAX_PARTS];
-    PlacementSurface placement_parts[APPLYPROJ_MAX_PARTS];
-    SpaceBoundarySurface *pb[APPLYPROJ_MAX_PARTS];
-    const PlacementSurface *pp[APPLYPROJ_MAX_PARTS];
+       含它的那片(一筆交易內多條帶的情境)。工作區在堆積上（見 APPLYPROJ_MAX_PARTS）。 */
+    ApplyProjParts *parts = calloc(1, sizeof *parts);
+    if (parts == NULL) {
+        scene_error(path, line_no, "CAPACITY: apply-proj 面片工作區記憶體不足（World 未變）");
+        return false;
+    }
+    bool ok = applyproj_apply_items(path, line_no, world, backup, b, pl, items, n,
+                                    ids, types, nids, cut_strip, parts);
+    free(parts);
+    if (!ok) return false;
+
+    /* Every edited fragment is staged in this candidate before revalidation. */
+    if (!world_revalidate(world)) {
+        *world = *backup;
+        scene_error(path, line_no,
+            "套用投影後有物件失效（輪廓退化/空間成員衝突）");
+        return false;
+    }
+    return true;
+}
+
+static bool applyproj_apply_items(
+    const char *path, int line_no, World *world, const World *backup,
+    SpaceBoundarySurface *b, const PlacementSurface *pl,
+    const FaceObstacle *items, size_t n,
+    const uint32_t *ids, const int *types, size_t nids, bool cut_strip,
+    ApplyProjParts *parts
+)
+{
+    SpaceBoundarySurface *boundary_parts = parts->boundary_parts;
+    PlacementSurface *placement_parts = parts->placement_parts;
+    SpaceBoundarySurface **pb = parts->pb;
+    const PlacementSurface **pp = parts->pp;
     size_t np = 1;
     pb[0] = b; pp[0] = pl;
 
@@ -9490,15 +9548,7 @@ static bool apply_applyproj_line(
         scene_error(path, line_no, "這些 id 在此面上沒有可套用的投影");
         return false;
     }
-
-    /* Every edited fragment is staged in this candidate before revalidation. */
-    if (!world_revalidate(world)) {
-        *world = *backup;
-        scene_error(path, line_no,
-            "套用投影後有物件失效（輪廓退化/空間成員衝突）");
-        return false;
-    }
-    return true;
+    return true;  /* apply_applyproj_line revalidates the whole candidate. */
 }
 WORLD_SNAPSHOT_HANDLER(apply_applyproj_line);
 

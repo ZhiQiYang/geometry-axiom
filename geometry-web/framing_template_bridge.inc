@@ -693,6 +693,13 @@ static bool framing_template_evaluate(void *after,GeoEvalContext *sources,void *
     for(size_t i=0;i<c->plan.seam_count[main_cross];++i)if(c->main_shifts[i])++shifted;
     /* R03R_GUIDE_CAPACITY: marks, R-butt shifted mains and large-opening guides. */
     size_t guides_added=c->plan.mark_count+shifted+(c->profile->generator==FRAMING_GENERATOR_OPENINGS&&c->opening_kind==WOOD_OPEN_LARGE?4:0);
+    /* A4 (I33): a new chain adds one derived host placement; a full World is a capacity refusal, not NATIVE_INVALID. */
+    if(!c->reuse&&world_placement_count(w)>=WORLD_MAX_PLACEMENTS){
+        c->failure_code="CAPACITY";
+        snprintf(text,sizeof text,"位置：面 #%u 的下角材承載面（派生宿主）。原因：目前 %zu 個承載面，本次新增 1 個，上限 %u 個。修改：請刪除未使用的承載面，或拆分專案。",
+            (unsigned)c->boundary,world_placement_count(w),(unsigned)WORLD_MAX_PLACEMENTS);
+        ok=eng_fail(text);goto done;
+    }
     if(!c->profile->beam){
         if(w->wood.timber_count+c->plan.count>WORLD_MAX_TIMBERS){
             c->failure_code="CAPACITY";

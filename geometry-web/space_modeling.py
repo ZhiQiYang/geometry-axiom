@@ -18,7 +18,11 @@ from modeling.base import load_base, load_space_base, space_source_session
 from modeling.common import PANEL_FILL_CAPABILITY, scene_required_capabilities
 
 LIMIT = 100_000_000
-MAX_FACES = 16  # Authoritative C World boundary and placement capacities.
+MAX_FACES = 96  # Mirrors GEO_REGION_CAPACITY / GEO_PLACEMENT_CAPACITY (World boundary and placement).
+# A4: every saved record whose optional walls failed was written while both
+# capacities were 16 (later versions refuse instead of saving a missing wall).
+# History replay must reproduce that original failure, not today's capacity.
+HISTORICAL_WALL_MAX_FACES = 16
 MAX_SPECS = 64
 
 
@@ -84,8 +88,9 @@ def _convex_corners(outline, edges):
 
 class Declarations:
     """Allocate unused ids and check known storage bounds before generating DSL."""
-    def __init__(self, base):
+    def __init__(self, base, max_faces=MAX_FACES):
         self.scene = base["base_scene"]
+        self.max_faces = max_faces
         self.lines = []
         self.ids = set()
         self.boundaries, self.placements = set(), set()
@@ -107,10 +112,11 @@ class Declarations:
         boundaries = len(self.boundaries) + faces
         placements = len(self.placements) + faces
         specs = len(self.specs) + (3 if material_requested else 0)
-        if boundaries <= MAX_FACES and placements <= MAX_FACES and specs <= MAX_SPECS:
+        limit = self.max_faces
+        if boundaries <= limit and placements <= limit and specs <= MAX_SPECS:
             return
         requirement = "含材料牆的建模要求" if material_requested else "空間邊界要求"
-        detail = (f"邊界面需 {boundaries}/{MAX_FACES}，承載面需 {placements}/{MAX_FACES}"
+        detail = (f"邊界面需 {boundaries}/{limit}，承載面需 {placements}/{limit}"
                   f"（新增空間 {shell_faces} 面、材料載體 {material_faces} 面）")
         if material_requested:
             detail += f"，具名規格需 {specs}/{MAX_SPECS}"
@@ -132,8 +138,9 @@ class Declarations:
         return value
 
     def face(self, outline, origin, u="+x", v="+y", holes=()):
-        if len(self.boundaries) >= MAX_FACES or len(self.placements) >= MAX_FACES:
-            _fail("SPACE_CAPACITY", "本版最多保存 16 個邊界面與 16 個承載面；新增面會超過容量。請減少選邊或改用較小的來源場景。", status="UNSUPPORTED", clause="I33")
+        limit = self.max_faces
+        if len(self.boundaries) >= limit or len(self.placements) >= limit:
+            _fail("SPACE_CAPACITY", f"本版最多保存 {limit} 個邊界面與 {limit} 個承載面；新增面會超過容量。請減少選邊或改用較小的來源場景。", status="UNSUPPORTED", clause="I33")
         for p in [origin, *outline, *(p for loop in holes for p in loop)]:
             for coordinate in p:
                 _integer(coordinate, "新面的座標")
@@ -520,7 +527,7 @@ def _preview_source_session(data, *, base_executable=None, max_cells=200000, his
     if type(data.get("base_scene")) is not str:
         _fail("SPACE_SOURCE", "缺少來源場景。")
     base = load_space_base(data["base_scene"], executable=base_executable)
-    declarations = Declarations(base)
+    declarations = Declarations(base, HISTORICAL_WALL_MAX_FACES if historical_walls else MAX_FACES)
     if data["mode"] == "plan":
         uses, summary, wall = _plan(data, base, declarations, historical_walls=historical_walls)
     else:

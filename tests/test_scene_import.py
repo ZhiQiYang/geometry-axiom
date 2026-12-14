@@ -6,6 +6,13 @@ import subprocess
 import tempfile
 import unittest
 
+# A4：World 邊界面容量（geometry-core/kernel/regions.h GEO_REGION_CAPACITY）。
+BOUNDARY_CAPACITY = 96
+# 滿額候選的 boundaryFingerprints JSON 上限。舊界是 16 筆 1800 B（每筆 112.5 B；
+# 當時 16 筆實測 1639 B）。96 筆實測 9879 B（每筆約 103 B），沿用每筆 112.5 B：
+# 112.5 × 96 = 10800 B。
+FULL_ENTRIES_JSON_BOUND = 10800
+
 
 @unittest.skipUnless(os.environ.get('GEOMETRY_TEST_BRIDGE'), 'GEOMETRY_TEST_BRIDGE required')
 class SceneImportTests(unittest.TestCase):
@@ -148,13 +155,14 @@ class SceneImportTests(unittest.TestCase):
         pending = self.ask('line spec 主支中線 900')['preview']
         self.assertTrue(pending['valid'], pending)
         before = self.ask('dump')
-        full = ''.join(f'boundary {i} outline 0,0 80,0 80,70 0,70\n' for i in range(1, 17))
+        full = ''.join(f'boundary {i} outline 0,0 80,0 80,70 0,70\n' for i in range(1, BOUNDARY_CAPACITY + 1))
         candidate = self.prepare(full)
         entries = self.assert_candidate_pins(candidate, full)
-        self.assertEqual(len(entries), 16)
-        self.assertLess(len(json.dumps(entries)), 1800)
+        self.assertEqual(len(entries), BOUNDARY_CAPACITY)
+        self.assertLess(len(json.dumps(entries)), FULL_ENTRIES_JSON_BOUND)
         self.assertTrue(self.ask(f"load-cancel {candidate['token']}")['cancelled'])
-        invalid = [full + 'boundary 17 outline 0,0 80,0 80,70 0,70\n',
+        overflow = full + f'boundary {BOUNDARY_CAPACITY + 1} outline 0,0 80,0 80,70 0,70\n'
+        invalid = [overflow,
                    'boundary 0 outline 0,0 80,0 80,70 0,70\n',
                    'placement 0 on boundary 7 origin 0 0 0 u +x v +y\n',
                    'boundary 7 outline 0,0 80,0 80,70 0,70\ndelete boundary 7\n'
@@ -164,6 +172,11 @@ class SceneImportTests(unittest.TestCase):
             rejected = self.prepare(scene)
             self.assertFalse(rejected['ok'], rejected)
             self.assertNotIn('final_objects', rejected)
+            if scene is overflow:
+                # I33：超過容量是能力不足，不是幾何 INVALID；訊息是中文且指名邊界面。
+                self.assertEqual(('CAPACITY', 'UNSUPPORTED'), (rejected.get('code'), rejected.get('status')), rejected)
+                self.assertIn('邊界面', rejected.get('error', ''), rejected)
+                self.assertIn(f'上限 {BOUNDARY_CAPACITY}', rejected.get('error', ''), rejected)
             self.assertEqual(self.ask('dump'), before)
             self.assertEqual(self.ask(f"load-confirm {prior['token']}")['code'], 'TOKEN')
         self.assertTrue(self.ask(f"line confirm {pending['token']}")['ok'])

@@ -721,6 +721,7 @@ static bool apply_scene_line_candidate(const char *path,int line_no,char *tokens
     }
     if(!app_scene_direct_dimensions_allowed(path,line_no,tokens,count,world))return false;
     g_scene_last_error[0]='\0'; g_engineering_error[0]='\0'; g_reference_issue_count=0;
+    g_world_capacity_refused=false;
     AppSceneCandidateCall call={path,line_no,tokens,count,world,transaction,explicit_preview,false,false};
     bool saved_identity_preview=g_identity_explicit_preview;
     if(explicit_preview)g_identity_explicit_preview=true;
@@ -743,7 +744,9 @@ static bool apply_scene_line_candidate(const char *path,int line_no,char *tokens
     bool binding_edit=!g_parsing_scene_file && !strcmp(tokens[0],"grid-binding");
     bool rule_edit=!g_parsing_scene_file && !strcmp(tokens[0],"grid-source-rule");
     bool keyed_edit=!g_parsing_scene_file && !strcmp(tokens[0],"boundary-keyed");
-    if (!call.finalized && (explicit_preview ||
+    /* I33：邊界面／承載面容量拒絕沒有可預覽的候選，直接回容量診斷，不包成 I8a 影響預覽。 */
+    bool capacity_refused=!ok&&g_world_capacity_refused;
+    if (!call.finalized && !capacity_refused && (explicit_preview ||
         (engineering_edit || assembly_dimensions_changed(world,candidate) || system_edit || application_edit || binding_edit || rule_edit || keyed_edit || parameter_reference_edit(world,tokens,count) ||
         (affects && (!ok || reference_geometry_changed(world,candidate)))))) {
         char replay_error[512];snprintf(replay_error,sizeof replay_error,"%s",g_scene_last_error);

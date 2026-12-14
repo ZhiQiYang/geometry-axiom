@@ -71,20 +71,20 @@ static int ownership(void)
 
 static int capacity(void)
 {
-    GeoRegionStore *store=geo_regions_create();CHECK(store);CHECK(GEO_REGION_CAPACITY==16);
-    for(uint32_t id=0;id<16;++id){GeoRegionDefinition region=rectangle(id);
+    GeoRegionStore *store=geo_regions_create();CHECK(store);CHECK(GEO_REGION_CAPACITY==96);
+    for(uint32_t id=0;id<GEO_REGION_CAPACITY;++id){GeoRegionDefinition region=rectangle(id);
         CHECK(geo_regions_put(store,&region));CHECK(geo_region_keys_initialize(store,&region));}
     GeoRegionDefinition extra=rectangle(UINT32_MAX);GeoRegionKeys keys=sequential(&extra);
     CHECK(!geo_regions_put(store,&extra));CHECK(!geo_region_keys_put(store,&keys));
     CHECK(!geo_region_keys_initialize(store,&extra));
-    CHECK(geo_regions_count(store)==16&&geo_region_keys_count(store)==16);
+    CHECK(geo_regions_count(store)==GEO_REGION_CAPACITY&&geo_region_keys_count(store)==GEO_REGION_CAPACITY);
     CHECK(geo_regions_put(store,geo_regions_find(store,7)));
     CHECK(geo_region_keys_put(store,geo_region_keys_find(store,7)));
     CHECK(geo_regions_remove(store,7)&&geo_region_keys_remove(store,7));
     CHECK(geo_regions_at(store,7)->id==8&&geo_region_keys_at(store,7)->boundary_id==8);
     CHECK(geo_regions_put(store,&extra)&&geo_region_keys_put(store,&keys));
-    CHECK(geo_regions_at(store,15)->id==UINT32_MAX&&geo_region_keys_at(store,15)->boundary_id==UINT32_MAX);
-    CHECK(!geo_regions_at(store,16)&&!geo_region_keys_at(store,16));
+    CHECK(geo_regions_at(store,GEO_REGION_CAPACITY-1)->id==UINT32_MAX&&geo_region_keys_at(store,GEO_REGION_CAPACITY-1)->boundary_id==UINT32_MAX);
+    CHECK(!geo_regions_at(store,GEO_REGION_CAPACITY)&&!geo_region_keys_at(store,GEO_REGION_CAPACITY));
     CHECK(!geo_regions_find(store,7)&&!geo_region_keys_find(store,7));
     CHECK(!geo_region_keys_remove(store,7));
     geo_regions_destroy(store);return 0;

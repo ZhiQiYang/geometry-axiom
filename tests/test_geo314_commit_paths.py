@@ -42,7 +42,7 @@ GENERIC_SOURCE_INDEX_KERNEL_HEAD = "81b6c388f8b73e9aaf885b1d948e5f306b77bafd"
 # Train 4 merge: the two reviewed trees combined. Against V1-G 338958e3 the
 # result differs only by the X3-1 geometry.c/geometry.h additions; against
 # X3-1 1a8864d1 it differs only by the V1-G guides.h hunk. No other K byte.
-REVIEWED_KERNEL_TREE = "22a2deaddc7c6f8e24a9db4463788d1acd3508a4"
+REVIEWED_KERNEL_TREE = "052a05d1350bcad7df50844bb810069c79e1f158"
 
 
 def _ensure_pinned_commits(*shas):
