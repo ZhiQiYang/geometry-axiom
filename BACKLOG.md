@@ -25,7 +25,7 @@
   - `geometry-web/cdp_test.js` P46d：原本核對 `feTimberEditApply` 回 false；那個 false 來自復原後表單殘留的 -n 把套用導向舊指令路徑。改為核對看得到的結果（沒有預覽、沒有候選、輸入鎖已放、定義不變、提示出現），斷言數不變，修正前後都通過。同步更新 `geometry-core/domain-decoupling/product-architecture.d/exclusions/geometry-web/cdp_test.js.json` 的 LF 指紋。
 - 本機對照（堆疊頭 → 新 head）：畫布套件 P31 起 759 過 7 紅 → 759 過 7 紅，逐項相同（7 紅是 P53-3 與 P67 六項，修正前就紅）；`node:timber_edit_ui` 6、`node:h4_timber_preflight` 19、architecture 三套 205／18／4、`py:test_geo314_commit_paths` 12 都通過。
 - 未查證：畫布套件 P1–P30 與正式分片（稀疏簽出缺成本收據，分片模式起不來）；Windows；CI（本分支未開 PR）；實機 L4 重走；新 suite 的 CI 計數與成本收據（待維護方 `--import-suite`）；瀏覽器腳本接進 `integration-tests.yml`（待維護方）；Mutation／Architecture evidence 重產（待維護方）；與 `claude/inspector-pane-…` 同改 `inspectorState`／`restoreInspectorState` 的合流；使用者真的改定位引用時走的舊路徑（先刪除再宣告）這次沒有動，也沒有另外核對。
-- 層級：L1（分支 `claude/timber-edit-stale-1797205146`，PR 未開）。
+- 層級：L2（draft PR #609，分支 `claude/timber-edit-stale-1797205146`，疊在整疊 #593 上；獨立審查沒有阻擋，結果貼在 PR）。
 
 ## 2026-12-10 NSN：native 分片六片改十二片（時間預算；疊在列車三上）
 
