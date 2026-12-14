@@ -378,6 +378,7 @@ function inspectorState(pane, bid) {
     timberDirManual: pane.dataset.tbDirManual, timberSectionManual:pane.dataset.tbSectionManual,
     referencePage: pane.dataset.referencePage, calibrationPoints: pane.dataset.calibrationPoints,
     gridIdentity: pane.dataset.gridIdentity,
+    timberEditTarget: pane.querySelector("#tbEditForm")?.dataset.timberEditTarget,
     drafts: [...pane.querySelectorAll("input[id],select[id]")]
       .filter(e => !e.matches("[data-room-edge-length]") && /^(tb|ref|grid|subgrid|place[OUV]|ulCalib)/.test(e.id)).map(e => [e.id, e.value, e.selectedOptions?.[0]?.textContent]),
     details: [...pane.querySelectorAll("details[id]")].map(e => [e.id, e.open]) };
@@ -387,10 +388,14 @@ function restoreInspectorState(pane, state) {
   pane.dataset.tbRoleManual = state.timberRoleManual || "false";
   pane.dataset.tbDirManual = state.timberDirManual || "false";
   pane.dataset.tbSectionManual = state.timberSectionManual || "false";
+  /* D56：角材編修表單的未套用輸入只屬於當時那一支、那一版定義；
+     換選另一支或定義已變，就讓表單顯示現況，不把舊輸入帶過去。 */
+  const timberEditTarget = pane.querySelector("#tbEditForm")?.dataset.timberEditTarget;
   for (const [id, value, label] of state.drafts) {
     /* A model change (including undo) replaces placement values; ordinary
        redraws still preserve an unfinished placement draft. */
     if (/^place[OUV]/.test(id) && state.placement !== pane.dataset.placement) continue;
+    if (/^tbEdit/.test(id) && state.timberEditTarget !== timberEditTarget) continue;
     if (/^tb/.test(id) && state.placement === "null" && pane.dataset.placement !== "null") continue;
     if (/^(ref|ulCalib)/.test(id) && state.referencePage !== pane.dataset.referencePage) continue;
     if (/^ulCalib/.test(id) && state.calibrationPoints !== pane.dataset.calibrationPoints) continue;
@@ -7892,6 +7897,13 @@ function timberInspectorHeadingHTML(timber, anchorLabel = null) {
     `<p>截面 ${esc(timber.A ?? "—")} × ${esc(timber.B ?? "—")} mm · 長度 ${esc(timber.L ?? "—")} mm</p>` +
     (anchorLabel == null ? '' : `<p>定位：${esc(anchorLabel)}</p>`);
 }
+/* D56：角材編修表單的目標＝這支角材的身分＋表單所編修的定義內容。
+   表單把它記在自己身上；重畫時只把輸入還給同一個目標，套用前再核對一次。 */
+function timberEditDraftTarget(timber) {
+  const d = timber.definition || null;
+  return JSON.stringify([timber.id, timber.A ?? null, timber.B ?? null, timber.dir ?? null, timber.side ?? null,
+    timber.role ?? null, d && [d.anchor ?? null, d.selector ?? null, d.priority ?? null]]);
+}
 function feTbSelectedHTML(bid, presentation = null) {
   const esc=ReferenceWorkspace.escape;
   if (!presentation && (!fe.sel || fe.sel.kind !== "timber")) return "";
@@ -7911,7 +7923,7 @@ function feTbSelectedHTML(bid, presentation = null) {
   if(t2.engineeringSources?.length)return `<div class="inspector-block" id="tbSelected">${timberInspectorHeadingHTML(t2)}<p>尺寸引用工程規格；修改來源或本物件覆寫時會一起檢查相關物件。</p><details id="tbTechnicalDetails" class="inspector-technical"><summary>詳細資料 · 工程來源與定位</summary>${technical}${engineeringSourceSummary(t2.engineeringSources)}</details><button type="button" class="btn primary-button" data-engineering-open data-placement-id="${surf.id}">編輯工程來源與覆寫</button> <button class="btn danger" id="tbSelDelete" type="button">刪除角材</button></div>`;
   return `<div class="inspector-block" id="tbSelected">` +
     timberInspectorHeadingHTML(t2, feTimberAnchorLabel(bid, surf, t2.definition?.anchor)) +
-    `<form id="tbEditForm" class="place-form">` +
+    `<form id="tbEditForm" class="place-form" data-timber-edit-target="${esc(timberEditDraftTarget(t2))}">` +
     `<label>寬 A（沿面）<input id="tbEditA" type="number" value="${t2.A ?? ""}"></label>` +
     `<label>厚 B（出面）<input id="tbEditB" type="number" value="${t2.B ?? ""}"></label>` +
     `<label>延伸方向<select id="tbEditDir">` +
@@ -7963,6 +7975,13 @@ async function feTimberEditApply(id) {
   if (oc.busy) return false;
   if (fe.timberSelection.size > 1) { toast("請先單選一支角材，再編輯或刪除"); return false; }
   if(window.BoundaryPairWorkspace?.groupFor(id))return BoundaryPairWorkspace.openGroup(id);
+  /* D56：畫面上的表單若不是為這支角材目前的定義而開，就不送出任何指令。 */
+  const editTimber = (fe.timbers || []).find(t => t.id === id);
+  if (!editTimber || $("faceInspectorContent")?.querySelector("#tbEditForm")?.dataset.timberEditTarget !== timberEditDraftTarget(editTimber)) {
+    toast(`表單內容不是角材 ${id} 目前的定義，沒有送出。已重新讀取，請核對後再套用。`);
+    renderFaceInspector();
+    return false;
+  }
   if (globalThis.TimberEdit) {
     // The adapter must read native eligibility before deciding whether the
     // legacy placement path owns this edit. Keep the existing input lock
