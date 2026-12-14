@@ -1,5 +1,27 @@
 # BACKLOG — current_geometry.c 工單庫
 
+## 2026-12-14 空間測具 `viewport()` 的競態（#606 `browser (timber)` 間歇紅）
+
+- 現象：draft PR #606 head `f3557e7db` 的 `browser (timber)` 兩輪一過一敗。敗的那輪停在角材段「角材範例 → 立體 → 1280×720 → 置中」：`Control is not usable: #smFit {"x":1197.5,"y":720.375,"width":99,"height":44,"disabled":false,"hit":false}`。
+- 根因在測具：`geometry-web/space_model_test.js` 的 `viewport()` 送出 `Emulation.setDeviceMetricsOverride` 後只等 `settle()`；`settle()` 只看 fetch 與 `<body>` 底下的 DOM 變動。App 的版面高度 `--r123h-layout-height` 只在它自己的 `resize` 監聽裡更新（`geometry-web/workspace-height.js:55`、`:75`），寫在 `<html>` 上，`settle()` 看不到。視窗剛改成 720 高、`resize` 還沒送達的那一刻，對話框仍是 900 高，緊接著的 `click()` 量到的按鈕中心落在視窗外。
+- 為什麼不是產品：
+  - 這個競態整疊（`87842a961`）就有，測具檔在整疊與本分支逐位元相同。整疊上測試走到這一步時右側欄剛好留著前一步的 55px 捲動，按鈕中心在 665.375，舊版面也點得到；本分支把 `#smFit` 下方的常駐說明縮短（UI 減重的本意）後不必捲，右側欄停在 0，才露出來。**其他 PR 目前過，是靠那 55px 殘留捲動，不是靠測具正確**；之後誰再縮短右側欄，一樣會露出來。
+  - App 處理完 `resize` 之後，同一個 `point()` 判定在 1280×720 點得到 `#smFit`（中心 y=688.375）。產品沒有改，被拿掉的說明沒有加回去。
+- 修法：`viewport()` 在 `settle()` 之前等兩個 `requestAnimationFrame`，讓 App 先做完自己的 `resize` 處理（瀏覽器在同一次畫面更新裡先送 `resize` 再跑動畫影格回呼）。不依賴 App 內部變數名稱。`point()`／`click()` 的可點判定、所有斷言、固定檢查數都沒動。檔內 33 處與同組模組 9 處改視窗都經過這個 `viewport()`；唯一直接送 override 的 `:1272` 在 `Page.navigate` 之前，沒有 App 可等，沒改。架構排除片段 `product-architecture.d/exclusions/geometry-web/space_model_test.js.json` 的 LF sha256 重算（`0d87d9000a6e…` → `0540e0bf1248…`）。
+- 驗證（本機自起服務，Chrome for Testing 158 headless，node 24；節流＝診斷複本裡用 CDP `Emulation.setCPUThrottlingRate`，從每次改視窗起到下一次點擊量完為止，診斷複本不提交）：
+  - 修前、3 倍節流、角材段 8 次：6 次敗，訊息與 CI 逐字相同；頁面內記到按鈕被量的那一刻版面高度仍是 `900px`（視窗已是 720）。同一步原地重複 40 次：3 倍 24 次敗、4 倍 3 次敗。
+  - 修後、同樣節流：角材段 3 倍 8 次、4 倍 2 次，全部 79 過／0 敗，量到舊版面 0 次；同一步重複 3 倍、4 倍各 40 次，0 敗。
+  - 修後、不節流、提交的檔：角材段 8 次全 79 過／0 敗；空間全段 1 次 323 過／0 敗。
+  - 整疊基準（`87842a961` 的產品＋同一份修改，診斷複本）：修前 3 倍重複 40 次，右側欄捲 0 時 7 次敗（同一訊息）、捲 55 時量到舊版面 11 次但 0 敗；修後 3 倍、4 倍、捲 0 與 55 共 160 次，量到舊版面 0 次、0 敗；修後角材段 3 倍節流 4 次全 79 過／0 敗。
+  - 沒有放寬的兩個撤回（修後的測具、產品暫改、不提交）：(a) 720 高以下把 `#smFit` 固定到視窗外 → 同一步照樣紅，`Control is not usable: #smFit {"x":1171,"y":750,…,"hit":false}`（量到的是新版面的位置）；(b) 拿掉 `workspace-height.js` 的 `resize` 監聽，版面永遠不更新 → 3 次都紅，訊息與 CI 那一行相同。(b) 紅在 `point()` 拋錯（`complete browser flow` 與完整性檢查），沒有另一條專門量「版面高度跟上視窗」的斷言。
+- 未查證：
+  - 推上去之後 CI 的結果；CI runner 上原本的發生率（樣本只有一過一敗）。
+  - 本機沒有 Noto CJK（CI 有）；失敗座標與 CI 相同，判斷這一欄高度不受字型影響，沒有在 CI 字型下量。
+  - 其他瀏覽器測具（`cdp_test.js`、`assembly_*_test.js` 等）各自直接送 override 再操作，有沒有同型競態沒查、沒改。
+  - 1280×720 下「置中」貼在右側欄摺線上（要捲 32px 才完整露出）是既有版面，整疊與本分支同值；要不要調整是另一題，這次沒動。
+- 需要維護方：`repo evidence freshness` 在 `f3557e7db` 就是紅的（本分支先前已改架構輸入）；這次又改了一個排除片段的釘，仍要跑 `Architecture evidence` 採入。
+- 層級：這是 CI 測具修正，不是需求項；H4-9 維持 L2（draft PR #606）。
+
 ## 2026-12-13 H4-9 第四輪審查：收合區字級回到 11px 以上（B1）、常駐說明各組合狀態收到 3 塊以內（B2）
 
 - 依據：🔒 UI 減重 2026-09-29（AGENTS.md）；P20 最小字級 11px（`geometry-web/space_model_test.js` 的固定檢查）；R59（`公理層.md` LF 行號 :2984–2995，拉伸件總量須標明未扣重疊）、I73（:2208–2210，未定位拉伸件不得納入）。分支 `claude/space-finish-copy-1797026372`，接在 `e6010885c` 之後；先測試、再產品、再文件。沒有新增可見入口或按鈕。
