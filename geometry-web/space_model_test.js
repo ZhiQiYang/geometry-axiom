@@ -212,6 +212,16 @@ async function shot(name) {
 }
 async function viewport(width, height) {
   await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false });
+  // The override returns before the page has handled the new size. The App
+  // recomputes its layout height only in its own `resize` listener, and
+  // settle() watches fetches and mutations under <body>, so it does not wait
+  // for that listener: a click on the very next line could measure a control
+  // against the previous viewport's layout. A rendering update dispatches
+  // `resize` ahead of its animation frame callbacks, so waiting two frames
+  // lets the App finish its own resize handling first, as it has for a person
+  // who resizes a window and then clicks. Nothing is retried or tolerated:
+  // point() and every assertion still judge whatever layout the App produced.
+  await evaluate('new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve(true))))');
   await settle();
 }
 const snapshot = () => evaluate('SpaceModelWorkspace.snapshot()');
