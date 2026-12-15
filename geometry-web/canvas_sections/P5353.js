@@ -27,12 +27,15 @@ module.exports = async helpers => {
    * and "length + 1" cannot tell zero, one or two recorded steps apart. undo
    * is therefore the net number of recorded steps (pushed minus popped),
    * followed by entry identity: equal to the length while nothing has been
-   * dropped, and still exactly +1 per commit after that. The pinned entries
+   * dropped, and still exactly +1 per commit after that. An entry may leave
+   * the front only while the window is full; a drop below the limit would
+   * hide a lost step from the net count, so it aborts. The pinned entries
    * stay in the page; JSON copies cannot prove identity. Test-only. */
   const state=()=>read(`(async()=>{
     const h=ReferenceWorkspace.history,now=h.undo.slice(),pin=window.__p5353History||{entries:[],dropped:0};
     const k=pin.entries.length&&now.length?pin.entries.indexOf(now.at(0)):0;
     if(k<0)throw Error('H3_HISTORY_NOT_TRACEABLE');
+    if(k>0&&now.length!==h.limit)throw Error('H3_HISTORY_DROPPED_BELOW_LIMIT');
     let kept=0;while(kept<now.length&&k+kept<pin.entries.length&&now.at(kept)===pin.entries.at(k+kept))kept++;
     if(now.slice(kept).some(entry=>pin.entries.includes(entry)))throw Error('H3_HISTORY_NOT_TRACEABLE');
     window.__p5353History={entries:now,dropped:pin.dropped+k};
@@ -220,7 +223,7 @@ module.exports = async helpers => {
     }
     checked('H3_NO_BROWSER_EXCEPTIONS',exceptionCount()===initialExceptions,{before:initialExceptions,after:exceptionCount()});
   }finally{
-    await read('delete window.__p5353History;void 0');
     await send('Emulation.setDeviceMetricsOverride',{width:size.at(0),height:size.at(1),deviceScaleFactor:1,mobile:false});
+    await read('delete window.__p5353History;void 0');
   }
 };
