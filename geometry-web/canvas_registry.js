@@ -1131,8 +1131,11 @@ function load(root=ROOT,{allowCandidates=false}={}){
     requireThat(same(sections.slice(at-1,at+2),[entry.after,row.id,entry.before]),'R386_CANVAS_DRIVER_ORDER',row.id);
   }
   requireThat(plan.shards[1].sections.at(-1)==='P359'&&plan.shards[0].sections[0]===inherited.plan.shards[0].sections[0],'R386_CANVAS_TERMINAL_SLOT');
-  requireThat(shardPlan.shards.length===MODULE_SHARD&&shardPlan.shards[1].sections.at(-1)==='P359'&&
-    same(plan.shards.flatMap(unit=>unit.sections),[...shardPlan.shards[0].sections,...shardPlan.shards[1].sections.slice(0,-1),...moduleIds,'P359']),'R386_CANVAS_TERMINAL_SLOT');
+  requireThat(shardPlan.shards.length===MODULE_SHARD&&shardPlan.shards[1].sections.at(-1)==='P359','R386_CANVAS_TERMINAL_SLOT');
+  /* 三片的聯集必須逐段等於完整序列：第 3 片恰為全部獨立模組，不缺、不重、不多。 */
+  requireThat(same(shardPlan.shards[MODULE_SHARD-1].sections,moduleIds)&&
+    same(plan.shards.flatMap(unit=>unit.sections),[...shardPlan.shards[0].sections,...shardPlan.shards[1].sections.slice(0,-1),
+      ...shardPlan.shards[MODULE_SHARD-1].sections,'P359']),'C3S_CANVAS_SHARD_PLAN_PARTITION');
   for(const key of Object.keys(golden.sections))golden.sections[key]=fragments.find(row=>row.id===key).assertions;
   for(const row of [...drivers,...extensions])golden.sections[row.id]=row.assertions;
   golden.total=Object.values(golden.sections).reduce((sum,count)=>sum+count,0);
