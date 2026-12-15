@@ -8,7 +8,7 @@
 |---|---|---|
 | `run_all.py` 追加名單、`run_all.expected.json` | `tests/suites.d/<套件鍵>.json` | 精確 mode/count/unit、實體檔反查、每 suite 恰好一次、原 skip 規則；既有 suite 的整份執行宣告封存在 `tests/registry-evidence/native-legacy-execution.json` 並對可信 base 的原表驗真，新 suite 由 CI 收據的 `declaration_sha256` 綁定（見下節） |
 | `native_shards.py` 新來源常數、追加證據單檔 | `tests/native-costs.d/<套件鍵>.json`、`tests/registry-evidence/native/<SHA-256>.json` | 真 CI run/job/attempt/checkout、原 ZIP/report、child exit/count/seconds、來源 bytes、正式成本完整 |
-| `canvas_shards.json`、`cdp_sections.golden.json` | `geometry-web/cdp_sections.d/<段 ID>.json` | 每段精確斷言數、完整且不重疊的兩片、原順序／交接、實跑 journal 與來源 |
+| `canvas_shards.json`、`cdp_sections.golden.json` | `geometry-web/cdp_sections.d/<段 ID>.json` | 每段精確斷言數、完整且不重疊的三片、原順序／交接、實跑 journal 與來源 |
 | 每加段都改 `cdp_test.js`／共享歷史測試 | `geometry-web/canvas_sections/<段 ID>.js` 與通用 dispatcher | 每個新 module 恰有一片、每片恰有 module；歷史段仍套原逐值與順序 oracle |
 | architecture source/exclusion/route 陣列 | `product-architecture.d/<集合>/<完整 path 或 identity hash>.json` | 原 Scanner 全量 inventory、互斥、K/W/H/vendor 方向、排除／vendor／route 精確 pin |
 
@@ -30,7 +30,7 @@
 改 `run_all.py` 裡的 `PY_NEEDS`／`NODE_*` 舊表**沒有任何作用**：片段生效後那些只是遷移前的快照。漏登記時 `check_registry` 會指向 `tests/suites.d` 與 `--init-suite`。
 
 **兩個前提，先確認再開工**
-1. `Native suite measurement`（`.github/workflows/native-suite-measure.yml`）、`Canvas section measurement`（`canvas-section-measure.yml`）、`Canvas module two-slot proof`（`canvas-slot-proof.yml`）都是 `workflow_dispatch`。GitHub 只允許派發**預設分支上已存在**的 workflow 檔，所以這三支要等 #434 進 main 後才能用（派發時 ref 選你的分支）。在那之前，任何新 suite／新段都卡在量測步驟，請不要用別的 run 或手寫數字代替。
+1. `Native suite measurement`（`.github/workflows/native-suite-measure.yml`）、`Canvas section measurement`（`canvas-section-measure.yml`）都是 `workflow_dispatch`（`Canvas module two-slot proof` 已隨 C3S 三片移除）。GitHub 只允許派發**預設分支上已存在**的 workflow 檔，所以這兩支要等 #434 進 main 後才能用（派發時 ref 選你的分支）。在那之前，任何新 suite／新段都卡在量測步驟，請不要用別的 run 或手寫數字代替。
 2. 導入要從 GitHub 官方 API 下載 artifact ZIP。雲端 Claude 的 egress proxy 會擋 artifact blob 主機（403），**雲端 agent 做不了這一步，也不要繞過**。請在 PR 留言請 grokbot 或本機 Claude 執行 `--import-suite`／`import-cost`，並把 stage 原樣推回分支。
 
 ## 既有套件的執行宣告封存（審查 7056059753 問題 A）
@@ -103,24 +103,26 @@ main #438（R03）新增的 `native_shard_added_evidence_r03.json` 是另一種�
 
 CI 的信任錨點來自事件及真正 checkout：PR 要先核 `HEAD^2` 等於事件 head，再用 `HEAD^1`；main push 用第一親代。不得採用 PR receipt 自填的 base。其他事件與一般本機預設不承繼；本機顯式 `--trusted-base <完整 SHA>` 在 report 標明為呼叫者指定。
 
-## canvas 兩片、成本與歷史 pin
+## canvas 三片、成本與歷史 pin
 
 既有 canvas 序列有狀態，不能任意用 LPT 重排每段。開工版只有 P88 → P72 一個已驗證的交接點，且舊原件沒有逐段 CI 耗時。遷移完整保留兩個既有執行單位、切點、storage handoff、尾序與 adjacency。未知成本是 null，不以斷言數或本機速度換算。
+
+C3S（2026-12-15）起 CI 跑三片：第 1、2 片就是這兩個既有執行單位（各自只含原內容與錨定的 driver，`P359` 在第 2 片最後），第 3 片只跑獨立模組，從全新服務與 profile 開始、不帶交接。完整模式的序列不變（模組仍在 legacy 尾段之後、`P359` 之前）。細節與每片的時間預算見 `tests/CANVAS-EVIDENCE.md`。
 
 原 plan/golden bytes 與來源 SHA 存於 `geometry-web/canvas-registry/legacy.*`。歷史測試取得目前片段組合結果的 legacy projection，再套原 91 段／4002 斷言與後續各層精確 oracle，不能直接把封存 fixture 當 actual。新段由通用 module/count/owner/source/receipt 守門驗，不必每 PR 再加一層共享投影。
 
 新段使用獨立 module、精確 count、顯式順序依賴與真 CI 量測。總數相加、拓樸同分按段 ID 決定；缺依賴或循環必紅。同一來源集合不因加入次序改變 plan 或 hash。
 
-成本平衡只在有狀態隔離證明的 slot 中選。預設入口在全部既有尾段之後、P359 之前，不越過後續基底已加入的 P420／P1161 等段；另一入口在 P88 後、原 handoff 驗證前。每個 module 的 wrapper 保存／恢復兩種 storage 並驗證，module 須自備 fixture。要成為 `unit:auto`，需其兩 slot × full／shard1／shard2 的真原件及 wrapper 具名撤回，不能用「有計時」代替「可安全移動」。兩個 opaque unit 的時間也必須來自正式收據；齊備後 planner 依實測成本、依賴和合法 slot 決定分配。
+獨立模組一律在第 3 片，沒有配片可選。每個 module 的 wrapper（`runSlotIsolation`）保存／恢復兩種 storage 並驗證，module 須自備 fixture。原本的兩位置證明（`unit:auto`、`import-slots`、`propose-balance`、`placement-candidate`、`Canvas module two-slot proof` workflow）已停用，入口一律回 `CANVAS_PLACEMENT_RETIRED`；兩個 opaque unit 的時間仍可用 `import-unit-cost` 從正式收據導入，只作每片的時間預算。
 
-候選量測、slot proof 與調配都不冒稱正式 acceptance。採入後仍需目前合併全集的兩片原件與完整來源閉包。瀏覽器程式碼、回歸和 CI 收集器隨補丁提供，由可開 Chromium 的 CI 實跑。本片支援新增獨立段，既有段內容仍受原 assertions／來源守門約束；既有段 count 的合法變更需要另行審查的具名契約遷移。一般 capture 不能改寫歷史封存或抹掉舊 pin，遷移也不能在缺封存時回頭重建它。
+候選量測不冒稱正式 acceptance。採入後仍需目前合併全集的三片原件與完整來源閉包。瀏覽器程式碼、回歸和 CI 收集器隨補丁提供，由可開 Chromium 的 CI 實跑。本片支援新增獨立段，既有段內容仍受原 assertions／來源守門約束；既有段 count 的合法變更需要另行審查的具名契約遷移。一般 capture 不能改寫歷史封存或抹掉舊 pin，遷移也不能在缺封存時回頭重建它。
 
 ### 新 canvas 段的操作
 
 **開工前把本節整段讀完。** 兩個常見卡點：
 - `geometry-web/canvas_sections/` 目錄目前不存在，第一位新增者自己建立；目錄已在 `.gitattributes` 設成 LF。
 - 模組只能用受限語法子集（本節最後一段）：不能用 `fs`、動態 `require`、`eval`／`Function`／`vm`、`module`／`createRequire`、反射 constructor、動態 computed property。違反時 `stage-module` 或 check 會拒絕，不是 bug。
-- 三支 workflow 要等 #434 進 main 後才能派發；下載原 ZIP（`--artifact ORIGINAL.zip`）同樣由 grokbot 或本機 Claude 做（見本文開頭前提）。
+- 兩支量測 workflow 要等 #434 進 main 後才能派發；下載原 ZIP（`--artifact ORIGINAL.zip`）同樣由 grokbot 或本機 Claude 做（見本文開頭前提）。
 
 先寫 `geometry-web/canvas_sections/P999.js`，再產生候選宣告：
 
@@ -135,16 +137,14 @@ node geometry-web/canvas_registry.js stage-module --id P999
 node geometry-web/canvas_registry.js import-cost --id P999 --artifact-id ID --artifact ORIGINAL.zip
 ```
 
-此時模組固定在第二片的尾 slot。要允許依實測成本移動，先從正式 `Geometry integration` 兩片原 ZIP 導入各 unit 的時間，再執行 `Canvas module two-slot proof`（`canvas-slot-proof.yml`）的六次真 capture 與兩項具名撤回：
+導入後模組就在第 3 片，不需要再做任何位置證明。要更新兩個 legacy 區塊的時間預算，從正式 `Geometry integration` 三片 run 的 `canvas-shard-1`、`canvas-shard-2` 原 ZIP 導入：
 
 ```bash
 node geometry-web/canvas_registry.js import-unit-cost --unit 1 --artifact-id ID1 --artifact ORIGINAL-1.zip
 node geometry-web/canvas_registry.js import-unit-cost --unit 2 --artifact-id ID2 --artifact ORIGINAL-2.zip
-node geometry-web/canvas_registry.js import-slots --id P999 --artifact-id PROOF_ID --artifact ORIGINAL-PROOF.zip
-node geometry-web/canvas_registry.js propose-balance
 ```
 
-導入工具核官方 artifact digest、workflow/run/attempt/head 以及原件的 source／count／timing；候選與 proof 都是 `acceptance=false`。超過原 35 分鐘預算不准採用。最多 24 個可動相依群組使用有界精確平衡；更多群組用確定性 LPT，報告不聲稱全域最優。
+導入工具核官方 artifact digest、workflow/run/attempt/head 以及原件的 source／count／timing；結果都是 `acceptance=false`。第 3 片的預估＝全部模組成本收據加總加固定開銷；逼近 35 分鐘時再切一片獨立模組片，不把模組搬回 legacy 片、不放寬時限。
 
 模組匯出 `async helpers => { ... }`，使用既有 CDP helpers、`makeCheck()` 與自己的 fixture。它的 literal require/import（含轉遞 `.js/.cjs/.mjs/.json`）全部入來源閉包；動態或別名 loader、`module/createRequire`、`eval/Function/vm`、反射 constructor、動態 computed property、`fs/fs.promises` 不在可採用子集。JSON fixture 用 literal `require('./fixture.json')`；動態陣列索引用 `.at(i)`、map 用 `.get(key)`。這個保守限制讓被執行的來源可完整釘選；需要擴展語法時應連同閉包解析守門審查，不能用宣告繞過。
 
@@ -170,7 +170,7 @@ driver 只能是 `geometry-web/canvas_registry.js` 裡寫死的 `DRIVER_SECTIONS
    - `subprocess`：唯一的 child_process import、可呼叫的名稱、每個呼叫點，以及被執行的腳本；
    - `outputs`：driver 會寫出的檔。
    `computed` 和 `subprocess.sites` 的每一項寫成「原文@所在最內層函式的 LF SHA-256」。閉包內的檔改動到這些函式，就要重算並重審。
-3. `node geometry-web/canvas_registry.js stage-driver --id <ID>` 產生候選（assertions 0、cost null）。這時正式 check 會拒絕，canvas 兩片會紅，這是預期的。
+3. `node geometry-web/canvas_registry.js stage-driver --id <ID>` 產生候選（assertions 0、cost null）。這時正式 check 會拒絕，canvas 三片會紅，這是預期的。
 4. 推送後，派發 `Canvas section measurement`，section 填 `<ID>`，ref 選分支。
 5. 由 grokbot 或本機 Claude 執行 `node geometry-web/canvas_registry.js import-cost --id <ID> --artifact-id ID --artifact ORIGINAL.zip`，並採入（雲端 agent 下載不了 artifact，見本文開頭前提 2）。
 6. 新 head 觸發 Mutation evidence 並採入，再跑正式 CI。
@@ -259,7 +259,7 @@ apply 先在完整來源副本覆蓋候選並驗原守門，再核來源未變�
 
 - native 原為六片、max-parallel 6；NSN（2026-12-10）起十二片（`CI_SHARD_COUNT`）、max-parallel 12，仍各 35 分鐘；原 receipt verifier 檢完整互斥。新基礎設施契約測試是 workflow 明確跑、記錄計數/log 的獨立 gate，不冒充有成本的新 native suite。
 - `registry-contract` 在自己的 5 分鐘 job 執行完整 `check --self-test`，以 Node 24、兩層 Git 歷史與原 sparse 排除讀取來源，保存原 `registry-contract.json`。`native-complete` 的原反證、archive 與各片收據核對仍共用原 5 分鐘；它等待 native 和 registry 兩邊，並明確要求 registry 結果為 success，因此 `always()` 不會把失敗、取消或略過的新 gate 隱藏成綠燈。新 job 不占用原 coverage 的驗證預算，也不改 native 片數或八組 browser 排程。
-- canvas 仍兩片，原八組 browser、各 job 時限、complete 5 分鐘、child 60 秒及既有 assertions 不變。新收集 workflow 只取真量測，不取代完整驗收。
+- canvas 原為兩片；C3S（2026-12-15）起三片（第 3 片只跑獨立模組），仍各 35 分鐘。原八組 browser、各 job 時限、complete 5 分鐘、child 60 秒及既有 assertions 不變。新收集 workflow 只取真量測，不取代完整驗收。
 - 純 native suite/cost/原件仍只需 native；canvas module／片段／原件、共同 layout/migrator 與 architecture 來源片段觸發完整 browser 路徑。未知、刪除、分類失敗、main push 保持原保守規則。
 - 11/15 issue #386 四路 browser／native 單次建置補丁負責排程及 binary 傳遞，本片負責 registry。`build_suites()`、`load_expected()` 預設介面保留，build producer 的 needs 聯集仍從真 registry 取。兩份文字補丁需一次 `run_all.py`／workflow 接線合流，不能稱任意套用順序零衝突。本片不另改四路排程或 binary archive 協定。
 - #214／#418 的 mutation ledger 與三份 architecture 衍生物不在本片，沒有改動。#418 原 reader 只釘 root manifest 和舊 generator，不能直接驗新格式。若它先合，該機制須先加片段閉包／generator 版本 adapter，再於新乾淨 head 產真正新原件，凍結原件和舊 pin 保留。本工具對尚未宣告此格式協定的 reader 拒絕，不偷換 frozen pin。
@@ -312,7 +312,7 @@ fragment 會直接套用同一個具名修訂為 187，因此產出的 registry 
 1. 在最終分支的隔離服務親跑完整 `GEOMETRY_GRID_CARD_ENTRY_ONLY=1 node geometry-web/cdp_test.js`，
    不加 `GEOMETRY_GRID_CARD_ENTRY_CASE` 篩選，保存完整 stdout、stderr、執行來源與退出碼；
    核對 43 案完整、P353=355、P420=187、總計 542、零失敗及零未預期例外。
-   這仍是局部瀏覽器執行，不是正式兩片驗收。
+   這仍是局部瀏覽器執行，不是正式三片驗收。
 2. 該基底另外有尚無成本的 **P5454**。以現有 `Canvas section measurement`
    workflow 真量測 P5454，再由 `canvas_registry.js import-cost --id P5454
    --artifact-id <官方 ID> --artifact <官方原 ZIP>` 採入；不能手寫測得值或成本。

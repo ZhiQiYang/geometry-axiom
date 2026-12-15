@@ -1,5 +1,22 @@
 # BACKLOG — current_geometry.c 工單庫
 
+## 2026-12-15 C3S：canvas 分片兩片改三片（獨立模組自成第 3 片；時間預算）
+
+- 依據：`決策佇列.md` 🔒 2026-11-02「不放寬時限」：每個 job 仍 35 分鐘，片數屬實作細節。
+- 原因：獨立模組（`geometry-web/canvas_sections/*.js`）原本全部接在第 2 片的 P359 前。#598 head `51c6bd7f` 的 `browser (canvas 2/2)` 跑到 7511/10562 斷言時超過 35 分鐘被取消，`browser (canvas) complete coverage` 因此紅。已採納的成本收據：32 個模組合計 1240.7 s（P5355 一個 464.2 s）、3 個 driver 合計 65.9 s；legacy 第 2 區塊在 CI 日誌約 1289–1362 s。三者放不進同一個 35 分鐘 job。
+- 改動：
+  - `geometry-web/canvas_registry.js`：新增衍生的執行計畫 `shardPlan`（三片：legacy 第 1 區塊／legacy 第 2 區塊＋driver＋P359／全部獨立模組）與 `shardPlanSha256`、`loadShardPlan`、CLI `shard-plan`。`plan`（兩區塊的完整序列，full 模式的順序）與 `planSha256` 不變；`dispatch()` 逐位元組未動。
+  - `geometry-web/cdp_test.js`：`CANVAS_SHARDS=3`；模組分派改在 `inSequence(3)`，位置仍在 P359 之前；P88 後的 localStorage 交接只在前兩片。PR396 的歷史擷取模式仍用兩區塊序列。
+  - `geometry-web/canvas_shards.js`、`tests/helpers/canvas_shards.js`、`.github/scripts/canvas_evidence.py`：計畫驗證認得 `independent` 片（沒有交接、必須排在 stateful 片之後）；`complete coverage` 恰好要三份同一 run／attempt 的 `1/3`、`2/3`、`3/3` 成功收據。
+  - `.github/workflows/integration-tests.yml`：matrix 1–3、`browser (canvas i/3)`、`--shard i/3`。`max-parallel: 2` 與 flake regression（第 2 片）不變。
+  - 自動配片與兩位置證明停用：`.github/workflows/canvas-slot-proof.yml` 刪除；`import-slots`／`placement-candidate`／`propose-balance`、fragment `unit:"auto"`、`GEOMETRY_CANVAS_PLACEMENT_CANDIDATE`、`canvas_slot_proof.py run|assemble` 一律以 `CANVAS_PLACEMENT_RETIRED` 拒絕。理由：模組已有固定的一片，沒有可選位置；原 workflow 的 `full` 一個 job 也跑不完。驗證函式庫與其 21 項測試保留，是否實體刪除留給審查方。
+  - 測試：`tests/test_canvas_shards.js` 41→42 項、`tests/test_canvas_evidence.py` 12→14 項（缺片、重片、多片、假 scope、模組放兩片、第 3 片漏模組、只收到兩片）。雜湊釘與 source review 用 `architecture_contract.source_review_files` 重算；suite 計數用 `native_registry.py --amend-suite`。
+  - 文件：`tests/CANVAS-EVIDENCE.md`、`tests/FRAGMENTED-REGISTRIES.md`、`tests/CI-AND-MERGE.md`、`geometry-web/docs/DOM-CONTRACT.md`。
+- 估算（上限 2100 s；模組與 driver 用已採納收據，legacy 與前後置用 CI 日誌，僅供參考）：第 1 片約 1217–1300 s；第 2 片約 1546–1622 s；第 3 片約 1369 s。
+- 不變：35 分鐘；全部 135 段、12109 斷言與 golden；封存的 legacy 位元組與雜湊；P88→P72 切點與交接；P83→P86 同片；P359 在第 2 片最後；full 模式與各 `*_ONLY` 入口的路由與順序；成本收據（模組與 driver 位元組未動）。沒有刪除、略過或放寬任何斷言。非 UI 變更，不涉及 UI 減重。
+- 待維護方：Mutation evidence 與 Architecture evidence 重產並採納；若 required checks 用 `browser (canvas 1/2)`、`browser (canvas 2/2)` 列管，要改成三個 `browser (canvas i/3)`（未查證）；第一次三片全綠後可用 `canvas_registry.js import-unit-cost` 採納兩個 legacy 區塊的成本收據（目前沒有）。
+- 層級：L2（未進 main）。
+
 ## 2026-12-10 NSN：native 分片六片改十二片（時間預算；疊在列車三上）
 
 - 依據：`決策佇列.md` 🔒 2026-11-02「native job 拆成並行、不放寬時限」：每個 job 仍 35 分鐘，片數屬實作細節。
