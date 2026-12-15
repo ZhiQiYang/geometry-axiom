@@ -1,0 +1,40 @@
+name: Renew six PR 593 canvas receipts and verify sources against main
+on:
+  push:
+    branches: ['codex/line4-593-renew-30126de5-v1']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  canvas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: audit
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: product
+          ref: 30126de5aae9961286f55a0cf3a4fe7fb70428d2
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: trusted
+          ref: 48c346de9a6057ed8efaf68e07c08f3a44076e01
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Check original API records and import into an empty staging directory
+        working-directory: product
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -B ../audit/renew-stage593.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: renew-593-staged-30126de5
+          path: stage/
+          if-no-files-found: error
+          retention-days: 14
