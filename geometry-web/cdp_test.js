@@ -16,8 +16,10 @@ let transportFailureTrace;
 const SCOPE_FLAGS = ['GEOMETRY_TIMBER_REUSE_ONLY','GEOMETRY_CANVAS_CONTEXT_MENU_ONLY','GEOMETRY_ROOM_OUTLINE_ONLY','GEOMETRY_ROOM_CANDIDATE_ONLY','GEOMETRY_TIMBER_SCHEDULE_ONLY','GEOMETRY_ASSEMBLY_ONLY','GEOMETRY_PARAMETERS_ONLY','GEOMETRY_SELECTION_CURSOR_ONLY','GEOMETRY_UX_REFINEMENT_ONLY','GEOMETRY_UIUX_FIX_ONLY','GEOMETRY_MARQUEE_ONLY','GEOMETRY_PROJECT_AUDIT_ONLY','GEOMETRY_ENGINEERING_WORKFLOW_ONLY','GEOMETRY_GRID_SYSTEM_ONLY','GEOMETRY_INFINITE_FACE_ONLY','GEOMETRY_COMPOSITION_ONLY','GEOMETRY_UI_REVIEW_ONLY','GEOMETRY_REPAIR_ONLY','GEOMETRY_FLOW_REPAIR_ONLY','GEOMETRY_REFERENCE_ONLY','GEOMETRY_DEFINITION_IMPORT_ONLY','GEOMETRY_CDP_FROM_P31','GEOMETRY_IDENTITY_LEDGER_ONLY'];
 const ENGINEERING_MODIFIERS=['GEOMETRY_ENGINEERING_EXAMPLE_ONLY','GEOMETRY_ENGINEERING_NAVIGATION_ONLY','GEOMETRY_ENGINEERING_SUBGRID_ONLY'];
 SCOPE_FLAGS.push('GEOMETRY_GRID_CARD_ENTRY_ONLY','GEOMETRY_PANEL_FILL_ONLY','GEOMETRY_R14_PANEL_ONLY','GEOMETRY_WORKSPACE_CONTEXT_MENU_ONLY','GEOMETRY_BOUNDARY_PAIR_ONLY','GEOMETRY_FRAMING_TEMPLATE_ONLY','GEOMETRY_CANVAS_MODULE_ONLY','GEOMETRY_FRAMING_JIG_ONLY','GEOMETRY_DERIVED_HOST_ONLY','GEOMETRY_DERIVED_HOST_NARROW_ONLY');
-/* main() 以 inSequence(n)/notOtherShard(n) 把完整序列切成這麼多個連續區段;canvas_shards.json 的片數必須相同。 */
-const CANVAS_SHARDS=2;
+/* main() 以 inSequence(n)/notOtherShard(n) 把完整序列分給這麼多片;三片執行計畫的片數必須相同。
+   第 1、2 片是兩個 stateful legacy 區塊(P88→P72 切點有儲存交接);第 3 片只跑獨立模組,不帶交接。
+   P1161 歷史量測(capture)固定沿用當年的兩個 legacy 區塊。 */
+const CANVAS_SHARDS=3,CAPTURE_SHARDS=2;
 const isCanvasShard=value=>value.mode==='shard'||value.mode==='capture-shard';
 // Shared service isolation only; independent browser groups have no Canvas plan.
 function isolatedBrowserConfiguration(env = process.env) {
@@ -83,8 +85,9 @@ function runConfiguration(env = process.env) {
     if(env.GEOMETRY_CDP_UPDATE_GOLDEN!==undefined)throw Error('GEOMETRY_CDP_SHARD never updates golden; regenerate it from one complete full-mode run');
     if(url.protocol!=='http:'||url.hostname!=='127.0.0.1'||!url.port||url.pathname!=='/'||url.search||url.hash||url.username||url.password)
       throw Object.assign(Error('CANVAS_RUNTIME_ENDPOINT: shards must use the isolated loopback runtime probe service'),{code:'CANVAS_RUNTIME_ENDPOINT'});
-    const plan=shards.loadPlan(),shard=shards.parseShardSpec(env.GEOMETRY_CDP_SHARD,plan);
-    if(shard.count!==CANVAS_SHARDS)throw Error('cdp_test.js gates exactly '+CANVAS_SHARDS+' canvas shards; canvas_shards.json declares '+shard.count);
+    const plan=capture?shards.loadPlan():shards.loadShardPlan(),shard=shards.parseShardSpec(env.GEOMETRY_CDP_SHARD,plan);
+    const gated=capture?CAPTURE_SHARDS:CANVAS_SHARDS;
+    if(shard.count!==gated)throw Error('cdp_test.js gates exactly '+gated+' canvas shards; the canvas plan declares '+shard.count);
     return {mode:capture?'capture-shard':'shard',...(capture?{acceptance:false,extension:'P1161'}:{}),shard:{...shard,...shards.sourceDigests()},
       ...(plan.registryCandidate?{acceptance:false,placementCandidateSha256:canvasRegistry.sha(canvasRegistry.encode(plan.registryCandidate))}:{}),
       filters,modifiers,url:url.href,feedbackDirectory:path.resolve(env.GEOMETRY_FEEDBACK_DIR)};
@@ -427,7 +430,7 @@ function evaluateShardSections(actual,wantUpdate) {
   const label=scope.shard.index+'/'+scope.shard.count;
   if(wantUpdate){failN++;_log('[CDP FLOOR] 分片模式不可更新 golden(golden 只記完整模式)');return 'update-refused (shard mode)';}
   let golden,plan;
-  try {golden=shards.loadGolden();plan=shards.loadPlan();}
+  try {golden=shards.loadGolden();plan=shards.loadShardPlan();}
   catch(error){failN++;_log('[CDP FLOOR] 讀不到 golden 或分片計畫:'+error.message);return 'golden or shard plan unreadable';}
   const problems=[...floor.validateGolden(golden),...shards.validatePlan(plan,golden)];
   if(problems.length){failN++;for(const problem of problems)_log('[CDP FLOOR] golden／分片計畫格式錯誤:'+problem);return 'golden or shard plan invalid';}
@@ -565,7 +568,8 @@ async function main() {
   // 完整序列的區塊歸屬:完整模式全部執行,分片模式只執行本片的連續區段;部分模式維持原本的旗標條件。
   const inSequence=n=>scope.mode==='full'||(['shard','capture-shard'].includes(scope.mode)&&scope.shard.index===n);
   const notOtherShard=n=>!['shard','capture-shard'].includes(scope.mode)||scope.shard.index===n;
-  if(isCanvasShard(scope)&&scope.shard.index>1)await applyShardHandoff(scope.shard.index-1);
+  /* 只有 stateful 片之間有切點交接;獨立模組片(第 3 片)從全新的 profile 與服務開始,不套用任何交接。 */
+  if(isCanvasShard(scope)&&scope.shard.index>1&&scope.shard.index<=shards.statefulCount(shards.loadShardPlan()))await applyShardHandoff(scope.shard.index-1);
   const runTimberReuse=()=>require('./timber_reuse_test.js')({send,eval_,sleep,click,waitForUI,captureNewToasts,expectNativeDialog,exceptionCount:()=>excN});
   const runBoundaryPair=()=>require('./boundary_pair_workflow_test.js')({send,eval_,sleep,click,waitForUI,expectNativeDialog,exceptionCount:()=>excN});
   const runCanvasContextMenu=()=>require('./canvas_context_menu_test.js')({send,eval_,sleep,click,drag,waitForUI,captureNewToasts,expectNativeDialog,exceptionCount:()=>excN});
@@ -7398,7 +7402,6 @@ async function main() {
   if (inSequence(1) || process.env.GEOMETRY_GRID_SYSTEM_ONLY)
     await require('./grid_rule_lines_test.js')({send,eval_,sleep,click,waitForUI,expectNativeDialog,exceptionCount:()=>excN});
   /* 第 1 個分片切點(P88 之後、P72 之前):完整模式與第 1 片在此核對交給第 2 片的瀏覽器儲存。 */
-  if(inSequence(1))await canvasRegistry.dispatch(path.resolve(__dirname,'..'),scope,{send,eval_,sleep,click,dblclick,drag,dragMod,pressDownMod,moveMod,waitForUI,captureNewToasts,expectNativeDialog,exceptionCount:()=>excN,makeCheck:bodyCheck},{slot:1});
   if (inSequence(1))
     await verifyShardHandoff(1);
   if (process.env.GEOMETRY_INFINITE_FACE_ONLY)
@@ -7458,10 +7461,11 @@ async function main() {
     await require('./derived_host_workflow_test.js')({send,eval_,sleep,click,dblclick,waitForUI,expectNativeDialog,exceptionCount:()=>excN});
   if(inSequence(2))await runWorkspaceContextMenu();
   /* R386: independently owned modules have one explicit, deterministic slot.
-     P359 remains last; legacy sections, their assertions and waits are intact. */
-  if(inSequence(2))await canvasRegistry.dispatch(path.resolve(__dirname,'..'),scope,{send,eval_,sleep,click,dblclick,drag,dragMod,pressDownMod,moveMod,waitForUI,captureNewToasts,expectNativeDialog,exceptionCount:()=>excN,makeCheck:bodyCheck});
+     Full mode runs them here, before P359; in shard mode they are the whole of shard 3 and
+     shard 2 goes straight to P359. Legacy sections, their assertions and waits are intact. */
+  if(inSequence(3))await canvasRegistry.dispatch(path.resolve(__dirname,'..'),scope,{send,eval_,sleep,click,dblclick,drag,dragMod,pressDownMod,moveMod,waitForUI,captureNewToasts,expectNativeDialog,exceptionCount:()=>excN,makeCheck:bodyCheck},{slot:canvasRegistry.MODULE_SHARD});
   /* Last on purpose: its fresh reopen wipes origin storage, which would reset state later sections rely on.
-     It also stays last in the last canvas shard. */
+     It also stays last in the second (stateful) canvas shard. */
   if(inSequence(2)||process.env.GEOMETRY_DEFINITION_IMPORT_ONLY)await require('./definition_import_browser_test.js')({send,eval_,sleep,click,waitForUI,exceptionCount:()=>excN});
   }
   if(shardJournal){

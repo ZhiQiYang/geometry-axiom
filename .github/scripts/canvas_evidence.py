@@ -1,4 +1,4 @@
-"""Supervise the original CDP assertions and verify their two exact receipts."""
+"""Supervise the original CDP assertions and verify their three exact receipts."""
 import argparse
 import hashlib
 import importlib.util
@@ -11,7 +11,7 @@ import threading
 from urllib.parse import urlparse
 
 ROOT = Path(__file__).resolve().parents[2]
-IDS = ("1/2", "2/2")
+IDS = ("1/3", "2/3", "3/3")
 HELPER = "tests/helpers/canvas_shards.js"
 FILES = ("plan.json", "stdout.log", "stderr.log", "runtime.stdout", "runtime.stderr")
 

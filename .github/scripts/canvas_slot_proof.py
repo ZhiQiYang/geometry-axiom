@@ -1,8 +1,14 @@
-"""Capture source-bound two-slot browser proofs, without granting acceptance.
+"""Slot-wrapper browser withdrawals; the two-slot capture itself is retired.
 
-Six real full/shard runs and exact browser withdrawals are required. The raw
-artifact is subsequently validated/imported by canvas_registry.js; this tool
-does not change counts, costs, fragments, product sources or historical pins.
+C3S (three canvas shards): every independent module runs in shard 3, so there
+is no second position to prove. `run` and `assemble` (six full/shard captures
+at two candidate slots) now stop with CANVAS_PLACEMENT_RETIRED, and the
+`Canvas module two-slot proof` workflow is removed. `mutations` and
+`verify-mutations` still exercise the real storage restore/guard withdrawals
+of the wrapper that isolates each module. The capture/verification functions
+stay as the pinned historical protocol and are covered by
+test_canvas_slot_proof.py; this tool does not change counts, costs,
+fragments, product sources or historical pins.
 """
 from __future__ import annotations
 
@@ -387,6 +393,9 @@ if __name__ == "__main__":
         evidence.require(args.artifact is not None, "R386_SLOT_ARTIFACT_REQUIRED")
         print(json.dumps(verify_mutation_archive(args.artifact, args.mutation_file), ensure_ascii=False))
         raise SystemExit(0)
+    evidence.require(args.mode == "mutations",
+                     "CANVAS_PLACEMENT_RETIRED: independent modules always run in canvas shard 3/3; "
+                     "two-slot capture and assembly are retired")
     evidence.require(args.section is not None and args.out is not None, "R386_SLOT_OUTPUT_AND_SECTION_REQUIRED")
     if args.mode == "run":
         capture(args.section, args.unit, args.scope, args.out.resolve())

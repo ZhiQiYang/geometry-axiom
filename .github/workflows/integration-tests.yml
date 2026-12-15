@@ -268,7 +268,7 @@ jobs:
         run: python3 -B .github/scripts/ci_path_scope.py --event "$EVENT_NAME" --pr-head "$PR_HEAD" --github-output "$GITHUB_OUTPUT"
 
   browser:
-    name: browser (${{ matrix.suite }}${{ matrix.shard && format(' {0}/2', matrix.shard) || '' }})
+    name: browser (${{ matrix.suite }}${{ matrix.shard && format(' {0}/3', matrix.shard) || '' }})
     runs-on: ubuntu-latest
     needs: path-scope
     if: needs.path-scope.outputs.browser != 'false'
@@ -278,13 +278,17 @@ jobs:
       max-parallel: 2
       matrix:
         include:
-          # 2026-11-03 canvas比照P-186 native：完整序列依geometry-web/canvas_shards.json拆成兩個連續區段的並行job；
-          # 每片仍35分鐘，不放寬時限。兩片排在最前，max-parallel 2下同時開跑。
+          # canvas三片（C3S，2026-12-15）：第1、2片是兩個stateful legacy區塊（各自只含原內容與錨定的driver，
+          # P88→P72切點交接不變，P359在第2片最後）；第3片只跑獨立模組（geometry-web/canvas_sections/）。
+          # 每片仍35分鐘，不放寬時限。三片排在最前；max-parallel維持2，第3片在前兩片之一結束後開跑。
           - suite: canvas
             shard: 1
             timeout: 35
           - suite: canvas
             shard: 2
+            timeout: 35
+          - suite: canvas
+            shard: 3
             timeout: 35
           - suite: assembly
             timeout: 15
@@ -405,7 +409,8 @@ jobs:
           python3 geometry-web/runtime_version.py --probe 18839
           # Independent matrix jobs expose each result promptly. They use
           # separate runners/servers and do not cancel siblings on failure.
-          # Each canvas shard runs one contiguous block of the full sequence,
+          # Canvas shards 1 and 2 each run one stateful legacy block of the full
+          # sequence; shard 3 runs every independent module. Each shard
           # compares its own sections strictly with golden, and keeps its raw
           # output, real exit status and source-bound assertion journal for
           # the complete-coverage job.
@@ -423,7 +428,7 @@ jobs:
               receipt="$RUNNER_TEMP/canvas-shard-$GEOMETRY_CANVAS_SHARD"
               # Every fresh shard prepares the screenshot parent before its harness starts.
               node -e 'require("node:fs").mkdirSync(require("node:path").join(require("node:os").tmpdir(),"geometry-tests"),{recursive:true})' &&
-                EXPECTED_EXECUTION_SHA='${{ github.sha }}' PR_HEAD_SHA='${{ github.event.pull_request.head.sha || github.sha }}' python3 -B .github/scripts/canvas_evidence.py run --shard "$GEOMETRY_CANVAS_SHARD/2" --out "$receipt"
+                EXPECTED_EXECUTION_SHA='${{ github.sha }}' PR_HEAD_SHA='${{ github.event.pull_request.head.sha || github.sha }}' python3 -B .github/scripts/canvas_evidence.py run --shard "$GEOMETRY_CANVAS_SHARD/3" --out "$receipt"
               ;;
             space) GEOMETRY_CDP_PORT=9347 node geometry-web/space_model_test.js ;;
             timber) GEOMETRY_CDP_PORT=9348 GEOMETRY_TIMBER_ONLY=1 node geometry-web/space_model_test.js ;;
@@ -551,7 +556,7 @@ jobs:
         env:
           BROWSER_RESULT: ${{ needs.browser.result }}
         run: test "$BROWSER_RESULT" = skipped
-      - name: Require every original browser group and canvas shard to succeed
+      - name: Require every original browser group and all three canvas shards to succeed
         if: steps.scope.outputs.browser != 'false'
         env:
           BROWSER_RESULT: ${{ needs.browser.result }}
@@ -561,7 +566,7 @@ jobs:
         with:
           pattern: canvas-shard-*
           path: ${{ runner.temp }}/canvas-shards
-      - name: Verify source-bound raw journals and complete disjoint canvas sections against golden
+      - name: Verify exactly three source-bound raw journals and complete disjoint canvas sections against golden
         if: steps.scope.outputs.browser != 'false'
         env:
           EXPECTED_EXECUTION_SHA: ${{ github.sha }}
