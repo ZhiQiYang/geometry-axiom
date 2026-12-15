@@ -1,0 +1,30 @@
+{
+  "after": {
+    "execution": {
+      "cmd": [
+        "--test",
+        "--test-reporter=spec",
+        "tests/test_canvas_shards.js"
+      ],
+      "extra_env": {},
+      "kind": "node-test",
+      "label": "tests/test_canvas_shards.js",
+      "needs": [],
+      "needs_node": true,
+      "timeout": 300
+    },
+    "expected": {
+      "count": 42,
+      "mode": "count",
+      "unit": "node test"
+    },
+    "files": [
+      "tests/test_canvas_shards.js"
+    ],
+    "order": "legacy/000306"
+  },
+  "before_sha256": "e863e82e96c49cf1f6f2abbea132ee1abd577d75ee7793b817c460d776799a95",
+  "name": "node:canvas_shards",
+  "reason": "C3S canvas 三片：新增「三片執行計畫」結構測試 1 項（41→42）；原 41 項保留並改為三片判定",
+  "schema": "geometry-native-legacy-amendment/1"
+}

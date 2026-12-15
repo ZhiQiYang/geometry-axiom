@@ -1,6 +1,9 @@
 'use strict';
-/* canvas 分片計畫與彙總核對的純單元測試及反證。收據由已提交的 canvas_shards.json／golden 合成，
-   不啟動瀏覽器；每一種缺片、多片、重複、缺漏、計數漂移、假綠都必須紅。 */
+/* canvas 分片計畫與彙總核對的純單元測試及反證。收據由登錄表推得的三片執行計畫／golden 合成，
+   不啟動瀏覽器；每一種缺片、多片、重複、缺漏、計數漂移、假綠都必須紅。
+   三片（C3S）：第 1、2 片是兩個 stateful legacy 區塊，第 3 片只跑獨立模組。
+   `plan` 是三片執行計畫；`sequence` 是完整模式的序列（兩個 unit，模組在 P359 之前），
+   歷史投影 oracle 一律經 registry.load／legacyView 看序列，逐位元不動。 */
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('fs'), os = require('os'), path = require('path');
@@ -24,7 +27,7 @@ const ROOT = path.resolve(__dirname, '..');
 // PF-4A (#128): P1284 is an independent measured section after P128 and before
 // P353. Project exactly it (plan position and raw golden line) out first, so every
 // main oracle below judges the same plan, golden and raw bytes it was written for.
-const plan = shards.loadPlan(), golden = shards.loadGolden();
+const plan = shards.loadShardPlan(), sequence = shards.loadPlan(), golden = shards.loadGolden();
 // First verify every declared extension in the full current union; only
 // historical oracles see a projection. All formal receipts retain that union.
 const registered = registry.load(ROOT), r16View = r16Extension.registeredView(registered);
@@ -192,7 +195,7 @@ test('已提交的分片計畫恰好覆蓋 golden 全部段落一次，P359 仍�
   assert.deepEqual(withoutP420.plan.shards[1].sections.slice(-3), ['P353', 'P1161', 'P359'], 'R396_P1161_EXECUTION_ORDER');
   const {plan,golden}=beforeR335;
   assert.deepEqual(shards.validatePlan(plan, golden), [], 'R06_CANVAS_PLAN: every existing golden section must be assigned');
-  assert.equal(COUNT, 2);
+  assert.equal(COUNT, 3, 'C3S_THREE_SHARDS');
   const all = plan.shards.flatMap(s => s.sections);
   assert.equal(new Set(all).size, all.length);
   assert.deepEqual([...all].sort(), Object.keys(golden.sections).sort());
@@ -218,7 +221,7 @@ test('已提交的分片計畫恰好覆蓋 golden 全部段落一次，P359 仍�
   assert.deepEqual(plan.boundaries[0].localStorage, observed, 'R369_HANDOFF_ACTUAL: use the real P88 cut, not estimated lessons');
 });
 
-test('完整、互斥、逐段相等的兩片收據彙總為綠，total 等於 golden', () => {
+test('完整、互斥、逐段相等的三片收據彙總為綠，total 等於 golden', () => {
   verifyWorkspaceGoldenRebase();
   const verdict = shards.verifyComplete(complete(), context);
   assert.deepEqual(verdict.problems, []);
@@ -314,77 +317,106 @@ test('P420 uses a separate header after all unchanged P353 cases under the same 
 });
 
 test('缺一片必紅', () => {
-  red([receipt(1)], /缺少第 2\/2 片/);
-  red([receipt(2)], /彙總：段 Setup:預期 0,實得 0\(整段沒有出現/);
+  // C3S_ONLY_TWO_RECEIPTS：三片計畫只收到兩份（任何兩份）都不算完整。
+  red([receipt(1), receipt(2)], /缺少第 3\/3 片/);
+  red([receipt(1), receipt(2)], /應有 3 份分片收據，實得 2/);
+  red([receipt(1), receipt(2)], /彙總：段 P1162:預期 \d+,實得 0\(整段沒有出現/);
+  red([receipt(1), receipt(3)], /缺少第 2\/3 片/);
+  red([receipt(2), receipt(3)], /缺少第 1\/3 片/);
+  red([receipt(2), receipt(3)], /彙總：段 Setup:預期 0,實得 0\(整段沒有出現/);
+  red([receipt(1)], /缺少第 2\/3 片/);
 });
 
 test('多一片必紅（片號超出計畫或收據數量過多）', () => {
-  const extra = receipt(2, {name: 'canvas-shard-3', run: {shard: '3/2'}});
-  red([...complete(), extra], /應有 2 份分片收據，實得 3/);
-  red([...complete(), extra], /shard 應為 i\/2/);
-  red([...complete(), receipt(2, {name: 'canvas-shard-3', run: {shard: '3/3'}})], /shard 應為 i\/2/);
+  const extra = receipt(3, {name: 'canvas-shard-4', run: {shard: '4/3'}});
+  red([...complete(), extra], /應有 3 份分片收據，實得 4/);
+  red([...complete(), extra], /shard 應為 i\/3/);
+  red([...complete(), receipt(3, {name: 'canvas-shard-4', run: {shard: '4/4'}})], /shard 應為 i\/3/);
+  // C3S_OLD_TWO_SHARD_SCOPE：舊的 i/2 收據不能冒充三片中的任何一片。
+  red([receipt(1, {run: {shard: '1/2'}}), receipt(2, {run: {shard: '2/2'}}), receipt(3)], /shard 應為 i\/3，實得 "1\/2"/);
+  red([receipt(1), receipt(2, {change: r => { r.scope.shard.count = 2; r.goldenCompare = 'matched (shard 2/2)'; }}), receipt(3)], /不是第 2\/3 片的分片模式/);
 });
 
 test('同一片重複出現必紅，即使另一片缺席', () => {
-  red([receipt(1), receipt(1)], /第 1 片的收據重複/);
-  red([receipt(1), receipt(1)], /缺少第 2\/2 片/);
+  red([receipt(1), receipt(1), receipt(3)], /第 1 片的收據重複/);
+  red([receipt(1), receipt(1), receipt(3)], /缺少第 2\/3 片/);
+  red([receipt(1), receipt(2), receipt(3), receipt(3)], /第 3 片的收據重複/);
 });
 
 test('段落重複出現在兩片必紅', () => {
   const r1 = result(1);
-  red([receipt(1), receipt(2, {change: r => moveSection(r, 'P88', r1)})], /段 P88 同時出現在第 1 片與第 2 片/);
+  red([receipt(1), receipt(2, {change: r => moveSection(r, 'P88', r1)}), receipt(3)], /段 P88 同時出現在第 1 片與第 2 片/);
+  // C3S_MODULE_IN_TWO_SHARDS：獨立模組只屬於第 3 片，legacy 片再跑一次就是重複。
+  const r3 = result(3), module = plan.shards[2].sections[0];
+  red([receipt(1), receipt(2, {change: r => moveSection(r, module, r3)}), receipt(3)], new RegExp('段 ' + module + ' 同時出現在第 2 片與第 3 片'));
+  red([receipt(1), receipt(2, {change: r => moveSection(r, module, r3)}), receipt(3)], /實跑段落順序與計畫不同/);
+  red([receipt(1, {change: r => moveSection(r, module, r3)}), receipt(2), receipt(3)], new RegExp('段 ' + module + ' 同時出現在第 1 片與第 3 片'));
 });
 
 test('段落缺漏必紅', () => {
   const drop = r => { delete r.sections.P359; r.sectionOrder = r.sectionOrder.filter(n => n !== 'P359'); r.passedAssertions = sum(r.sections); };
-  red([receipt(1), receipt(2, {change: drop})], /彙總：段 P359:預期 \d+,實得 0\(整段沒有出現/);
+  red([receipt(1), receipt(2, {change: drop}), receipt(3)], /彙總：段 P359:預期 \d+,實得 0\(整段沒有出現/);
+  // C3S_SHARD_3_MISSING_MODULE：第 3 片少跑任何一個模組（頭、中、尾）都必紅。
+  const modules = plan.shards[2].sections;
+  for (const name of [modules[0], modules[Math.floor(modules.length / 2)], modules.at(-1)]) {
+    const dropModule = r => { delete r.sections[name]; r.sectionOrder = r.sectionOrder.filter(n => n !== name); r.passedAssertions = sum(r.sections); };
+    red([receipt(1), receipt(2), receipt(3, {change: dropModule})], new RegExp('彙總：段 ' + name + ':預期 \\d+,實得 0\\(整段沒有出現'));
+    red([receipt(1), receipt(2), receipt(3, {change: dropModule})], /實跑段落順序與計畫不同/);
+  }
 });
 
 test('單段計數與 golden 不符必紅，total 也不符', () => {
   const bump = r => { r.sections.P352 += 1; r.passedAssertions = sum(r.sections); };
-  red([receipt(1), receipt(2, {change: bump})], /段 P352:預期 \d+,實得 \d+\(變多/);
-  red([receipt(1), receipt(2, {change: bump})], /不等於 golden total/);
+  red([receipt(1), receipt(2, {change: bump}), receipt(3)], /段 P352:預期 \d+,實得 \d+\(變多/);
+  red([receipt(1), receipt(2, {change: bump}), receipt(3)], /不等於 golden total/);
 });
 
 test('passedAssertions 與各段加總不守恆必紅', () => {
-  red([receipt(1, {change: r => { r.passedAssertions += 1; }}), receipt(2)], /不等於各段加總/);
+  red([receipt(1, {change: r => { r.passedAssertions += 1; }}), receipt(2), receipt(3)], /不等於各段加總/);
 });
 
 test('某片 failures>0、未預期例外、未跑完、略過群組或失敗段都必紅', () => {
-  red([receipt(1, {change: r => { r.failedAssertions = 1; }}), receipt(2)], /失敗斷言 1/);
-  red([receipt(1), receipt(2, {change: r => { r.unexpectedBrowserExceptions = 1; }})], /未預期瀏覽器例外 1/);
-  red([receipt(1), receipt(2, {change: r => { r.completed = false; r.fatal = 'CDP timed out'; }})], /本片沒有跑完：CDP timed out/);
-  red([receipt(1, {change: r => { r.skipped = ['P5']; }}), receipt(2)], /有略過群組/);
-  red([receipt(1, {change: r => { r.sectionsFailed = {P5: 1}; }}), receipt(2)], /含失敗段/);
-  red([receipt(1, {change: r => { r.goldenCompare = 'mismatch (1)'; }}), receipt(2)], /本片 golden 比對結果/);
+  red([receipt(1, {change: r => { r.failedAssertions = 1; }}), receipt(2), receipt(3)], /失敗斷言 1/);
+  red([receipt(1), receipt(2, {change: r => { r.unexpectedBrowserExceptions = 1; }}), receipt(3)], /未預期瀏覽器例外 1/);
+  red([receipt(1), receipt(2, {change: r => { r.completed = false; r.fatal = 'CDP timed out'; }}), receipt(3)], /本片沒有跑完：CDP timed out/);
+  red([receipt(1, {change: r => { r.skipped = ['P5']; }}), receipt(2), receipt(3)], /有略過群組/);
+  red([receipt(1, {change: r => { r.sectionsFailed = {P5: 1}; }}), receipt(2), receipt(3)], /含失敗段/);
+  red([receipt(1, {change: r => { r.goldenCompare = 'mismatch (1)'; }}), receipt(2), receipt(3)], /本片 golden 比對結果/);
 });
 
 test('真實退出碼非 0 或來源 commit 不同必紅', () => {
-  red([receipt(1, {run: {exitCode: 1}}), receipt(2)], /真實退出碼為 1/);
-  red([receipt(1, {run: {exitCode: null}}), receipt(2)], /真實退出碼為 null/);
-  red([receipt(1), receipt(2, {run: {commit: 'b'.repeat(40)}})], /來源 commit/);
+  red([receipt(1, {run: {exitCode: 1}}), receipt(2), receipt(3)], /真實退出碼為 1/);
+  red([receipt(1, {run: {exitCode: null}}), receipt(2), receipt(3)], /真實退出碼為 null/);
+  red([receipt(1), receipt(2, {run: {commit: 'b'.repeat(40)}}), receipt(3)], /來源 commit/);
 });
 
 test('完整或部分模式的收據不能冒充分片', () => {
-  red([receipt(1, {change: r => { r.scope.mode = 'full'; }}), receipt(2)], /不是第 1\/2 片的分片模式/);
-  red([receipt(1), receipt(2, {change: r => { r.scope = {mode: 'partial', filters: ['GEOMETRY_ASSEMBLY_ONLY']}; }})], /不是第 2\/2 片的分片模式/);
-  red([receipt(1, {name: 'canvas-shard-2'}), receipt(2, {name: 'canvas-shard-1'})], /收據目錄名稱與片號不符/);
+  red([receipt(1, {change: r => { r.scope.mode = 'full'; }}), receipt(2), receipt(3)], /不是第 1\/3 片的分片模式/);
+  red([receipt(1), receipt(2, {change: r => { r.scope = {mode: 'partial', filters: ['GEOMETRY_ASSEMBLY_ONLY']}; }}), receipt(3)], /不是第 2\/3 片的分片模式/);
+  red([receipt(1, {name: 'canvas-shard-2'}), receipt(2, {name: 'canvas-shard-1'}), receipt(3)], /收據目錄名稱與片號不符/);
 });
 
 test('段落集合相同但順序不同（不是同一連續區段）必紅', () => {
-  red([receipt(1), receipt(2, {change: r => { r.sectionOrder.reverse(); }})], /實跑段落順序與計畫不同/);
+  red([receipt(1), receipt(2, {change: r => { r.sectionOrder.reverse(); }}), receipt(3)], /實跑段落順序與計畫不同/);
 });
 
 test('切點交接不符必紅：第 1 片交出的與第 2 片收到的都要等於計畫', () => {
   const lessons = 'geometry-tool-lessons-v1';
-  red([receipt(1, {change: r => { r.handoff.outgoing.localStorage[lessons].values = ['canvas:select']; }}), receipt(2)], /本片結束時的瀏覽器儲存交接與計畫不符/);
-  red([receipt(1, {change: r => { r.handoff.outgoing.matched = false; }}), receipt(2)], /本片結束時的瀏覽器儲存交接與計畫不符/);
-  red([receipt(1), receipt(2, {change: r => { delete r.handoff.incoming; }})], /本片開頭套用的瀏覽器儲存交接與計畫不符/);
+  red([receipt(1, {change: r => { r.handoff.outgoing.localStorage[lessons].values = ['canvas:select']; }}), receipt(2), receipt(3)], /本片結束時的瀏覽器儲存交接與計畫不符/);
+  red([receipt(1, {change: r => { r.handoff.outgoing.matched = false; }}), receipt(2), receipt(3)], /本片結束時的瀏覽器儲存交接與計畫不符/);
+  red([receipt(1), receipt(2, {change: r => { delete r.handoff.incoming; }}), receipt(3)], /本片開頭套用的瀏覽器儲存交接與計畫不符/);
+  // C3S_INDEPENDENT_SHARD_NO_HANDOFF：只有 P88→P72 一個切點；第 2 片不交出，第 3 片不接收。
+  assert.equal(plan.boundaries.length, 1, 'C3S_ONE_BOUNDARY');
+  assert.deepEqual(result(3).handoff, {}, 'C3S_INDEPENDENT_SHARD_NO_HANDOFF');
+  assert.deepEqual(Object.keys(result(2).handoff), ['incoming'], 'C3S_SECOND_SHARD_ONLY_RECEIVES');
+  const cut = clone(plan.boundaries[0].localStorage);
+  red([receipt(1), receipt(2), receipt(3, {change: r => { r.handoff.incoming = {boundary: 2, localStorage: cut}; }})], /本片之前沒有切點，不該有接收交接/);
+  red([receipt(1), receipt(2, {change: r => { r.handoff.outgoing = {boundary: 2, localStorage: cut, matched: true}; }}), receipt(3)], /本片之後沒有切點，不該有交出交接/);
 });
 
 test('執行時的計畫或 golden 與彙總 checkout 不同必紅；golden 多出未分配段時計畫無效', () => {
-  red([receipt(1, {change: r => { r.scope.shard.planSha256 = 'd'.repeat(64); }}), receipt(2)], /分片計畫與彙總 checkout 不同/);
-  red([receipt(1), receipt(2, {change: r => { r.scope.shard.goldenSha256 = 'd'.repeat(64); }})], /golden 與彙總 checkout 不同/);
+  red([receipt(1, {change: r => { r.scope.shard.planSha256 = 'd'.repeat(64); }}), receipt(2), receipt(3)], /分片計畫與彙總 checkout 不同/);
+  red([receipt(1), receipt(2, {change: r => { r.scope.shard.goldenSha256 = 'd'.repeat(64); }}), receipt(3)], /golden 與彙總 checkout 不同/);
   const grown = clone(golden);grown.sections.P999 = 3;grown.total += 3;
   assert.match(shards.validatePlan(plan, grown).join('\n'), /golden 的段 P999 沒有排進任何一片/);
   red(complete(), /分片計畫：golden 的段 P999/, {...context, golden: grown});
@@ -401,6 +433,66 @@ test('執行時的計畫或 golden 與彙總 checkout 不同必紅；golden 多�
   }
   const overlapping = clone(plan);overlapping.shards[1].sections.unshift('P88');
   assert.match(shards.validatePlan(overlapping, golden).join('\n'), /段 P88 重複排在第 1 片與第 2 片/);
+});
+
+test('C3S 三片執行計畫：兩個 legacy 區塊只含自己的原內容，第 3 片恰為全部獨立模組', () => {
+  assert.deepEqual(plan.shards.map(shard => shard.index), [1, 2, 3], 'C3S_THREE_SHARDS');
+  assert.deepEqual(plan.shards.map(shard => shard.independent === true), [false, false, true], 'C3S_ONLY_THIRD_IS_INDEPENDENT');
+  assert.equal(shards.statefulCount(plan), 2, 'C3S_TWO_STATEFUL_UNITS');
+  const modules = registered.extensions.map(row => row.id), drivers = new Set(registered.drivers.map(row => row.id));
+  assert.ok(modules.length > 0, 'C3S_MODULES_PRESENT');
+  // 第 3 片：恰為登錄表的全部獨立模組，順序即登錄表的決定性順序；不含任何 legacy 或 driver 段。
+  assert.deepEqual(plan.shards[2].sections, modules, 'C3S_MODULE_SHARD_EXACT');
+  assert.deepEqual(fs.readdirSync(path.join(ROOT, 'geometry-web/canvas_sections')).filter(name => name.endsWith('.js')).map(name => name.slice(0, -3)).sort(),
+    [...plan.shards[2].sections].sort(), 'C3S_MODULE_SHARD_IS_THE_MODULE_INVENTORY');
+  for (const id of modules) assert.equal(registered.assignment[id], 3, 'C3S_MODULE_ASSIGNED_TO_SHARD_3: ' + id);
+  // 第 1、2 片：封存的 legacy 兩區塊原內容與原相對順序，加上錨定的 driver；沒有任何模組。
+  const withoutDrivers = sections => sections.filter(id => !drivers.has(id));
+  assert.deepEqual(plan.shards[0].sections, registered.baseline.plan.shards[0].sections, 'C3S_LEGACY_UNIT_1_ONLY_ITS_OWN');
+  assert.deepEqual(withoutDrivers(plan.shards[1].sections), registered.baseline.plan.shards[1].sections, 'C3S_LEGACY_UNIT_2_ONLY_ITS_OWN');
+  assert.deepEqual([...drivers].filter(id => !plan.shards[1].sections.includes(id)), [], 'C3S_DRIVERS_STAY_IN_UNIT_2');
+  for (const id of modules) assert.deepEqual(plan.shards.map(shard => shard.sections.filter(name => name === id).length), [0, 0, 1], 'C3S_MODULE_ONE_OWNER: ' + id);
+  // 切點、P359、同片相依都不動。
+  assert.deepEqual(plan.boundaries, sequence.boundaries, 'C3S_HANDOFF_UNCHANGED');
+  assert.deepEqual([plan.boundaries[0].after, plan.boundaries[0].before], ['P88', 'P72'], 'C3S_CUT_AFTER_P88');
+  assert.equal(plan.shards[0].sections.at(-1), 'P88');assert.equal(plan.shards[1].sections[0], 'P72');
+  assert.equal(plan.shards[1].sections.at(-1), 'P359', 'C3S_P359_LAST_IN_SECOND_SHARD');
+  const second = plan.shards[1].sections;
+  assert.deepEqual(second.slice(second.indexOf('P83'), second.indexOf('P86') + 1), ['P83', 'P86'], 'C3S_P83_P86_SAME_SHARD');
+  // 三片聯集恰為 golden；完整模式的序列不變（模組仍在 legacy 尾段之後、P359 之前）。
+  const union = plan.shards.flatMap(shard => shard.sections);
+  assert.equal(new Set(union).size, union.length, 'C3S_DISJOINT');
+  assert.deepEqual([...union].sort(), Object.keys(golden.sections).sort(), 'C3S_UNION_EQUALS_GOLDEN');
+  assert.equal(plan.shards.reduce((total, shard) => total + sum(shards.expectedSections(golden, plan, shard.index)), 0), golden.total, 'C3S_TOTAL_EQUALS_GOLDEN');
+  assert.deepEqual(sequence.shards.length, 2, 'C3S_FULL_SEQUENCE_KEEPS_TWO_UNITS');
+  assert.deepEqual(sequence.shards.flatMap(shard => shard.sections),
+    [...plan.shards[0].sections, ...second.slice(0, -1), ...modules, 'P359'], 'C3S_FULL_SEQUENCE_UNCHANGED');
+  assert.deepEqual(sequence, registered.plan, 'C3S_SEQUENCE_IS_THE_REGISTRY_PLAN');
+  assert.equal(registered.planSha256, registry.sha(registry.encode(sequence)));
+  assert.equal(REAL.planSha256, registry.sha(registry.encode(plan)), 'C3S_RECEIPTS_BIND_THE_THREE_SHARD_PLAN');
+  assert.notEqual(REAL.planSha256, registered.planSha256);
+  // 計畫層反證：模組漏排、重複歸屬、獨立片放錯位置、獨立片冒出交接，全部無效。
+  const missing = clone(plan);missing.shards[2].sections = missing.shards[2].sections.slice(1);
+  assert.match(shards.validatePlan(missing, golden).join('\n'), new RegExp('golden 的段 ' + modules[0] + ' 沒有排進任何一片'), 'C3S_PLAN_MISSING_MODULE');
+  const twice = clone(plan);twice.shards[1].sections.splice(-1, 0, modules[0]);
+  assert.match(shards.validatePlan(twice, golden).join('\n'), new RegExp('段 ' + modules[0] + ' 重複排在第 2 片與第 3 片'), 'C3S_PLAN_MODULE_TWO_OWNERS');
+  const stateful = clone(plan);delete stateful.shards[2].independent;
+  assert.match(shards.validatePlan(stateful, golden).join('\n'), /boundaries 必須恰好比 stateful 片少一個/, 'C3S_PLAN_THIRD_MUST_BE_INDEPENDENT');
+  const leading = clone(plan);leading.shards[0].independent = true;
+  assert.match(shards.validatePlan(leading, golden).join('\n'), /第 1 片必須是 stateful 片/, 'C3S_PLAN_FIRST_IS_STATEFUL');
+  const sandwiched = clone(plan);sandwiched.shards[1].independent = true;delete sandwiched.shards[2].independent;
+  assert.match(shards.validatePlan(sandwiched, golden).join('\n'), /independent 片之後不可再有 stateful 片/, 'C3S_PLAN_INDEPENDENT_TRAILS');
+  const extraBoundary = clone(plan);extraBoundary.boundaries.push({after: 'P359', before: modules[0], localStorage: {}});
+  assert.match(shards.validatePlan(extraBoundary, golden).join('\n'), /boundaries 必須恰好比 stateful 片少一個/, 'C3S_PLAN_NO_SECOND_BOUNDARY');
+  const unknownKey = clone(plan);unknownKey.shards[2].slot = 2;
+  assert.match(shards.validatePlan(unknownKey, golden).join('\n'), /只能有 index、sections/, 'C3S_PLAN_SHARD_KEYS');
+  const empty = clone(plan);empty.shards[2].sections = [];
+  assert.match(shards.validatePlan(empty, golden).join('\n'), /第 3 片沒有段落/, 'C3S_PLAN_EMPTY_MODULE_SHARD');
+  // 自動調配與兩位置證明已停用：登錄表不再接受 unit:auto、placement candidate 或三個舊 CLI。
+  assert.equal(registered.planning.mode, 'fixed-three-shards', 'C3S_PLACEMENT_FIXED');
+  for (const retired of [registry.placementCandidate, registry.importSlots, registry.proposeBalance])
+    assert.throws(() => retired(ROOT, {}), /CANVAS_PLACEMENT_RETIRED/, 'C3S_PLACEMENT_RETIRED');
+  assert.equal(fs.existsSync(path.join(ROOT, '.github/workflows/canvas-slot-proof.yml')), false, 'C3S_SLOT_PROOF_WORKFLOW_REMOVED');
 });
 
 test('原始輸出必須恰有一行 CDP_RESULT；頁面 console 不會被誤認', () => {
@@ -434,9 +526,10 @@ test('瀏覽器儲存正規化：教學集合不看順序、參數圖解比對�
 });
 
 test('GEOMETRY_CDP_SHARD 只接受 1 起算且片數等於計畫的 i/n', () => {
-  assert.deepEqual(shards.parseShardSpec('1/2', plan), {index: 1, count: 2});
-  assert.deepEqual(shards.parseShardSpec('2/2', plan), {index: 2, count: 2});
-  for (const bad of ['0/2', '3/2', '2', '1/3', 'a/b', '01/2', ' 1/2'])
+  assert.deepEqual(shards.parseShardSpec('1/3', plan), {index: 1, count: 3});
+  assert.deepEqual(shards.parseShardSpec('2/3', plan), {index: 2, count: 3});
+  assert.deepEqual(shards.parseShardSpec('3/3', plan), {index: 3, count: 3});
+  for (const bad of ['0/3', '4/3', '3', '1/2', '2/2', '1/4', 'a/b', '01/3', ' 1/3'])
     assert.throws(() => shards.parseShardSpec(bad, plan), /GEOMETRY_CDP_SHARD/, bad);
 });
 
@@ -457,17 +550,28 @@ test('CLI verify：完整收據 exit 0，缺一片 exit 1，摘要皆寫出', ()
     const summary = JSON.parse(fs.readFileSync(path.join(root, 'good.json'), 'utf8'));
     assert.equal(summary.passed, true);assert.equal(summary.total, golden.total);assert.equal(summary.receipts.length, COUNT);
     assert.equal(quiet(() => shards.main(['verify', '--input', missing, '--output', path.join(root, 'missing.json'), '--commit', head])), 1);
-    assert.match(JSON.parse(fs.readFileSync(path.join(root, 'missing.json'), 'utf8')).problems.join('\n'), /缺少第 2\/2 片/);
+    assert.match(JSON.parse(fs.readFileSync(path.join(root, 'missing.json'), 'utf8')).problems.join('\n'), /缺少第 2\/3 片/);
+    // C3S_ONLY_TWO_RECEIPTS（CLI）：兩個 legacy 片都在、獨立模組片缺席，仍是 exit 1。
+    const two = path.join(root, 'two');write(two, 1);write(two, 2);
+    assert.equal(quiet(() => shards.main(['verify', '--input', two, '--output', path.join(root, 'two.json'), '--commit', head])), 1);
+    const twoSummary = JSON.parse(fs.readFileSync(path.join(root, 'two.json'), 'utf8'));
+    assert.equal(twoSummary.parts, 3);assert.equal(twoSummary.passed, false);
+    assert.match(twoSummary.problems.join('\n'), /缺少第 3\/3 片/);
     assert.throws(() => shards.main(['verify', '--input', good, '--output', path.join(root, 'x.json')]), /40-hex/);
   } finally { fs.rmSync(root, {recursive: true, force: true}); }
 });
 
-test('workflow：canvas 兩片並行、每片仍 35 分鐘，彙總核對收據且 P76 自備輸出目錄', async () => {
+test('workflow：canvas 三片、每片仍 35 分鐘，彙總核對收據且 P76 自備輸出目錄', async () => {
   const workflow = fs.readFileSync(path.join(ROOT, '.github/workflows/integration-tests.yml'), 'utf8').replace(/\r\n/g, '\n');
   const entries = [...workflow.matchAll(/- suite: canvas\n\s+shard: (\d+)\n\s+timeout: (\d+)/g)].map(m => [Number(m[1]), Number(m[2])]);
   assert.deepEqual(entries, plan.shards.map(s => [s.index, 35]));
+  assert.deepEqual(entries, [[1, 35], [2, 35], [3, 35]], 'C3S_WORKFLOW_THREE_SHARDS_35_MINUTES');
+  assert.ok(workflow.includes("name: browser (${{ matrix.suite }}${{ matrix.shard && format(' {0}/3', matrix.shard) || '' }})"), 'C3S_WORKFLOW_JOB_NAME');
+  assert.ok(!/\/2['"]/.test(workflow.split('\n  browser:\n')[1].split('\n  browser-canvas-complete:\n')[0]), 'C3S_WORKFLOW_NO_TWO_SHARD_ID');
+  assert.match(workflow, /\[ "\$GEOMETRY_BROWSER_SUITE" = canvas \] && \[ "\$GEOMETRY_CANVAS_SHARD" = 2 \]; then\n\s+# R116 C09 \/ P90 flake/, 'C3S_FLAKE_REGRESSION_STAYS_WITH_P90');
+  assert.match(workflow, /name: canvas-shard-\$\{\{ matrix\.shard \}\}\n\s+path: \$\{\{ runner\.temp \}\}\/canvas-shard-\$\{\{ matrix\.shard \}\}\//, 'C3S_WORKFLOW_ONE_ARTIFACT_PER_SHARD');
   assert.ok(!/- suite: canvas\n\s+timeout:/.test(workflow), 'unsharded canvas entry must be gone');
-  assert.match(workflow, /python3 -B \.github\/scripts\/canvas_evidence\.py run --shard "\$GEOMETRY_CANVAS_SHARD\/2" --out "\$receipt"/, 'R367_WORKFLOW_SUPERVISOR: numeric shards must retain raw source-bound receipts');
+  assert.match(workflow, /python3 -B \.github\/scripts\/canvas_evidence\.py run --shard "\$GEOMETRY_CANVAS_SHARD\/3" --out "\$receipt"/, 'R367_WORKFLOW_SUPERVISOR: numeric shards must retain raw source-bound receipts');
   const supervisor = fs.readFileSync(path.join(ROOT, '.github/scripts/canvas_evidence.py'), 'utf8');
   assert.match(supervisor, /env = dict\(os\.environ, GEOMETRY_CDP_SHARD=shard,/);
   assert.match(supervisor, /command = \["node", "geometry-web\/cdp_test\.js"\]/);
@@ -487,7 +591,7 @@ test('workflow：canvas 兩片並行、每片仍 35 分鐘，彙總核對收據�
   const driver = require(driverFile), driverSource = fs.readFileSync(driverFile, 'utf8');
   const env = {GEOMETRY_TEST_URL:'http://127.0.0.1:1', GEOMETRY_FEEDBACK_DIR:path.join(os.tmpdir(),'r369-config')};
   assert.equal(driver.runConfiguration({...env, GEOMETRY_GRID_CARD_ENTRY_ONLY:'1'}).mode, 'partial', 'R369_P353_SCOPE');
-  assert.throws(() => driver.runConfiguration({...env, GEOMETRY_GRID_CARD_ENTRY_ONLY:'1', GEOMETRY_CDP_SHARD:'2/2'}), /one contiguous block/, 'R369_P353_NO_FILTERED_SHARD');
+  assert.throws(() => driver.runConfiguration({...env, GEOMETRY_GRID_CARD_ENTRY_ONLY:'1', GEOMETRY_CDP_SHARD:'2/3'}), /one contiguous block/, 'R369_P353_NO_FILTERED_SHARD');
   assert.throws(() => driver.runConfiguration({...env, GEOMETRY_GRID_CARD_ENTRY_CASE:'C01'}), /requires GEOMETRY_GRID_CARD_ENTRY_ONLY/, 'R369_P353_NO_PARTIAL_FULL');
   // Execute the real C07 environment construction. Its child runs one explicit
   // reopen case in a fresh profile, so it cannot inherit the parent's shard.
@@ -499,7 +603,7 @@ test('workflow：canvas 兩片並行、每片仍 35 分鐘，彙總核對收據�
   assert.ok(childStart >= 0 && childEnd > childStart, 'R356_C07_CHILD_ENVIRONMENT_BOUNDARY');
   const childEnvironment = new Function('process', 'receiptPath', 'profile', 'port',
     timberSource.slice(childStart, childEnd) + '\nreturn env;');
-  const parentEnvironment = {...env, GEOMETRY_CDP_SHARD:'2/2',
+  const parentEnvironment = {...env, GEOMETRY_CDP_SHARD:'2/3',
     GEOMETRY_CHROME_PROFILE:path.join(os.tmpdir(), 'r356-parent-profile'), GEOMETRY_CDP_PORT:'19356'};
   const beforeChild = clone(parentEnvironment);
   const freshProfile = path.join(os.tmpdir(), 'r356-c07-fresh-profile');
@@ -539,6 +643,7 @@ test('workflow：canvas 兩片並行、每片仍 35 分鐘，彙總核對收據�
     [{mode:'full'}, {}, ['./grid_card_entry_test.js','./definition_import_browser_test.js']],
     [{mode:'shard',shard:{index:1}}, {}, []],
     [{mode:'shard',shard:{index:2}}, {}, ['./grid_card_entry_test.js','./definition_import_browser_test.js']],
+    [{mode:'shard',shard:{index:3}}, {}, []],
     [{mode:'partial'}, {GEOMETRY_GRID_CARD_ENTRY_ONLY:'1'}, ['./grid_card_entry_test.js']],
     [{mode:'partial'}, {GEOMETRY_DEFINITION_IMPORT_ONLY:'1'}, ['./definition_import_browser_test.js']],
     [{mode:'partial'}, {GEOMETRY_PARAMETERS_ONLY:'1'}, []]
@@ -558,6 +663,7 @@ test('workflow：canvas 兩片並行、每片仍 35 分鐘，彙總核對收據�
     [{mode:'full'}, {}, ['./assembly_bay_repeat_test.js']],
     [{mode:'shard',shard:{index:1}}, {}, []],
     [{mode:'shard',shard:{index:2}}, {}, ['./assembly_bay_repeat_test.js']],
+    [{mode:'shard',shard:{index:3}}, {}, []],
     [{mode:'partial'}, {GEOMETRY_ASSEMBLY_ONLY:'1'}, ['./assembly_bay_repeat_test.js']],
     [{mode:'partial'}, {GEOMETRY_PARAMETERS_ONLY:'1'}, []]
   ]) {
@@ -620,10 +726,10 @@ const S = require('./helpers/canvas_shards.js');
 const H = require('../geometry-web/cdp_test.js');
 const copy = value => structuredClone(value);
 function fixturePlan(count=2) {
-  const fixtureGolden={schema:'geometry-cdp-sections/1',mode:'full',total:count+2,
-    sections:{Setup:0,'1':count,P83:1,P86:1}};
+  const fixtureGolden={schema:'geometry-cdp-sections/1',mode:'full',total:count+5,
+    sections:{Setup:0,'1':count,P83:1,P86:1,P900:1,P901:2}};
   const numericPlan={schema:'geometry-cdp-shards/1',
-    shards:[{index:1,sections:['Setup','1']},{index:2,sections:['P83','P86']}],
+    shards:[{index:1,sections:['Setup','1']},{index:2,sections:['P83','P86']},{index:3,independent:true,sections:['P900','P901']}],
     boundaries:[{after:'1',before:'P83',localStorage:{lesson:{kind:'exact',value:'done'}}}]};
   return S.buildPlan(fixtureGolden,numericPlan);
 }
@@ -661,7 +767,7 @@ function configEnv() {
 }
 
 test('current numeric plan partitions every current key exactly once without fixed counts',()=>{
-  assert.deepEqual(S.IDS,['1/2','2/2'],'R367_NUMERIC_SHARDS_ONLY');
+  assert.deepEqual(S.IDS,['1/3','2/3','3/3'],'R367_NUMERIC_SHARDS_ONLY');
   const evidencePlan=S.loadPlan(ROOT),keys=evidencePlan.units.flatMap(unit=>unit.sections);
   assert.equal(keys.length,new Set(keys).size);
   assert.deepEqual([...keys].sort(),Object.keys(evidencePlan.golden.sections).sort());
@@ -672,9 +778,11 @@ test('current numeric plan partitions every current key exactly once without fix
     assert.equal(unit.owner,unit.id);
     assert.equal(unit.orderedSections,true);
   }
-  const second=evidencePlan.units.find(unit=>unit.id==='2/2').sections;
+  const second=evidencePlan.units.find(unit=>unit.id==='2/3').sections;
   assert.deepEqual(second.slice(second.indexOf('P83'),second.indexOf('P86')+1),['P83','P86']);
   assert.deepEqual(second.slice(second.indexOf('R06')-1,second.indexOf('R06')+2),['P82','R06','P80']);
+  assert.equal(second.at(-1),'P359','C3S_P359_LAST_IN_SECOND_UNIT');
+  assert.deepEqual(evidencePlan.units.find(unit=>unit.id==='3/3').sections,registered.extensions.map(row=>row.id),'C3S_JOURNAL_MODULE_UNIT');
   assert.equal(evidencePlan.sourceHashes['geometry-web/canvas_shards.json'],REAL.planSha256,'R367_AGGREGATE_PLAN_DIGEST');
   assert.equal(evidencePlan.sourceHashes['geometry-web/cdp_sections.golden.json'],REAL.goldenSha256,'R367_AGGREGATE_GOLDEN_DIGEST');
   for(const relative of [...registry.load(ROOT).sourceFiles,'geometry-web/canvas_shards.js',
@@ -690,8 +798,9 @@ test('new independent section requires explicit ownership in the current numeric
   rejects('CANVAS_PLAN_INVALID',()=>S.buildPlan(grown,numericPlan));
   numericPlan.shards[1].sections.push('P999');
   const evidencePlan=S.buildPlan(grown,numericPlan);
-  assert.equal(S.projection(evidencePlan,'2/2').P999,3);
-  assert.ok(!Object.hasOwn(S.projection(evidencePlan,'1/2'),'P999'));
+  assert.equal(S.projection(evidencePlan,'2/3').P999,3);
+  assert.ok(!Object.hasOwn(S.projection(evidencePlan,'1/3'),'P999'));
+  assert.ok(!Object.hasOwn(S.projection(evidencePlan,'3/3'),'P999'));
 });
 test('full and partial predicates keep the canonical harness routing result',()=>{
   const source=fs.readFileSync(path.join(ROOT,'geometry-web/cdp_test.js'),'utf8');
@@ -700,19 +809,43 @@ test('full and partial predicates keep the canonical harness routing result',()=
   const gates=new Function('scope',lines.join('\n')+';return {inSequence,notOtherShard};');
   for(const mode of ['full','partial']) {
     const gate=gates({mode});
-    for(const index of [1,2]) {
+    for(const index of [1,2,3]) {
       assert.equal(gate.inSequence(index),mode==='full');
       assert.equal(gate.notOtherShard(index),true);
     }
   }
-  for(const index of [1,2]) {
+  for(const index of [1,2,3]) {
     const gate=gates({mode:'shard',shard:{index}});
-    for(const wanted of [1,2]) {
+    for(const wanted of [1,2,3]) {
       assert.equal(gate.inSequence(wanted),index===wanted);
       assert.equal(gate.notOtherShard(wanted),index===wanted);
     }
   }
   assert.ok(!/ownsCanvasUnit|runCanvasUnit/.test(source),'R367_NO_SECOND_ROUTER');
+  // C3S：獨立模組只有一個派送點，位置仍在 legacy 尾段之後、P359 之前；完整模式照原順序跑，
+  // 分片模式只有第 3 片跑；P359 留在第 2 片。部分模式的模組入口維持原樣。
+  const rows=source.split('\n'),calls=rows.flatMap((row,index)=>row.includes('canvasRegistry.dispatch(')?[index]:[]);
+  assert.equal(calls.length,2,'C3S_ONE_MODULE_SLOT_PLUS_PARTIAL_ENTRY');
+  assert.match(rows[calls[0]-1],/^  if\(process\.env\.GEOMETRY_CANVAS_MODULE_ONLY\)\{$/,'C3S_PARTIAL_MODULE_ENTRY_KEPT');
+  assert.match(rows[calls[0]],/\{allowCandidates:true\}\);$/,'C3S_PARTIAL_MODULE_ENTRY_KEPT');
+  assert.match(rows[calls[1]],/^  if\(inSequence\(3\)\)await canvasRegistry\.dispatch\(.*\{slot:canvasRegistry\.MODULE_SHARD\}\);$/,'C3S_MODULES_ONLY_IN_SHARD_3');
+  const last=rows.findIndex(row=>row.includes("await require('./definition_import_browser_test.js')")),menu=rows.findIndex(row=>row==='  if(inSequence(2))await runWorkspaceContextMenu();');
+  assert.ok(menu>=0&&menu<calls[1]&&calls[1]<last,'C3S_MODULE_SLOT_BETWEEN_LEGACY_TAIL_AND_P359');
+  assert.match(rows[last],/^  if\(inSequence\(2\)\|\|process\.env\.GEOMETRY_DEFINITION_IMPORT_ONLY\)/,'C3S_P359_STAYS_IN_SECOND_SHARD');
+  assert.match(source,/\n  if\(isCanvasShard\(scope\)&&scope\.shard\.index>1&&scope\.shard\.index<=shards\.statefulCount\(shards\.loadShardPlan\(\)\)\)await applyShardHandoff\(scope\.shard\.index-1\);\n/,'C3S_INDEPENDENT_SHARD_HAS_NO_HANDOFF');
+  // 用真的 registry.dispatch 驗證三種模式選到的模組（以無副作用的替身執行模組）。
+  const picked=async scope=>{const ran=[],real=require('node:module')._load,M=require('node:module');
+    M._load=function(request,...rest){const file=String(request).replace(/\\/g,'/');
+      const hit=/\/geometry-web\/canvas_sections\/(P[0-9]+)\.js$/.exec(file);return hit?async()=>{ran.push(hit[1]);}:real.call(this,request,...rest);};
+    try{await registry.dispatch(ROOT,scope,{eval_:async()=>({local:{},session:{}})},{slot:registry.MODULE_SHARD});}finally{M._load=real;}
+    return ran;};
+  return (async()=>{
+    const modules=registered.extensions.map(row=>row.id);
+    assert.deepEqual(await picked({mode:'full'}),modules,'C3S_FULL_MODE_RUNS_EVERY_MODULE_IN_ORDER');
+    assert.deepEqual(await picked({mode:'shard',shard:{index:3}}),modules,'C3S_SHARD_3_RUNS_EVERY_MODULE_IN_ORDER');
+    assert.deepEqual(await picked({mode:'shard',shard:{index:1}}),[],'C3S_SHARD_1_RUNS_NO_MODULE');
+    assert.deepEqual(await picked({mode:'shard',shard:{index:2}}),[],'C3S_SHARD_2_RUNS_NO_MODULE');
+  })();
 });
 test('harness syntax and numeric outer gate retain every late first-shard block',()=>{
   const source=fs.readFileSync(path.join(ROOT,'geometry-web/cdp_test.js'),'utf8');new vm.Script(source);
@@ -727,26 +860,28 @@ test('harness syntax and numeric outer gate retain every late first-shard block'
 });
 test('CANVAS_FAKE_SCOPE rejects old aliases, unknown, mixed, modifier and golden-update shard scopes',()=>{
   const env=configEnv();
-  for(const shard of ['', 'other','legacy','extensions','0/2','1/3'])
+  // C3S：舊的兩片片號 1/2、2/2 與 modules 別名一樣被拒；合法的 1/3、2/3、3/3 由下方 harness 測試逐一執行。
+  for(const shard of ['', 'other','legacy','extensions','modules','0/3','1/2','2/2'])
     assert.throws(()=>H.runConfiguration({...env,GEOMETRY_CDP_SHARD:shard}),/GEOMETRY_CDP_SHARD/);
+  assert.throws(()=>H.runConfiguration({...env,GEOMETRY_CDP_SHARD:'3/3',GEOMETRY_CANVAS_MODULE_ONLY:'1',GEOMETRY_CANVAS_MODULE:'P1162'}),e=>e.code==='CANVAS_FAKE_SCOPE','C3S_SHARD_3_IS_NOT_THE_PARTIAL_MODULE_ENTRY');
   for(const extra of [
     {GEOMETRY_GRID_SYSTEM_ONLY:'1'}, {GEOMETRY_GRID_SYSTEM_ONLY:''},
     {GEOMETRY_ENGINEERING_WORKFLOW_ONLY:'1',GEOMETRY_ENGINEERING_EXAMPLE_ONLY:'1'},
     {GEOMETRY_ENGINEERING_EXAMPLE_ONLY:''}
-  ]) rejects('CANVAS_FAKE_SCOPE',()=>H.runConfiguration({...env,GEOMETRY_CDP_SHARD:'1/2',...extra}));
+  ]) rejects('CANVAS_FAKE_SCOPE',()=>H.runConfiguration({...env,GEOMETRY_CDP_SHARD:'1/3',...extra}));
   for(const value of ['1',''])
-    assert.throws(()=>H.runConfiguration({...env,GEOMETRY_CDP_SHARD:'1/2',GEOMETRY_CDP_UPDATE_GOLDEN:value}),/never updates golden/);
+    assert.throws(()=>H.runConfiguration({...env,GEOMETRY_CDP_SHARD:'1/3',GEOMETRY_CDP_UPDATE_GOLDEN:value}),/never updates golden/);
   assert.equal(H.runConfiguration(env).mode,'full');
 });
 test('controlled verdicts use actual harness hooks and repeated headers preserve section ordinals',()=>{
-  const evidencePlan=fixturePlan(3),events=[],j=S.createJournal(evidencePlan,'1/2',event=>events.push(event));
+  const evidencePlan=fixturePlan(3),events=[],j=S.createJournal(evidencePlan,'1/3',event=>events.push(event));
   const file=path.join(ROOT,'geometry-web/cdp_test.js'),moduleObject={exports:{}};
   const source=fs.readFileSync(file,'utf8')+
     '\nmodule.exports.probeRecord=recordLog;module.exports.probeJournal=value=>{shardJournal=value;};';
   vm.runInNewContext(source,{require:require('node:module').createRequire(file),module:moduleObject,
     __dirname:path.dirname(file),process,Buffer,URL,console:{log(){}},setTimeout,clearTimeout},{filename:file});
   const driver=moduleObject.exports;
-  driver.probeJournal(j);j.begin('1/2');
+  driver.probeJournal(j);j.begin('1/3');
   driver.probeRecord('=== Setup. fixture');
   driver.probeRecord('=== 1. fixture');
   assert.deepEqual(events.filter(event=>event.type==='section').map(event=>event.section),['Setup','1'],
@@ -759,55 +894,65 @@ test('controlled verdicts use actual harness hooks and repeated headers preserve
     'R367_HARNESS_JOURNAL: actual recordLog must journal every real header');
   assert.deepEqual(events.filter(event=>event.type==='assertion').map(event=>event.ordinal),[1,2,3],
     'R367_HARNESS_VERDICTS: actual recordLog must journal each controlled verdict');
-  j.end('1/2');j.finish();
+  j.end('1/3');j.finish();
 });
 test('original exact counts and actual zero-count events form a complete positive aggregate',()=>{
   const evidencePlan=fixturePlan(),verified=evidencePlan.shards.map(id=>{
     const trace=fixtureShard(evidencePlan,id);return S.verifyTrace(evidencePlan,id,trace.events,trace.result);
   });
-  assert.deepEqual(S.verifyAggregate(evidencePlan,verified).sections,{'1':2,Setup:0,P83:1,P86:1});
+  assert.deepEqual(S.verifyAggregate(evidencePlan,verified).sections,{'1':2,Setup:0,P83:1,P86:1,P900:1,P901:2});
   const changed=copy(verified);changed[0].assertions++;
   rejects('CANVAS_FAKE_SUMMARY',()=>S.verifyAggregate(evidencePlan,changed));
+  // C3S：恰好三份；只有兩份、多一份、模組片被 legacy 片重複持有都拒絕。
+  assert.equal(verified.length,3);
+  rejects('CANVAS_MISSING_SHARD',()=>S.verifyAggregate(evidencePlan,verified.slice(0,2)));
+  rejects('CANVAS_MISSING_SHARD',()=>S.verifyAggregate(evidencePlan,[...verified,copy(verified[2])]));
+  rejects('CANVAS_DUPLICATE_SHARD',()=>S.verifyAggregate(evidencePlan,[verified[0],verified[2],copy(verified[2])]));
+  const stolen=copy(verified);stolen[1].sections.P900=1;stolen[1].assertions++;
+  rejects('CANVAS_OVERLAPPING_SECTION',()=>S.verifyAggregate(evidencePlan,stolen));
+  const dropped=copy(verified);delete dropped[2].sections.P901;dropped[2].assertions-=2;
+  rejects('CANVAS_GOLDEN_CHANGED',()=>S.verifyAggregate(evidencePlan,dropped));
 });
 test('CANVAS_MISSING_SHARD rejects a missing real shard',()=>{
-  const evidencePlan=fixturePlan(),trace=fixtureShard(evidencePlan,'1/2');
-  rejects('CANVAS_MISSING_SHARD',()=>S.verifyAggregate(evidencePlan,[S.verifyTrace(evidencePlan,'1/2',trace.events,trace.result)]));
+  const evidencePlan=fixturePlan(),trace=fixtureShard(evidencePlan,'1/3');
+  rejects('CANVAS_MISSING_SHARD',()=>S.verifyAggregate(evidencePlan,[S.verifyTrace(evidencePlan,'1/3',trace.events,trace.result)]));
 });
 test('CANVAS_DUPLICATE_SHARD rejects duplicate ownership despite valid-looking totals',()=>{
-  const evidencePlan=fixturePlan(),trace=fixtureShard(evidencePlan,'1/2'),shard=S.verifyTrace(evidencePlan,'1/2',trace.events,trace.result);
-  rejects('CANVAS_DUPLICATE_SHARD',()=>S.verifyAggregate(evidencePlan,[shard,copy(shard)]));
+  const evidencePlan=fixturePlan(),trace=fixtureShard(evidencePlan,'1/3'),shard=S.verifyTrace(evidencePlan,'1/3',trace.events,trace.result);
+  const third=fixtureShard(evidencePlan,'3/3');
+  rejects('CANVAS_DUPLICATE_SHARD',()=>S.verifyAggregate(evidencePlan,[shard,copy(shard),S.verifyTrace(evidencePlan,'3/3',third.events,third.result)]));
 });
 test('CANVAS_GOLDEN_CHANGED rejects a changed current golden and any new min threshold',()=>{
-  const evidencePlan=fixturePlan(),trace=fixtureShard(evidencePlan,'1/2');evidencePlan.golden.sections['1']=3;
-  rejects('CANVAS_COUNT_DRIFT',()=>S.verifyTrace(evidencePlan,'1/2',trace.events,trace.result));
+  const evidencePlan=fixturePlan(),trace=fixtureShard(evidencePlan,'1/3');evidencePlan.golden.sections['1']=3;
+  rejects('CANVAS_COUNT_DRIFT',()=>S.verifyTrace(evidencePlan,'1/3',trace.events,trace.result));
   rejects('CANVAS_GOLDEN_NOT_EXACT',()=>S.buildPlan({schema:'geometry-cdp-sections/1',mode:'full',total:1,sections:{Setup:{min:1}}},{}));
 });
 test('CANVAS_ZERO_SECTION_DROPPED rejects an omitted zero key while assertion totals stay unchanged',()=>{
-  const evidencePlan=fixturePlan(),trace=fixtureShard(evidencePlan,'1/2');
+  const evidencePlan=fixturePlan(),trace=fixtureShard(evidencePlan,'1/3');
   trace.events=trace.events.filter(event=>event.section!=='Setup').map((event,seq)=>({...event,seq}));
-  rejects('CANVAS_MISSING_SECTION',()=>S.verifyTrace(evidencePlan,'1/2',trace.events,trace.result));
+  rejects('CANVAS_MISSING_SECTION',()=>S.verifyTrace(evidencePlan,'1/3',trace.events,trace.result));
 });
 test('CANVAS_COUNT_DRIFT rejects both fewer and extra controlled assertions',()=>{
   const evidencePlan=fixturePlan();
   for(const delta of [-1,1]){
-    const changed=fixturePlan(2+delta),trace=fixtureShard(changed,'1/2');
+    const changed=fixturePlan(2+delta),trace=fixtureShard(changed,'1/3');
     trace.result.scope.evidencePlanSha256=evidencePlan.sha256;
-    rejects('CANVAS_COUNT_DRIFT',()=>S.verifyTrace(evidencePlan,'1/2',trace.events,trace.result));
+    rejects('CANVAS_COUNT_DRIFT',()=>S.verifyTrace(evidencePlan,'1/3',trace.events,trace.result));
   }
 });
 test('CANVAS_FAKE_SUMMARY rejects incomplete, partial, altered-count and handoff summaries',()=>{
   const evidencePlan=fixturePlan();
   for(const mutate of [r=>{r.completed=false;},r=>{r.passedAssertions++;}]){
-    const trace=fixtureShard(evidencePlan,'1/2');mutate(trace.result);
-    rejects('CANVAS_FAKE_SUMMARY',()=>S.verifyTrace(evidencePlan,'1/2',trace.events,trace.result));
+    const trace=fixtureShard(evidencePlan,'1/3');mutate(trace.result);
+    rejects('CANVAS_FAKE_SUMMARY',()=>S.verifyTrace(evidencePlan,'1/3',trace.events,trace.result));
   }
   for(const mutate of [r=>{r.scope.mode='full';},r=>{r.scope.evidencePlanSha256='0'.repeat(64);},
     r=>{r.scope.filters=['GEOMETRY_GRID_SYSTEM_ONLY'];},r=>{r.scope.modifiers=['GEOMETRY_ENGINEERING_EXAMPLE_ONLY'];}]){
-    const trace=fixtureShard(evidencePlan,'1/2');mutate(trace.result);
-    rejects('CANVAS_FAKE_SCOPE',()=>S.verifyTrace(evidencePlan,'1/2',trace.events,trace.result));
+    const trace=fixtureShard(evidencePlan,'1/3');mutate(trace.result);
+    rejects('CANVAS_FAKE_SCOPE',()=>S.verifyTrace(evidencePlan,'1/3',trace.events,trace.result));
   }
   for(const id of evidencePlan.shards)for(const mutate of [
-    r=>{r.sectionOrder.reverse();},r=>{r.handoff={};},
+    r=>{r.sectionOrder.reverse();},r=>{r.handoff=Object.keys(r.handoff).length?{}:{incoming:{boundary:2,localStorage:{}}};},
     r=>{r.scope.shard.planSha256='0'.repeat(64);},r=>{r.scope.shard.goldenSha256='0'.repeat(64);},
     r=>{r.unexpectedBrowserExceptions=1;}
   ]){
@@ -816,27 +961,33 @@ test('CANVAS_FAKE_SUMMARY rejects incomplete, partial, altered-count and handoff
   }
 });
 test('CANVAS_UNOWNED_EXECUTION rejects running another shard instead of hiding assertions',()=>{
-  const evidencePlan=fixturePlan(),j=S.createJournal(evidencePlan,'1/2',()=>{});
-  rejects('CANVAS_UNOWNED_EXECUTION',()=>j.begin('2/2'));
-  j.begin('1/2');rejects('CANVAS_UNOWNED_EXECUTION',()=>j.section('P83','=== P83. unowned'));
+  const evidencePlan=fixturePlan(),j=S.createJournal(evidencePlan,'1/3',()=>{});
+  rejects('CANVAS_UNOWNED_EXECUTION',()=>j.begin('2/3'));
+  j.begin('1/3');rejects('CANVAS_UNOWNED_EXECUTION',()=>j.section('P83','=== P83. unowned'));
+  // C3S：legacy 片不能跑模組段；模組片不能跑 legacy 段。
+  rejects('CANVAS_UNOWNED_EXECUTION',()=>j.section('P900','=== P900. module in a legacy shard'));
+  const modules=S.createJournal(evidencePlan,'3/3',()=>{});modules.begin('3/3');
+  rejects('CANVAS_UNOWNED_EXECUTION',()=>modules.section('P86','=== P86. legacy in the module shard'));
+  modules.section('P900','=== P900. fixture');modules.assertion(true,'only one of two modules ran');
+  rejects('CANVAS_MISSING_SECTION',()=>modules.end('3/3'));
 });
 test('CANVAS_ASSERTION_NOT_MASKED rejects a saved false verdict, with restored journal passing',()=>{
-  const evidencePlan=fixturePlan(),trace=fixtureShard(evidencePlan,'1/2');
+  const evidencePlan=fixturePlan(),trace=fixtureShard(evidencePlan,'1/3');
   const bad=copy(trace.events);bad.find(event=>event.type==='assertion').passed=false;
-  rejects('CANVAS_ASSERTION_FAILED',()=>S.verifyTrace(evidencePlan,'1/2',bad,trace.result));
-  assert.equal(S.verifyTrace(evidencePlan,'1/2',trace.events,trace.result).assertions,2);
+  rejects('CANVAS_ASSERTION_FAILED',()=>S.verifyTrace(evidencePlan,'1/3',bad,trace.result));
+  assert.equal(S.verifyTrace(evidencePlan,'1/3',trace.events,trace.result).assertions,2);
 });
 test('CANVAS_P86_WITHOUT_PRODUCER rejects consumer execution before its real producer',()=>{
-  const evidencePlan=fixturePlan(),j=S.createJournal(evidencePlan,'2/2',()=>{});j.begin('2/2');
+  const evidencePlan=fixturePlan(),j=S.createJournal(evidencePlan,'2/3',()=>{});j.begin('2/3');
   rejects('CANVAS_DEPENDENCY_ORDER',()=>j.section('P86','=== P86. consumer first'));
 });
 test('journal corruption, missing unit end and fake headers cannot certify a complete run',()=>{
-  const evidencePlan=fixturePlan(),trace=fixtureShard(evidencePlan,'1/2');
+  const evidencePlan=fixturePlan(),trace=fixtureShard(evidencePlan,'1/3');
   const bad=copy(trace.events);bad.at(-1).seq++;
-  rejects('CANVAS_JOURNAL_SEQUENCE',()=>S.verifyTrace(evidencePlan,'1/2',bad,trace.result));
-  rejects('CANVAS_MISSING_UNIT',()=>S.verifyTrace(evidencePlan,'1/2',trace.events.slice(0,-1),trace.result));
+  rejects('CANVAS_JOURNAL_SEQUENCE',()=>S.verifyTrace(evidencePlan,'1/3',bad,trace.result));
+  rejects('CANVAS_MISSING_UNIT',()=>S.verifyTrace(evidencePlan,'1/3',trace.events.slice(0,-1),trace.result));
   const header=copy(trace.events);header.find(event=>event.type==='section').header='=== P86. wrong';
-  rejects('CANVAS_SECTION_HEADER',()=>S.verifyTrace(evidencePlan,'1/2',header,trace.result));
+  rejects('CANVAS_SECTION_HEADER',()=>S.verifyTrace(evidencePlan,'1/3',header,trace.result));
 });
 test('original harness full/partial configuration still performs no browser work when imported',()=>{
   const env=configEnv();
@@ -866,11 +1017,11 @@ test('original harness full/partial configuration still performs no browser work
     assert.deepEqual(emitted.map(line=>JSON.parse(line.slice('CANVAS_SHARD_EVENT '.length))),
       [{seq:0,type:'unit-begin',unit:id}],'R367_HARNESS_SOURCE_BOUND_BEGIN');
   }
-  rejects('CANVAS_RUNTIME_ENDPOINT',()=>H.runConfiguration({...env,GEOMETRY_TEST_URL:'http://example.com:18839/',GEOMETRY_CDP_SHARD:'1/2'}));
+  rejects('CANVAS_RUNTIME_ENDPOINT',()=>H.runConfiguration({...env,GEOMETRY_TEST_URL:'http://example.com:18839/',GEOMETRY_CDP_SHARD:'1/3'}));
 });
 test('a different CDP result schema cannot reuse a valid current assertion journal',()=>{
-  const evidencePlan=fixturePlan(),trace=fixtureShard(evidencePlan,'1/2');trace.result.schema='other';
-  rejects('CANVAS_RESULT_SCHEMA',()=>S.verifyTrace(evidencePlan,'1/2',trace.events,trace.result));
+  const evidencePlan=fixturePlan(),trace=fixtureShard(evidencePlan,'1/3');trace.result.schema='other';
+  rejects('CANVAS_RESULT_SCHEMA',()=>S.verifyTrace(evidencePlan,'1/3',trace.events,trace.result));
 });
 
 test('PF4A_CANVAS_PLAN: P1284 is one measured section between P128 and P353 in the real merged plan', () => {

@@ -15,6 +15,10 @@ const ARCHIVE_GOLDEN='geometry-web/canvas-registry/legacy.cdp_sections.golden.js
 const UNIT_DIRECTORY='geometry-web/canvas-registry/units';
 const SLOT_DIRECTORY='geometry-web/canvas-registry/slots';
 const SCHEMA='geometry-canvas-section/1';
+/* 三片執行計畫：兩個 stateful legacy unit 各自成片，全部獨立模組固定在這一片。 */
+const MODULE_SHARD=3;
+const PLACEMENT_RETIRED='CANVAS_PLACEMENT_RETIRED';
+const PLACEMENT_RETIRED_DETAIL='independent modules always run in canvas shard '+MODULE_SHARD+'/'+MODULE_SHARD+'; unit:auto, slot proofs and automatic balancing are retired';
 const clone=value=>structuredClone(value);
 const encode=value=>JSON.stringify(value,null,2)+'\n';
 const sha=raw=>crypto.createHash('sha256').update(raw).digest('hex');
@@ -841,7 +845,7 @@ function legacySha(inherited){return sha(stable({plan:inherited.plan,golden:inhe
 function unitCapture(entries,unit,inherited){
   const receipt=parseJson(entries['manifest.json']),plan=parseJson(entries['plan.json']);
   requireThat(receipt.schema==='geometry-canvas-shard/1'&&receipt.verified===true&&receipt.process_exit===0&&receipt.runtime_exit===0&&
-    receipt.shard===unit+'/2'&&same(receipt.command,['node','geometry-web/cdp_test.js']),'R386_CANVAS_UNIT_RECEIPT');
+    receipt.shard===unit+'/'+MODULE_SHARD&&same(receipt.command,['node','geometry-web/cdp_test.js']),'R386_CANVAS_UNIT_RECEIPT');
   for(const key of ['execution_sha','head_sha','tree'])requireThat(/^[0-9a-f]{40}$/.test(receipt[key]||''),'R386_CANVAS_UNIT_IDENTITY');
   for(const key of ['run_id','run_attempt'])requireThat(/^\d+$/.test(receipt[key]||''),'R386_CANVAS_UNIT_IDENTITY');
   exactKeys(receipt.files,['plan.json','stdout.log','stderr.log','runtime.stdout','runtime.stderr'],'R386_CANVAS_UNIT_FILES');
@@ -850,7 +854,8 @@ function unitCapture(entries,unit,inherited){
   requireThat(plan.schema==='geometry-canvas-plan/2'&&plan.sha256===sha(stable(snapshot))&&receipt.plan_sha256===plan.sha256,
     'R386_CANVAS_UNIT_PLAN_HASH');
   const legacySet=new Set(inherited.ids);
-  requireThat(same(plan.numericPlan.shards.map(row=>({index:row.index,sections:row.sections.filter(id=>legacySet.has(id))})),inherited.plan.shards)&&
+  requireThat(plan.numericPlan.shards.length===MODULE_SHARD&&plan.numericPlan.shards[MODULE_SHARD-1].sections.every(id=>!legacySet.has(id))&&
+    same(plan.numericPlan.shards.slice(0,2).map(row=>({index:row.index,sections:row.sections.filter(id=>legacySet.has(id))})),inherited.plan.shards)&&
     plan.numericPlan.boundaries?.length===1&&plan.numericPlan.boundaries[0].before==='P72'&&
     same(plan.numericPlan.boundaries[0].localStorage,inherited.plan.boundaries[0].localStorage)&&
     inherited.ids.every(id=>plan.golden.sections[id]===inherited.golden.sections[id]),'R386_CANVAS_UNIT_LEGACY_CENSUS');
@@ -860,7 +865,7 @@ function unitCapture(entries,unit,inherited){
     if(line.startsWith('CDP_RESULT '))results.push(parseJson(line.slice(11)));
   }
   requireThat(results.length===1,'R386_CANVAS_UNIT_RESULT_COUNT');
-  require('../tests/helpers/canvas_shards.js').verifyTrace(plan,unit+'/2',events,results[0]);
+  require('../tests/helpers/canvas_shards.js').verifyTrace(plan,unit+'/'+MODULE_SHARD,events,results[0]);
   requireThat(Number.isFinite(results[0].elapsedSeconds)&&results[0].elapsedSeconds>0,'R386_CANVAS_UNIT_ELAPSED');
   const runtime=parseJson(entries['runtime.stdout']);
   requireThat(runtime.schema==='geometry-runtime/1'&&runtime.fresh===true&&runtime.version===receipt.runtime_version,'R386_CANVAS_UNIT_RUNTIME');
@@ -892,7 +897,7 @@ const PROTOCOL_FILES=['geometry-web/canvas_registry.js','geometry-web/canvas_sha
   'geometry-web/cdp_floor.js','geometry-web/cdp_helpers.js','geometry-web/cdp_evaluation.js','geometry-web/cdp_navigation.js',
   'geometry-web/transport_failure_trace.js','tests/helpers/canvas_shards.js','.github/scripts/canvas_evidence.py',
   'geometry-web/runtime_version.py','.github/scripts/canvas_slot_proof.py',
-  '.github/scripts/canvas_slot_probe.cjs','.github/scripts/test_canvas_slot_proof.py','.github/workflows/canvas-slot-proof.yml'];
+  '.github/scripts/canvas_slot_probe.cjs','.github/scripts/test_canvas_slot_proof.py'];
 function slotIdentity(root,id){
   const inherited=archive(root),row=readJson(root,DIRECTORY+'/'+id+'.json');
   requireThat(row.id===id&&row.execution?.kind==='module','R386_CANVAS_MODULE_UNKNOWN',id);
@@ -992,19 +997,6 @@ function verifySlotProof(root,id,zipFile){
   exactZipFiles(zipFile,expectedZip);
   return {identity,executionSha:proof.execution_sha,headSha:proof.head_sha,runId:proof.run_id,attempt:proof.run_attempt,slots:[1,2],runs:results};
 }
-function readSlotProof(root,row,sourceFiles){
-  exactKeys(row.balance,['receipt','sha256'],'R386_CANVAS_SLOT_RECEIPT_KEYS');
-  requireThat(row.balance.receipt.startsWith(SLOT_DIRECTORY+'/'+row.id+'/'),'R386_CANVAS_SLOT_RECEIPT_PATH');
-  const raw=fs.readFileSync(relativeFile(root,row.balance.receipt));requireThat(sha(raw)===row.balance.sha256,'R386_CANVAS_SLOT_RECEIPT_HASH');
-  const receipt=parseJson(raw);exactKeys(receipt,['schema','artifact','verified'],'R386_CANVAS_SLOT_RECEIPT_KEYS');
-  requireThat(receipt.schema==='geometry-canvas-slot-receipt/1'&&receipt.artifact?.path===path.posix.dirname(row.balance.receipt)+'/artifact.zip','R386_CANVAS_SLOT_RECEIPT_SCHEMA');
-  const file=artifactRecord(root,receipt.artifact,sourceFiles),verified=verifySlotProof(root,row.id,file);
-  requireThat(same(receipt.verified,verified)&&String(receipt.artifact.runId)===verified.runId,'R386_CANVAS_SLOT_RECEIPT_SUMMARY');
-  sourceFiles.push(row.balance.receipt);return verified;
-}
-/* Independent dependency components are indivisible. At <= 24 flexible
- * components, meet-in-the-middle is exact (at most 2 * 4096 subsets). Larger
- * registries use deterministic LPT; no assertion count is a cost proxy. */
 function solvePlacement(rows,costs,unitCosts,allowed){
   requireThat(unitCosts[1]&&unitCosts[2],'R386_CANVAS_UNIT_COST_REQUIRED');
   const parent=new Map(rows.map(row=>[row.id,row.id]));
@@ -1061,7 +1053,8 @@ function verifyCost(root,row,moduleHash,sourceFiles){
   requireThat(String(artifact.runId)===measured.runId&&same(receipt.measured,measured),'R386_CANVAS_COST_SUMMARY');
   sourceFiles.push(row.cost.receipt,artifact.path);return measured;
 }
-function load(root=ROOT,{allowCandidates=false,ignorePlacementCandidate=false}={}){
+function load(root=ROOT,{allowCandidates=false}={}){
+  requireThat(!process.env.GEOMETRY_CANVAS_PLACEMENT_CANDIDATE,PLACEMENT_RETIRED,PLACEMENT_RETIRED_DETAIL);
   requireThat(!fs.existsSync(path.join(root,'tests/.registry-migration-pending')),'R386_INTERRUPTED_MIGRATION');
   const inherited=archive(root),files=filesAt(root,DIRECTORY,'.json');
   const fragments=files.map(file=>{
@@ -1069,7 +1062,8 @@ function load(root=ROOT,{allowCandidates=false,ignorePlacementCandidate=false}={
     exactKeys(row,['schema','id','assertions','unit','order','execution','provenance','cost',...(row.execution?.kind==='module'?['balance']:[])],'R386_CANVAS_FRAGMENT_KEYS');
     requireThat(row.schema===SCHEMA&&typeof row.id==='string'&&file===DIRECTORY+'/'+row.id+'.json','R386_CANVAS_FRAGMENT_NAME',file);
     requireThat(Number.isInteger(row.assertions)&&row.assertions>=0,'R386_CANVAS_ASSERTIONS',row.id);
-    requireThat(row.unit===1||row.unit===2||row.unit==='auto'&&row.execution?.kind==='module','R386_CANVAS_OWNER',row.id);
+    requireThat(row.unit!=='auto',PLACEMENT_RETIRED,row.id+': '+PLACEMENT_RETIRED_DETAIL);
+    requireThat(row.unit===1||row.unit===2,'R386_CANVAS_OWNER',row.id);
     requireThat(floor.sectionOf('=== '+row.id+'.')===row.id,'R386_CANVAS_SECTION_ID',row.id);
     return row;
   });
@@ -1077,7 +1071,7 @@ function load(root=ROOT,{allowCandidates=false,ignorePlacementCandidate=false}={
   for(const id of inherited.ids)requireThat(ids.includes(id),'R386_CANVAS_MISSING_FRAGMENT',id);
   const countAmendments=legacyCountAmendments(inherited);
   const sourceFiles=[META,ARCHIVE_PLAN,ARCHIVE_GOLDEN,...files,
-    ...(countAmendments.P420?['tests/diagnostics/r420_canvas_extension.cjs']:[])],modules=[],drivers=[],costs={},allowed={};
+    ...(countAmendments.P420?['tests/diagnostics/r420_canvas_extension.cjs']:[])],modules=[],drivers=[],costs={};
   let acceptance=true;
   for(const row of fragments){
     if(inherited.ids.includes(row.id)){
@@ -1099,54 +1093,37 @@ function load(root=ROOT,{allowCandidates=false,ignorePlacementCandidate=false}={
     }else{
       exactKeys(row.execution,['kind','module','export'],'R386_CANVAS_MODULE_EXECUTION_KEYS');
       exactKeys(row.provenance,row.provenance?.kind==='candidate'?['kind']:['kind','executionSha','headSha','runId','attempt'],'R386_CANVAS_MODULE_PROVENANCE_KEYS');
-      requireThat((row.unit===2||row.unit==='auto')&&row.execution?.kind==='module'&&row.execution.module===MODULES+'/'+row.id+'.js'&&
+      requireThat(row.unit===2&&row.execution?.kind==='module'&&row.execution.module===MODULES+'/'+row.id+'.js'&&
         row.execution.export==='default','R386_CANVAS_MODULE_DECLARATION',row.id);
       relativeFile(root,row.execution.module,'R386_CANVAS_MODULE_MISSING');
       const closure=sourceClosure(root,[row.execution.module],{strict:true}),moduleHash=closure.sha256;
       sourceFiles.push(...Object.keys(closure.files));
       if(allowCandidates&&!row.cost){acceptance=false;}
       else costs[row.id]=verifyCost(root,row,moduleHash,sourceFiles);
-      if(row.unit==='auto'){
-        requireThat(row.balance!==null,'R386_CANVAS_SLOT_PROOF_REQUIRED',row.id);
-        readSlotProof(root,row,sourceFiles);allowed[row.id]=[1,2];
-      }else{requireThat(row.balance===null,'R386_CANVAS_SLOT_PROOF_OWNER',row.id);allowed[row.id]=[2];}
+      requireThat(row.balance===null,'R386_CANVAS_SLOT_PROOF_OWNER',row.id);
       modules.push(row);
     }
   }
   requireThat(same(filesAt(root,MODULES,'.js'),modules.map(row=>row.execution.module).sort()),'R386_CANVAS_MODULE_INVENTORY');
   const extensions=extensionOrder(modules),plan=clone(inherited.plan),golden=clone(inherited.golden);
   const unitCosts=readUnitCosts(root,inherited,sourceFiles);
-  let assignment=Object.fromEntries(extensions.map(row=>[row.id,2])),planning={mode:'fixed-proven-units',automaticBalanceAcceptance:false,
-    reason:'No independent module has an adopted two-slot proof; the original two stateful units are not repartitioned.'};
-  if(extensions.some(row=>row.unit==='auto')){
-    const solved=solvePlacement(extensions,costs,unitCosts,allowed);
-    requireThat(solved.fitsOriginalTimeout,'R386_CANVAS_ORIGINAL_TIMEOUT_CAPACITY');assignment=solved.assignment;
-    planning={mode:'measured-independent-slots',automaticBalanceAcceptance:true,...solved};
-  }
-  let candidate=null;
-  if(!ignorePlacementCandidate&&process.env.GEOMETRY_CANVAS_PLACEMENT_CANDIDATE){
-    const file=path.resolve(process.env.GEOMETRY_CANVAS_PLACEMENT_CANDIDATE);
-    requireThat(fs.existsSync(file)&&fs.realpathSync(file)===file&&fs.lstatSync(file).isFile(),'R386_CANVAS_PLACEMENT_CANDIDATE_FILE');
-    candidate=parseJson(fs.readFileSync(file),file);
-    exactKeys(candidate,['schema','id','module','moduleSha256','protocolSha256','legacySha256','unit','sourceSha'],'R386_CANVAS_PLACEMENT_CANDIDATE_KEYS');
-    requireThat(candidate.schema==='geometry-canvas-placement-candidate/1'&&[1,2].includes(candidate.unit),'R386_CANVAS_PLACEMENT_CANDIDATE_SCHEMA');
-    for(const [key,value] of Object.entries(slotIdentity(root,candidate.id)))requireThat(candidate[key]===value,'R386_CANVAS_PLACEMENT_CANDIDATE_PIN',key);
-    requireThat(candidate.sourceSha===gitHead(root),'R386_CANVAS_PLACEMENT_CANDIDATE_HEAD');
-    const related=new Set([candidate.id]);let changed=true;
-    while(changed){changed=false;for(const row of extensions)if(related.has(row.id)||[...row.order.after,...row.order.before].some(id=>related.has(id))){
-      for(const id of [row.id,...row.order.after,...row.order.before])if(!related.has(id)){related.add(id);changed=true;}}}
-    for(const id of related)assignment[id]=candidate.unit;
-    acceptance=false;planning={mode:'candidate-only',automaticBalanceAcceptance:false,assignment};plan.registryCandidate=candidate;
-  }
+  /* assignment 是執行片號：獨立模組一律第 3 片。完整模式的序列位置不變（legacy 尾段之後、P359 之前）。 */
+  const assignment=Object.fromEntries(extensions.map(row=>[row.id,MODULE_SHARD])),planning={mode:'fixed-three-shards',automaticBalanceAcceptance:false,
+    reason:'Each stateful legacy unit keeps only its own sections; every independent module runs in shard '+MODULE_SHARD+'. Slot proofs and automatic balancing are retired.'};
+  const candidate=null;
   for(const shard of plan.shards)shard.sections=fragments.filter(row=>row.execution.kind==='legacy'&&row.unit===shard.index)
     .sort((a,b)=>a.order.legacy-b.order.legacy).map(row=>row.id);
   for(const row of [...drivers].sort((a,b)=>a.id<b.id?-1:1)){
     const entry=driverEntry(row.id),sections=plan.shards[entry.unit-1].sections,at=sections.indexOf(entry.after);
     requireThat(at>=0&&sections[at+1]===entry.before,'R386_CANVAS_DRIVER_ANCHOR',row.id);sections.splice(at+1,0,row.id);
   }
-  plan.shards[0].sections.push(...extensions.filter(row=>assignment[row.id]===1).map(row=>row.id));
-  plan.shards[1].sections.splice(plan.shards[1].sections.length-1,0,...extensions.filter(row=>assignment[row.id]===2).map(row=>row.id));
+  const moduleIds=extensions.map(row=>row.id);
   plan.boundaries[0].after=plan.shards[0].sections.at(-1);
+  /* plan 是完整模式的序列（兩個 stateful unit，模組在 P359 之前）；shardPlan 是 CI 實際執行的三片：
+     兩個 legacy unit 只含自己的段與錨定的 driver，全部獨立模組在不帶交接的第 3 片。 */
+  const shardPlan={schema:plan.schema,shards:[...plan.shards.map(unit=>({index:unit.index,sections:[...unit.sections]})),
+    {index:MODULE_SHARD,independent:true,sections:moduleIds}],boundaries:clone(plan.boundaries)};
+  plan.shards[1].sections.splice(plan.shards[1].sections.length-1,0,...moduleIds);
   for(const row of drivers){
     const entry=driverEntry(row.id),owners=plan.shards.map(unit=>unit.sections.filter(id=>id===row.id).length);
     requireThat(same(owners,plan.shards.map(unit=>unit.index===entry.unit?1:0)),'R386_CANVAS_DRIVER_OWNER',row.id);
@@ -1154,15 +1131,20 @@ function load(root=ROOT,{allowCandidates=false,ignorePlacementCandidate=false}={
     requireThat(same(sections.slice(at-1,at+2),[entry.after,row.id,entry.before]),'R386_CANVAS_DRIVER_ORDER',row.id);
   }
   requireThat(plan.shards[1].sections.at(-1)==='P359'&&plan.shards[0].sections[0]===inherited.plan.shards[0].sections[0],'R386_CANVAS_TERMINAL_SLOT');
-  if(extensions.some(row=>row.unit==='auto'))plan.registryPlanning=planning;
+  requireThat(shardPlan.shards.length===MODULE_SHARD&&shardPlan.shards[1].sections.at(-1)==='P359','R386_CANVAS_TERMINAL_SLOT');
+  /* 三片的聯集必須逐段等於完整序列：第 3 片恰為全部獨立模組，不缺、不重、不多。 */
+  requireThat(same(shardPlan.shards[MODULE_SHARD-1].sections,moduleIds)&&
+    same(plan.shards.flatMap(unit=>unit.sections),[...shardPlan.shards[0].sections,...shardPlan.shards[1].sections.slice(0,-1),
+      ...shardPlan.shards[MODULE_SHARD-1].sections,'P359']),'C3S_CANVAS_SHARD_PLAN_PARTITION');
   for(const key of Object.keys(golden.sections))golden.sections[key]=fragments.find(row=>row.id===key).assertions;
   for(const row of [...drivers,...extensions])golden.sections[row.id]=row.assertions;
   golden.total=Object.values(golden.sections).reduce((sum,count)=>sum+count,0);
   return {schema:'geometry-canvas-registry/1',root,plan,golden,fragments,extensions,drivers,sourceFiles:[...new Set(sourceFiles)].sort(),acceptance,
     assignment,costs,unitCosts,planning,candidate,countAmendments,
-    baseline:inherited,planSha256:sha(encode(plan)),goldenSha256:sha(encode(golden))};
+    baseline:inherited,planSha256:sha(encode(plan)),goldenSha256:sha(encode(golden)),shardPlan,shardPlanSha256:sha(encode(shardPlan))};
 }
 const loadPlan=(root=ROOT,options={})=>load(root,options).plan;
+const loadShardPlan=(root=ROOT,options={})=>load(root,options).shardPlan;
 const loadGolden=(root=ROOT,options={})=>load(root,options).golden;
 function legacyView(root=ROOT,options={}){
   const current=load(root,options),keep=new Set(current.baseline.ids),plan=clone(current.plan),golden=clone(current.golden);
@@ -1202,13 +1184,7 @@ function gitHead(root){
   const run=spawnSync('git',['rev-parse','HEAD'],{cwd:root,encoding:'utf8'});
   requireThat(run.status===0&&/^[0-9a-f]{40}\s*$/.test(run.stdout),'R386_CANVAS_GIT_HEAD');return run.stdout.trim();
 }
-function placementCandidate(root,id,unit,outfile){
-  requireThat([1,2].includes(unit),'R386_CANVAS_PLACEMENT_SLOT');
-  const current=load(root,{ignorePlacementCandidate:true});
-  requireThat(current.extensions.some(row=>row.id===id),'R386_CANVAS_MODULE_UNKNOWN');
-  const result={schema:'geometry-canvas-placement-candidate/1',...slotIdentity(root,id),unit,sourceSha:gitHead(root)};
-  if(outfile){fs.mkdirSync(path.dirname(path.resolve(outfile)),{recursive:true});fs.writeFileSync(outfile,encode(result));}return result;
-}
+function placementRetired(){requireThat(false,PLACEMENT_RETIRED,PLACEMENT_RETIRED_DETAIL);}
 function createSectionTimer(clock=()=>process.hrtime.bigint()){
   const totals={};let current=null,start=null,finished=false;
   function close(){if(current!==null){const now=clock();requireThat(typeof now==='bigint'&&now>=start,'R386_CANVAS_CLOCK');
@@ -1242,7 +1218,7 @@ function importCost(root,{id,artifactFile,artifactId}){
   const updated={...row,assertions:measured.assertions,provenance:{kind:'ci-capture',executionSha:manifest.execution_sha,
     headSha:manifest.head_sha,runId:measured.runId,attempt:measured.attempt},cost:{receipt:receiptPath,sha256:sha(receiptRaw)}};
   fs.writeFileSync(path.join(root,DIRECTORY+'/'+id+'.json'),encode(updated));
-  load(root);return {id,...measured,receipt:receiptPath,acceptance:false,note:'Measurement imports count/cost only; current full and two-shard browser acceptance is still required.'};
+  load(root);return {id,...measured,receipt:receiptPath,acceptance:false,note:'Measurement imports count/cost only; current full and three-shard browser acceptance is still required.'};
 }
 function officialArtifact(artifactFile,artifactId){
   requireThat(/^\d+$/.test(String(artifactId)),'R386_CANVAS_OFFICIAL_ARTIFACT_ID');
@@ -1281,26 +1257,6 @@ function importUnitCost(root,{unit,artifactFile,artifactId}){
   const receipt={schema:'geometry-canvas-unit-cost/1',unit,legacySha256:legacySha(inherited),artifact,measured};
   return writeImport(root,new Map([[artifact.path,fs.readFileSync(artifactFile)],[UNIT_DIRECTORY+'/'+unit+'.json',encode(receipt)]]),()=>{
     readUnitCosts(root,inherited,[]);return {unit,...measured,acceptance:false,note:'Historical measured cost only; no current browser acceptance is implied.'};});
-}
-function importSlots(root,{id,artifactFile,artifactId}){
-  const current=load(root,{ignorePlacementCandidate:true}),row=current.extensions.find(item=>item.id===id);
-  requireThat(row,'R386_CANVAS_MODULE_UNKNOWN',id);requireThat(current.unitCosts[1]&&current.unitCosts[2],'R386_CANVAS_UNIT_COST_REQUIRED');
-  const artifact=officialArtifact(artifactFile,artifactId),verified=verifySlotProof(root,id,artifactFile);
-  requireThat(artifact.runId===verified.runId,'R386_CANVAS_SLOT_OFFICIAL_RUN');
-  verifyOfficialRun(verified,'.github/workflows/canvas-slot-proof.yml',true);
-  const directory=SLOT_DIRECTORY+'/'+id+'/'+artifactId,relative=directory+'/receipt.json';artifact.path=directory+'/artifact.zip';
-  const receipt=encode({schema:'geometry-canvas-slot-receipt/1',artifact,verified});
-  const updated={...row,unit:'auto',balance:{receipt:relative,sha256:sha(receipt)}};
-  return writeImport(root,new Map([[artifact.path,fs.readFileSync(artifactFile)],[relative,receipt],[DIRECTORY+'/'+id+'.json',encode(updated)]]),()=>{
-    const applied=load(root,{ignorePlacementCandidate:true});return {id,verified,planning:applied.planning,
-      acceptance:false,note:'Slot capability admitted; the current merged source still requires its complete full/two-shard checks.'};});
-}
-function proposeBalance(root=ROOT){
-  const current=load(root,{ignorePlacementCandidate:true}),allowed=Object.fromEntries(current.extensions.map(row=>[row.id,[1,2]]));
-  const proposal=solvePlacement(current.extensions,current.costs,current.unitCosts,allowed);
-  return {schema:'geometry-canvas-balance-proposal/1',sourceSha:gitHead(root),...proposal,acceptance:false,
-    admissionRequired:current.extensions.filter(row=>!row.balance).map(row=>row.id),
-    modules:current.extensions.map(row=>slotIdentity(root,row.id))};
 }
 function stageModule(root,id,after=[],before=[]){
   requireThat(/^P[0-9]+$/.test(id)&&floor.sectionOf('=== '+id+'.')===id,'R386_CANVAS_SECTION_ID',id);
@@ -1350,8 +1306,9 @@ function verifyCiSources(root=ROOT,{trustedRef=null}={}){
 }
 module.exports={ROOT,PLAN,GOLDEN,DIRECTORY,MODULES,META,ARCHIVE_PLAN,ARCHIVE_GOLDEN,SCHEMA,sha,lf,stable,encode,parseJson,
   requireThat,migrate,load,loadPlan,loadGolden,legacyView,projectHistoricalCounts,stageP420Count,dispatch,createSectionTimer,verifyMeasurement,importCost,verifyCiSources,
-  slotIdentity,slotMetadata:slotIdentity,verifySlotRun,verifySlotProof,solvePlacement,placementCandidate,runSlotIsolation,restoreStorageExpression,
-  STORAGE_EXPRESSION,PROTOCOL_FILES,importUnitCost,importSlots,proposeBalance,stageModule,sourceClosure,moduleSourceHash,
+  slotIdentity,slotMetadata:slotIdentity,verifySlotRun,verifySlotProof,solvePlacement,placementCandidate:placementRetired,runSlotIsolation,restoreStorageExpression,
+  STORAGE_EXPRESSION,PROTOCOL_FILES,importUnitCost,importSlots:placementRetired,proposeBalance:placementRetired,stageModule,sourceClosure,moduleSourceHash,
+  MODULE_SHARD,PLACEMENT_RETIRED,loadShardPlan,
   DRIVER_SECTIONS,DRIVER_MEASUREMENT_SCHEMA,DRIVER_RECEIPT_FILES,DRIVER_OUTPUTS,driverClosure,driverIdentity,driverSourceHash,verifyDriverMeasurement,stageDriver};
 if(require.main===module){
   try{
@@ -1363,20 +1320,20 @@ if(require.main===module){
     else if(mode==='stage-p420-count')result=stageP420Count(root,options.outdir);
     else if(mode==='check'||mode==='report'){const registry=load(root);result={schema:registry.schema,sections:registry.fragments.length,
       assertions:registry.golden.total,units:registry.plan.shards.map(row=>({index:row.index,sections:row.sections.length})),
-      planSha256:registry.planSha256,goldenSha256:registry.goldenSha256,declarations_complete:registry.acceptance,
+      shards:registry.shardPlan.shards.map(row=>({index:row.index,sections:row.sections.length})),
+      planSha256:registry.planSha256,shardPlanSha256:registry.shardPlanSha256,goldenSha256:registry.goldenSha256,declarations_complete:registry.acceptance,
       data_contract_verified:registry.acceptance,acceptance:false,
       planning:registry.planning,...(options['verify-ci']?{ciSources:verifyCiSources(root,{trustedRef:options['trusted-ref']||null})}:{})};}
     else if(mode==='golden')result=loadGolden(root);
     else if(mode==='plan')result=loadPlan(root);
+    else if(mode==='shard-plan')result=loadShardPlan(root);
     else if(mode==='import-cost')result=importCost(root,{id:options.id,artifactFile:options.artifact,artifactId:options['artifact-id']});
     else if(mode==='import-unit-cost')result=importUnitCost(root,{unit:Number(options.unit),artifactFile:options.artifact,artifactId:options['artifact-id']});
-    else if(mode==='import-slots')result=importSlots(root,{id:options.id,artifactFile:options.artifact,artifactId:options['artifact-id']});
-    else if(mode==='placement-candidate')result=placementCandidate(root,options.id,Number(options.unit),options.out);
-    else if(mode==='propose-balance')result=proposeBalance(root);
+    else if(['import-slots','placement-candidate','propose-balance'].includes(mode))placementRetired();
     else if(mode==='stage-driver')result=stageDriver(root,options.id);
     else if(mode==='driver-identity')result=driverIdentity(root,options.id);
     else if(mode==='stage-module')result=stageModule(root,options.id,options.after?options.after.split(','):[],options.before?options.before.split(','):[]);
-    else throw Error('Use migrate, check, report, golden, plan, import-cost, import-unit-cost, placement-candidate, import-slots, propose-balance, stage-module, stage-driver, driver-identity or stage-p420-count');
+    else throw Error('Use migrate, check, report, golden, plan, shard-plan, import-cost, import-unit-cost, stage-module, stage-driver, driver-identity or stage-p420-count');
     process.stdout.write(encode(result));
   }catch(error){process.stderr.write(String(error.message)+'\n');process.exitCode=1;}
 }

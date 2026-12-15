@@ -5,7 +5,7 @@
 'use strict';
 
 module.exports = async helpers => {
-  const {send, eval_, sleep, click, dblclick, waitForUI, makeCheck, exceptionCount} = helpers;
+  const {send, eval_, sleep, click, dblclick, waitForUI, makeCheck, exceptionCount, expectNativeDialog} = helpers;
   console.log('=== P5354. Z3 R03 退役候選釋放與重新進場取消 ===');
   const check=makeCheck({prefix:'P5354 ',throwOnFail:true});
   const initialExceptions=exceptionCount();
@@ -21,11 +21,49 @@ module.exports = async helpers => {
   async function key(name,code,vk,modifiers=0){
     for(const type of ['keyDown','keyUp'])await send('Input.dispatchKeyEvent',{type,key:name,code,windowsVirtualKeyCode:vk,modifiers});
   }
+  // A control that has just been rendered can still be moving under a panel
+  // or tab bar that is settling. Sample the same hit test a bounded number of
+  // times (as P5353 does) and only then send the trusted click.
   async function ctl(selector){
     await wait(`!!document.querySelector(${JSON.stringify(selector)})`);
-    const point=await read(`(()=>{const e=document.querySelector(${JSON.stringify(selector)});e.scrollIntoView({block:'center'});if(e.disabled||e.closest('fieldset[disabled]'))return null;const r=e.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2,h=document.elementFromPoint(x,y);return r.width>0&&r.height>0&&h&&(h===e||e.contains(h))?{x,y}:null;})()`);
+    let point=null;
+    for(let attempt=0;attempt<16&&!point;attempt++){
+      if(attempt)await sleep(70);
+      point=await read(`(()=>{const e=document.querySelector(${JSON.stringify(selector)});if(!e)return null;e.scrollIntoView({block:'center'});if(e.disabled||e.closest('fieldset[disabled]'))return null;const r=e.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2,h=document.elementFromPoint(x,y);return r.width>0&&r.height>0&&h&&(h===e||e.contains(h))?{x,y}:null;})()`);
+    }
     if(!point)throw Error('P5354 control absent, disabled or obscured: '+selector);
     await click(point.x,point.y);await sleep(80);
+  }
+  // Page.reload returns before the old document is gone, and the new one
+  // defines ReferenceWorkspace many scripts before app.js declares connection.
+  // Mark the old document, wait for a different complete one, then wait for
+  // the app (typeof-guarded) inside the original 150 ms + 15 s budget.
+  async function reload(){
+    await read('window.__h4ReloadOldDocument=true;void 0');
+    await send('Page.reload',{ignoreCache:true});
+    const deadline=Date.now()+15150;let fresh=false;
+    while(!fresh&&Date.now()<deadline){
+      try{fresh=await read(`window.__h4ReloadOldDocument!==true&&document.readyState==='complete'`);}
+      catch(error){if(!/Execution context was destroyed|Cannot find context|Inspected target navigated/.test(error.message))throw error;}
+      if(!fresh)await sleep(50);
+    }
+    if(!fresh)throw Error('P5354 reload did not reach a new complete document');
+    await waitForUI("typeof ReferenceWorkspace!=='undefined'&&typeof connection!=='undefined'&&connection.phase==='ready'&&!ReferenceWorkspace.busy&&ReferenceWorkspace.getProjectInfo().recovery.state!=='pending'",Math.max(1,deadline-Date.now()));
+  }
+  // The module may follow others in the same page. An earlier module can end
+  // with this tab's recovery identity in page memory differing from the
+  // restored sessionStorage (P4549 clears the origin; slot isolation then puts
+  // the earlier storage back under the live page), or with recovery disarmed
+  // after a mismatch. A reload makes the document agree with tab storage, and
+  // the File menu's new project is the App's own way to arm recovery again.
+  async function freshProject(){
+    await reload();
+    await read('resetSceneFocus();void 0');
+    const dirty=await read('ReferenceWorkspace.context().dirty');
+    await ctl('#fileMenuBtn');
+    await expectNativeDialog(()=>ctl('#btnNewProject'),{message:'建立一份空白新專案，切換為新的專案識別及「未命名專案」。'+
+      (dirty?'目前尚未保存的變更不會自動寫入檔案。':'')+'本次切換可一步復原；僅保存在本頁的形狀特徵參數不會恢復。確定繼續嗎？',accept:true});
+    await wait('!oc.busy&&!ReferenceWorkspace.busy');
   }
   async function fill(selector,value){await ctl(selector);await key('a','KeyA',65,2);await send('Input.insertText',{text:value});await sleep(80);}
   async function choose(selector,value){
@@ -64,6 +102,7 @@ module.exports = async helpers => {
   const exactCancels=(rows,candidate)=>rows.filter(r=>r.body?.cmd==='framing-template-cancel '+candidate.preview.token+' '+candidate.ownerKey);
   const originalSize=await read('({width:innerWidth,height:innerHeight})');
   await send('Emulation.setDeviceMetricsOverride',{width:1280,height:1000,deviceScaleFactor:1,mobile:false});
+  await freshProject();
   // Native calls only seed this isolated test fixture. All tested preview and
   // cancel requests below are sent by the production App after trusted input.
   await read(`(async()=>{resetSceneFocus();await setView3(false);for(const cmd of ['reset','line surface 1 origin 0 0 2500 u +x v +y outline 3320,3120 5000,3120 5000,7000 3320,7000']){const r=await apiRequest(cmd);if(!r.ok)throw Error(JSON.stringify(r));}const revision=(await apiRequest('engineering-read')).revision,p=await(await fetch('/engineering/preview',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({schema:'engineering-transaction/1',expectedRevision:revision,operations:[{op:'publish-material',value:{id:'z3-canvas-board',version:1,name:'Z3 取消用板材',kind:'panel',width:915,length:1830,thickness:'6'}},{op:'put-parameter',value:{id:90,name:'Z3 承接',fields:[{id:1,name:'X',type:'dimension',input:'8'}]}}]})})).json();if(!p.ok||!p.preview.valid)throw Error(JSON.stringify(p));const c=await apiRequest('engineering-confirm '+p.preview.token);if(!c.ok)throw Error(JSON.stringify(c));await renderObjects();})()`);
@@ -75,8 +114,7 @@ module.exports = async helpers => {
     const before=await snapshot(),first=await preview();
     check('REAL_UI_PREVIEW_PENDING',await read('FramingWorkspace.pending')&&first.preview.valid===true);
     check('NO_EXPLICIT_CANCEL_BEFORE_RELOAD',exactCancels(await wire(),first).length===0);
-    await send('Page.reload',{ignoreCache:true});await sleep(150);
-    await wait("typeof ReferenceWorkspace!=='undefined'&&connection.phase==='ready'");
+    await reload();
     const after=await snapshot();
     check('RELOAD_NATIVE_ZERO_WRITE',same(after.world,before.world)&&same(after.identity,before.identity)&&same(after.allocator,before.allocator)&&same(after.engineering,before.engineering));
     check('RELOAD_RESTORES_RECIPE',same(after.recipe,before.recipe));

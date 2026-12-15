@@ -1,5 +1,39 @@
 # BACKLOG — current_geometry.c 工單庫
 
+## 2026-12-15 C3S：canvas 分片兩片改三片（獨立模組自成第 3 片；時間預算）
+
+- 依據：`決策佇列.md` 🔒 2026-11-02「不放寬時限」：每個 job 仍 35 分鐘，片數屬實作細節。
+- 原因：獨立模組（`geometry-web/canvas_sections/*.js`）原本全部接在第 2 片的 P359 前。#598 head `51c6bd7f` 的 `browser (canvas 2/2)` 跑到 7511/10562 斷言時超過 35 分鐘被取消，`browser (canvas) complete coverage` 因此紅。已採納的成本收據：32 個模組合計 1240.7 s（P5355 一個 464.2 s）、3 個 driver 合計 65.9 s；legacy 第 2 區塊在 CI 日誌約 1289–1362 s。三者放不進同一個 35 分鐘 job。
+- 改動：
+  - `geometry-web/canvas_registry.js`：新增衍生的執行計畫 `shardPlan`（三片：legacy 第 1 區塊／legacy 第 2 區塊＋driver＋P359／全部獨立模組）與 `shardPlanSha256`、`loadShardPlan`、CLI `shard-plan`。`plan`（兩區塊的完整序列，full 模式的順序）與 `planSha256` 不變；`dispatch()` 逐位元組未動。
+  - `geometry-web/cdp_test.js`：`CANVAS_SHARDS=3`；模組分派改在 `inSequence(3)`，位置仍在 P359 之前；P88 後的 localStorage 交接只在前兩片。PR396 的歷史擷取模式仍用兩區塊序列。
+  - `geometry-web/canvas_shards.js`、`tests/helpers/canvas_shards.js`、`.github/scripts/canvas_evidence.py`：計畫驗證認得 `independent` 片（沒有交接、必須排在 stateful 片之後）；`complete coverage` 恰好要三份同一 run／attempt 的 `1/3`、`2/3`、`3/3` 成功收據。
+  - `.github/workflows/integration-tests.yml`：matrix 1–3、`browser (canvas i/3)`、`--shard i/3`。`max-parallel: 2` 與 flake regression（第 2 片）不變。
+  - 自動配片與兩位置證明停用：`.github/workflows/canvas-slot-proof.yml` 刪除；`import-slots`／`placement-candidate`／`propose-balance`、fragment `unit:"auto"`、`GEOMETRY_CANVAS_PLACEMENT_CANDIDATE`、`canvas_slot_proof.py run|assemble` 一律以 `CANVAS_PLACEMENT_RETIRED` 拒絕。理由：模組已有固定的一片，沒有可選位置；原 workflow 的 `full` 一個 job 也跑不完。驗證函式庫與其 21 項測試保留，是否實體刪除留給審查方。
+  - 測試：`tests/test_canvas_shards.js` 41→42 項、`tests/test_canvas_evidence.py` 12→14 項（缺片、重片、多片、假 scope、模組放兩片、第 3 片漏模組、只收到兩片）。雜湊釘與 source review 用 `architecture_contract.source_review_files` 重算；suite 計數用 `native_registry.py --amend-suite`。
+  - 文件：`tests/CANVAS-EVIDENCE.md`、`tests/FRAGMENTED-REGISTRIES.md`、`tests/CI-AND-MERGE.md`、`geometry-web/docs/DOM-CONTRACT.md`。
+- 估算（上限 2100 s；模組與 driver 用已採納收據，legacy 與前後置用 CI 日誌，僅供參考）：第 1 片約 1217–1300 s；第 2 片約 1546–1622 s；第 3 片約 1369 s。
+- 不變：35 分鐘；全部 135 段、12109 斷言與 golden；封存的 legacy 位元組與雜湊；P88→P72 切點與交接；P83→P86 同片；P359 在第 2 片最後；full 模式與各 `*_ONLY` 入口的路由與順序；成本收據（C3S 本身沒動模組與 driver 位元組；後續 C3F 改了 P5353、P5354 兩個模組，見下）。沒有刪除、略過或放寬任何斷言。非 UI 變更，不涉及 UI 減重。
+- 本機真瀏覽器（Chromium，秒數僅供參考，不是 CI 證據）：第 1 片 `1/3` exit 1：70 段跑完，只有 P67 一個斷言失敗；舊的 `1/2` 在本機同一個斷言也失敗，而 CI 上舊 `1/2` 是綠的，屬本機環境差異。第 2 片 `2/3` exit 0、33 段、4368 斷言、收據 verified。第 3 片 `3/3` exit 1：前 29 段與 golden 逐段相符，P5353 有 8 個斷言失敗（`H3_FRAMING_ONE_HISTORY`、`H3_UPDATE_SAME_ID_ONE_HISTORY`、`S9_EXISTING_SPACE_HAS_FRAMING`、`S9_REBUILD_CAN_INCLUDE_FRAMING`，兩種寬度各一），P5354 在重新載入後中止。
+- 原阻擋（C3S 當時記錄；原因已由 C3F 查明，見下）：同一批失敗在舊的兩片配置也出現。拿 #598 head `51c6bd7f` 原樣在本機不設時限跑完 `2/2`，P5353 失敗的是同樣 8 個斷言，P5354 同樣在重新載入後中止。P5353、P5354 單獨跑（`GEOMETRY_CANVAS_MODULE_ONLY=1`）都通過；成本收據就是這樣量的。CI 的 `2/2` 在跑到這兩段之前就被取消，所以沒有人看過它們接在其他模組後面的結果。
+- **C3F（2026-12-15）原因**：不是產品缺陷。`runSlotIsolation` 只還原 localStorage／sessionStorage，頁面記憶體留給下一個模組；兩個模組各自假設了全新頁面。
+  - P5353：輪到它時復原堆疊已滿（上限 32，`geometry-web/project-store.js` 的 `ContextHistory`）。原判準是「堆疊長度 +1」，滿了以後每記一筆就丟最舊的一筆，長度不變，正確行為也被判紅（`beforeUndo` 32、`afterUndo` 32）。兩個 S9 是連帶失敗：證據裡 `failedChecks` 只有 `H3_UPDATE_SAME_ID_ONE_HISTORY`，幾何事實全對。
+  - P5354 有三種表現。（1）`RELOAD_RESTORES_RECIPE` 為 false：P4549 清過 origin 儲存並開新文件，頁面記憶體用新的恢復鍵，隔離卻把 sessionStorage 還原成舊鍵；重新載入後讀舊鍵，找不到剛存的恢復資料。（2）`ReferenceError: connection is not defined`：重新載入後的等待式在 `reference-workspace.js` 已載入、`app.js` 還沒宣告 `connection` 的空檔被求值。（3）`control absent, disabled or obscured: [data-fi-tab="prop"]`：屬性分頁剛出現時矩形是 0，命中測試只取樣一次。
+- **C3F 改動（只動測試模組與登錄，產品未動）**：
+  - `geometry-web/canvas_sections/P5353.js`：`state()` 的 `undo` 改成以條目身分算的淨推入數（堆疊沒滿時等於長度）；斷言式 `after.undo===before.undo+1` 與共用的 `h3_space_flow_test.js` 沒動。
+  - `geometry-web/canvas_sections/P5354.js`：開頭先重新載入並經「檔案 → 新專案」建立起始狀態；重新載入先等到新文件、再等 App（全域加 `typeof` 防護，總時限仍是 150 ms＋15 s）；`ctl()` 的命中測試改成最多 16 次、間隔 70 ms 重複取樣。
+  - 斷言數不變（53、9）；沒有刪除、略過任何斷言，沒有改時限，沒有加 retry。寫法準則記在 `tests/CANVAS-EVIDENCE.md`「模組的起始狀態」。
+  - **審查發現並已補（2026-12-15，head `a21c298ac` 的獨立審查 B1）**：只算淨推入數的 `state()` 比原判準弱——「記一筆、同時多丟一筆最舊歷史」在堆疊沒滿時原版會紅、C3F 版是綠的（審查者以產品突變在真瀏覽器實跑：原版 8 項失敗，C3F 版 53/53）。已在 `state()` 加一行：條目只能在視窗已滿時離開前端，否則以 `H3_HISTORY_DROPPED_BELOW_LIMIT` 中止。審查者實跑：無突變、起始 32 通過；該突變在起始 0 與起始 32 都中止。另把收尾清理移到還原視窗尺寸之後。P5353 因此再次退回 candidate，要重新量測；P5354 的位元組與收據沒動。
+  - 具名撤回（真瀏覽器；產品突變只放在探針副本，未進 repo）：對被量測的兩次提交各做「記兩筆」「不記」，以及整段「堆疊滿時丟掉新的一筆」，修正後的 P5353 都在 `H3_FRAMING_ONE_HISTORY`、`H3_UPDATE_SAME_ID_ONE_HISTORY` 判紅；無突變時同一前綴（堆疊 32）53 項全過。
+- 本機真瀏覽器（Chromium，秒數僅供參考，不是 CI 證據）：第 3 片 `3/3` 經 `canvas_evidence.py run` 整片 exit 0、32 段、6194 斷言與 golden 逐段相符、收據 `verified: true`、1538 s。這一趟跑在只存在本機的核對用 commit 上（保留舊片段與舊收據，登錄表只對這兩個模組的新雜湊放行），所以不是官方收據。P5353（53 項）、P5354（9 項）在推上去的 head 單獨跑都通過。
+- **目前阻擋（待維護方量測）**：P5353、P5354 的位元組變了，舊成本收據不能沿用。兩段已用 `stage-module` 退回 candidate（計數暫為 0；全集 12109 暫為 12047），舊收據目錄移除。重新量測並導入之前：
+  - `canvas_registry.js check`、`shard-plan` 與三片執行以 `R386_CANVAS_COST_RECEIPT_REQUIRED: P5353` 拒絕，三個 `browser (canvas i/3)` 與 `complete coverage` 不會綠。
+  - 八支 node 測試因同一個原因紅：`test_canvas_shards`、`test_cdp_floor`、`test_derived_host_presentation`（含全集釘 12109，沒有改成 12047）、`test_assembly_main_integration`、`test_boundary_pair_browser_scope`、`test_framing_template_browser_scope`、`test_identity_canvas_merge`、`test_r03_preview_length`。
+  - 步驟：在分支 head 上對 `P5353`、`P5354` 各觸發一次 `Canvas section measurement`（`canvas-section-measure.yml`，輸入 `section`），下載 `canvas-section-<ID>` 原 ZIP，執行 `node geometry-web/canvas_registry.js import-cost --id <ID> --artifact-id <artifact id> --artifact <ZIP>`。兩段回到 53、9 之後，上列檢查不用再改任何釘。
+- 未改、留給後續的同類風險：`P4549` 仍用堆疊長度判歷史，現行順序輪到它時堆疊是 16 才過（本機探針：起始 20 過、起始 32 時 `D09_DISCOVERY_SINGLE_CONFIRM` 失敗）；`P5193` 也用長度，但它的 fixture 先送原生 `reset` 清空歷史，不受順序影響；`P2053`／`P20531` 在 390 寬等 `#workspaceToggleRight` 時只捲動一次，本機偶發 15 秒逾時（CI 是否發生未查證）。
+- 待維護方：Mutation evidence 與 Architecture evidence 重產並採納；若 required checks 用 `browser (canvas 1/2)`、`browser (canvas 2/2)` 列管，要改成三個 `browser (canvas i/3)`（未查證）。`canvas_registry.js import-unit-cost` 目前會以 `R386_CANVAS_UNIT_LEGACY_CENSUS` 拒絕現行原件（P420 的 R550 計數修訂沒套用到這一步，本單之前就存在），兩個 legacy 區塊因此沒有成本收據。
+- 層級：L2（未進 main）。
+
 ## 2026-12-10 NSN：native 分片六片改十二片（時間預算；疊在列車三上）
 
 - 依據：`決策佇列.md` 🔒 2026-11-02「native job 拆成並行、不放寬時限」：每個 job 仍 35 分鐘，片數屬實作細節。

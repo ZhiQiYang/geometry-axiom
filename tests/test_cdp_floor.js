@@ -30,13 +30,15 @@ function documentConfiguration(env) {
   } finally {process.env=previous;}
 }
 function withMissingCanvasReceipt(check) {
-  const original=canvasShards.loadPlan;
+  // C3S：正式分片入口改讀三片執行計畫（loadShardPlan），full 仍讀完整序列（loadPlan）；
+  // 兩個入口都經過同一個收據閘門，所以兩個都換成缺收據的替身。
+  const original=canvasShards.loadPlan,originalShardPlan=canvasShards.loadShardPlan;
   const missing=Object.assign(Error('R386_CANVAS_COST_RECEIPT_REQUIRED: fixture'),{
     code:'R386_CANVAS_COST_RECEIPT_REQUIRED'
   });
   let calls=0;
-  canvasShards.loadPlan=()=>{calls++;throw missing;};
-  try {check(missing,()=>calls);} finally {canvasShards.loadPlan=original;}
+  canvasShards.loadPlan=canvasShards.loadShardPlan=()=>{calls++;throw missing;};
+  try {check(missing,()=>calls);} finally {canvasShards.loadPlan=original;canvasShards.loadShardPlan=originalShardPlan;}
 }
 
 test('DOCUMENTS_STARTUP_INDEPENDENT_OF_CANVAS_RECEIPTS',()=>{
@@ -51,7 +53,7 @@ test('DOCUMENTS_STARTUP_INDEPENDENT_OF_CANVAS_RECEIPTS',()=>{
 test('CANVAS_FULL_AND_SHARD_KEEP_MISSING_RECEIPT_GATE',()=>{
   withMissingCanvasReceipt((missing,calls)=>{
     const env=isolatedEnvironment();
-    for(const config of [env,{...env,GEOMETRY_CDP_SHARD:'1/2'}])
+    for(const config of [env,{...env,GEOMETRY_CDP_SHARD:'1/3'}])
       assert.throws(()=>driver.runConfiguration(config),error=>error===missing);
     assert.equal(calls(),2,'both formal Canvas paths must verify their plan');
   });

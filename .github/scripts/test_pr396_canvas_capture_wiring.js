@@ -41,7 +41,7 @@ test('capture cannot silently become full, partial, or a malformed scope', () =>
 test('normal full, partial and strict shard scope remain unchanged', () => {
   assert.equal(driver.runConfiguration(env).mode,'full');
   assert.equal(driver.runConfiguration({...env,GEOMETRY_GRID_SYSTEM_ONLY:'1'}).mode,'partial');
-  const strict = driver.runConfiguration({...env,GEOMETRY_CDP_SHARD:'2/2'});
+  const strict = driver.runConfiguration({...env,GEOMETRY_CDP_SHARD:'2/3'});
   assert.equal(strict.mode,'shard');
   assert.equal(Object.hasOwn(strict,'acceptance'),false);
   assert.equal(Object.hasOwn(strict,'extension'),false);

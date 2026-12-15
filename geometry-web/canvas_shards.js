@@ -1,6 +1,9 @@
-/* canvas 瀏覽器 CI 分片：完整序列的連續區段計畫、切點的瀏覽器儲存交接，以及跨片彙總核對。
+/* canvas 瀏覽器 CI 分片：三片執行計畫、切點的瀏覽器儲存交接，以及跨片彙總核對。
    純函式＋CLI，不啟動瀏覽器、不讀寫應用程式狀態。
-   - cdp_test.js 以 GEOMETRY_CDP_SHARD=i/n 只跑第 i 片（完整模式的一個連續區段），本片逐段與 golden 嚴格比對。
+   - 三片：第 1、2 片是兩個 stateful legacy 區塊（各自只含原內容與錨定的 driver，P88→P72 切點有儲存交接，P359 在第 2 片最後）；
+     第 3 片只跑獨立模組（independent:true），從全新服務與 profile 開始，沒有任何交接。
+   - cdp_test.js 以 GEOMETRY_CDP_SHARD=i/n 只跑第 i 片，本片逐段與 golden 嚴格比對。
+   - loadShardPlan() 是三片執行計畫；loadPlan() 仍是完整模式的序列（兩個 stateful unit，模組在 P359 之前）。
    - 彙總 job 以 `node geometry-web/canvas_shards.js verify` 核對各片原始收據：片數恰好、段落不重不漏、
      逐段計數與 golden 完全相等、total 相等、每片零失敗零未預期例外、交接相同。
    golden 自動更新器仍僅接受完整模式；具名加法擴充可採入實跑的完整父序列計數，
@@ -29,10 +32,12 @@ function lfSha256(bytes) {
 }
 function readJson(file) { return JSON.parse(fs.readFileSync(file, 'utf8')); }
 function loadPlan(file) { return file === undefined ? registry.loadPlan() : readJson(file); }
+function loadShardPlan(file) { return file === undefined ? registry.loadShardPlan() : readJson(file); }
 function loadGolden(file) { return file === undefined ? registry.loadGolden() : readJson(file); }
+/* 分片收據綁定的是三片執行計畫與 golden。 */
 function sourceDigests(root = path.resolve(__dirname, '..')) {
   const current = registry.load(root);
-  return {planSha256: current.planSha256, goldenSha256: current.goldenSha256};
+  return {planSha256: current.shardPlanSha256, goldenSha256: current.goldenSha256};
 }
 /* 鍵排序後的 JSON：比對用，不受物件鍵插入順序影響。 */
 function canonical(value) {
@@ -75,7 +80,14 @@ function validateStorageRules(rules, label) {
 }
 
 /* 計畫結構：各片段落為非空、片內不重複、片間不重疊，聯集恰好等於 golden 的全部段落；
-   切點交接的 after/before 必須正是相鄰兩片的最後／第一段。 */
+   stateful 片是開頭的連續區段，相鄰兩片之間恰有一個切點交接（after/before 正是最後／第一段）；
+   independent 片只能排在所有 stateful 片之後，沒有交接。 */
+const isIndependent = shard => isPlainObject(shard) && shard.independent === true;
+function statefulCount(plan) {
+  const shards = Array.isArray(plan?.shards) ? plan.shards : [];
+  const first = shards.findIndex(isIndependent);
+  return first < 0 ? shards.length : first;
+}
 function validatePlan(plan, golden) {
   const problems = [];
   if (!isPlainObject(plan)) return ['分片計畫不是物件'];
@@ -84,6 +96,8 @@ function validatePlan(plan, golden) {
   const owner = new Map();
   plan.shards.forEach((shard, i) => {
     if (!isPlainObject(shard) || shard.index !== i + 1) problems.push('shards[' + i + '].index 必須是 ' + (i + 1));
+    if (isPlainObject(shard) && !sameKeys(shard, isIndependent(shard) ? ['index', 'independent', 'sections'] : ['index', 'sections']))
+      problems.push('shards[' + i + '] 只能有 index、sections，獨立片另有 independent:true');
     const sections = shard?.sections;
     if (!Array.isArray(sections) || !sections.length) { problems.push('第 ' + (i + 1) + ' 片沒有段落'); return; }
     for (const name of sections) {
@@ -95,8 +109,11 @@ function validatePlan(plan, golden) {
   const goldenNames = Object.keys(isPlainObject(golden?.sections) ? golden.sections : {});
   for (const name of goldenNames) if (!owner.has(name)) problems.push('golden 的段 ' + name + ' 沒有排進任何一片');
   for (const name of owner.keys()) if (!goldenNames.includes(name)) problems.push('分片計畫的段 ' + name + ' 不在 golden');
-  if (!Array.isArray(plan.boundaries) || plan.boundaries.length !== plan.shards.length - 1) {
-    problems.push('boundaries 必須恰好比 shards 少一個');
+  const stateful = statefulCount(plan);
+  if (!stateful) problems.push('第 1 片必須是 stateful 片');
+  if (plan.shards.slice(stateful).some(shard => !isIndependent(shard))) problems.push('independent 片之後不可再有 stateful 片');
+  if (!Array.isArray(plan.boundaries) || plan.boundaries.length !== Math.max(stateful, 1) - 1) {
+    problems.push('boundaries 必須恰好比 stateful 片少一個');
     return problems;
   }
   plan.boundaries.forEach((boundary, i) => {
@@ -214,12 +231,12 @@ function verifyShardReceipt(receipt, context) {
       const seen = result.handoff?.outgoing;
       if (!seen || seen.boundary !== index || seen.matched !== true || compareStorage(outgoing.localStorage, seen.localStorage).length)
         fail('本片結束時的瀏覽器儲存交接與計畫不符：' + JSON.stringify(seen ?? null));
-    } else if (result.handoff?.outgoing !== undefined) fail('最後一片不該有交出交接');
+    } else if (result.handoff?.outgoing !== undefined) fail('本片之後沒有切點，不該有交出交接');
     if (incoming) {
       const seen = result.handoff?.incoming;
       if (!seen || seen.boundary !== index - 1 || compareStorage(incoming.localStorage, seen.localStorage).length)
         fail('本片開頭套用的瀏覽器儲存交接與計畫不符：' + JSON.stringify(seen ?? null));
-    } else if (result.handoff?.incoming !== undefined) fail('第一片不該有接收交接');
+    } else if (result.handoff?.incoming !== undefined) fail('本片之前沒有切點，不該有接收交接');
   }
   return {problems, index, result, sections};
 }
@@ -285,7 +302,7 @@ function main(argv) {
   }
   if (command !== 'verify' || !options.input || !options.output || !/^[0-9a-f]{40}$/.test(options.commit || ''))
     throw Error('Usage: canvas_shards.js verify --input DIR --output FILE --commit <40-hex SHA>');
-  const plan = loadPlan(), golden = loadGolden();
+  const plan = loadShardPlan(), golden = loadGolden();
   const context = {plan, golden, commit: options.commit, ...sourceDigests()};
   let receipts = [];
   const early = [];
@@ -304,7 +321,7 @@ function main(argv) {
 }
 
 module.exports = {PLAN_SCHEMA, RUN_SCHEMA, RESULT_SCHEMA, SUMMARY_SCHEMA, PLAN_PATH, GOLDEN_PATH, TOOL_LESSONS, PARAM_LESSON,
-  SNAPSHOT_EXPRESSION, lfSha256, loadPlan, loadGolden, sourceDigests, canonical, parseShardSpec, validateStorageRules, validatePlan,
+  SNAPSHOT_EXPRESSION, lfSha256, loadPlan, loadShardPlan, statefulCount, loadGolden, sourceDigests, canonical, parseShardSpec, validateStorageRules, validatePlan,
   expectedSections, applyExpression, normalizeStorage, materializeStorage, compareStorage, resultLines,
   verifyShardReceipt, verifyComplete, readReceipts, main};
 
