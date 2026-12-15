@@ -1,0 +1,115 @@
+name: Stage mutation records with the original supervisor and freshness checks
+on:
+  push:
+    branches: ['codex/line4-593-b1-mut-0d39d5eadd94-v1']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  stage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 0d39d5eadd941e6d2a9d94f6194b459a3a767342
+          persist-credentials: false
+      - name: Check original sealed artifact and stage only changed references and records
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/staged"
+          mkdir -p "$root"
+          run=49544404986
+          test "$(git rev-parse HEAD)" = 0d39d5eadd941e6d2a9d94f6194b459a3a767342
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run" | jq -e --arg branch codex/line4-610-b1-084d12bdfada --arg sha "$(git rev-parse HEAD)" '.conclusion=="success" and .run_attempt==1 and .event=="workflow_dispatch" and .head_sha==$sha and .head_branch==$branch and .status=="completed" and .path==".github/workflows/mutation-evidence.yml"' > /dev/null
+          python3 -I -c "
+          import hashlib, io, json, os, re, subprocess as sp, sys, zipfile
+          from pathlib import Path
+          cfg=json.loads(sys.argv[1])
+          tmp=Path(os.environ['RUNNER_TEMP'])
+          def sha(data):return hashlib.sha256(data).hexdigest()
+          def bundle(row,n):
+              route='repos/ZhiQiYang/geometry-axiom/actions/artifacts/'+str(row['id'])+'/zip'
+              b=sp.check_output(['gh','api',route])
+              assert len(b)==row['size_in_bytes'] and 'sha256:'+sha(b)==row['digest']
+              with zipfile.ZipFile(io.BytesIO(b)) as z:
+                  assert len(z.namelist())==len(set(z.namelist()))==n
+                  assert sum(i.file_size for i in z.infolist())<65_000_000
+                  return {p:z.read(p) for p in z.namelist()}
+          original=bundle(cfg['mutation'],2)
+          assert set(original)=={'summary.json','mutants_results.json'}
+          summary=json.loads(original['summary.json'])
+          assert summary['head']==cfg['head'] and summary['binary_bytes_verified'] is True
+          assert summary['full_table_strict_exit']==0
+          assert summary['ledger_sha256']==sha(original['mutants_results.json'])
+          assert len(summary['shards'])==7
+          assert all(s['head']==cfg['head'] and int(s['run_id'])==cfg['run'] and int(s['run_attempt'])==1 for s in summary['shards'])
+          target=tmp/'mutation'
+          target.mkdir()
+          for name,body in original.items():
+              (target/name).write_bytes(body)
+          arch=bundle(cfg['architecture'],10)
+          prefix,={path.rsplit('/',1)[0] for path in arch}
+          assert re.fullmatch(r'[0-9a-f]{64}/[0-9a-f]{64}',prefix)
+          key,rsha=prefix.split('/')
+          assert all(p.startswith(prefix+'/') and re.fullmatch(r'[a-zA-Z0-9_.-]+',p.split('/')[-1]) and '..' not in p for p in arch)
+          names={p.split('/')[-1]:body for p,body in arch.items()}
+          expected={'bundle.json','PRODUCT-ARCHITECTURE.md','product-architecture-receipt.json','product-architecture-scan.json'}
+          expected.update('architecture-'+kind+'.'+stream for kind in ['cli','product','unit'] for stream in ['stdout','stderr'])
+          assert set(names)==expected
+          env=json.loads(names['bundle.json'])
+          assert env['schema']=='geometry-architecture-bundle/1' and env['inputKey']==key
+          origin=env['origin']
+          assert origin['sourceHead']==cfg['head'] and origin['runId']==str(cfg['run']) and origin['runAttempt']=='1'
+          assert sha(names['product-architecture-receipt.json'])==rsha
+          r=json.loads(names['product-architecture-receipt.json'])
+          assert r['complete'] and all(r[k]==v for k,v in origin.items())
+          assert {p:{'sha256':sha(b),'bytes':len(b)} for p,b in names.items() if p!='bundle.json'}==env['files']
+          target=tmp/'arch-b1'
+          target.mkdir()
+          for name,body in names.items():
+              (target/name).write_bytes(body)
+          (tmp/'arch-b1-prefix').write_text(prefix)
+          binding=dict(official=cfg,ledger=summary['ledger_sha256'],summary=sha(original['summary.json']),counts=summary['counts'])
+          (tmp/'staged'/'binding.json').write_text(json.dumps(binding,sort_keys=True))
+          " '{"architecture":{"digest":"sha256:b6880e72e4d017d4a621b2e9a4e90f5ebf2805f6f7b3f485444279ddc52eebf5","id":16882610647,"name":"architecture-repo-evidence","size_in_bytes":103032},"branch":"codex/line4-610-b1-084d12bdfada","head":"0d39d5eadd941e6d2a9d94f6194b459a3a767342","mutation":{"digest":"sha256:9a60f7418b8ab55ce8d996cf45fa44de7cbd1f3655995a3ae8f7781eaa0de145","id":16885417602,"name":"mutation-complete-evidence","size_in_bytes":3354348},"run":49544404986}'
+          python3 -B .github/scripts/evidence_records.py adopt --root . --artifact "$RUNNER_TEMP/mutation" | tee "$root/adopt.log"
+          python3 -B .github/scripts/evidence_records.py check --root . | tee "$root/check.log"
+          python3 -B .github/scripts/evidence_records.py materialize --root .
+          python3 -B tests/mutate.py --check | tee "$root/mutate.log"
+          git restore --worktree -- tests/mutants_results.json
+          git add -- .github/evidence/mutations/
+          git diff --exit-code
+          git diff --cached --no-renames --name-only --diff-filter=AM > "$root/paths.txt"
+          test "$(git diff --cached --no-renames --name-only | wc -l)" = "$(wc -l < "$root/paths.txt")"
+          test -s "$root/paths.txt"
+          while IFS= read -r p; do
+            [[ "$p" == .github/evidence/mutations/* && "$p" != *..* && -f "$p" && ! -L "$p" ]]
+            dest="$root/payload/${p#.github/evidence/mutations/}"
+            mkdir -p "$(dirname "$dest")"
+            cp -- "$p" "$dest"
+          done < "$root/paths.txt"
+          git write-tree > "$root/mutation.tree"
+          prefix="$(cat "$RUNNER_TEMP/arch-b1-prefix")"
+          dir=".github/evidence/architecture/$prefix"
+          test ! -e "$dir" && test ! -L "$dir" || exit 1
+          mkdir -p "$dir"
+          cp "$RUNNER_TEMP/arch-b1/"* "$dir/"
+          git add -- "$dir"
+          test "$(git diff --cached --no-renames --name-only --diff-filter=A -- "$dir" | wc -l)" -eq 10
+          git write-tree > "$root/combined.tree"
+          python3 -B .github/scripts/evidence_architecture.py check --root . | tee "$RUNNER_TEMP/arch-b1-check.json"
+          jq -e --arg sha "$(git rev-parse HEAD)" --arg run "$run" --arg key "$(dirname "$prefix")" --arg rec "$(basename "$prefix")" '.ok == true and .inputKey == $key and any(.origins[]; .sourceHead == $sha and .runId == $run and .runAttempt == "1" and .receiptSha256 == $rec)' "$RUNNER_TEMP/arch-b1-check.json" > /dev/null
+          python3 -B .github/scripts/evidence_records.py check --root . | tee "$RUNNER_TEMP/combined-b1-check.json"
+          cmp "$root/check.log" "$RUNNER_TEMP/combined-b1-check.json"
+          git diff --exit-code
+          test "$(git write-tree)" = "$(cat "$root/combined.tree")"
+          echo "VERIFIED_B1_COMBINED_TREE $(cat "$root/combined.tree")"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: mutation-import
+          path: ${{ runner.temp }}/staged/
+          if-no-files-found: error
+          retention-days: 14
