@@ -22,7 +22,21 @@ module.exports = async helpers => {
   const frame=()=>read('new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve(true))))');
   const idle=()=>wait('!oc.busy&&!ReferenceWorkspace.busy');
   const visible=selector=>read('(()=>{const r=document.querySelector('+JSON.stringify(selector)+')?.getBoundingClientRect();return !!r&&r.width>0&&r.height>0;})()');
-  const state=()=>read('(async()=>({scene:(await apiRequest("dump")).text,undo:ReferenceWorkspace.history.undo.length,redo:ReferenceWorkspace.history.redo.length}))()');
+  /* The browser history is a bounded window (history.limit). Once it is full
+   * every commit also drops the oldest entry, so the stack length stays put
+   * and "length + 1" cannot tell zero, one or two recorded steps apart. undo
+   * is therefore the net number of recorded steps (pushed minus popped),
+   * followed by entry identity: equal to the length while nothing has been
+   * dropped, and still exactly +1 per commit after that. The pinned entries
+   * stay in the page; JSON copies cannot prove identity. Test-only. */
+  const state=()=>read(`(async()=>{
+    const h=ReferenceWorkspace.history,now=h.undo.slice(),pin=window.__p5353History||{entries:[],dropped:0};
+    const k=pin.entries.length&&now.length?pin.entries.indexOf(now.at(0)):0;
+    if(k<0)throw Error('H3_HISTORY_NOT_TRACEABLE');
+    let kept=0;while(kept<now.length&&k+kept<pin.entries.length&&now.at(kept)===pin.entries.at(k+kept))kept++;
+    if(now.slice(kept).some(entry=>pin.entries.includes(entry)))throw Error('H3_HISTORY_NOT_TRACEABLE');
+    window.__p5353History={entries:now,dropped:pin.dropped+k};
+    return {scene:(await apiRequest("dump")).text,undo:pin.dropped+k+now.length,redo:h.redo.length};})()`);
   const field=name=>'[data-ft-field='+JSON.stringify(name)+']';
   const action=name=>'[data-ft-action='+JSON.stringify(name)+']';
   async function key(name,code,vk,modifiers=0){
@@ -206,6 +220,7 @@ module.exports = async helpers => {
     }
     checked('H3_NO_BROWSER_EXCEPTIONS',exceptionCount()===initialExceptions,{before:initialExceptions,after:exceptionCount()});
   }finally{
+    await read('delete window.__p5353History;void 0');
     await send('Emulation.setDeviceMetricsOverride',{width:size.at(0),height:size.at(1),deviceScaleFactor:1,mobile:false});
   }
 };
