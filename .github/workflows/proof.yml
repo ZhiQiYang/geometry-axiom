@@ -1,0 +1,35 @@
+name: Import audited P5353 measurement for PR 610
+on:
+  push:
+    branches: ['codex/line4-593-c3s-b1-084d12bd-v1']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  canvas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 21
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: audit
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: product
+          ref: 084d12bdfadafd3c44580a00fa214fdea7e38777
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Check original API records and import into an empty staging directory
+        working-directory: product
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -B ../audit/b1-stage610.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: canvas-610-staged-084d12bd
+          path: stage/
+          if-no-files-found: error
+          retention-days: 14
