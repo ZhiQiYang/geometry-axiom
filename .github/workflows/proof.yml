@@ -1,0 +1,94 @@
+name: Compare saved timber evidence on two pinned trees
+on:
+  push:
+    branches: ['codex/line4-593-legacy-links-51c6bd7f-v1']
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: audit
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: old
+          ref: 87842a9619066504046dad5f89f035a035881f1a
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: fixed
+          ref: 51c6bd7ff8467f4498ad96b3ec4f06503ab2954b
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Install CJK fonts
+        uses: ./fixed/.github/actions/install-cjk-fonts
+        timeout-minutes: 8
+      - name: Build both heads in separate temporary directories
+        run: |
+          set -euo pipefail
+          ulimit -s 16384
+          export PYTHONDONTWRITEBYTECODE=1 TMPDIR="$RUNNER_TEMP" OUT="$GITHUB_WORKSPACE/out"
+          mkdir -p "$OUT"
+          npm ci --prefix fixed/.github/browser-diagnostics --ignore-scripts --no-audit --no-fund
+          for variant in old fixed; do
+            (
+              cd "$variant"
+              git rev-parse HEAD | tee "$OUT/$variant.sha"
+              python3 -Bu geometry-web/start_local.py --build-only --binary-dir "$RUNNER_TEMP/$variant" 2>&1 | tee "$RUNNER_TEMP/$variant.log"
+              sed -n 's/^LOCAL_RUNTIME //p' "$RUNNER_TEMP/$variant.log" > "$RUNNER_TEMP/$variant.json"
+              test -x "$(jq -er '.executables.bridge' "$RUNNER_TEMP/$variant.json")"
+            )
+          done
+      - name: Probe original and swapped derived keys in both native graphs
+        working-directory: old
+        run: |
+          set -euo pipefail
+          ulimit -s 16384
+          export PYTHONDONTWRITEBYTECODE=1 TMPDIR="$RUNNER_TEMP" OUT="$GITHUB_WORKSPACE/out"
+          export GEOMETRY_TEST_BRIDGE=$(jq -er '.executables.bridge' "$RUNNER_TEMP/old.json")
+          export GEOMETRY_MODEL_BASE=$(jq -er '.executables["model-base"]' "$RUNNER_TEMP/old.json")
+          export FIXED_BRIDGE=$(jq -er '.executables.bridge' "$RUNNER_TEMP/fixed.json")
+          python3 -Bu ../audit/legacy-native.py
+      - name: Save original project and reopen it on two independent servers
+        if: always()
+        run: |
+          set -euo pipefail
+          ulimit -s 16384
+          export PYTHONDONTWRITEBYTECODE=1 TMPDIR="$RUNNER_TEMP" OUT="$GITHUB_WORKSPACE/out"
+          export NODE_PATH="$GITHUB_WORKSPACE/fixed/.github/browser-diagnostics/node_modules"
+          test -s "$OUT/original.scene"
+          run_page() (
+            set -euo pipefail
+            variant=$1
+            mode=$2
+            port=$3
+            cd "$variant"
+            export GEOMETRY_FEEDBACK_DIR=$(mktemp -d)
+            python3 -Bu geometry-web/start_local.py --port "$port" --binary-dir "$RUNNER_TEMP/$variant" > "$RUNNER_TEMP/$mode-server.log" 2>&1 &
+            server_pid=$!
+            trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+            for attempt in {1..120}; do
+              if python3 -B geometry-web/runtime_version.py --probe "$port" > /dev/null 2>&1; then break; fi
+              kill -0 "$server_pid" || { tail -n 10 "$RUNNER_TEMP/$mode-server.log"; exit 1; }
+              sleep 1
+            done
+            python3 -B geometry-web/runtime_version.py --probe "$port"
+            node ../audit/legacy-links.cjs "$mode" "$port"
+          )
+          run_page old create 18838
+          run_page old old 18839
+          run_page fixed fixed 18840
+          sha256sum "$OUT/legacy.gcanvas"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: legacy-timber-links-51c6bd7f
+          path: out/
+          if-no-files-found: error
+          retention-days: 30
