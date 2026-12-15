@@ -120,12 +120,12 @@ sessionStorage，還原後再次逐值核對。第 3 片從全新服務與 profi
 
 | 不可假設 | 寫法 | 範例 |
 |---|---|---|
-| 復原堆疊是空的或還沒滿 | 「一次動作恰好一筆歷史」用條目身分算淨推入數，不用堆疊長度 | `P5353.js` 的 `state()`、`cdp_helpers.js` 的 `isSingleHistoryStep` |
+| 復原堆疊是空的或還沒滿 | 「一次動作恰好一筆歷史」用條目身分算淨推入數，不用堆疊長度；同時要擋「視窗沒滿卻有條目從前端消失」，否則「記一筆、多丟一筆」會被當成正常 | `P5353.js` 的 `state()`（沒滿就掉條目時以 `H3_HISTORY_DROPPED_BELOW_LIMIT` 中止）；`cdp_helpers.js` 的 `isSingleHistoryStep` 是另一種較嚴的寫法 |
 | 頁面的恢復鍵等於 sessionStorage 裡的鍵，且恢復已上膛 | 測「重新載入後還原」之前，先自己重新載入一次，再經「檔案 → 新專案」建立起始狀態 | `P5354.js` 的 `freshProject()` |
 | `Page.reload` 回來時新文件已就緒 | 先等到「不是舊文件且 `readyState` 為 `complete`」，再等 App；尚未宣告的全域（`connection` 由較晚載入的 `app.js` 宣告）一律加 `typeof` 防護 | `P5354.js`、`P5355.js` 的 `reload()` |
 | 剛出現的控制項第一次取樣就點得到 | 同一個命中測試在有限次數內重複取樣，仍點不到才報錯 | `P5353.js`、`P5354.js` 的 `ctl()` |
 
-長度判準在目前順序下仍過的模組（`P5193`、`P4549`）只是因為輪到它們時堆疊還沒滿；調整順序或新增模組後會出現同一類失敗，屆時照上表改。
+仍用長度判準的模組：`P4549` 依賴順序，現行第 3 片輪到它時堆疊是 16；本機探針起始 20 通過、起始 32 時 `D09_DISCOVERY_SINGLE_CONFIRM` 失敗。調整順序或新增模組後會出現同一類失敗，屆時照上表改。`P5193` 不受影響：輪到它時堆疊已是 32，但它的 fixture 先送原生 `reset` 清空歷史。
 
 ### 修改已採納模組的位元組
 
@@ -140,6 +140,7 @@ node geometry-web/canvas_registry.js stage-module --id Pxxxx
 
 之後與新模組相同：`check` 以 `R386_CANVAS_COST_RECEIPT_REQUIRED` 紅、該段計數暫為 0、全集總數少掉該段原計數，
 直到維護方跑 `Canvas section measurement` 並 `import-cost`。舊收據不沿用、不手改。
+同時有兩段以上是 candidate 時，`import-cost` 每導入一段都會做整體檢查：檔案已寫妥，但還有別段缺收據，所以以 `R386_CANVAS_COST_RECEIPT_REQUIRED: <下一段>` 非零結束；接著導入下一段，最後一段才 exit 0（2026-12-15 P5353、P5354 實測）。
 架構排除釘（`product-architecture.d/exclusions/…/Pxxxx.js.json` 的 `sha256`，LF）要同步改成新位元組的雜湊，並用 `tests/architecture_contract.py` 核對。
 
 ### 1. 建模組，再從真 CI 取得 count 和 cost

@@ -22,14 +22,15 @@
 - **C3F 改動（只動測試模組與登錄，產品未動）**：
   - `geometry-web/canvas_sections/P5353.js`：`state()` 的 `undo` 改成以條目身分算的淨推入數（堆疊沒滿時等於長度）；斷言式 `after.undo===before.undo+1` 與共用的 `h3_space_flow_test.js` 沒動。
   - `geometry-web/canvas_sections/P5354.js`：開頭先重新載入並經「檔案 → 新專案」建立起始狀態；重新載入先等到新文件、再等 App（全域加 `typeof` 防護，總時限仍是 150 ms＋15 s）；`ctl()` 的命中測試改成最多 16 次、間隔 70 ms 重複取樣。
-  - 斷言數不變（53、9）；沒有刪除、略過、放寬任何斷言或時限，沒有加 retry。寫法準則記在 `tests/CANVAS-EVIDENCE.md`「模組的起始狀態」。
+  - 斷言數不變（53、9）；沒有刪除、略過任何斷言，沒有改時限，沒有加 retry。寫法準則記在 `tests/CANVAS-EVIDENCE.md`「模組的起始狀態」。
+  - **審查發現並已補（2026-12-15，head `a21c298ac` 的獨立審查 B1）**：只算淨推入數的 `state()` 比原判準弱——「記一筆、同時多丟一筆最舊歷史」在堆疊沒滿時原版會紅、C3F 版是綠的（審查者以產品突變在真瀏覽器實跑：原版 8 項失敗，C3F 版 53/53）。已在 `state()` 加一行：條目只能在視窗已滿時離開前端，否則以 `H3_HISTORY_DROPPED_BELOW_LIMIT` 中止。審查者實跑：無突變、起始 32 通過；該突變在起始 0 與起始 32 都中止。另把收尾清理移到還原視窗尺寸之後。P5353 因此再次退回 candidate，要重新量測；P5354 的位元組與收據沒動。
   - 具名撤回（真瀏覽器；產品突變只放在探針副本，未進 repo）：對被量測的兩次提交各做「記兩筆」「不記」，以及整段「堆疊滿時丟掉新的一筆」，修正後的 P5353 都在 `H3_FRAMING_ONE_HISTORY`、`H3_UPDATE_SAME_ID_ONE_HISTORY` 判紅；無突變時同一前綴（堆疊 32）53 項全過。
 - 本機真瀏覽器（Chromium，秒數僅供參考，不是 CI 證據）：第 3 片 `3/3` 經 `canvas_evidence.py run` 整片 exit 0、32 段、6194 斷言與 golden 逐段相符、收據 `verified: true`、1538 s。這一趟跑在只存在本機的核對用 commit 上（保留舊片段與舊收據，登錄表只對這兩個模組的新雜湊放行），所以不是官方收據。P5353（53 項）、P5354（9 項）在推上去的 head 單獨跑都通過。
 - **目前阻擋（待維護方量測）**：P5353、P5354 的位元組變了，舊成本收據不能沿用。兩段已用 `stage-module` 退回 candidate（計數暫為 0；全集 12109 暫為 12047），舊收據目錄移除。重新量測並導入之前：
   - `canvas_registry.js check`、`shard-plan` 與三片執行以 `R386_CANVAS_COST_RECEIPT_REQUIRED: P5353` 拒絕，三個 `browser (canvas i/3)` 與 `complete coverage` 不會綠。
   - 八支 node 測試因同一個原因紅：`test_canvas_shards`、`test_cdp_floor`、`test_derived_host_presentation`（含全集釘 12109，沒有改成 12047）、`test_assembly_main_integration`、`test_boundary_pair_browser_scope`、`test_framing_template_browser_scope`、`test_identity_canvas_merge`、`test_r03_preview_length`。
   - 步驟：在分支 head 上對 `P5353`、`P5354` 各觸發一次 `Canvas section measurement`（`canvas-section-measure.yml`，輸入 `section`），下載 `canvas-section-<ID>` 原 ZIP，執行 `node geometry-web/canvas_registry.js import-cost --id <ID> --artifact-id <artifact id> --artifact <ZIP>`。兩段回到 53、9 之後，上列檢查不用再改任何釘。
-- 未改、留給後續的同類風險：`P5193`、`P4549` 仍用堆疊長度判歷史，只因輪到它們時堆疊還沒滿才過；`P2053`／`P20531` 在 390 寬等 `#workspaceToggleRight` 時只捲動一次，本機偶發 15 秒逾時（CI 是否發生未查證）。
+- 未改、留給後續的同類風險：`P4549` 仍用堆疊長度判歷史，現行順序輪到它時堆疊是 16 才過（本機探針：起始 20 過、起始 32 時 `D09_DISCOVERY_SINGLE_CONFIRM` 失敗）；`P5193` 也用長度，但它的 fixture 先送原生 `reset` 清空歷史，不受順序影響；`P2053`／`P20531` 在 390 寬等 `#workspaceToggleRight` 時只捲動一次，本機偶發 15 秒逾時（CI 是否發生未查證）。
 - 待維護方：Mutation evidence 與 Architecture evidence 重產並採納；若 required checks 用 `browser (canvas 1/2)`、`browser (canvas 2/2)` 列管，要改成三個 `browser (canvas i/3)`（未查證）。`canvas_registry.js import-unit-cost` 目前會以 `R386_CANVAS_UNIT_LEGACY_CENSUS` 拒絕現行原件（P420 的 R550 計數修訂沒套用到這一步，本單之前就存在），兩個 legacy 區塊因此沒有成本收據。
 - 層級：L2（未進 main）。
 
