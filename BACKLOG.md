@@ -14,7 +14,9 @@
   - 文件：`tests/CANVAS-EVIDENCE.md`、`tests/FRAGMENTED-REGISTRIES.md`、`tests/CI-AND-MERGE.md`、`geometry-web/docs/DOM-CONTRACT.md`。
 - 估算（上限 2100 s；模組與 driver 用已採納收據，legacy 與前後置用 CI 日誌，僅供參考）：第 1 片約 1217–1300 s；第 2 片約 1546–1622 s；第 3 片約 1369 s。
 - 不變：35 分鐘；全部 135 段、12109 斷言與 golden；封存的 legacy 位元組與雜湊；P88→P72 切點與交接；P83→P86 同片；P359 在第 2 片最後；full 模式與各 `*_ONLY` 入口的路由與順序；成本收據（模組與 driver 位元組未動）。沒有刪除、略過或放寬任何斷言。非 UI 變更，不涉及 UI 減重。
-- 待維護方：Mutation evidence 與 Architecture evidence 重產並採納；若 required checks 用 `browser (canvas 1/2)`、`browser (canvas 2/2)` 列管，要改成三個 `browser (canvas i/3)`（未查證）；第一次三片全綠後可用 `canvas_registry.js import-unit-cost` 採納兩個 legacy 區塊的成本收據（目前沒有）。
+- 本機真瀏覽器（Chromium，秒數僅供參考，不是 CI 證據）：第 2 片 `2/3` exit 0、33 段、4368 斷言、收據 verified。第 3 片 `3/3` exit 1：前 29 段與 golden 逐段相符，P5353 有 8 個斷言失敗（`H3_FRAMING_ONE_HISTORY`、`H3_UPDATE_SAME_ID_ONE_HISTORY`、`S9_EXISTING_SPACE_HAS_FRAMING`、`S9_REBUILD_CAN_INCLUDE_FRAMING`，兩種寬度各一），P5354 在重新載入後中止。
+- **阻擋（不是本單造成）**：同一批失敗在舊的兩片配置也出現。拿 #598 head `51c6bd7f` 原樣在本機不設時限跑完 `2/2`，P5353 失敗的是同樣 8 個斷言，P5354 同樣在重新載入後中止。P5353、P5354 單獨跑（`GEOMETRY_CANVAS_MODULE_ONLY=1`）都通過；成本收據就是這樣量的。CI 的 `2/2` 在跑到這兩段之前就被取消，所以沒有人看過它們接在其他模組後面的結果。歷史類斷言的失敗細節是 `beforeUndo` 32、`afterUndo` 32；App 的復原堆疊上限是 32（`geometry-web/project-store.js`），堆疊滿了就量不出「多一筆歷史」。S9 兩類斷言與 P5354 的原因未查證。修法要動 `geometry-web/canvas_sections/P5353.js`／`P5354.js` 並重量成本收據，不在本單範圍；修好之前第 3 片不會綠。
+- 待維護方：Mutation evidence 與 Architecture evidence 重產並採納；若 required checks 用 `browser (canvas 1/2)`、`browser (canvas 2/2)` 列管，要改成三個 `browser (canvas i/3)`（未查證）。`canvas_registry.js import-unit-cost` 目前會以 `R386_CANVAS_UNIT_LEGACY_CENSUS` 拒絕現行原件（P420 的 R550 計數修訂沒套用到這一步，本單之前就存在），兩個 legacy 區塊因此沒有成本收據。
 - 層級：L2（未進 main）。
 
 ## 2026-12-10 NSN：native 分片六片改十二片（時間預算；疊在列車三上）

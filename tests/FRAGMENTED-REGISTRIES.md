@@ -144,7 +144,7 @@ node geometry-web/canvas_registry.js import-unit-cost --unit 1 --artifact-id ID1
 node geometry-web/canvas_registry.js import-unit-cost --unit 2 --artifact-id ID2 --artifact ORIGINAL-2.zip
 ```
 
-導入工具核官方 artifact digest、workflow/run/attempt/head 以及原件的 source／count／timing；結果都是 `acceptance=false`。第 3 片的預估＝全部模組成本收據加總加固定開銷；逼近 35 分鐘時再切一片獨立模組片，不把模組搬回 legacy 片、不放寬時限。
+導入工具核官方 artifact digest、workflow/run/attempt/head 以及原件的 source／count／timing；結果都是 `acceptance=false`。已知限制：`import-unit-cost` 目前會以 `R386_CANVAS_UNIT_LEGACY_CENSUS` 拒絕現行原件（P420 的 R550 計數修訂沒有套用到這一步，C3S 之前就存在），細節見 `tests/CANVAS-EVIDENCE.md`。第 3 片的預估＝全部模組成本收據加總加固定開銷；逼近 35 分鐘時再切一片獨立模組片，不把模組搬回 legacy 片、不放寬時限。
 
 模組匯出 `async helpers => { ... }`，使用既有 CDP helpers、`makeCheck()` 與自己的 fixture。它的 literal require/import（含轉遞 `.js/.cjs/.mjs/.json`）全部入來源閉包；動態或別名 loader、`module/createRequire`、`eval/Function/vm`、反射 constructor、動態 computed property、`fs/fs.promises` 不在可採用子集。JSON fixture 用 literal `require('./fixture.json')`；動態陣列索引用 `.at(i)`、map 用 `.get(key)`。這個保守限制讓被執行的來源可完整釘選；需要擴展語法時應連同閉包解析守門審查，不能用宣告繞過。
 

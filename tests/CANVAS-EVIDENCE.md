@@ -156,6 +156,10 @@ node geometry-web/canvas_registry.js import-unit-cost --unit 2 --artifact-id ID2
 `units/1.json`、`units/2.json` 是獨立的校準收據；新增模組不需要改它們。重新校準是明確的證據更新。
 它們只用來回答「每片離 35 分鐘還有多少」，不再參與任何配片。
 
+已知限制（2026-12-15 查證，C3S 之前就存在）：`import-unit-cost` 目前會以 `R386_CANVAS_UNIT_LEGACY_CENSUS` 拒絕任何現行原件，
+因為它拿原件的 golden 逐段比對封存基線，而 P420 的計數已由 R550 修訂（現行 187、封存 124），這一步沒有套用該修訂。
+修好之前沒有 unit 成本收據；兩個 legacy 區塊的時間只能看正式 run 的 job 時間。
+
 ### 3. 每片的時間預算
 
 - 第 3 片＝全部模組成本收據（`canvas-registry/costs/<段>/…/receipt.json` 的 `elapsedMs`）加總，加上 job 的固定開銷。
