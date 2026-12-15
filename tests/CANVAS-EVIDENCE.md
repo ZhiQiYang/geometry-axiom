@@ -105,6 +105,43 @@ sessionStorage，還原後再次逐值核對。第 3 片從全新服務與 profi
 不同 PR 新增不同 ID 的檔案，不用同時修改順序陣列、總數、projection 名單或整檔 byte pin。
 若修改的是同一段既有 assertions／來源，仍須處理其實質契約衝突；本次不准用遷移改小既有計數。
 
+### 模組的起始狀態：隔離還原什麼、不還原什麼
+
+`runSlotIsolation` 只保存並還原 localStorage、sessionStorage。第 3 片的 32 個模組共用同一個頁面文件，
+下列頁面記憶體狀態會原樣留給下一個模組：
+
+- 復原堆疊（`ReferenceWorkspace.history`）。它是有上限的視窗（`history.limit`，目前 32）；滿了以後每記一筆就丟掉最舊的一筆，長度不變。
+  經 UI 開新專案不會清空它（那一步本身可復原）。
+- 頁面已讀進記憶體的分頁恢復鍵。前面的模組若清過 origin 儲存並開了新文件（`P4549`），活著的頁面用新鍵，
+  隔離還原後的 sessionStorage（`geometry-canvas-recovery-tab-v1`）卻是舊鍵；重新載入後頁面改讀舊鍵，找不到剛才存的恢復資料。
+- 捲動位置、開著的對話框、恢復是否已上膛（上一個模組若以「不相符」收場，恢復不會再寫入）。
+
+單段量測（`GEOMETRY_CANVAS_MODULE_ONLY`）從全新頁面開始，看不到這些；整片才看得到。所以模組不可假設：
+
+| 不可假設 | 寫法 | 範例 |
+|---|---|---|
+| 復原堆疊是空的或還沒滿 | 「一次動作恰好一筆歷史」用條目身分算淨推入數，不用堆疊長度 | `P5353.js` 的 `state()`、`cdp_helpers.js` 的 `isSingleHistoryStep` |
+| 頁面的恢復鍵等於 sessionStorage 裡的鍵，且恢復已上膛 | 測「重新載入後還原」之前，先自己重新載入一次，再經「檔案 → 新專案」建立起始狀態 | `P5354.js` 的 `freshProject()` |
+| `Page.reload` 回來時新文件已就緒 | 先等到「不是舊文件且 `readyState` 為 `complete`」，再等 App；尚未宣告的全域（`connection` 由較晚載入的 `app.js` 宣告）一律加 `typeof` 防護 | `P5354.js`、`P5355.js` 的 `reload()` |
+| 剛出現的控制項第一次取樣就點得到 | 同一個命中測試在有限次數內重複取樣，仍點不到才報錯 | `P5353.js`、`P5354.js` 的 `ctl()` |
+
+長度判準在目前順序下仍過的模組（`P5193`、`P4549`）只是因為輪到它們時堆疊還沒滿；調整順序或新增模組後會出現同一類失敗，屆時照上表改。
+
+### 修改已採納模組的位元組
+
+成本收據綁的是模組與其 require 閉包的雜湊。位元組一變，`check`、三片執行與 `import-cost` 都以 `R386_CANVAS_COST_SOURCE` 拒絕，
+連量測 workflow 也載不進登錄表。處理順序（一次一個模組；其他模組此時必須是可載入的狀態）：
+
+```sh
+git rm geometry-web/cdp_sections.d/Pxxxx.json
+git rm -r geometry-web/canvas-registry/costs/Pxxxx
+node geometry-web/canvas_registry.js stage-module --id Pxxxx
+```
+
+之後與新模組相同：`check` 以 `R386_CANVAS_COST_RECEIPT_REQUIRED` 紅、該段計數暫為 0、全集總數少掉該段原計數，
+直到維護方跑 `Canvas section measurement` 並 `import-cost`。舊收據不沿用、不手改。
+架構排除釘（`product-architecture.d/exclusions/…/Pxxxx.js.json` 的 `sha256`，LF）要同步改成新位元組的雜湊，並用 `tests/architecture_contract.py` 核對。
+
 ### 1. 建模組，再從真 CI 取得 count 和 cost
 
 先寫 `geometry-web/canvas_sections/Pxxxx.js`，CommonJS 預設 export 為 async 函式，接收現有 CDP helpers。

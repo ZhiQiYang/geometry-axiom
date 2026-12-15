@@ -41,6 +41,6 @@ python tests/native_registry.py --init-suite node:h3_walk_flow --file tests/test
 
 後兩項必須由官方 initializer 產生 pending 片段，實際 count/cost/slot 另由正式執行採入；不得把此文件內 authored 核對數抄成收據。Node 完整入口為十六項：原六項保留，八項涵蓋更新路徑與冷開的假成功反例，另兩項核對正式 B 收尾的跳過／失敗清理與成功保留。新清理撤回後完整入口兩項具名失敗，還原後十六項通過；這是 helper 反證，不是產品撤回或 Chromium 操作通過。
 
-P5353 來源與等待時限保持原樣，其成功路徑仍為兩寬各二十六項加一項例外核對，共五十三項；這是來源契約的數量，不是本次 Chromium 執行收據。helper 的 exclusion 只更新來源 SHA，並使用官方 `Scanner.check_digest` 核對；沒有改衍生架構／成本收據，也不解除其他既有守門。
+P5353 來源與等待時限保持原樣，其成功路徑仍為兩寬各二十六項加一項例外核對，共五十三項；這是來源契約的數量，不是本次 Chromium 執行收據。（2026-12-15 C3F：`P5353.js` 的 `state()` 改以條目身分計歷史筆數，讓它接在其他模組後面、復原堆疊已滿時仍判得出「恰好一筆」；斷言式、等待時限與五十三項不變，見 `tests/CANVAS-EVIDENCE.md`「模組的起始狀態」。）helper 的 exclusion 只更新來源 SHA，並使用官方 `Scanner.check_digest` 核對；沒有改衍生架構／成本收據，也不解除其他既有守門。
 
 撤回產品 P 時，正式 walk 應在兩個 S9 具名失敗；復原後應通過。這個真 Chromium 0/1/0 在本環境 **未驗**，不可用 Node mock 的成功取代。此片沒有改歷史 evidence、時限、斷言、golden、byte pin 或產品。
