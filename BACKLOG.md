@@ -1,5 +1,24 @@
 # BACKLOG — current_geometry.c 工單庫
 
+## 2026-12-19 #593 整疊合併後的待辦（終審非阻擋項）
+
+- 來源：#593 的四份獨立審查（f593a～f593d，彙整於 [7866750587](https://github.com/ZhiQiYang/geometry-axiom/pull/593#issuecomment-7866750587)）與第 4 線的核對留言。都不擋合併；整疊已於 2026-12-19 併入 main（merge `ce005c31c59e609f9472fcb8c9730a6c79b0632b`）。本條只列工作，不改任何守門；非 UI 變更，不涉及 UI 減重。
+- 條文與既有實作的落差（main 原有行為，J8 條文採納後才顯現；[#593 留言 7639013672](https://github.com/ZhiQiYang/geometry-axiom/pull/593#issuecomment-7639013672) 列 60 處 `unreviewed`、9 條有落差或風險）。審查者讀碼核過四項：
+  - R9：`current_geometry.c` 命中第一筆就 `break`，條文要求多筆時拒絕。
+  - R8：取外環面積，條文要求扣孔淨面積與固定同分排序。
+  - I61：`cutting.js` 以餘量 0 算 C，`cutting-workspace.js` 顯示成「加工長」。
+  - FT2：`framing_template_bridge.inc` 的柱分支回 `UNSUPPORTED_TEMPLATE`，沒有生成行為。
+  - 其餘（R14、R22、R63、I58、D18、D62）與 35 條「待核」未逐項核。依 AGENTS.md「條文未定案前不得實作」：這些條文已定案，修正屬一般工單，逐項開。
+- 獨占預覽（`geometry-core/transactions.inc` 的 `reference_preview_exclusive_owner()`）：使用者 2026-12-19 同意保留，條文空缺仍在。要擬「待確認候選能否被另一個預覽取代」的條文全文給使用者核可；`決策佇列.md` 該條目沒有點名 `preview-recover-exclusive`（`geometry-web/web_bridge.c`、`geometry-web/reference-workspace.js`），擬條文時一併寫進範圍。
+- `native complete coverage` 的反證步驟貼著 5 分鐘上限（CI 實測 150～238 秒，加 checkout 約 33 秒；#593 第一次因此被取消）。不放寬上限；減少重複讀註冊表的修正在本機分支 `claude/coverage-speedup-local`（本機 330→170 秒），另開 PR，會讓 94 筆 bridge 突變證據過期、要維護方重產。
+- 畫布第 3 片沒有靜態容量檢查：main 原有的 `R386_CANVAS_ORIGINAL_TIMEOUT_CAPACITY` 隨自動配片退役，現在只靠 job 的 35 分鐘硬上限（本次 CI 第 2 片最久 27 分）。
+- `.github/workflows/browser-test-fixes.yml`：auxiliary job 45 分鐘超過「每 job 35 分鐘」的字面；`push` 觸發留著一次性分支名 `codex/browser-test-fixes-20261209`。
+- 文件過期：`tests/NATIVE-SHARDING.md`「`planning_upper_ms` 未動」與實際不符（9 份 `tests/native-costs.d/*.json` 有調整，8 份降、1 份 70000→98000，沒有說明）；四個架構排除項理由欄仍寫 pending／unrun；`geometry-web/marquee_test.js` S04 標題「外緣一像素」與內容（12 像素）不符；`tests/CANVAS-EVIDENCE.md` 的「`<下一段>`」實為嚴格載入遇到的第一個缺收據段。
+- 合流時取 main 側、沒帶進來的檢查：`7f5205aca0` 的 `derived_host_registry_adversary.py`（#560 側 48 行）、`eeb3acd00b` 的 `walk_flow.js`（#562 側 53 行、12 個具名斷言）。要逐項判斷是否補回。
+- 畫布測試的順序依賴：`P4549` 用復原堆疊長度判歷史，輪到它時堆疊要未滿才過（起始 32 時失敗）；`P5353` 的 `state()` 有兩個沒寫出的前提（同一取樣區間內不能「滿載提交後緊接復原」或「清空後又推入」）。
+- 收尾：#610 的提交已全在 main；疊在整疊上的 draft PR（#594、#596、#597、#599–#606、#608、#609）要對新 main 重接、重驗；收據有保存期（畫布最早 2026-12-22、native 約 12-25），main push 的 registry contract 會再做線上核驗。
+- 層級：各項 L0（只是待辦）。
+
 ## 2026-12-15 C3S：canvas 分片兩片改三片（獨立模組自成第 3 片；時間預算）
 
 - 依據：`決策佇列.md` 🔒 2026-11-02「不放寬時限」：每個 job 仍 35 分鐘，片數屬實作細節。
