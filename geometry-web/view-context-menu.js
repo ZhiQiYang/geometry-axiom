@@ -97,7 +97,7 @@
   const textTarget = node => !!node?.isContentEditable || !!node?.closest?.('input,textarea,select');
   const menuKey = event => event.key === 'ContextMenu' ||
     (event.key === 'F10' && event.shiftKey && !event.ctrlKey && !event.altKey && !event.metaKey);
-  async function openEntry(svg,element,invocation,x,y) {
+  async function openEntry(svg,element,invocation,x,y,presentation = 'card') {
     const scope = V.activeScope();
     if (!scope || host(scope) !== svg || textTarget(element) || connection.phase !== 'ready') return;
     hide(); ContextMenuShell.active?.hide();
@@ -136,7 +136,7 @@
     }
     if (!alive()) return;
     // shell.open owns another generation and synchronously restamps after begin.
-    shell.open(x,y,{scope:{...scope},hit,invocation,pin});
+    shell.open(x,y,{scope:{...scope},hit,invocation,pin,presentation});
   }
   const attempt = (...args) => openEntry(...args).catch(error => toast(error.message));
   for (const svg of [$('cv'),$('spaceProjSvg')]) {
@@ -178,5 +178,12 @@
     if (event.key === 'Escape' && !event.isComposing && menu.hidden) {++opening; keyboardEntry = null;}
   },true);
   window.addEventListener('blur',hide);
-  window.ViewContextMenu = {hide,stamp,current,invalidateScreen,get open() {return shell.isOpen;}};
+  // R11 touch: a long press enters the same pointer path (native pick, same
+  // model and guards) and only changes the shell presentation to a sheet.
+  function openTouch(svg,element,x,y) {
+    const scope = V.activeScope();
+    if (!scope || host(scope) !== svg || connection.phase !== 'ready') return false;
+    attempt(svg,element,'pointer',x,y,'sheet'); return true;
+  }
+  window.ViewContextMenu = {hide,stamp,current,invalidateScreen,openTouch,sheet:() => menu,get open() {return shell.isOpen;}};
 })();

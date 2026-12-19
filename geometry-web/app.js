@@ -1440,7 +1440,7 @@ async function finishGuideDrag(cancel = false, sv = null, d = dragging) {
     document.body.classList.remove("oc-busy");
   }
 }
-cv.addEventListener("pointermove", async e => {
+async function cvPointerMove(e) {
   if (panning) {
     panX += e.clientX - panning.x; panY += e.clientY - panning.y;
     panning = { x: e.clientX, y: e.clientY };
@@ -1455,9 +1455,12 @@ cv.addEventListener("pointermove", async e => {
   }
   if (!sv || oc.busy) { hoverPickScheduler.cancel(); clearMainHover(); return; }
   refreshHover(sv);
-});
+}
+cv.addEventListener("pointermove", e => cvPointerMove(e));
 
-cv.addEventListener("pointerdown", async e => {
+/* R11 touch replays the same DOWN/MOVE/UP; only the pointer capture stays with
+   the touch controller for the whole sequence. */
+async function cvPointerDown(e, { capturePointer = true } = {}) {
   hoverPickScheduler.cancel();
   if (e.button === 1) {                     /* 中鍵平移 */
     panning = { x: e.clientX, y: e.clientY };
@@ -1468,7 +1471,7 @@ cv.addEventListener("pointerdown", async e => {
   const sv = screenToView(e.clientX, e.clientY);
   if (!sv) return;
   /* 先抓 pointer 再問 bridge：pointer 只在按住期間有效，await 之後可能已放開。 */
-  cv.setPointerCapture(e.pointerId);
+  if (capturePointer) cv.setPointerCapture(e.pointerId);
   if (tool !== "view") { canvasDown(e, sv); return; }
   const d = { guide: -1, view: sv.v, origin: sv, started: false, failed: false };
   dragging = d;                            /* await 前建立狀態，快速放開也能收尾 */
@@ -1491,8 +1494,9 @@ cv.addEventListener("pointerdown", async e => {
     if (pi) pi.textContent = selected ? (p.desc || "已選取")
       : "未選取物件（點選面/角材/參考線）";
   })().catch(err => { d.failed = true; toast(err.message || "選取失敗"); });
-});
-cv.addEventListener("pointerup", async e => {
+}
+cv.addEventListener("pointerdown", e => cvPointerDown(e));
+async function cvPointerUp(e) {
   // Retire a pending down synchronously, before any bridge continuation.
   const gesture = e.button === 0 ? retireCanvasGesture(e) : null;
   if (e.button === 1) panning = null;
@@ -1503,7 +1507,8 @@ cv.addEventListener("pointerup", async e => {
   }
   document.body.classList.toggle("v3-picked", !!selected);
   applyTransform();
-});
+}
+cv.addEventListener("pointerup", e => cvPointerUp(e));
 cv.addEventListener("pointerleave", () => { hoverPickScheduler.cancel(); clearMainHover(); });
 cv.addEventListener("pointercancel", e => { retireCanvasGesture(e, true); hoverPickScheduler.cancel(); panning = null; finishGuideDrag(true); });
 cv.addEventListener("lostpointercapture", e => { retireCanvasGesture(e, true); if (dragging) finishGuideDrag(true); });
@@ -4199,17 +4204,20 @@ function renderSpacePlan(sp) {
 
   let drag = null;
   svg.cancelSpaceGesture = () => {
-    if (drag?.pointerId != null && svg.hasPointerCapture(drag.pointerId)) svg.releasePointerCapture(drag.pointerId);
+    if (drag?.captured && svg.hasPointerCapture(drag.pointerId)) svg.releasePointerCapture(drag.pointerId);
     drag = null; svg.dataset.spMoved = ""; preview.setAttribute("visibility", "hidden");
   };
-  svg.onpointerdown = ev => {
-    if (window.SpaceContextMenu?.pointerDown(ev)) return;
+  /* R11 touch replays this same DOWN with capturePointer:false: the touch
+     controller already owns the capture for the whole sequence. */
+  svg.onpointerdown = (ev, options = {}) => {
+    if (window.SpaceContextMenu?.pointerDown(ev, options)) return;
     if (ev.button !== 0 || $("spacePlaceColumn").disabled) return;
     const target = ev.target.closest?.('[data-sp-kind]');
     if (target) { target.focus({preventScroll:true}); return; }
     if (ev.pointerType === 'touch' && !ev.isPrimary) { svg.cancelSpaceGesture(); return; }
-    svg.setPointerCapture(ev.pointerId);
-    drag = { p0: toRoom(ev), p1: toRoom(ev), moved: false, pointerId:ev.pointerId, current:presentationCurrent() };
+    const captured = options.capturePointer !== false;
+    if (captured) svg.setPointerCapture(ev.pointerId);
+    drag = { p0: toRoom(ev), p1: toRoom(ev), moved: false, pointerId:ev.pointerId, captured, current:presentationCurrent() };
     svg.dataset.spMoved = "";            /* 自訂游標讀取:按下未拖=點放柱 */
   };
   svg.onpointermove = ev => {
@@ -6513,7 +6521,7 @@ function feDraftPreviewMove(pt, defer = false) {
   else { $("faceCoordinateReadout").textContent=readout; renderFeDraftLayer(); feLenShow(); }
 }
 
-async function feDown(pt, ev) {
+async function feDown(pt, ev, options = {}) {
   const e = oc.edit;
   if (!e) return;
   ++faceGestureSequence;
@@ -6654,7 +6662,7 @@ async function feDown(pt, ev) {
   /* select：data-face-hit 命中 v:<loop>:<i> / e:<loop>:<i> / g:<id>:<axis> / t:<id> */
   const t = ev.target.closest ? ev.target.closest("[data-face-hit]") : null;
   if (!t) {
-    startCanvasMarquee("fe", ev);
+    startCanvasMarquee("fe", ev, options.capturePointer !== false);
     return;
   }
   const [k, a, b] = t.dataset.faceHit.split(":");
@@ -7712,8 +7720,8 @@ function feCtxMenuHide() {
   const m = $("feCtxMenu");
   if (m && !m.hidden) { m.hidden = true; m.innerHTML = ""; }
 }
-function feCtxMenuShow(clientX, clientY) {
-  if (window.FaceContextMenu) { FaceContextMenu.show(clientX, clientY); return; }
+function feCtxMenuShow(clientX, clientY, target) {
+  if (window.FaceContextMenu) { FaceContextMenu.show(clientX, clientY, target); return; }
   const m = $("feCtxMenu"), vp = $("faceEditorViewport");
   if (!m || !vp || !fe.sel) return;
   const acts = feActionsFor(fe.sel);
@@ -10217,11 +10225,11 @@ function bindProjectedGuideDrag(svg, locate, overlay, repaint, localOverlay) {
         replay(localOverlay ? p.hover.filter(o => o.op !== "begin" && o.op !== "end") : p.hover, overlay);
     });
   };
-  svg.onpointerdown = e => {
+  svg.onpointerdown = (e, options = {}) => {
     if (e.button !== 0 || oc.busy) return;
     const loc = locate(e); if (!loc) return;
     hoverPickScheduler.cancel(); clearHover();
-    svg.setPointerCapture(e.pointerId);
+    if (options.capturePointer !== false) svg.setPointerCapture(e.pointerId);
     const d = { guide: -1, view: loc.v, origin: loc, started: false, failed: false, repaint };
     active = d;
     oc.busy = true;
@@ -10242,6 +10250,9 @@ function bindProjectedGuideDrag(svg, locate, overlay, repaint, localOverlay) {
   };
   svg.onpointerup = e => { if (e.button === 0) finish(false, e); };
   svg.onpointercancel = e => finish(true, e);
+  // R11 touch: a second finger retires this one drag (aborting its history group).
+  svg.cancelProjectedGesture = () => finish(true, null);
+  svg.projectedGesture = () => active;
   svg.onlostpointercapture = e => finish(true, e);
   svg.onpointerleave = () => { hoverPickScheduler.cancel(); clearHover(); };
 }
@@ -11719,7 +11730,11 @@ $("faceGridSizeSelect").addEventListener("change", drawFaceEditor);
 $("faceSnapToggle").addEventListener("change", drawFaceEditor);
 
 const fevp = $("faceEditorViewport");
-fevp.addEventListener("pointerdown", async e => {
+/* R11 face touch replays these same handlers after classifying a gesture. Its
+   pointer is already released (tap) or captured by the touch controller, so a
+   replay passes capturePointer:false and the DOWN time; mouse input is unchanged. */
+async function fePointerDown(e, options = {}) {
+  const capturePointer = options.capturePointer !== false;
   facePaintScheduler.flush();
   // Native viewport controls own their pointer sequence. Capturing them as a
   // canvas drag retargets pointerup/click and makes a real zoom click vanish.
@@ -11739,7 +11754,7 @@ fevp.addEventListener("pointerdown", async e => {
      補發的 click,避免浮動列按鈕被誤觸發當成單擊。 */
   if (fe.tool === "select" && e.button === 0 && !e.shiftKey && !fe.spaceDown && oc.focus && oc.focus.t === "face") {
     const onOverlay = e.target.closest && e.target.closest("#feGuidePick, #feActionBar, #feOpPanel, #feCtxMenu");
-    const now = Date.now();
+    const now = options.time ?? Date.now();
     const isDbl = fe.lastPD && (now - fe.lastPD.t) <= 450 &&
       Math.abs(e.clientX - fe.lastPD.x) <= 6 && Math.abs(e.clientY - fe.lastPD.y) <= 6;
     if (isDbl) {
@@ -11776,8 +11791,11 @@ fevp.addEventListener("pointerdown", async e => {
     const bidu = oc.edit && oc.edit.bid, ulu = bidu != null && oc.underlays[bidu];
     if (ulu && !ulu.locked && fe.fiTab === "underlay") {
       if (!feUnderlayEditable(bidu, ulu)) return;
-      fevp.setPointerCapture(e.pointerId);
-      fe.ulDrag = { x0: ulu.x, y0: ulu.y, cx: e.clientX, cy: e.clientY, bid: bidu, page: ulu };
+      if (capturePointer) fevp.setPointerCapture(e.pointerId);
+      /* R11:revision/x/y 記本次拖曳最後一次自己的寫入,foreign 記拖曳中是否另有寫入;
+         觸控第二指取消時只還原仍屬本次拖曳的部分(ReferenceWorkspace.restoreView)。 */
+      fe.ulDrag = { x0: ulu.x, y0: ulu.y, cx: e.clientX, cy: e.clientY, bid: bidu, page: ulu,
+        revision: ReferenceWorkspace.getProjectState().revision, x: ulu.x, y: ulu.y, foreign: false };
       return;
     }
   }
@@ -11790,24 +11808,27 @@ fevp.addEventListener("pointerdown", async e => {
     return;
   }
   if (e.button !== 0 || oc.busy) return;
-  fevp.setPointerCapture(e.pointerId);
+  if (capturePointer) fevp.setPointerCapture(e.pointerId);
   /* diff#12(POLYDRAFT-API.md §6):redraw 工具跳過 feSnap() 的固定格距，改傳原始
      scene 座標——格線吸附交給 PolyDraft.place 用 feGridStep() 算出的 B4 zoom 相依
      格距去做，不是 #faceGridSizeSelect 固定值(其他工具沿用 feSnap() 不變)。 */
-  await feDown(fe.tool === "redraw" ? fePoint(e) : feSnap(fePoint(e)), e);
+  await feDown(fe.tool === "redraw" ? fePoint(e) : feSnap(fePoint(e)), e, {capturePointer});
   feCursor();
-});
-fevp.addEventListener("pointermove", e => {
+}
+fevp.addEventListener("pointerdown", e => fePointerDown(e));
+function fePointerMove(e) {
   if (moveCanvasMarquee(e)) return;
   if (fe.ulDrag) {
     /* GEO-190:拖底圖只改 oc.underlays[bid].x/y + 直接改 #feUnderlay 的 transform,
        不呼叫 drawFaceEditor()(避免整份重畫拖慢拖曳手感,做法同 pan)。 */
     const bid = oc.edit && oc.edit.bid, ul = bid != null && oc.underlays[bid];
     if (ul) {
+      if (ReferenceWorkspace.getProjectState().revision !== fe.ulDrag.revision) fe.ulDrag.foreign = true;
       if (fe.ulDrag.bid !== bid || fe.ulDrag.page !== ul || !feChangeUnderlay(bid, ul, {
         x: fe.ulDrag.x0 + (e.clientX - fe.ulDrag.cx) / fe.zoom,
         y: fe.ulDrag.y0 + (e.clientY - fe.ulDrag.cy) / fe.zoom
       }, true)) { fe.ulDrag = null; if (fevp.hasPointerCapture(e.pointerId)) fevp.releasePointerCapture(e.pointerId); return; }
+      Object.assign(fe.ulDrag, { revision: ReferenceWorkspace.getProjectState().revision, x: ul.x, y: ul.y });
       const img = $("feUnderlay");
       if (img) {
         const [ucx, ucy] = feUlCenter(ul);
@@ -11821,8 +11842,9 @@ fevp.addEventListener("pointermove", e => {
   /* B8:讀數 `u 1850 v 600 mm` */
   feSchedulePaint({readout:`u ${Math.round(pt.x)} v ${Math.round(pt.y)} mm`});
   feMove(pt, e);
-});
-fevp.addEventListener("pointerup", async e => {
+}
+fevp.addEventListener("pointermove", fePointerMove);
+async function fePointerUp(e) {
   facePaintScheduler.flush();
   if (finishCanvasMarquee(e)) return;
   if (fevp.hasPointerCapture(e.pointerId))
@@ -11835,7 +11857,8 @@ fevp.addEventListener("pointerup", async e => {
   }
   await feUp(fe.tool === "redraw" ? fePoint(e) : feSnap(fePoint(e)));
   feCursor();
-});
+}
+fevp.addEventListener("pointerup", fePointerUp);
 /* GEO-196:滑鼠離開畫布時清掉角材工具的 hover 命中線預示,回到表單值(不留殘影)。 */
 fevp.addEventListener("pointerleave", () => {
   if (fe.timberHoverAnchor != null) {
@@ -11882,26 +11905,31 @@ fevp.addEventListener("wheel", e => {
 fevp.addEventListener("contextmenu", e => {
   e.preventDefault();
   if (e.target.closest && e.target.closest("#feGuidePick, #feActionBar, #feOpPanel, #feCtxMenu")) return;
+  const t = e.target.closest ? e.target.closest("[data-face-hit]") : null;
+  feContextMenuAt(t ? t.dataset.faceHit : null, e.clientX, e.clientY, () => feSnap(fePoint(e)));
+});
+/* R11：長按沿同一段選取與同一個選單模型，只把呈現換成 sheet；hit 是 DOWN 當下的
+   data-face-hit，point() 取 DOWN 的 client 點換成的面內座標（滑鼠照原順序才求值）。 */
+function feContextMenuAt(hit, clientX, clientY, point, extra = {}) {
   feCtxMenuHide();
   if (!oc.edit || fe.tool !== "select" || oc.busy || fe.drag) return;
-  const t = e.target.closest ? e.target.closest("[data-face-hit]") : null;
-  if (!t) {
-    feClickSelectBlank(feSnap(fePoint(e)));
+  if (!hit) {
+    feClickSelectBlank(point());
   } else {
-    const [k, a, b] = t.dataset.faceHit.split(":");
+    const [k, a, b] = hit.split(":");
     if (k === "g" && window.FaceContextMenu) {
-      feClickSelectBlank(feSnap(fePoint(e)));
-      FaceContextMenu.show(e.clientX,e.clientY,{kind:"guide",id:+a}); return;
+      feClickSelectBlank(point());
+      FaceContextMenu.show(clientX,clientY,{kind:"guide",id:+a,...extra}); return;
     }
     if (k === "g") return;
     if (!(k === "t" && fe.timberSelection.size > 1 && fe.timberSelection.has(+a)))
       feClickSelectHit(k, +a, +b);
     if (k === "v" && !fe.sel && window.FaceContextMenu) {
-      FaceContextMenu.show(e.clientX,e.clientY,{kind:"concave",index:+b}); return;
+      FaceContextMenu.show(clientX,clientY,{kind:"concave",index:+b,...extra}); return;
     }
   }
-  if (fe.sel || window.FaceContextMenu) feCtxMenuShow(e.clientX, e.clientY);
-});
+  if (fe.sel || window.FaceContextMenu) feCtxMenuShow(clientX, clientY, extra);
+}
 /* GEO-192 D:雙擊 = 直接開該目標最常用的操作面板,依 fe.sel 的種類決定開哪個。 */
 function feDblOpenFor(sel) {
   if (!sel) return;
@@ -12201,6 +12229,370 @@ window.CanvasTouchGestures.attach({
   setCamera(camera) { oc.panX = camera.x; oc.panY = camera.y; oc.zoom = camera.zoom; ocApply(); },
   onError:error => toast(error.message || '觸控操作未完成')
 });
+
+/* R11 face slice: the face canvas joins the same touch controller. A single
+   finger replays the existing fePointerDown/Move/Up path once classified; a
+   long press opens the existing face menu model as a sheet. A second finger
+   retires only this gesture's own transient state (drag/work, draft, underlay
+   drag, calibration points, RoomOutline box) before the camera gesture. */
+const FACE_TOUCH_CONTROLS = 'button,input,textarea,select,a,[contenteditable],.selection-summary,.face-canvas-controls,' +
+  '.workspace-guidance,#feGuidePick,#feActionBar,#feOpPanel,#feCtxMenu,#calibrationCanvasPrompt';
+function faceTouchOwner() {
+  const project = ReferenceWorkspace.getProjectState(), rect = fevp.getBoundingClientRect();
+  return {context:ReferenceWorkspace.context(),frame:ReferenceWorkspace.history.frame,
+    session:connection.session,phase:connection.phase,navigation:oc.navigationSequence,
+    projectId:project.id,contextToken:project.contextToken,revision:project.revision,
+    nativeRevision:ReferenceWorkspace.getEvidenceState().nativeRevision,
+    edit:oc.edit,focus:oc.focus,tool:fe.tool,readonly:feReadonly(),
+    loops:JSON.stringify(oc.bmap[oc.edit?.bid]),guides:fe.guides,timbers:fe.timbers,
+    viewport:[rect.left,rect.top,rect.width,rect.height].join(',')};
+}
+const faceTouchAvailable = () => !!oc.edit && oc.focus?.t === 'face' && !fevp.closest('[hidden]') &&
+  !document.querySelector('dialog[open]') && ['box6Dialog','memberDialog','shapeDialog','rcDialog'].every(id => $(id).hidden);
+function faceTouchCurrent(pin) {
+  if (!faceTouchAvailable()) return false;
+  const now = faceTouchOwner();
+  // Dragging the underlay is this gesture's own reference edit: it marks the
+  // project dirty on every move. Any other owner change still retires it.
+  const ownUnderlay = pin.begun && fe.ulDrag && fe.ulDrag !== pin.before.ulDrag;
+  return Object.keys(pin.owner).every(key => (ownUnderlay && key === 'revision') || now[key] === pin.owner[key]);
+}
+// A face DOWN that writes at once must wait until the finger lifts: the 8px drag
+// classification happens before the gesture is known to be single, and a second
+// finger may still retire it. Mirrors the writing branches of fePointerDown/feDown:
+// timber placement, closing the outline draft on its first point, and a shared
+// room's underlay view (each change is formal room history).
+function faceTouchDownWrites(event) {
+  const e = oc.edit;
+  if (!e || feReadonly() || fe.ulCalib || fe.spaceDown || fe.tool === 'pan') return false;
+  if (fe.tool === 'timber') return true;
+  if (fe.tool === 'redraw') {
+    const outline = window.RoomOutlineWorkspace;
+    if (outline?.isPicking() || outline?.pending(e.bid)) return false;
+    const pts = fe.draft.pts, pt = fePoint(event);
+    return pts.length >= 3 && Math.hypot(pt.x - pts[0][0], pt.y - pts[0][1]) <= 12 / fe.zoom;
+  }
+  return fe.tool === 'select' && fe.fiTab === 'underlay' && !!event.target.closest?.('#feUnderlay') &&
+    !!window.RoomCollectionWorkspace?.roomForBoundary(e.bid);
+}
+const faceTouchSameWorld = pin => pin.owner.edit === oc.edit && pin.owner.focus === oc.focus &&
+  pin.owner.context === ReferenceWorkspace.context() && pin.owner.frame === ReferenceWorkspace.history.frame &&
+  pin.owner.session === connection.session;
+// A separate binding keeps the object canvas registration the one literal
+// `attach({` anchor that tests/canvas_touch_regression.py withdraws.
+const faceTouchAdapter = {
+  surface:fevp,
+  contains:event => faceTouchAvailable() && fevp.contains(event.target),
+  eligible(event) {
+    return connection.phase === 'ready' && this.contains(event) && event.button === 0 &&
+      (!fe.drag || fe.drag.kind === 'redraw') && !fe.ulDrag && !canvasMarquee &&
+      !event.target.closest?.(FACE_TOUCH_CONTROLS);
+  },
+  captureDown(event) {
+    const hit = event.target.closest?.('[data-face-hit]')?.dataset.faceHit ?? null;
+    // Transient owners as they were before this finger; a cancel restores only
+    // what the replay of this one gesture replaced.
+    const before = {drag:fe.drag,panHold:fe.panHold,work:fe.work,draft:fe.draft,draftPreview:fe.draftPreview,
+      ulDrag:fe.ulDrag,marquee:canvasMarquee,ulCalib:fe.ulCalib ? fe.ulCalib.pts.map(p => [...p]) : null,
+      sel:fe.sel,selFeat:fe.selFeat,op:fe.op,timberSelection:[...fe.timberSelection],fiTab:fe.fiTab,
+      drawer:['left','right'].find(side => document.body.classList.contains(`drawer-${side}-open`)) ?? null,
+      focus:document.activeElement,
+      roomPointer:window.RoomOutlineWorkspace?.pointer() ?? null,roomState:window.RoomOutlineWorkspace?.pointerState() ?? null,
+      underlay:oc.edit ? ReferenceWorkspace.viewSnapshot(oc.edit.bid) : null};
+    return {owner:faceTouchOwner(),down:event,time:Date.now(),singleEligible:!oc.busy,before,
+      menu:fe.tool === 'select' && !oc.busy && !fe.drag && !!window.FaceContextMenu
+        ? {hit,x:event.clientX,y:event.clientY,point:feSnap(fePoint(event))} : null};
+  },
+  current:faceTouchCurrent,
+  beginSingle(pin,event,drag) {
+    if (!pin.singleEligible || oc.busy || connection.phase !== 'ready' || !faceTouchCurrent(pin)) return false;
+    fe.lastPD = drag ? null : fe.lastPD;
+    // A DOWN that writes (timber, closing the draft, a shared room's underlay)
+    // waits for the finger to lift; a second finger can still retire it.
+    if (drag && faceTouchDownWrites(event)) { pin.deferred = true; return true; }
+    pin.begun = true;
+    Promise.resolve(fePointerDown(event,{capturePointer:false,time:pin.time})).catch(this.onError);
+    return true;
+  },
+  moveSingle(pin,event) {
+    if (pin.deferred) return;
+    if (oc.busy || !faceTouchCurrent(pin)) { window.CanvasTouchGestures.cancel(); return; }
+    fePointerMove(event);
+  },
+  async endSingle(pin,event) {
+    if (!faceTouchCurrent(pin)) { this.cancelSingle(pin); return; }
+    if (pin.deferred) {
+      if (oc.busy) return;
+      pin.deferred = false; pin.begun = true;
+      await fePointerDown(pin.down,{capturePointer:false,time:pin.time});
+      fePointerMove(event);
+    }
+    return fePointerUp(event);
+  },
+  cancelSingle(pin) {
+    fe.lastPD = null; pin.deferred = false;
+    if (!pin.begun) return;
+    pin.begun = false;
+    const before = pin.before, same = faceTouchSameWorld(pin);
+    if (canvasMarquee && canvasMarquee !== before.marquee && canvasMarquee.scope === 'fe') cancelCanvasMarquee(false);
+    if (fe.ulDrag && fe.ulDrag !== before.ulDrag) {
+      const drag = fe.ulDrag; fe.ulDrag = null;
+      // Back to the DOWN page position and unsaved state, without a new change,
+      // revision, review flag or history (R11-TOUCH section 6). Another write made
+      // during the drag keeps its unsaved state (restoreView compares the drag's own last write).
+      const last = {revision:drag.revision,x:drag.x,y:drag.y,
+        foreign:drag.foreign || ReferenceWorkspace.getProjectState().revision !== drag.revision};
+      if (same && oc.underlays[drag.bid] === drag.page && before.underlay?.page === drag.page)
+        try { ReferenceWorkspace.restoreView(drag.bid,before.underlay,last); } catch (error) { toast(error.message); }
+    }
+    if (fe.drag !== before.drag) { fe.drag = same ? before.drag : null; fe.panHold = same ? before.panHold : null; }
+    if (fe.work !== before.work) fe.work = same ? before.work : null;
+    if (same && fe.draft !== before.draft) { fe.draft = before.draft; fe.draftPreview = before.draftPreview; feSyncDraftMirror(); }
+    if (same && fe.ulCalib && before.ulCalib && JSON.stringify(fe.ulCalib.pts) !== JSON.stringify(before.ulCalib))
+      fe.ulCalib.pts = before.ulCalib.map(p => [...p]);
+    // The replayed DOWN may have changed the visible selection (timber selection
+    // cleared, a timber selected); that is this gesture's own change too.
+    const selection = [...fe.timberSelection];
+    if (same && (fe.sel !== before.sel || fe.selFeat !== before.selFeat || fe.op !== before.op ||
+        selection.length !== before.timberSelection.length || selection.some((id,i) => id !== before.timberSelection.at(i)))) {
+      fe.sel = before.sel; fe.selFeat = before.selFeat; fe.op = before.op;
+      fe.timberSelection.clear(); for (const id of before.timberSelection) fe.timberSelection.add(id);
+      feSyncOverlays(); renderFaceLayers(); renderSelectionSummary();
+    }
+    // faceSkeletonSelect also moved the inspector to its property tab and, at 900px
+    // or less, opened the right drawer: put both back as they were.
+    if (same && fe.fiTab !== before.fiTab) fe.fiTab = before.fiTab;
+    const drawer = ['left','right'].find(side => document.body.classList.contains(`drawer-${side}-open`)) ?? null;
+    if (same && drawer !== before.drawer) {
+      if (before.drawer) openPanel(before.drawer);
+      else { closePanels(); if (before.focus?.isConnected) before.focus.focus?.({preventScroll:true}); }
+    }
+    // A box another pointer held before this finger (the mouse) comes back.
+    const box = window.RoomOutlineWorkspace?.pointer();
+    if (box && box !== before.roomPointer) window.RoomOutlineWorkspace.cancelPointer(box,same ? before.roomState : null);
+    if (oc.edit) { drawFaceEditor(); renderFaceInspector(); }
+    feCursor();
+  },
+  openMenu(pin) {
+    fe.lastPD = null;
+    if (!pin.menu || !faceTouchCurrent(pin)) return false;
+    feContextMenuAt(pin.menu.hit,pin.menu.x,pin.menu.y,() => pin.menu.point,{presentation:'sheet'});
+    return !!window.FaceContextMenu?.open;
+  },
+  closeMenu:() => feCtxMenuHide(),
+  sheet:() => $('feCtxMenu'),
+  clearPresentation:() => cxHide('fe'),
+  localPoint:(x,y) => { const r = $('faceEditorSvg').getBoundingClientRect(); return {x:x-r.left,y:y-r.top}; },
+  getCamera:() => ({x:fe.panX,y:fe.panY,zoom:fe.zoom}),
+  // An old face camera may already be below 0.02: shrinking must not be lifted
+  // to the new lower bound (which would zoom in), see R11-TOUCH section 5.
+  clampZoom:(zoom,from) => Math.max(Math.min(.02,from),Math.min(8,zoom)),
+  setCamera(camera) { fe.panX = camera.x; fe.panY = camera.y; fe.zoom = camera.zoom; feSchedulePaint({camera:true,scene:true}); },
+  onError:error => toast(error.message || '觸控操作未完成')
+};
+window.CanvasTouchGestures.attach(faceTouchAdapter);
+
+/* R11 space/three-view slice: the space plan, the project three-view (#cv) and
+   the space three-view (#spaceProjSvg) join the same touch controller. A single
+   finger replays each canvas's existing pointer handlers once classified (only
+   the pointer capture stays with the controller); a long press opens that
+   canvas's existing right-click menu model as a sheet. A second finger retires
+   only this gesture's own transient state: the plan's column/beam drag (and,
+   as the plan's second pointer already did, its placement draft), or a
+   three-view guide drag with its native history group and the selection its
+   DOWN replaced. Only #cv has a camera; the other two keep their fitted view. */
+function spaceTouchOwner(host) {
+  const project = ReferenceWorkspace.getProjectState(), rect = host.getBoundingClientRect();
+  return {context:ReferenceWorkspace.context(),frame:ReferenceWorkspace.history.frame,
+    session:connection.session,phase:connection.phase,navigation:oc.navigationSequence,
+    projectId:project.id,contextToken:project.contextToken,revision:project.revision,
+    nativeRevision:ReferenceWorkspace.getEvidenceState().nativeRevision,
+    focus:oc.focus,view3,tool,viewport:[rect.left,rect.top,rect.width,rect.height].join(',')};
+}
+const spaceTouchDialogs = () => !document.querySelector('dialog[open]') &&
+  ['box6Dialog','memberDialog','shapeDialog'].every(id => $(id).hidden);
+// Every owner change retires the gesture. A begun guide drag's own
+// history-begin changes neither revision, so a revision that moves while the
+// finger drags is foreign: the drag is aborted, never committed on a stale pin.
+function spaceTouchCurrent(pin, available) {
+  if (!available()) return false;
+  const now = spaceTouchOwner(pin.host);
+  return Object.keys(pin.owner).every(key => now[key] === pin.owner[key]);
+}
+const spaceTouchSameWorld = pin => pin.owner.context === ReferenceWorkspace.context() &&
+  pin.owner.frame === ReferenceWorkspace.history.frame && pin.owner.session === connection.session &&
+  pin.owner.navigation === oc.navigationSequence && pin.owner.focus === oc.focus && pin.owner.view3 === view3;
+const spaceTouchError = error => toast(error.message || '觸控操作未完成');
+
+const spacePlanTouchSvg = $('spacePlanSvg'), spacePlanTouchPane = document.querySelector('[data-ss-pane="plan"]');
+const spacePlanTouchAvailable = () => oc.focus?.t === 'space' && !spacePlanTouchPane.hidden &&
+  !spacePlanTouchSvg.closest('[hidden]') && spaceTouchDialogs();
+const spacePlanTouchAdapter = {
+  surface:spacePlanTouchSvg,
+  contains:event => spacePlanTouchAvailable() && spacePlanTouchSvg.contains(event.target),
+  eligible(event) { return connection.phase === 'ready' && this.contains(event) && event.button === 0; },
+  captureDown(event) {
+    const hit = event.target.closest?.('[data-sp-kind][data-sp-id]'), menu = window.SpaceContextMenu;
+    // A placement still pointing its position is a tool: like a non-select
+    // face tool, its press stays a placement and never opens the menu. Once
+    // pointed, only the create form waits and the plan is back on its default
+    // tool, so a long press is the right click (whose menu retires the form).
+    // Busy blocks only the single-finger tool: this canvas's right click still
+    // opens while busy and its shell guards disable the writing items.
+    return {host:spacePlanTouchSvg,owner:spaceTouchOwner(spacePlanTouchSvg),singleEligible:!oc.busy,
+      placing:!!menu?.placing,
+      menu:menu && !menu.pointing ? {x:event.clientX,y:event.clientY,
+        target:hit ? {kind:hit.dataset.spKind,id:Number(hit.dataset.spId)} : {}} : null};
+  },
+  current:pin => spaceTouchCurrent(pin,spacePlanTouchAvailable),
+  beginSingle(pin,event) {
+    if (!pin.singleEligible || oc.busy || connection.phase !== 'ready' || !this.current(pin)) return false;
+    pin.begun = true;
+    spacePlanTouchSvg.onpointerdown?.(event,{capturePointer:false});
+    return true;
+  },
+  moveSingle(pin,event) {
+    if (oc.busy || !this.current(pin)) { window.CanvasTouchGestures.cancel(); return; }
+    spacePlanTouchSvg.onpointermove?.(event);
+  },
+  endSingle(pin,event) {
+    if (oc.busy || !this.current(pin)) { this.cancelSingle(pin); return; }
+    return spacePlanTouchSvg.onpointerup?.(event);
+  },
+  cancelSingle(pin) {
+    const menu = window.SpaceContextMenu;
+    // The plan's own second pointer and pointercancel retire the placement
+    // that was there when this finger went down: a draft still pointing, or
+    // the create form that only waits for confirmation. The controller
+    // consumes both events before the plan's listeners see them, so the
+    // adapter retires it here.
+    if (pin.placing && menu?.placing) menu.cancelPlacement();
+    if (!pin.begun) return;
+    pin.begun = false;
+    spacePlanTouchSvg.cancelSpaceGesture?.();
+    cxHide('sp');
+  },
+  openMenu(pin) {
+    if (!pin.menu || !this.current(pin)) return false;
+    return !!window.SpaceContextMenu?.show(pin.menu.x,pin.menu.y,{...pin.menu.target,invocation:'pointer',
+      clientX:pin.menu.x,clientY:pin.menu.y,presentation:'sheet'});
+  },
+  // Hiding a closed shell would also retire its placement draft (onHide).
+  closeMenu:() => { if (window.SpaceContextMenu?.open) window.SpaceContextMenu.hide(); },
+  sheet:() => window.SpaceContextMenu?.sheet(),
+  clearPresentation:() => cxHide('sp'),
+  localPoint:(x,y) => ({x,y}),
+  onError:spaceTouchError
+};
+window.CanvasTouchGestures.attach(spacePlanTouchAdapter);
+
+const viewTouchAvailable = () => view3 && !oc.focus && !cv.closest('[hidden]') && spaceTouchDialogs() &&
+  window.WorkspaceView?.activeScope()?.kind === 'project';
+const viewTouchAdapter = {
+  surface:cv,
+  contains:event => viewTouchAvailable() && cv.contains(event.target),
+  eligible(event) {
+    return connection.phase === 'ready' && this.contains(event) && event.button === 0 && tool === 'view' && !dragging && !panning;
+  },
+  captureDown(event) {
+    // As on the plan, busy blocks the single-finger tool, not the view menu.
+    return {host:cv,owner:spaceTouchOwner(cv),singleEligible:!oc.busy,selected,pickInfo:$('v3PickInfo')?.textContent,
+      menu:window.ViewContextMenu ? {target:event.target,x:event.clientX,y:event.clientY} : null};
+  },
+  current:pin => spaceTouchCurrent(pin,viewTouchAvailable),
+  beginSingle(pin,event) {
+    if (!pin.singleEligible || oc.busy || connection.phase !== 'ready' || !this.current(pin)) return false;
+    pin.begun = true;
+    cvPointerDown(event,{capturePointer:false}).catch(spaceTouchError);
+    pin.drag = dragging;
+    return true;
+  },
+  moveSingle(pin,event) {
+    if (dragging !== pin.drag || !this.current(pin)) { window.CanvasTouchGestures.cancel(); return; }
+    cvPointerMove(event).catch(spaceTouchError);
+  },
+  endSingle(pin,event) {
+    if (dragging !== pin.drag || !this.current(pin)) { this.cancelSingle(pin); return; }
+    return cvPointerUp(event);
+  },
+  cancelSingle(pin) {
+    if (!pin.begun) return;
+    pin.begun = false;
+    const d = pin.drag;
+    if (!d || dragging !== d) return;
+    // Abort this drag's native history group, then put back the selection and
+    // pick panel that its DOWN replay replaced (presentation only).
+    finishGuideDrag(true,null,d).then(() => {
+      if (!spaceTouchSameWorld(pin) || selected === pin.selected) return;
+      selected = pin.selected; overlay.textContent = '';
+      if (selected?.hover) replay(selected.hover,overlay);
+      const info = $('v3PickInfo'); if (info) info.textContent = pin.pickInfo;
+      document.body.classList.toggle('v3-picked',!!selected); applyTransform();
+    }).catch(spaceTouchError);
+  },
+  openMenu(pin) {
+    if (!pin.menu || !this.current(pin)) return false;
+    return !!window.ViewContextMenu?.openTouch(cv,pin.menu.target,pin.menu.x,pin.menu.y);
+  },
+  closeMenu:() => window.ViewContextMenu?.hide(),
+  sheet:() => window.ViewContextMenu?.sheet(),
+  clearPresentation:() => cxHide('oc'),
+  localPoint:(x,y) => { const r = cv.getBoundingClientRect(); return {x:x-r.left,y:y-r.top}; },
+  // screen = panX + zoom·(fit.ox + fit.s·world): the same linear camera as the
+  // other canvases. The 0.05..20 limit is the zoom buttons'; an older wheel
+  // zoom outside it is never pulled back toward the limit by a pinch.
+  getCamera:() => ({x:panX,y:panY,zoom}),
+  clampZoom:(value,from) => Math.max(Math.min(.05,from),Math.min(Math.max(20,from),value)),
+  setCamera(camera) { panX = camera.x; panY = camera.y; zoom = camera.zoom; applyTransform(); },
+  onError:spaceTouchError
+};
+window.CanvasTouchGestures.attach(viewTouchAdapter);
+
+const spaceProjTouchSvg = $('spaceProjSvg');
+const spaceProjTouchAvailable = () => oc.focus?.t === 'space' && !spaceProjTouchSvg.closest('[hidden]') &&
+  spaceTouchDialogs() && window.WorkspaceView?.activeScope()?.kind === 'space';
+const spaceProjTouchAdapter = {
+  surface:spaceProjTouchSvg,
+  contains:event => spaceProjTouchAvailable() && spaceProjTouchSvg.contains(event.target),
+  eligible(event) {
+    return connection.phase === 'ready' && this.contains(event) && event.button === 0 && !spaceProjTouchSvg.projectedGesture?.();
+  },
+  captureDown(event) {
+    return {host:spaceProjTouchSvg,owner:spaceTouchOwner(spaceProjTouchSvg),singleEligible:!oc.busy,
+      menu:window.ViewContextMenu ? {target:event.target,x:event.clientX,y:event.clientY} : null};
+  },
+  current:pin => spaceTouchCurrent(pin,spaceProjTouchAvailable),
+  beginSingle(pin,event) {
+    if (!pin.singleEligible || oc.busy || connection.phase !== 'ready' || !this.current(pin)) return false;
+    pin.begun = true;
+    spaceProjTouchSvg.onpointerdown?.(event,{capturePointer:false});
+    pin.drag = spaceProjTouchSvg.projectedGesture?.() || null;
+    return true;
+  },
+  moveSingle(pin,event) {
+    if ((spaceProjTouchSvg.projectedGesture?.() || null) !== pin.drag || !this.current(pin)) { window.CanvasTouchGestures.cancel(); return; }
+    spaceProjTouchSvg.onpointermove?.(event);
+  },
+  endSingle(pin,event) {
+    if ((spaceProjTouchSvg.projectedGesture?.() || null) !== pin.drag || !this.current(pin)) { this.cancelSingle(pin); return; }
+    return spaceProjTouchSvg.onpointerup?.(event);
+  },
+  cancelSingle(pin) {
+    if (!pin.begun) return;
+    pin.begun = false;
+    if (pin.drag && spaceProjTouchSvg.projectedGesture?.() === pin.drag) spaceProjTouchSvg.cancelProjectedGesture();
+  },
+  openMenu(pin) {
+    if (!pin.menu || !this.current(pin)) return false;
+    return !!window.ViewContextMenu?.openTouch(spaceProjTouchSvg,pin.menu.target,pin.menu.x,pin.menu.y);
+  },
+  closeMenu:() => window.ViewContextMenu?.hide(),
+  sheet:() => window.ViewContextMenu?.sheet(),
+  clearPresentation:() => {},
+  localPoint:(x,y) => ({x,y}),
+  onError:spaceTouchError
+};
+window.CanvasTouchGestures.attach(spaceProjTouchAdapter);
 
 /* ---- 啟動 ---- */
 (async () => {
