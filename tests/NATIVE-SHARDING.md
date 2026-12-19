@@ -30,6 +30,18 @@
 - 收據測試：`profile_digest()` 原本在合成收據測試裡算 124 次，改成每個情境算一次再傳入。
 - 量測（本機，整疊聯集規模 519 套，in-memory 補 pending／stale，同一台機器）：九片版 775.1 s（子程序合計 1516.0 s，最慢 46.5 s）；十二片加速後 206.2 s（子程序合計 393.4 s，最慢 11.8 s）。以 CI／本機比例 0.49–0.56 換算 step 約 101–115 s，加 job 其餘約 40 s，約 141–155 s，低於 200 s。分支本身 registry 規模為 177.2 s。CI 實測以合流後 job 為準。
 
+### coverage 反證第二輪加速：同一測試只嚴格讀一次註冊表（2026-12-15）
+
+- 原因：慢的 runner 上這個步驟跑 238 s，整個 job 4 分 47 秒，超過 5 分鐘被取消（步驟本身全綠）。子程序八成以上的時間花在 `native_registry.timing_profile()`：它每次重讀並重驗 510 份套件宣告、510 份成本與 246 份原始收據，而同一個測試方法會對同一份 checkout 連續呼叫它 5～6 次。
+- 做法：只改 `tests/test_unittest_runner.py` 的三個測試，把「同一測試內、中間沒有任何東西會改到註冊表」的重複讀取改成讀一次再傳入。這是歷史回放原本就在用的 `measured_profiles` 注入，也是上一輪對 `profile_digest()` 的同一做法。
+  - `test_partition_covers_actual_suite_registry_once`：`added_suite_costs()` 讀一次，四個片數的規劃與結尾的成本斷言共用。5 次 → 1 次。
+  - `test_profile_balances_measured_work`：`added_suite_costs()` 讀一次，`timing_weights()`、`measured_profiles()` 與 CI 片數規劃共用。5 次 → 1 次。
+  - `test_added_suite_provenance_rejects_named_mutations`：三個「只改一份 legacy 來源」的負向檢查，共用測試自己那次 `source_digest()`。6 次 → 3 次。
+- 前提：測試方法執行期間，checkout 的檔案與會影響這些讀取的 patch 都不變。反證子程序的撤回都在測試開始前裝好、只改記憶體；這三個測試自己只寫暫存目錄，`native_registry` 也不讀 `native_shards.ADDED_*`。之後若在這些測試中途加入會改註冊表內容的步驟，要在那一步之後重新讀取。
+- 不變：92 組具名反證、276 個子程序、每組各自的 baseline／withdrawn／restored、60 秒上限、並行 2、5 分鐘與 35 分鐘；規劃器、`native_registry.py`、規劃快取與所有斷言都沒動。`timing_weights()`、`measured_profiles()` 仍自己讀取並驗證 `native_shard_timings.json`。
+- 驗證：固定 `PYTHONHASHSEED=0`，改前改後各跑一次完整反證。276 個子程序的退出碼、`failure_ids`、`failure_markers`、失敗訊息與 traceback（行號與暫存目錄名正規化後）逐一相同；規劃快取命中 1061、未命中 39 也相同。
+- 量測（本機，同一台機器交錯執行，各三次）：改前 328～333 s（子程序合計 630～646 s），改後 158～178 s（合計 302～338 s）。CI 尚未實測。
+
 ## 2026-12-05 收緊 7 個未釘值的 ci-report 上限
 
 PR #540 的 native 1/6 跑了 1214 秒（建置加執行），`native_shard_receipts.py` 的 `<1200` 檢查因此拒收。

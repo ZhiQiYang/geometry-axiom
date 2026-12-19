@@ -653,18 +653,33 @@ class NativeShardCoverage(unittest.TestCase):
             'node:framing_template_browser_scope': {'mode': 'count', 'count': 4, 'unit': 'node test'},
         }, r03_before_jig,
                          'R03_COMPLETE_EXPECTED_REGISTRY')
-        parts = run_all.partition_suites(suites, 3)
+        # One strict registry read for this test. The checkout does not change
+        # while it runs, so the four plans below and the cost checks at the end
+        # each re-read and re-validated the same registry bytes only to get an
+        # equal mapping. Read it once here and hand copies on (the injection
+        # the historical replays already use); measured_profiles() still reads
+        # and validates native_shard_timings.json itself, and the planner, the
+        # counts and every assertion are unchanged.
+        added = native_shards.added_suite_costs()
+        with mock.patch.object(native_shards, 'added_suite_costs',
+                               side_effect=lambda: dict(added)):
+            profiles = native_shards.measured_profiles()
+        def plan(count):
+            with mock.patch.object(native_shards, 'measured_profiles',
+                                   return_value=[dict(profile) for profile in profiles]):
+                return run_all.partition_suites(suites, count)
+        parts = plan(3)
         actual = Counter(s.name for part in parts for s in part)
         self.assertEqual(actual, Counter({name:1 for name in expected['suites']}),
                          '分片必須完整涵蓋原套件清單，且每個suite恰好一次；R396_COMPLETE_EXPECTED_REGISTRY')
         self.assertEqual(sum(map(len, parts)), len(suites))
-        four = run_all.partition_suites(suites, 4)
+        four = plan(4)
         self.assertEqual(Counter(s.name for part in four for s in part),
                          Counter({name: 1 for name in expected['suites']}),
                          'R348_FOUR_SHARDS_COVER_FULL_REGISTRY')
         self.assertEqual(sum(map(len, four)), len(suites))
         self._assert_four_native_workflow()
-        six = run_all.partition_suites(suites, 6)
+        six = plan(6)
         self.assertEqual(Counter(s.name for part in six for s in part),
                          Counter({name: 1 for name in expected['suites']}),
                          'R378_SIX_SHARDS_COVER_FULL_REGISTRY')
@@ -673,7 +688,7 @@ class NativeShardCoverage(unittest.TestCase):
         # NSN: the live matrix length is the CI count; every suite in exactly one shard.
         _, _, matrix = self._native_workflow()
         self.assertEqual(len(matrix), native_shards.CI_SHARD_COUNT, 'NSN_CI_NATIVE_WORKFLOW')
-        ci = run_all.partition_suites(suites, len(matrix))
+        ci = plan(len(matrix))
         self.assertEqual(len(ci), native_shards.CI_SHARD_COUNT, 'NSN_CI_SHARDS_COVER_FULL_REGISTRY')
         self.assertEqual(Counter(s.name for part in ci for s in part),
                          Counter({name: 1 for name in expected['suites']}),
@@ -689,7 +704,6 @@ class NativeShardCoverage(unittest.TestCase):
         # H7 is a current-registry contract. Keep these exact assertions out
         # of the frozen 321-suite replay used by L4 and R205D adversaries.
         rows = native_registry.load_registry(run_all.ROOT)
-        added = native_shards.added_suite_costs()
         h7_rows = [row for row in rows if row['name'] in H7_ADDED_SUITES]
         self.assertEqual(len(H7_ADDED_SUITES), len(h7_rows),
                          'H7_NEW_SUITES_REGISTERED_ONCE')
@@ -1100,14 +1114,24 @@ class NativeShardCoverage(unittest.TestCase):
         # Merge (R03 × main): R03's four suites are likewise outside this history
         # (they are in later_added, exactly as main excludes them by name).
         pre_r12_known = R380_ADDED_SUITES | R379_ADDED_SUITES | R396_ADDED_SUITES | R17_ADDED_SUITES
-        later_added = set(native_shards.added_suite_costs()) - pre_r12_known
-        weights = {name: ms for name, ms in timing_weights().items()
-                   if name not in later_added}
+        # One strict registry read for this test. The checkout does not change
+        # while it runs, so the reads that used to follow (here twice, then
+        # inside timing_weights(), measured_profiles() and the CI plan) each
+        # re-validated the same bytes and returned an equal mapping. Those
+        # callers now receive a copy of this one; they still read and validate
+        # native_shard_timings.json themselves.
+        added = native_shards.added_suite_costs()
+        def same_registry_costs():
+            return mock.patch.object(native_shards, 'added_suite_costs',
+                                     side_effect=lambda: dict(added))
+        later_added = set(added) - pre_r12_known
+        with same_registry_costs():
+            weights = {name: ms for name, ms in timing_weights().items()
+                       if name not in later_added}
         self.assertEqual(129900, max(weights.values()), 'R12_HISTORICAL_BALANCE_BOUND_UNCHANGED')
         # Keep the historical 224-row and supplemental relative-weight checks.
         # Freeze the original two-run/three-shard regression and its two
         # mutation proofs. It is historical coverage, not the current CI plan.
-        added = native_shards.added_suite_costs()
         # Each positive cohort is fixed by its original catalog/contract.
         # Later verified additions never require edits to another cohort.
         retained_added = set(added)
@@ -1141,7 +1165,8 @@ class NativeShardCoverage(unittest.TestCase):
             W7_ADDED_SUITES,
             retained_added & W7_ADDED_SUITES,
             'W7_NEW_SUITES_HAVE_INDEPENDENT_CI_RECEIPTS')
-        profiles = native_shards.measured_profiles()
+        with same_registry_costs():
+            profiles = native_shards.measured_profiles()
         historical_names = set(profiles[0]) - set(added)
         self.assertEqual({s.name for s in suites}, historical_names | set(added),
                          'R348_MEASURED_PROFILE_COVERS_REGISTRY')
@@ -1262,7 +1287,11 @@ class NativeShardCoverage(unittest.TestCase):
     def _assert_ci_measured_budget(self, suites, profiles, count):
         # Same rule as R378's six-shard proof; only the shard count follows CI.
         # Kept separate so a supplied cost set can be replayed at any count.
-        plan = partition_suites(suites, count)
+        # `profiles` is the caller's measured_profiles() of this same checkout;
+        # plan from it instead of reading the registry once more.
+        with mock.patch.object(native_shards, 'measured_profiles',
+                               return_value=[dict(profile) for profile in profiles]):
+            plan = partition_suites(suites, count)
         for measured in profiles:
             replay = [sum(measured[s.name] for s in part) for part in plan]
             self.assertLess(max(replay) + 120000 + 30000, 1200000,
@@ -1471,21 +1500,30 @@ class NativeShardCoverage(unittest.TestCase):
         # Each independent source must actually change the digest that six
         # shard receipts bind; check R14 first, then R17, then the exact bytes.
         digest = native_shards.profile_digest()
+        # The registry part of the digest is the test's own strict read, the
+        # one the exact-bytes check at the end has always used. Each changed
+        # copy below alters one legacy source and no registry byte, so its
+        # profile_digest() re-read the whole registry to get this same value;
+        # hand it over instead. With the registry part held equal, the digest
+        # can differ only through the one changed source.
+        registry_digest = (native_registry.source_digest(run_all.ROOT)
+                           if native_registry.active(run_all.ROOT) else None)
         for attribute, path, marker in (('ADDED_R14_EVIDENCE', r14_path, 'R379_PROFILE_DIGEST_BINDS_R14_SOURCE'),
                                         ('ADDED_R17_EVIDENCE', r17_path, 'R17_PROFILE_DIGEST_BINDS_R17_SOURCE'),
                                         ('ADDED_PF4A_EVIDENCE', pf4a_path, 'PF4A_PROFILE_DIGEST_BINDS_PF4A_SOURCE')):
             with tempfile.TemporaryDirectory(prefix='native-digest-source-') as directory:
                 changed = Path(directory) / path.name
                 changed.write_bytes(path.read_bytes() + b' ')
-                with mock.patch.object(native_shards, attribute, changed):
+                with mock.patch.object(native_shards, attribute, changed), \
+                        mock.patch.object(native_registry, 'source_digest', return_value=registry_digest):
                     self.assertNotEqual(native_shards.profile_digest(), digest, marker)
         source_bytes = [path.read_bytes().replace(b'\r\n', b'\n') for path in
                         (native_shards.TIMINGS, native_shards.ADDED_EVIDENCE,
                          r14_path, native_shards.ADDED_RECEIPTS, r17_path,
                          native_shards.ADDED_R12_RECEIPTS, pf4a_path)]
         source_bytes.append(native_shards.native_shard_workspace.material(native_shards.ADDED_R03_EVIDENCE))
-        if native_registry.active(run_all.ROOT):
-            source_bytes.append(native_registry.source_digest(run_all.ROOT).encode('ascii'))
+        if registry_digest is not None:
+            source_bytes.append(registry_digest.encode('ascii'))
         self.assertEqual(hashlib.sha256(b'\0'.join(source_bytes)).hexdigest(),
                          digest, 'R379_PROFILE_DIGEST_BINDS_R14_SOURCE')
 
