@@ -1,7 +1,7 @@
 name: 左欄派生角材料單連結的雙寬走查
 on:
   push:
-    branches: [codex/line4-derived-schedule-proof-20261205]
+    branches: [codex/v533-case9-merged-main-ce005c31c59e609f9472fcb8c9730a6c79b0632b]
     paths: ['.github/workflows/scope.yml', 'run.sh', 'run.cjs', 'bom-scope.cjs']
 permissions:
   contents: read
@@ -14,9 +14,7 @@ jobs:
       matrix:
         width: [1400,390]
         target:
-          - {group: bom-scope, mode: before, sha: 9bd2aba2871ec0a6e22973527aa5e05c394b744b}
-          - {group: bom-scope, mode: after, sha: a9b19e7239b7da56f73d69f2b71588d833acb49e}
-          - {group: bom-scope, mode: withdrawn, sha: 25986fc9236d1fe8415ad6cc592cb08e60c93195}
+          - {group: bom-scope, mode: after, sha: ce005c31c59e609f9472fcb8c9730a6c79b0632b}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
