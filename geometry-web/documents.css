@@ -14,7 +14,7 @@
 .documents-heading>div {min-width:0;}
 .documents-brand {display:grid;place-items:center;width:42px;height:42px;flex-shrink:0;border-radius:11px;background:#1f2a44;color:white;font-size:25px;}
 .documents-eyebrow {font-size:10px;font-weight:650;letter-spacing:.12em;color:var(--doc-subtle);}
-.documents-header h1 {font-size:18px;line-height:1.5;margin:2px 0 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.documents-header h1 {font-size:18px;line-height:1.5;margin:2px 0 0;overflow-x:hidden;overflow-y:auto;max-height:2lh;overflow-wrap:anywhere;}
 .documents-library {overflow:auto;padding:36px clamp(20px,4vw,60px);flex:1;min-height:0;}
 .documents-intro {display:flex;justify-content:space-between;align-items:center;gap:24px;margin-bottom:30px;}
 .documents-intro h2 {font-size:clamp(23px,2.7vw,33px);line-height:1.4;letter-spacing:-.03em;margin:10px 0;}
@@ -84,7 +84,7 @@
 .documents-progress {display:flex;align-items:center;gap:12px;padding:10px 22px;border-top:1px solid var(--doc-border);font-size:10px;color:var(--doc-subtle);}
 .documents-progress progress {height:4px;width:150px;accent-color:var(--accent);}
 .documents-progress span:last-child {margin-left:auto;}
-.documents-status {font-size:12px;line-height:1.6;padding:0 22px;color:var(--doc-subtle);flex-shrink:0;}
+.documents-status {font-size:12px;line-height:1.6;padding:0 22px;color:var(--doc-subtle);flex-shrink:0;overflow-wrap:anywhere;}
 .documents-status:empty {display:none;}
 .documents-case-host {flex:1;min-height:0;overflow:auto;}
 @media(min-width:900px){#documentsTocToggle {display:none;}}
