@@ -1375,6 +1375,27 @@ const ReferenceWorkspace = (() => {
     if (p) assertPageCapacity(bid,{...p,reviewRequired:recheck ? true : p.reviewRequired});
     if (p && recheck) p.reviewRequired = true; dirty();
   }
+  // R11 face touch: a second finger retires its own underlay drag. The page and the
+  // project's unsaved state return to the DOWN snapshot with no new change, revision
+  // or history. A shared room's view is formal room history and is not handled here.
+  // `last` is the drag's own last write ({revision, x, y, foreign}). Only what is still
+  // this drag's own goes back: the position if nothing else moved the page since, and
+  // the unsaved/review state only if no other write happened during the drag.
+  function viewSnapshot(bid) {
+    const p = active(bid), c = context();
+    if (!p || sharedRoom(bid)) return null;
+    return {page:p,context:c,x:p.x,y:p.y,reviewRequired:p.reviewRequired,dirty:c.dirty,dirtyReason:c.dirtyReason,downloaded:c.downloaded};
+  }
+  function restoreView(bid, snapshot, last) {
+    assertReferenceEditable(); const p = active(bid), c = context();
+    if (!snapshot || !last || p !== snapshot.page || c !== snapshot.context || sharedRoom(bid)) return false;
+    if (p.x === last.x && p.y === last.y) { p.x = snapshot.x; p.y = snapshot.y; }
+    if (!last.foreign && revision(c) === last.revision) {
+      p.reviewRequired = snapshot.reviewRequired;
+      c.dirty = snapshot.dirty; c.dirtyReason = snapshot.dirtyReason; c.downloaded = snapshot.downloaded;
+    }
+    schedulePresentation(); scheduleRecovery(); return true;
+  }
   function remove(bid) {
     assertReferenceEditable(); assertLegacyTarget(bid); assertRoomDraftIdle();
     const g = group(bid); if (!g) return;
@@ -2510,7 +2531,7 @@ const ReferenceWorkspace = (() => {
     present();
   }
   return { getEvidenceState,getEvidenceNavigationStamp,beginNativeOperation,observeNativeRevision,readEvidenceDocument,getReferenceNavigationStamp,prepareReferencePage,commitPreparedReferencePage,validateEvidenceClosure,
-    init,observe,adoptLegacy,calibrated,changed,remove,paneHTML,statusHTML,present,bindPane,active,group,context,history,
+    init,observe,adoptLegacy,calibrated,changed,viewSnapshot,restoreView,remove,paneHTML,statusHTML,present,bindPane,active,group,context,history,
     reconstructionState,reconstructionStatusHTML,markReconstructionReviewed,documentFor,library,tracingFeatures,sourceFromFile,openSource,renderPage,preparePage,addPage,selectPage,chooseFile,fitReference,
     addSpaceModel,updateSpaceModel,removeSpaceModel,getSpaceModels,getModelReadState,tryLocalHistory,
     reconstructionEdit,prepareReconstructionModel,commitReconstructionModel,
