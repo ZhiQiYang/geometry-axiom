@@ -1,0 +1,50 @@
+[
+  {
+    "path": "tests/native-costs.d/py__test_r15_second_template_direction.json",
+    "bytes": 232,
+    "sha256": "ed26c3b2cd3594310305003b492f90e1e93a7f6056e366c88b578505fc6433ca",
+    "kind": "direction",
+    "before_sha256": null,
+    "after_sha256": "ed26c3b2cd3594310305003b492f90e1e93a7f6056e366c88b578505fc6433ca"
+  },
+  {
+    "path": "tests/registry-evidence/native/a37eba91b1aec900f2343af54420d82b38db6bbb2800c32db2ec0a909c40f85c.json",
+    "bytes": 43975,
+    "sha256": "a37eba91b1aec900f2343af54420d82b38db6bbb2800c32db2ec0a909c40f85c",
+    "kind": "direction",
+    "before_sha256": null,
+    "after_sha256": "a37eba91b1aec900f2343af54420d82b38db6bbb2800c32db2ec0a909c40f85c"
+  },
+  {
+    "path": "tests/suites.d/py__test_r15_second_template_direction.json",
+    "bytes": 623,
+    "sha256": "6e402d984cf873b040a22a566b7e23fb5f9b99647243fc9a6b4b2b7543312c53",
+    "kind": "direction",
+    "before_sha256": "15c59a4b8f3bcd7d1d8120b92858f7127df63e08feb333bbb862bb92b7e38d52",
+    "after_sha256": "6e402d984cf873b040a22a566b7e23fb5f9b99647243fc9a6b4b2b7543312c53"
+  },
+  {
+    "path": "tests/native-costs.d/py__test_r15_suspended_ceiling_native.json",
+    "bytes": 230,
+    "sha256": "fd92d177c9c1e3108b420b9a00797f30abf3f91fc4ec39f313ff634e1281cf66",
+    "kind": "native",
+    "before_sha256": null,
+    "after_sha256": "fd92d177c9c1e3108b420b9a00797f30abf3f91fc4ec39f313ff634e1281cf66"
+  },
+  {
+    "path": "tests/registry-evidence/native/d93df851017d8718bac71b9d6c586e234b670265c59ac6cdcabd8f1c1fffa233.json",
+    "bytes": 43078,
+    "sha256": "d93df851017d8718bac71b9d6c586e234b670265c59ac6cdcabd8f1c1fffa233",
+    "kind": "native",
+    "before_sha256": null,
+    "after_sha256": "d93df851017d8718bac71b9d6c586e234b670265c59ac6cdcabd8f1c1fffa233"
+  },
+  {
+    "path": "tests/suites.d/py__test_r15_suspended_ceiling_native.json",
+    "bytes": 619,
+    "sha256": "a7cf0f31e07cef463a392c7efe3aaef74ee171190a6c2a4cd0fb38b93c2d1022",
+    "kind": "native",
+    "before_sha256": "f9bf63b8b62d1757ccc6bf3a36c284201140ae00c8d9129092902111f6a7ea08",
+    "after_sha256": "a7cf0f31e07cef463a392c7efe3aaef74ee171190a6c2a4cd0fb38b93c2d1022"
+  }
+]

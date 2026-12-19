@@ -52,7 +52,8 @@ function projected(value){
   for(const id of Object.keys(golden.sections))if(!ids.has(id))delete golden.sections[id];
   golden.total=Object.values(golden.sections).reduce((sum,count)=>sum+count,0);
   plan.boundaries[0].after=value.baseline.plan.boundaries[0].after;
-  delete plan.registryCandidate;delete plan.registryPlanning;return {plan,golden};
+  delete plan.registryCandidate;delete plan.registryPlanning;
+  return {plan,golden:registry.projectHistoricalCounts(value,golden)};
 }
 function callbacks(relative,value,ext,withdrawUnion=false){
   const filename=path.join(root,relative),actual=createRequire(filename),shards=actual('../geometry-web/canvas_shards.js');

@@ -1,0 +1,492 @@
+{
+  "schema": "r15-s2-final-evidence-manifest/1",
+  "execution_head": "725ba1c7621fae67cf10c535ff1550dba11ad5fa",
+  "adoption_head": "499d0c6af98f4998a04889106cf4bcef1d8a18fd",
+  "source_run_id": 48034578420,
+  "source_artifact_id": 16158342803,
+  "source_verify_job_id": 147390704913,
+  "raw_copy_policy": "Original bytes retained; no ZIP, binary, full store duplicate, or repeated polling series",
+  "manifest_scope": "All payload files and README; manifest.json is sealed by SHA256SUMS, which excludes itself",
+  "files": [
+    {
+      "path": "README.md",
+      "kind": "archive metadata",
+      "bytes": 9590,
+      "sha256": "95fe540c2d757752c5af5a5d1ce47ae980cf1cc919462e0cb87be066880130ed"
+    },
+    {
+      "path": "adoption/adopt-verified-aggregate.py",
+      "kind": "original",
+      "group": "original local adoption and source checks",
+      "source_path": "/home/agent/r15-evidence-adoption-logs/adopt-verified-aggregate.py",
+      "bytes": 7226,
+      "sha256": "0bd5559b441091f0615592007b3503762c4de3e31313ce954701fd4ec6a997a6",
+      "source_bytes_preserved": true
+    },
+    {
+      "path": "adoption/adopt.stderr",
+      "kind": "original",
+      "group": "original local adoption and source checks",
+      "source_path": "/home/agent/r15-evidence-adoption-logs/adopt.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source_bytes_preserved": true
+    },
+    {
+      "path": "adoption/adopt.stdout",
+      "kind": "original",
+      "group": "original local adoption and source checks",
+      "source_path": "/home/agent/r15-evidence-adoption-logs/adopt.stdout",
+      "bytes": 2316,
+      "sha256": "910b693066c8fbd1b5849f777d559871fa20ffd44fbec08d87f94698adc53ca8",
+      "source_bytes_preserved": true
+    },
+    {
+      "path": "adoption/adoption-command-results.json",
+      "kind": "original",
+      "group": "original local adoption and source checks",
+      "source_path": "/home/agent/r15-evidence-adoption-logs/adoption-command-results.json",
+      "bytes": 1933,
+      "sha256": "beb4858bba8c24d0688db3ef079c4593e27fbc67bee4ab2f033871f17594f8f2",
+      "source_bytes_preserved": true
+    },
+    {
+      "path": "adoption/adoption-driver.stderr",
+      "kind": "original",
+      "group": "original local adoption and source checks",
+      "source_path": "/home/agent/r15-evidence-adoption-logs/adoption-driver.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source_bytes_preserved": true
+    },
+    {
+      "path": "adoption/adoption-driver.stdout",
+      "kind": "original",
+      "group": "original local adoption and source checks",
+      "source_path": "/home/agent/r15-evidence-adoption-logs/adoption-driver.stdout",
+      "bytes": 2354,
+      "sha256": "3268033e83c295d235cb2a7c631f38be2a39e892b74494b60f447fabc8c31bd3",
+      "source_bytes_preserved": true
+    },
+    {
+      "path": "adoption/architecture-check.stderr",
+      "kind": "original",
+      "group": "original local adoption and source checks",
+      "source_path": "/home/agent/r15-evidence-adoption-logs/architecture-check.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source_bytes_preserved": true
+    },
+    {
+      "path": "adoption/architecture-check.stdout",
+      "kind": "original",
+      "group": "original local adoption and source checks",
+      "source_path": "/home/agent/r15-evidence-adoption-logs/architecture-check.stdout",
+      "bytes": 829,
+      "sha256": "b988bf4d55bc4bf69fe33e404ebd2a7cff4928804461e9a9032280554c11beca",
+      "source_bytes_preserved": true
+    },
+    {
+      "path": "adoption/check.stderr",
+      "kind": "original",
+      "group": "original local adoption and source checks",
+      "source_path": "/home/agent/r15-evidence-adoption-logs/check.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source_bytes_preserved": true
+    },
+    {
+      "path": "adoption/check.stdout",
+      "kind": "original",
+      "group": "original local adoption and source checks",
+      "source_path": "/home/agent/r15-evidence-adoption-logs/check.stdout",
+      "bytes": 208,
+      "sha256": "c3b7077682d7cc928498e23d382c1af0cfeb26ee010e62aa1b911b8116e02dfc",
+      "source_bytes_preserved": true
+    },
+    {
+      "path": "adoption/frozen-log-manifest.json",
+      "kind": "original",
+      "group": "original producer freeze receipts",
+      "source_path": "/home/agent/r15-evidence-adoption-logs/frozen-log-manifest.json",
+      "bytes": 11578,
+      "sha256": "9d8dd6baa35bb8276a7a935f9e18a4b982d8b6f455d10a5f801e56ca3e68369e",
+      "source_bytes_preserved": true
+    },
+    {
+      "path": "adoption/handoff.json",
+      "kind": "original",
+      "group": "original producer freeze receipts",
+      "source_path": "/home/agent/r15-evidence-adoption-logs/handoff.json",
+      "bytes": 2149,
+      "sha256": "977beff4c4ba9688f0f51b20356889adc45a40b2c1ac74c2fa6acc85adac43ef",
+      "source_bytes_preserved": true
+    },
+    {
+      "path": "adoption/materialize.stderr",
+      "kind": "original",
+      "group": "original local adoption and source checks",
+      "source_path": "/home/agent/r15-evidence-adoption-logs/materialize.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source_bytes_preserved": true
+    },
+    {
+      "path": "adoption/materialize.stdout",
+      "kind": "original",
+      "group": "original local adoption and source checks",
+      "source_path": "/home/agent/r15-evidence-adoption-logs/materialize.stdout",
+      "bytes": 483,
+      "sha256": "d5240887d9f4b39a617bc2ce990cbef5858860f952b82fee69491c197df10eb1",
+      "source_bytes_preserved": true
+    },
+    {
+      "path": "adoption/materialized-view-identity.json",
+      "kind": "original",
+      "group": "original local adoption and source checks",
+      "source_path": "/home/agent/r15-evidence-adoption-logs/materialized-view-identity.json",
+      "bytes": 217,
+      "sha256": "b0ae2bf94c569449657a4a967569b619d8392ec16eb955604153bcd6bc0302a2",
+      "source_bytes_preserved": true
+    },
+    {
+      "path": "adoption/mutate-check.stderr",
+      "kind": "original",
+      "group": "original local adoption and source checks",
+      "source_path": "/home/agent/r15-evidence-adoption-logs/mutate-check.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source_bytes_preserved": true
+    },
+    {
+      "path": "adoption/mutate-check.stdout",
+      "kind": "original",
+      "group": "original local adoption and source checks",
+      "source_path": "/home/agent/r15-evidence-adoption-logs/mutate-check.stdout",
+      "bytes": 552,
+      "sha256": "51a65e7b24356dac7d78cd051b2ac92200ed896ee0e8388048a169d9a43b7199",
+      "source_bytes_preserved": true
+    },
+    {
+      "path": "adoption/mutation-plan-before-adoption-summary.json",
+      "kind": "original",
+      "group": "original local adoption and source checks",
+      "source_path": "/home/agent/r15-evidence-adoption-logs/mutation-plan-before-adoption-summary.json",
+      "bytes": 438,
+      "sha256": "ee953b7e8f043976d17907f5bbc87116a8b788aad5be7bbc89d27e86a6ee38b5",
+      "source_bytes_preserved": true
+    },
+    {
+      "path": "adoption/mutation-plan-before-adoption.stderr",
+      "kind": "original",
+      "group": "original local adoption and source checks",
+      "source_path": "/home/agent/r15-evidence-adoption-logs/mutation-plan-before-adoption.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source_bytes_preserved": true
+    },
+    {
+      "path": "adoption/prepare-checkout.py",
+      "kind": "original",
+      "group": "original local adoption and source checks",
+      "source_path": "/home/agent/r15-evidence-adoption-logs/prepare-checkout.py",
+      "bytes": 4041,
+      "sha256": "961922f3ffff5c1daf0a0c126ec85b2916311007667b57a69fa3ec9dd8dca4b7",
+      "source_bytes_preserved": true
+    },
+    {
+      "path": "adoption/prepare-commands.json",
+      "kind": "original",
+      "group": "original local adoption and source checks",
+      "source_path": "/home/agent/r15-evidence-adoption-logs/prepare-commands.json",
+      "bytes": 3675,
+      "sha256": "ebcad1b66dae616b497779fc17970f087c6c93a3f393a70b3a7cb830a36db031",
+      "source_bytes_preserved": true
+    },
+    {
+      "path": "adoption/prepare.stderr",
+      "kind": "original",
+      "group": "original local adoption and source checks",
+      "source_path": "/home/agent/r15-evidence-adoption-logs/prepare.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source_bytes_preserved": true
+    },
+    {
+      "path": "adoption/prepare.stdout",
+      "kind": "original",
+      "group": "original local adoption and source checks",
+      "source_path": "/home/agent/r15-evidence-adoption-logs/prepare.stdout",
+      "bytes": 761,
+      "sha256": "9ce789861dd6adefb4f55dfd19c17f534cf19a5a4fe33d0bc14638882f6d292c",
+      "source_bytes_preserved": true
+    },
+    {
+      "path": "adoption/prepared-checkout.json",
+      "kind": "original",
+      "group": "original local adoption and source checks",
+      "source_path": "/home/agent/r15-evidence-adoption-logs/prepared-checkout.json",
+      "bytes": 703,
+      "sha256": "8ca20a8301c3c666a9336deaec4818fba97ae3a52471eab8a5771b1c969b7afc",
+      "source_bytes_preserved": true
+    },
+    {
+      "path": "adoption/seed-restoration.json",
+      "kind": "original",
+      "group": "original local adoption and source checks",
+      "source_path": "/home/agent/r15-evidence-adoption-logs/seed-restoration.json",
+      "bytes": 257,
+      "sha256": "40f9d1e59cab4dc6acc6daf0ae9b2b63568e58bb8ed5e651b3ad6199056ccf4f",
+      "source_bytes_preserved": true
+    },
+    {
+      "path": "adoption/source-identity.json",
+      "kind": "original",
+      "group": "original local adoption and source checks",
+      "source_path": "/home/agent/r15-evidence-adoption-logs/source-identity.json",
+      "bytes": 191504,
+      "sha256": "f938ef7e0cc13eec59d06b0a83090b2780ec8f6b589c3e28e36927b1667616d1",
+      "source_bytes_preserved": true
+    },
+    {
+      "path": "adoption/source-identity.py",
+      "kind": "original",
+      "group": "original local adoption and source checks",
+      "source_path": "/home/agent/r15-evidence-adoption-logs/source-identity.py",
+      "bytes": 3467,
+      "sha256": "44bcbdabc0a64104d6ab547c9cae9c462be716ac4513073bedfcea9cad81ad9c",
+      "source_bytes_preserved": true
+    },
+    {
+      "path": "adoption/source-identity.stderr",
+      "kind": "original",
+      "group": "original local adoption and source checks",
+      "source_path": "/home/agent/r15-evidence-adoption-logs/source-identity.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source_bytes_preserved": true
+    },
+    {
+      "path": "adoption/source-identity.stdout",
+      "kind": "original",
+      "group": "original local adoption and source checks",
+      "source_path": "/home/agent/r15-evidence-adoption-logs/source-identity.stdout",
+      "bytes": 730,
+      "sha256": "4f5b8a41f04e8fe81843f10bc9fcb52228e918ee3e5ba1d199d15baa11a28100",
+      "source_bytes_preserved": true
+    },
+    {
+      "path": "adoption/store-diff-manifest.json",
+      "kind": "original",
+      "group": "original local adoption and source checks",
+      "source_path": "/home/agent/r15-evidence-adoption-logs/store-diff-manifest.json",
+      "bytes": 99504,
+      "sha256": "6c3f6ba0f08fb6e60cbbe969ceb82bbd0438af3078c4a61cad21ed1d28efaad0",
+      "source_bytes_preserved": true
+    },
+    {
+      "path": "adoption/store-diff-name-status.txt",
+      "kind": "original",
+      "group": "original local adoption and source checks",
+      "source_path": "/home/agent/r15-evidence-adoption-logs/store-diff-name-status.txt",
+      "bytes": 23224,
+      "sha256": "36e47c8f6e69ed28fb1d2e0245aa7d1d8f5b6afeec688b3c8a9285318ad74451",
+      "source_bytes_preserved": true
+    },
+    {
+      "path": "adoption/store-diff-stat.txt",
+      "kind": "original",
+      "group": "original local adoption and source checks",
+      "source_path": "/home/agent/r15-evidence-adoption-logs/store-diff-stat.txt",
+      "bytes": 11037,
+      "sha256": "d6e317b7d6a1d6dc894761f2e77a67c7d5cc86aaa620e562c7c1f44e7cfb0131",
+      "source_bytes_preserved": true
+    },
+    {
+      "path": "archive-verification.json",
+      "kind": "archive metadata",
+      "bytes": 3405,
+      "sha256": "58c0a532bea25f3fb59e3f5899c0d1930c3670c95c8d4c11f33329cffe2e1ea6"
+    },
+    {
+      "path": "integration-first/evidence-freshness-job-147371514094.log",
+      "kind": "original",
+      "group": "original F integration observations",
+      "source_path": "/tmp/r15-research/ci/integration-first/evidence-freshness-job-147371514094.log",
+      "bytes": 22069,
+      "sha256": "3614ce530718fefd538d693ef2f7f11b18e3d06d23027ea0ea7d1f116d35bc4b",
+      "source_bytes_preserved": true
+    },
+    {
+      "path": "integration-first/first-failure-native-3-job-147371514575.log",
+      "kind": "original",
+      "group": "original F integration observations",
+      "source_path": "/tmp/r15-research/ci/integration-first/first-failure-native-3-job-147371514575.log",
+      "bytes": 23042,
+      "sha256": "1882812c6fe45b396bfee36aa1b56951293ff2169162f5496cec48605c15afbf",
+      "source_bytes_preserved": true
+    },
+    {
+      "path": "integration-first/geometry-jobs-045.json",
+      "kind": "original",
+      "group": "original F integration observations",
+      "source_path": "/tmp/r15-research/ci/integration-first/geometry-jobs-045.json",
+      "bytes": 37349,
+      "sha256": "5df9ed79df1a0535091cae87525e1d851b475b8f7b5ad0ac0adebed6f46c1325",
+      "source_bytes_preserved": true
+    },
+    {
+      "path": "integration-first/geometry-run-initial.json",
+      "kind": "original",
+      "group": "original F integration observations",
+      "source_path": "/tmp/r15-research/ci/integration-first/geometry-run-initial.json",
+      "bytes": 13334,
+      "sha256": "f57350389a29212cd3b728b150d36be685060e0891e9efb89a1257a631822f37",
+      "source_bytes_preserved": true
+    },
+    {
+      "path": "integration-first/native-complete-job-147374527215.log",
+      "kind": "original",
+      "group": "original F integration observations",
+      "source_path": "/tmp/r15-research/ci/integration-first/native-complete-job-147374527215.log",
+      "bytes": 166022,
+      "sha256": "eedc38f615ed05ce7244e826df8ca9cb947abd426ebdb3f20f9a04e6053b4b0b",
+      "source_bytes_preserved": true
+    },
+    {
+      "path": "integration-first/registry-contract-job-147371514841.log",
+      "kind": "original",
+      "group": "original F integration observations",
+      "source_path": "/tmp/r15-research/ci/integration-first/registry-contract-job-147371514841.log",
+      "bytes": 30356,
+      "sha256": "6b589ed5983e0195c18be5f98caafc54d658e08e09af4afdfda34ce8d3ad6699",
+      "source_bytes_preserved": true
+    },
+    {
+      "path": "integration-first/win32-job-147370248739.log",
+      "kind": "original",
+      "group": "original F integration observations",
+      "source_path": "/tmp/r15-research/ci/integration-first/win32-job-147370248739.log",
+      "bytes": 30163,
+      "sha256": "3f9f417ac149a7631da3cdc8ce074805048c83983c9488d0ca7b24c794df9473",
+      "source_bytes_preserved": true
+    },
+    {
+      "path": "integration-first/win32-jobs.json",
+      "kind": "original",
+      "group": "original F integration observations",
+      "source_path": "/tmp/r15-research/ci/integration-first/win32-jobs.json",
+      "bytes": 1276,
+      "sha256": "5c86324eeab7c2246f90e5044af0f57fac20f395814fc28ed7e54f6253dfb05b",
+      "source_bytes_preserved": true
+    },
+    {
+      "path": "integration-first/win32-run.json",
+      "kind": "original",
+      "group": "original F integration observations",
+      "source_path": "/tmp/r15-research/ci/integration-first/win32-run.json",
+      "bytes": 13337,
+      "sha256": "f5e71a18d4839b7d05a550594ab6ade1632a285160d0a66e32e56174cd118554",
+      "source_bytes_preserved": true
+    },
+    {
+      "path": "official-mutation/api-individual-retrieval.json",
+      "kind": "original",
+      "group": "original official aggregate metadata and validation",
+      "source_path": "/home/agent/r15-evidence-adoption-logs/aggregate/api-individual-retrieval.json",
+      "bytes": 604,
+      "sha256": "b178d5fdd80f278f2b745fb230964426e1edd3e12bd6a7603e3836a0708b3a20",
+      "source_bytes_preserved": true
+    },
+    {
+      "path": "official-mutation/artifact-api.json",
+      "kind": "original",
+      "group": "original official aggregate metadata and validation",
+      "source_path": "/home/agent/r15-evidence-adoption-logs/aggregate/artifact-api.json",
+      "bytes": 736,
+      "sha256": "3dd0ca28553c0452066e28f196c9efbe42fbe63a39f5719cc30ca3b3ba47e761",
+      "source_bytes_preserved": true
+    },
+    {
+      "path": "official-mutation/artifacts.json",
+      "kind": "original",
+      "group": "original official aggregate metadata and validation",
+      "source_path": "/home/agent/r15-evidence-adoption-logs/aggregate/artifacts.json",
+      "bytes": 7374,
+      "sha256": "b4523ac4cc2ab8c123f40a13e32a516fa8e43c7acb4a8b58a780e7cb1f76c845",
+      "source_bytes_preserved": true
+    },
+    {
+      "path": "official-mutation/download-verification.json",
+      "kind": "original",
+      "group": "original official aggregate metadata and validation",
+      "source_path": "/home/agent/r15-evidence-adoption-logs/aggregate/download-verification.json",
+      "bytes": 950,
+      "sha256": "553cd846bc3bd8ce9e30ed1e592eb98f891d41370536cde6a2c6dcd5b248b9c6",
+      "source_bytes_preserved": true
+    },
+    {
+      "path": "official-mutation/jobs.json",
+      "kind": "original",
+      "group": "original official aggregate metadata and validation",
+      "source_path": "/home/agent/r15-evidence-adoption-logs/aggregate/jobs.json",
+      "bytes": 21240,
+      "sha256": "75aac482f58607c53b171b7ee21419b2b6e4c18960732547aeef7c57201daa01",
+      "source_bytes_preserved": true
+    },
+    {
+      "path": "official-mutation/run.json",
+      "kind": "original",
+      "group": "original official aggregate metadata and validation",
+      "source_path": "/home/agent/r15-evidence-adoption-logs/aggregate/run.json",
+      "bytes": 13303,
+      "sha256": "42234c3c25f5d0af3dd9109dbb42ced9f104a9ac05e8677b55fff43788bfa634",
+      "source_bytes_preserved": true
+    },
+    {
+      "path": "official-mutation/summary-validation-command.json",
+      "kind": "original",
+      "group": "original official aggregate metadata and validation",
+      "source_path": "/home/agent/r15-evidence-adoption-logs/aggregate/summary-validation-command.json",
+      "bytes": 518,
+      "sha256": "dfa67e77354203f8329ce78af9a84f88d68de5de0bf279d6978a8f05b12e1127",
+      "source_bytes_preserved": true
+    },
+    {
+      "path": "official-mutation/summary-validation-stdin.py",
+      "kind": "original",
+      "group": "original official aggregate metadata and validation",
+      "source_path": "/home/agent/r15-evidence-adoption-logs/aggregate/summary-validation-stdin.py",
+      "bytes": 2194,
+      "sha256": "ce930ab0c5c982873c620c8eac51e3b5a7b8595753b902d768778cdbcd758d78",
+      "source_bytes_preserved": true
+    },
+    {
+      "path": "official-mutation/summary-validation.json",
+      "kind": "original",
+      "group": "original official aggregate metadata and validation",
+      "source_path": "/home/agent/r15-evidence-adoption-logs/aggregate/summary-validation.json",
+      "bytes": 910,
+      "sha256": "9484336fda1edc4b0ffcbd9e3790ffe74277b954b8ec1f1e58c46f163f7b33e4",
+      "source_bytes_preserved": true
+    },
+    {
+      "path": "official-mutation/unpacked/summary.json",
+      "kind": "original",
+      "group": "original official aggregate metadata and validation",
+      "source_path": "/home/agent/r15-evidence-adoption-logs/aggregate/unpacked/summary.json",
+      "bytes": 11433,
+      "sha256": "cc2e19d262104ad06a3d5d9736001975d596b06bc024fbb43fcee1f24a481aba",
+      "source_bytes_preserved": true
+    },
+    {
+      "path": "official-mutation/verify-job.json",
+      "kind": "original",
+      "group": "original official aggregate metadata and validation",
+      "source_path": "/home/agent/r15-evidence-adoption-logs/aggregate/verify-job.json",
+      "bytes": 2454,
+      "sha256": "1325e0a57e2bb07c27fe6db0769e2177407cb2098e11fd9d5bef8953795bb6bb",
+      "source_bytes_preserved": true
+    }
+  ]
+}

@@ -1,0 +1,177 @@
+{
+  "groups": {
+    "woodworking": {
+      "suites": 20,
+      "passed": 240
+    },
+    "rectangular": {
+      "suites": 3,
+      "passed": 24
+    },
+    "related": {
+      "suites": 7,
+      "passed": 80
+    }
+  },
+  "report_commit_shas": {
+    "7de48218d0fa98d49f7f4d4ab7663dde09d9f8f5": 4,
+    "5abd3c61e2b945a1f662531c56968809c41255a9": 26
+  },
+  "suite_files": {
+    "tests/test_geo261_default_native.py": {
+      "sha256": "b019a52efa453505aba0b5f9b99c551aeec673014b8c44872bcef5b8d410c220",
+      "unchanged_from_base": true,
+      "matches_report": true
+    },
+    "tests/test_woodworking_frontend.js": {
+      "sha256": "1261448b230dd2216924c5502ec021a382a120a47a2aa76bfa8cac41cce66db8",
+      "unchanged_from_base": true,
+      "matches_report": true
+    },
+    "tests/test_domain_decoupling_compatibility.py": {
+      "sha256": "c97ac89ae2f47e68413f8de34d8b66816a1a463af8c5d2d61eace7ffb32b8d1f",
+      "unchanged_from_base": true,
+      "matches_report": true
+    },
+    "tests/test_geo261_assembly_sources.py": {
+      "sha256": "ea43303ba11806387e9dbfe250c81a157ec1d97df55cabd42dce6022f5bde060",
+      "unchanged_from_base": true,
+      "matches_report": true
+    },
+    "tests/test_geo261_contact_sources.py": {
+      "sha256": "d007eb12603fefe409b0bcad9fd40f74f9e2d03c82afe46278e9c7fa8fa2a75a",
+      "unchanged_from_base": true,
+      "matches_report": true
+    },
+    "tests/test_geo261_domain_product.py": {
+      "sha256": "7cce0f81c365640ccc72df652691bed835d18a08f282d1db3a8ac306061328fc",
+      "unchanged_from_base": true,
+      "matches_report": true
+    },
+    "tests/test_geo261_finish_sources.py": {
+      "sha256": "a45febfa2f05033315927b8e516c35ae3f5402b4629aa8cacb4f67fbf848d4b8",
+      "unchanged_from_base": true,
+      "matches_report": true
+    },
+    "tests/test_geo261_panel_native.py": {
+      "sha256": "3ce788669e83971d98d278856df44f6c7473c49d52422b0ebc1f5ee2a8fdfb16",
+      "unchanged_from_base": true,
+      "matches_report": true
+    },
+    "tests/test_geo261_wood_assembly.py": {
+      "sha256": "6bab4c9b72e0f571e6049d2533948e18efe96439f80350fe05fc6b2dee15dc40",
+      "unchanged_from_base": true,
+      "matches_report": true
+    },
+    "tests/test_geo261_wood_contact_world.py": {
+      "sha256": "4e7b333e10d32ff6b98da6109706703401751563e27874fe2b3de055336aa3ec",
+      "unchanged_from_base": true,
+      "matches_report": true
+    },
+    "tests/test_geo261_wood_contacts.py": {
+      "sha256": "9114d797f422b5ecc421a8e3aed1e75f0080c948e3aa8435dcf2084e97e3bd2e",
+      "unchanged_from_base": true,
+      "matches_report": true
+    },
+    "tests/test_geo261_wood_contacts_product.py": {
+      "sha256": "58ee72b00a4947b6d58b12850e1511195c7ccb1685ec17056de1fb643ae90902",
+      "unchanged_from_base": true,
+      "matches_report": true
+    },
+    "tests/test_geo261_wood_derived_placement.py": {
+      "sha256": "2b42ff42d9bc75a816b5f05898b3ea420b1d37996f28f659a2c596fc0f0107be",
+      "unchanged_from_base": true,
+      "matches_report": true
+    },
+    "tests/test_geo261_wood_engineering.py": {
+      "sha256": "d9477a0c2c0f564820ed8d22415289d4565a193447571c7ac3db023586e9426d",
+      "unchanged_from_base": true,
+      "matches_report": true
+    },
+    "tests/test_geo261_wood_engineering_operations.py": {
+      "sha256": "8df09bb7b0757439add2eebe1e5c8d37d62b7c4856aeff47550b4aa44733fe00",
+      "unchanged_from_base": true,
+      "matches_report": true
+    },
+    "tests/test_geo261_wood_finish.py": {
+      "sha256": "9722d6e94bc08763a7c511aeb52b8cfaf4e7da012f46edd984f11b05b8624b4c",
+      "unchanged_from_base": true,
+      "matches_report": true
+    },
+    "tests/test_geo261_wood_grid_application.py": {
+      "sha256": "c387f9cbc6cdbc7bc8c09296c8057f84eb4ef92c26360ad043bb0613d21ec58f",
+      "unchanged_from_base": true,
+      "matches_report": true
+    },
+    "tests/test_geo261_wood_grid_cells.py": {
+      "sha256": "af60f1e4ce5bf89cb7f981eec09aba499fb03ff4ca648eee20ac701bbff89d0c",
+      "unchanged_from_base": true,
+      "matches_report": true
+    },
+    "tests/test_geo261_wood_grid_engineering.py": {
+      "sha256": "4d02867a0cbc450bcfdc1efa533ba989a3143d3dc1ccd2fbf971a2669570d83b",
+      "unchanged_from_base": true,
+      "matches_report": true
+    },
+    "tests/test_geo261_wood_member_declaration.py": {
+      "sha256": "c894b6a792ec816c889bde364e7afd48c5cabcda72ca3c53e04eb3ae4ce71896",
+      "unchanged_from_base": true,
+      "matches_report": true
+    },
+    "tests/test_geo261_wood_members.py": {
+      "sha256": "0bdddc04f0f4fe6bbbcca96dbc0825f83efc7d587254783808f7b0161d388733",
+      "unchanged_from_base": true,
+      "matches_report": true
+    },
+    "tests/test_geo261_wood_product.py": {
+      "sha256": "ace8f7ef8d301097cf3d78a8a44f70e81cb16d9a9e4b1c215eb36e20ac7a5e09",
+      "unchanged_from_base": true,
+      "matches_report": true
+    },
+    "tests/test_geo261_wood_report_policy.py": {
+      "sha256": "c4dd49967fc8377a46ab986cff6de273efab55a98ac2330baaf32bfd254ce9b5",
+      "unchanged_from_base": true,
+      "matches_report": true
+    },
+    "tests/test_geo261_wood_section_profile.py": {
+      "sha256": "4a1f387c580228663325513bc465eae2727cec8898fd935aed3e4248b584870c",
+      "unchanged_from_base": true,
+      "matches_report": true
+    },
+    "tests/test_geo261_wood_supports.py": {
+      "sha256": "ea92066681465c9845cb3bc4b196a4fbc1ebdcb1ab0a9c07beb6f329fd39e0a0",
+      "unchanged_from_base": true,
+      "matches_report": true
+    },
+    "tests/test_geo261_wood_supports_product.py": {
+      "sha256": "ea59c1f8cdb65bdf01bca74c35cd7e78e682dbed53c2a3adc6498f3d35daae7c",
+      "unchanged_from_base": true,
+      "matches_report": true
+    },
+    "tests/test_geo261_wood_world_validation.py": {
+      "sha256": "554985b46d1a9752e435dfdfd53904596e7a094da36bd9813fbc38828f5c0a69",
+      "unchanged_from_base": true,
+      "matches_report": true
+    },
+    "tests/test_rectangular_bridge.py": {
+      "sha256": "ca699386c9e5bb57212c3d19770b22b2af812b9d80b7fab1ece6df817902d239",
+      "unchanged_from_base": true,
+      "matches_report": true
+    },
+    "tests/test_rectangular_python.py": {
+      "sha256": "160dad76644b62d9520e587ee1a5b13d181c77707d1b259a7a95b35f4316c6e9",
+      "unchanged_from_base": true,
+      "matches_report": true
+    },
+    "tests/test_rectangular_template.py": {
+      "sha256": "e948fb78e81a075875a45041009fb379e58d783c8d6b579cd9fa2f81cd40910e",
+      "unchanged_from_base": true,
+      "matches_report": true
+    }
+  },
+  "native_source_sha256": {
+    "geometry-templates/suspended_ceiling/native.c": "043cdcf6da04b555337dab56fa0a39fc284ef6c9cc317bea2566943a8e00ac3e",
+    "geometry-templates/suspended_ceiling/native.h": "9a9c5be380fb936729d22dd5d7ea2b2838f8e5bef4c22ecedee84fafbf50e0cb"
+  },
+  "raw_result_hash_errors": []
+}

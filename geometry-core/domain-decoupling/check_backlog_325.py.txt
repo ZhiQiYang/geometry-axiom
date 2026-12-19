@@ -1,0 +1,59 @@
+"""PR #325 dated-history rescue verifier, outside the product test registry.
+
+Run: python3 -B geometry-core/domain-decoupling/check_backlog_325.py.txt
+Requires the three pinned Git objects below.  The source PR is read-only input;
+its historical observations are not re-labelled as present-day acceptance.
+"""
+import difflib
+import hashlib
+from pathlib import Path
+import subprocess
+import unittest
+
+ROOT = Path(__file__).resolve().parents[2]
+MAIN = '43d7e01f98515d894cbd3a539391efcb0cc51e7c'
+BASE = 'adbaebf9c73ea6801d7b4d5214e4b846b132923b'
+SOURCE = 'c16f9255383823fa3ce7610c69262905b64c1ff9'
+
+
+def source(revision):
+    result = subprocess.run(['git', '-C', str(ROOT), 'show', revision + ':BACKLOG.md'],
+                            stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=False)
+    assert result.returncode == 0, 'R325_GIT_SOURCE_REQUIRED: ' + revision
+    return result.stdout.replace(b'\r\n', b'\n').decode('utf-8')
+
+
+def insertions():
+    base, original = source(BASE).splitlines(keepends=True), source(SOURCE).splitlines(keepends=True)
+    result = []
+    for tag, a, b, c, d in difflib.SequenceMatcher(a=base, b=original, autojunk=False).get_opcodes():
+        if tag == 'equal':
+            continue
+        assert tag == 'insert', 'R325_SOURCE_MUST_ONLY_ADD'
+        result.append((''.join(original[c:d]), ''.join(base[b:b + 3])))
+    assert result, 'R325_SOURCE_INSERTIONS_REQUIRED'
+    return result
+
+
+class Backlog325Rescue(unittest.TestCase):
+    def test_every_source_block_is_present_once(self):
+        current = (ROOT / 'BACKLOG.md').read_text(encoding='utf-8')
+        for addition, _ in insertions():
+            digest = hashlib.sha256(addition.encode()).hexdigest()
+            self.assertEqual(1, current.count(addition), 'R325_EXACT_SOURCE_BLOCK: ' + digest)
+
+    def test_current_main_bytes_are_preserved(self):
+        current = (ROOT / 'BACKLOG.md').read_text(encoding='utf-8')
+        for addition, _ in insertions():
+            if current.count(addition) == 1:
+                current = current.replace(addition, '', 1)
+        self.assertTrue(source(MAIN) == current, 'R325_MAIN_BYTES_PRESERVED')
+
+    def test_insertions_keep_their_original_context(self):
+        current = (ROOT / 'BACKLOG.md').read_text(encoding='utf-8')
+        for addition, anchor in insertions():
+            self.assertTrue(addition + anchor in current, 'R325_DATED_CONTEXT_PRESERVED')
+
+
+if __name__ == '__main__':
+    unittest.main(verbosity=2)

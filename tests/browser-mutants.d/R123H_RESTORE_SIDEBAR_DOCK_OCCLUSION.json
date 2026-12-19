@@ -1,0 +1,19 @@
+{
+  "id": "R123H_RESTORE_SIDEBAR_DOCK_OCCLUSION",
+  "case": "P1231",
+  "assertions": [
+    "R123H_ENTRY_CONTROL_REACH"
+  ],
+  "meaning": "Restore the sidebar's painted padding over the dock; the initial 1400px five-point audit must fail before any fit click.",
+  "changes": [
+    {
+      "file": "geometry-web/workspace-height.css",
+      "before": "/* R123H_SIDEBAR_CLEARANCE_BEGIN: padding is still painted by the z=10\n * sidebar over the z=7 dock. A margin reserves the same lane outside its\n * border box; the library's content width and the canvas rectangle stay put.\n */\nbody:is(.canvas-composition, .v3-mode) #app > .workspace > .sidebar-left {\n  margin-inline-end: var(--r123h-dock);\n}\n/* R123H_SIDEBAR_CLEARANCE_END */",
+      "after": "/* R123H_SIDEBAR_CLEARANCE_BEGIN: padding is still painted by the z=10\n * sidebar over the z=7 dock. A margin reserves the same lane outside its\n * border box; the library's content width and the canvas rectangle stay put.\n */\nbody:is(.canvas-composition, .v3-mode) #app > .workspace > .sidebar-left {\n  padding-inline-end: var(--r123h-dock);\n}\n/* R123H_SIDEBAR_CLEARANCE_END */"
+    }
+  ],
+  "beforeBytes": 20026,
+  "beforeSha256": "c51777b3531dd13090640315ed2e09649dd20cefee32ff90638406e96404b1fd",
+  "afterBytes": 20027,
+  "afterSha256": "ee078e68134ed25957d7e67cc716012344be1f9d96e1a00806bd116d44989a37"
+}

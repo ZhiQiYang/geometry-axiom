@@ -41,12 +41,26 @@ test('X1_HOST_CREATE_PATH stays explicit and rejects a surprise reuse response',
  await assert.rejects(()=>s.preview(),/FT_PREVIEW_CONTRACT/,'X1_NO_UNREQUESTED_REUSE');
 });
 test('X1_HOST_REUSE_ONLY_FOR_RECTANGLE_PROFILES the beam template never takes or validates an existing chain',async()=>{
- // Merge with W7 (#511): reuse is part of the complete (id, version) dispatch, /1 and /2 only.
- const S=require('../geometry-web/framing-template-session.js'),v=version=>({id:'flat-ceiling',version});
+ // Merge with W7 (#511): reuse is part of the complete template dispatch, /1 and /2 only.
+ // H2-01 (#566) dispatches on the complete immutable identity (id, version, policyFingerprint)
+ // (R<FT1>); identities come from the product's shipped table, never a copy in this test.
+ const S=require('../geometry-web/framing-template-session.js'),v=version=>F.resolveTemplate({id:'flat-ceiling',version});
  assert.deepEqual([1,2,7].map(n=>S.profile(v(n)).reuse),[true,true,false],'X1_BEAM_PROFILE_HAS_NO_REUSE');
- const {s}=await ready();s.template={...v(7),policyFingerprint:'f'.repeat(64)};
+ const {s}=await ready();s.template={...v(7)};
  s.readResult={...read(),sources:{...read().sources,beams:[]}};
  assert.equal(s.validateRead({...s.readResult,schema:'framing-template-read-result/7'}),false,'X1_BEAM_READ_WITH_EXISTING_REJECTED');
  assert.throws(()=>s.selectSource(1,{boundary:'rc',timber:'literal'},{...sources,obstacles:[]},existing),/FT_EXISTING_SOURCE_REQUIRED/,'X1_BEAM_SELECT_REFUSES_EXISTING');
  assert.equal(s.selectedSource,null);
+ // Negative control: an incomplete identity or a forged fingerprint is refused by name, before any reuse decision.
+ const forged='f'.repeat(64);
+ for(const n of [1,2,7]){
+  assert.notEqual(v(n).policyFingerprint,forged);
+  for(const bad of [{id:'flat-ceiling',version:n},{...v(n),policyFingerprint:forged}]){
+   assert.throws(()=>S.profile(bad),/FT_TEMPLATE_DISPATCH/,'X1_INCOMPLETE_OR_FORGED_IDENTITY_REFUSED');
+   s.template=bad;
+   assert.throws(()=>s.validateRead({...s.readResult,schema:'framing-template-read-result/'+n}),/FT_TEMPLATE_DISPATCH/,'X1_FORGED_READ_REFUSED');
+   assert.throws(()=>s.selectSource(1,{boundary:'rc',timber:'literal'},sources,existing),/FT_TEMPLATE_DISPATCH/,'X1_FORGED_SELECT_REFUSED');
+   assert.equal(s.selectedSource,null);
+  }
+ }
 });

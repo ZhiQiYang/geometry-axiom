@@ -5,7 +5,7 @@
 #define GEO_KERNEL_GUIDES_H
 #include "datums.h"
 
-#define GEO_GUIDE_CAPACITY 16
+#define GEO_GUIDE_CAPACITY 128
 typedef enum { GEO_GUIDE_ALONG_U = 0, GEO_GUIDE_ALONG_V = 1 } GeoGuideDirection;
 typedef enum { GEO_GUIDE_LOCAL = 0, GEO_GUIDE_DATUM = 1 } GeoGuideSource;
 typedef struct {

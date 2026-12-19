@@ -1,0 +1,26 @@
+{
+  "execution": {
+    "cmd": [
+      "--test",
+      "--test-reporter=spec",
+      "tests/test_h5_registered_history.js"
+    ],
+    "extra_env": {},
+    "kind": "node-test",
+    "label": "tests/test_h5_registered_history.js",
+    "needs": [],
+    "needs_node": true,
+    "timeout": 300
+  },
+  "expected": {
+    "count": 7,
+    "mode": "count",
+    "unit": "node test"
+  },
+  "files": [
+    "tests/test_h5_registered_history.js"
+  ],
+  "name": "node:h5_registered_history",
+  "order": "new/node__h5_registered_history",
+  "schema": "geometry-native-suite/1"
+}

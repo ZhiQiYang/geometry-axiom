@@ -1,0 +1,10 @@
+--- a/geometry-web/identity-ledger.js
++++ b/geometry-web/identity-ledger.js
+@@ -154,7 +154,6 @@
+ 
+   function previewAllowed(roots) {
+     return !(Array.isArray(roots) ? roots : []).some(root =>
+-      root?.readFault ||
+       ["absent", "replaced", "conflict"].includes(root?.status) && root.decision !== "retarget" && root.decision !== "remove");
+   }
+ 

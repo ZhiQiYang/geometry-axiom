@@ -1,0 +1,10 @@
+--- a/geometry-web/identity-ledger.js
++++ b/geometry-web/identity-ledger.js
+@@ -162,7 +162,6 @@
+     /* 確認時重比 */
+     if (!Array.isArray(reviewed) || !Array.isArray(live) || reviewed.length !== live.length) return {ok: false, code: "STALE"};
+     for (let i = 0; i < reviewed.length; i += 1) {
+-      if (reviewed[i]?.readFault || live[i]?.readFault) return {ok: false, code: "STALE"};
+       if (reviewed[i].status !== live[i].status || reviewed[i].incarnation !== live[i].incarnation || reviewed[i].id !== live[i].id) return {ok: false, code: "STALE"};
+       if (['role','kind','fieldId'].some(key => reviewed[i][key] !== live[i][key])) return {ok: false, code: "STALE"};
+       const observed = root => Object.hasOwn(root,'currentIncarnation') ? root.currentIncarnation : root.incarnation;

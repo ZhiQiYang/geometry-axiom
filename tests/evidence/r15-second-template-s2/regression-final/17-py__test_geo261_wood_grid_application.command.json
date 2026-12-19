@@ -1,0 +1,13 @@
+{
+  "cwd": "/tmp/r15-second-template-s2-20261209",
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "-B",
+    "tests/run_all.py",
+    "--build",
+    "--measure-suite",
+    "py:test_geo261_wood_grid_application",
+    "--report",
+    "/tmp/r15-research/regression-final/17-py__test_geo261_wood_grid_application.report.json"
+  ]
+}

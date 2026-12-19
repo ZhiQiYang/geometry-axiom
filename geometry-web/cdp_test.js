@@ -16,13 +16,13 @@ let transportFailureTrace;
 const SCOPE_FLAGS = ['GEOMETRY_TIMBER_REUSE_ONLY','GEOMETRY_CANVAS_CONTEXT_MENU_ONLY','GEOMETRY_ROOM_OUTLINE_ONLY','GEOMETRY_ROOM_CANDIDATE_ONLY','GEOMETRY_TIMBER_SCHEDULE_ONLY','GEOMETRY_ASSEMBLY_ONLY','GEOMETRY_PARAMETERS_ONLY','GEOMETRY_SELECTION_CURSOR_ONLY','GEOMETRY_UX_REFINEMENT_ONLY','GEOMETRY_UIUX_FIX_ONLY','GEOMETRY_MARQUEE_ONLY','GEOMETRY_PROJECT_AUDIT_ONLY','GEOMETRY_ENGINEERING_WORKFLOW_ONLY','GEOMETRY_GRID_SYSTEM_ONLY','GEOMETRY_INFINITE_FACE_ONLY','GEOMETRY_COMPOSITION_ONLY','GEOMETRY_UI_REVIEW_ONLY','GEOMETRY_REPAIR_ONLY','GEOMETRY_FLOW_REPAIR_ONLY','GEOMETRY_REFERENCE_ONLY','GEOMETRY_DEFINITION_IMPORT_ONLY','GEOMETRY_CDP_FROM_P31','GEOMETRY_IDENTITY_LEDGER_ONLY'];
 const ENGINEERING_MODIFIERS=['GEOMETRY_ENGINEERING_EXAMPLE_ONLY','GEOMETRY_ENGINEERING_NAVIGATION_ONLY','GEOMETRY_ENGINEERING_SUBGRID_ONLY'];
 SCOPE_FLAGS.push('GEOMETRY_GRID_CARD_ENTRY_ONLY','GEOMETRY_PANEL_FILL_ONLY','GEOMETRY_R14_PANEL_ONLY','GEOMETRY_WORKSPACE_CONTEXT_MENU_ONLY','GEOMETRY_BOUNDARY_PAIR_ONLY','GEOMETRY_FRAMING_TEMPLATE_ONLY','GEOMETRY_CANVAS_MODULE_ONLY','GEOMETRY_FRAMING_JIG_ONLY','GEOMETRY_DERIVED_HOST_ONLY','GEOMETRY_DERIVED_HOST_NARROW_ONLY');
-/* main() 以 inSequence(n)/notOtherShard(n) 把完整序列切成這麼多個連續區段;canvas_shards.json 的片數必須相同。 */
-const CANVAS_SHARDS=2;
+/* main() 以 inSequence(n)/notOtherShard(n) 把完整序列分給這麼多片;三片執行計畫的片數必須相同。
+   第 1、2 片是兩個 stateful legacy 區塊(P88→P72 切點有儲存交接);第 3 片只跑獨立模組,不帶交接。
+   P1161 歷史量測(capture)固定沿用當年的兩個 legacy 區塊。 */
+const CANVAS_SHARDS=3,CAPTURE_SHARDS=2;
 const isCanvasShard=value=>value.mode==='shard'||value.mode==='capture-shard';
-function runConfiguration(env = process.env) {
-  const capture=Object.hasOwn(env,'GEOMETRY_CDP_CAPTURE_P1161');
-  if(capture&&(env.GEOMETRY_CDP_CAPTURE_P1161!=='1'||env.GEOMETRY_CDP_SHARD===undefined))
-    throw Error('CAPTURE_CONFIGURATION: P1161 observation requires flag 1 and an original contiguous shard');
+// Shared service isolation only; independent browser groups have no Canvas plan.
+function isolatedBrowserConfiguration(env = process.env) {
   if (!env.GEOMETRY_TEST_URL) throw Error('GEOMETRY_TEST_URL is required: use an explicitly isolated test service. No browser or reset was started.');
   const url = new URL(env.GEOMETRY_TEST_URL);
   if (!['http:','https:'].includes(url.protocol)) throw Error('GEOMETRY_TEST_URL must be an HTTP(S) test service');
@@ -30,6 +30,13 @@ function runConfiguration(env = process.env) {
   if (!env.GEOMETRY_FEEDBACK_DIR || !path.isAbsolute(env.GEOMETRY_FEEDBACK_DIR)) throw Error('GEOMETRY_FEEDBACK_DIR must name the isolated server feedback directory under TEMP');
   const relative = path.relative(os.tmpdir(),path.resolve(env.GEOMETRY_FEEDBACK_DIR));
   if (!relative || relative==='..' || relative.startsWith('..'+path.sep) || path.isAbsolute(relative)) throw Error('GEOMETRY_FEEDBACK_DIR must be a dedicated directory under TEMP');
+  return {url:url.href,feedbackDirectory:path.resolve(env.GEOMETRY_FEEDBACK_DIR)};
+}
+function runConfiguration(env = process.env) {
+  const capture=Object.hasOwn(env,'GEOMETRY_CDP_CAPTURE_P1161');
+  if(capture&&(env.GEOMETRY_CDP_CAPTURE_P1161!=='1'||env.GEOMETRY_CDP_SHARD===undefined))
+    throw Error('CAPTURE_CONFIGURATION: P1161 observation requires flag 1 and an original contiguous shard');
+  const isolated=isolatedBrowserConfiguration(env),url=new URL(isolated.url);
   const filters=SCOPE_FLAGS.filter(name=>env[name]);
   const modifiers=ENGINEERING_MODIFIERS.filter(name=>env[name]);
   if([...filters,...modifiers].some(name=>env[name]!=='1'))throw Error('Scope flags accept only 1; remove a flag to disable it');
@@ -78,8 +85,9 @@ function runConfiguration(env = process.env) {
     if(env.GEOMETRY_CDP_UPDATE_GOLDEN!==undefined)throw Error('GEOMETRY_CDP_SHARD never updates golden; regenerate it from one complete full-mode run');
     if(url.protocol!=='http:'||url.hostname!=='127.0.0.1'||!url.port||url.pathname!=='/'||url.search||url.hash||url.username||url.password)
       throw Object.assign(Error('CANVAS_RUNTIME_ENDPOINT: shards must use the isolated loopback runtime probe service'),{code:'CANVAS_RUNTIME_ENDPOINT'});
-    const plan=shards.loadPlan(),shard=shards.parseShardSpec(env.GEOMETRY_CDP_SHARD,plan);
-    if(shard.count!==CANVAS_SHARDS)throw Error('cdp_test.js gates exactly '+CANVAS_SHARDS+' canvas shards; canvas_shards.json declares '+shard.count);
+    const plan=capture?shards.loadPlan():shards.loadShardPlan(),shard=shards.parseShardSpec(env.GEOMETRY_CDP_SHARD,plan);
+    const gated=capture?CAPTURE_SHARDS:CANVAS_SHARDS;
+    if(shard.count!==gated)throw Error('cdp_test.js gates exactly '+gated+' canvas shards; the canvas plan declares '+shard.count);
     return {mode:capture?'capture-shard':'shard',...(capture?{acceptance:false,extension:'P1161'}:{}),shard:{...shard,...shards.sourceDigests()},
       ...(plan.registryCandidate?{acceptance:false,placementCandidateSha256:canvasRegistry.sha(canvasRegistry.encode(plan.registryCandidate))}:{}),
       filters,modifiers,url:url.href,feedbackDirectory:path.resolve(env.GEOMETRY_FEEDBACK_DIR)};
@@ -147,7 +155,7 @@ function startBrowser() {
   const child=spawn(CHROME, [
   "--headless=new", "--disable-gpu", "--no-first-run", `--remote-debugging-port=${PORT}`,
   "--window-size=1400,900", `--user-data-dir=${profile}`, ...EXTRA_FLAGS, "about:blank"
-  ]);
+  ], {env:{...process.env,LANG:'C.UTF-8',LC_ALL:'C.UTF-8'}});
   child.stderr.on('data',chunk=>{
     _log('CHROME_STARTUP_STDERR '+JSON.stringify({utc:new Date().toISOString(),monotonicNs:process.hrtime.bigint().toString(),pid:child.pid,text:chunk.toString()}));
     browserStartupOutput=(browserStartupOutput+chunk.toString()).slice(-8192);
@@ -422,7 +430,7 @@ function evaluateShardSections(actual,wantUpdate) {
   const label=scope.shard.index+'/'+scope.shard.count;
   if(wantUpdate){failN++;_log('[CDP FLOOR] 分片模式不可更新 golden(golden 只記完整模式)');return 'update-refused (shard mode)';}
   let golden,plan;
-  try {golden=shards.loadGolden();plan=shards.loadPlan();}
+  try {golden=shards.loadGolden();plan=shards.loadShardPlan();}
   catch(error){failN++;_log('[CDP FLOOR] 讀不到 golden 或分片計畫:'+error.message);return 'golden or shard plan unreadable';}
   const problems=[...floor.validateGolden(golden),...shards.validatePlan(plan,golden)];
   if(problems.length){failN++;for(const problem of problems)_log('[CDP FLOOR] golden／分片計畫格式錯誤:'+problem);return 'golden or shard plan invalid';}
@@ -560,7 +568,8 @@ async function main() {
   // 完整序列的區塊歸屬:完整模式全部執行,分片模式只執行本片的連續區段;部分模式維持原本的旗標條件。
   const inSequence=n=>scope.mode==='full'||(['shard','capture-shard'].includes(scope.mode)&&scope.shard.index===n);
   const notOtherShard=n=>!['shard','capture-shard'].includes(scope.mode)||scope.shard.index===n;
-  if(isCanvasShard(scope)&&scope.shard.index>1)await applyShardHandoff(scope.shard.index-1);
+  /* 只有 stateful 片之間有切點交接;獨立模組片(第 3 片)從全新的 profile 與服務開始,不套用任何交接。 */
+  if(isCanvasShard(scope)&&scope.shard.index>1&&scope.shard.index<=shards.statefulCount(shards.loadShardPlan()))await applyShardHandoff(scope.shard.index-1);
   const runTimberReuse=()=>require('./timber_reuse_test.js')({send,eval_,sleep,click,waitForUI,captureNewToasts,expectNativeDialog,exceptionCount:()=>excN});
   const runBoundaryPair=()=>require('./boundary_pair_workflow_test.js')({send,eval_,sleep,click,waitForUI,expectNativeDialog,exceptionCount:()=>excN});
   const runCanvasContextMenu=()=>require('./canvas_context_menu_test.js')({send,eval_,sleep,click,drag,waitForUI,captureNewToasts,expectNativeDialog,exceptionCount:()=>excN});
@@ -4842,15 +4851,20 @@ async function main() {
     !dump8.includes('底圖') && !dump8.includes('data:image'),
     { ul8, dumpLen: dump8.length });
 
-  /* (9) 移除底圖的調整欄位；通用描面／保存／放置入口仍保留。 */
+  /* (9) 移除底圖的調整欄位；通用描面／保存／放置入口仍保留。
+     D51a 的人工補資料屬專案層，不隨目前底圖移除；只排除其 #rdPanel。
+     底圖調整欄位即使誤放入補資料區，也不得殘留。 */
   const ul9 = await eval_(`(()=>{
     feUnderlayRemove(1);
     const pane=document.querySelector('[data-fi-pane="underlay"]');
-    const others=pane ? [...pane.querySelectorAll('input,select,button')].filter(el=>!['ulFile','refImport','refDrawOutline','refGoPlace','refChoosePage','refCalibrateStep'].includes(el.id)&&el.dataset.projectAction!=='save') : ['no-pane'];
-    return {imgGone: !document.getElementById('feUnderlay'), othersLeft: others.length, importKept:!!pane?.querySelector('#refImport')};
+    const others=pane ? [...pane.querySelectorAll('input,select,button')].filter(el=>!el.closest('#rdPanel')&&!['ulFile','refImport','refDrawOutline','refGoPlace','refChoosePage','refCalibrateStep'].includes(el.id)&&el.dataset.projectAction!=='save') : ['no-pane'];
+    const underlayControls=['ulCalibStart','ulCalibDist','ulCalibUnit','ulCalibApply','ulOpacity','ulLock','ulX','ulY','ulRot','ulRemove'];
+    const underlayLeft=underlayControls.filter(id=>pane?.querySelector('#'+id)).length;
+    return {imgGone: !document.getElementById('feUnderlay'), othersLeft: others.length, importKept:!!pane?.querySelector('#refImport'),
+      underlayLeft, recordsKept:!!pane?.querySelector('#rdSourceGroup #rdPanel #rdAdd')&&!!pane?.querySelector('#rdPanel #rdSelect')};
   })()`);
   check('P42-9 feUnderlayRemove 後底圖與調整欄位移除，保留匯入入口',
-    ul9.imgGone && ul9.othersLeft === 0 && ul9.importKept, ul9);
+    ul9.imgGone && ul9.othersLeft === 0 && ul9.importKept && ul9.underlayLeft === 0 && ul9.recordsKept, ul9);
 
   console.log('=== P43. 面內角材可選取(GEO-191) ===');
   await setupRemaining([
@@ -6574,6 +6588,11 @@ async function main() {
           if (window.__g197Mode === 'bridge') return new Response(JSON.stringify({ok:false,error:'橋接器連線中斷，請重新啟動服務'}));
           if (window.__g197Mode === 'partial' && cmd === 'objects') return new Response(JSON.stringify({ok:true,faces:[],spaces:[]}));
           if (window.__g197Mode === 'partial' && cmd === 'surfaces') return new Response('<html>unavailable</html>');
+          if (cmd === 'preview-recover-exclusive') {
+            const response = await window.__g197NativeFetch(input, init);
+            window.__g197Recovery = await response.clone().json().catch(() => null);
+            return response;
+          }
         }
         return window.__g197NativeFetch(input, init);
       };` });
@@ -6590,8 +6609,15 @@ async function main() {
     await eval_(`__g197Mode='';__g197Commands=[]`);
     await ctl('#connectionRetry');
     await until(`connection.phase === 'ready'`);
-    const recovered = await eval_(`({commands:__g197Commands.slice(),count:$('objectCountBadge').textContent,hidden:$('connectionNotice').hidden,error:connection.error})`);
-    check('P53-3 重試只讀取，不重送修改', recovered.commands.length > 0 && recovered.commands.every(c=>/^(dump|dump-deidentified|objects|surfaces|boundary|references|obstacles|render)(\s|$)/.test(c)) && recovered.count === '1' && recovered.hidden && recovered.error === '', recovered);
+    const recovered = await eval_(`({commands:__g197Commands.slice(),preview:window.__g197Recovery,count:$('objectCountBadge').textContent,hidden:$('connectionNotice').hidden,error:connection.error})`);
+    // H4-01 probes once after the handshake. This fixture has no pending preview to discard.
+    const probe = recovered.commands.indexOf('preview-recover-exclusive');
+    const handshake = recovered.commands.indexOf('dump-deidentified');
+    const noPreview = recovered.preview?.ok === true && recovered.preview.recovered === false &&
+      recovered.preview.pendingOwner === null && recovered.preview.history_changed === false;
+    check('P53-3 重試只讀取，不重送修改', handshake >= 0 && handshake < probe && probe < recovered.commands.indexOf('objects') &&
+      noPreview && recovered.commands.every((c,i)=>i === probe || /^(dump|dump-deidentified|objects|surfaces|boundary|references|obstacles|render)(\s|$)/.test(c)) &&
+      recovered.count === '1' && recovered.hidden && recovered.error === '', recovered);
     check('P53-4 重試前後世界逐字相同', typeof beforeConnection === 'string' && await eval_(`api('dump').then(r=>r.text)`) === beforeConnection);
     const cached = await eval_(`JSON.stringify([oc.faces,oc.surfs,oc.bmap])`);
     await eval_(`__g197Mode='partial';renderObjects()`);
@@ -7333,7 +7359,7 @@ async function main() {
     check('P65-1b 點擊前建模工作區關閉,模型庫入口顯示「3D 模型 <數量>」',p65Entry.open!==true && /^\d+$/.test(p65Entry.count||'') && /^3D 模型\s*\d+$/.test((p65Entry.library||'').trim()),p65Entry);
     await clickControl('#btnSpaceModelTrial');await sleep(200);
     check('P65-2 三步操作、範例與明示高度欄位皆在正式工作區',await eval_(`$('smWorkspace').open && !!$('smTryRectangle') && !!$('smTryLShape') && !!$('smBottom') && !!$('smHeight') && !!$('smPreview') && !!$('smConfirmFaces') && !!$('smCreate')`));
-    /* 牙齒:點「現成範例」的可觀察結果(DOM-CONTRACT:96-100)——載入矩形範例並自動預覽:來源 example、牆高預設 3000、
+    /* 牙齒:點「現成範例」的可觀察結果(DOM-CONTRACT.md「GEO-205 從面建立空間」:405-411)——載入矩形範例並自動預覽:來源 example、牆高預設 3000、
        厚度 100、核心回傳閉合 6 面體(4 外環邊+底+頂)且面清單同步列出 6 面。 */
     await waitForUI(`SpaceModelWorkspace.snapshot().phase==='preview'`,15000);
     const p65Example=await eval_(`(()=>{const s=SpaceModelWorkspace.snapshot(),r=s.resultSummary||{};return {sourceKind:s.sourceKind,stale:s.stale,height:$('smHeight').value,thickness:$('smThickness').value,closed:r.closed,faceCount:r.face_count,top:r.top,listed:document.querySelectorAll('#smGeneratedFaces li').length};})()`);
@@ -7376,7 +7402,6 @@ async function main() {
   if (inSequence(1) || process.env.GEOMETRY_GRID_SYSTEM_ONLY)
     await require('./grid_rule_lines_test.js')({send,eval_,sleep,click,waitForUI,expectNativeDialog,exceptionCount:()=>excN});
   /* 第 1 個分片切點(P88 之後、P72 之前):完整模式與第 1 片在此核對交給第 2 片的瀏覽器儲存。 */
-  if(inSequence(1))await canvasRegistry.dispatch(path.resolve(__dirname,'..'),scope,{send,eval_,sleep,click,dblclick,drag,dragMod,pressDownMod,moveMod,waitForUI,captureNewToasts,expectNativeDialog,exceptionCount:()=>excN,makeCheck:bodyCheck},{slot:1});
   if (inSequence(1))
     await verifyShardHandoff(1);
   if (process.env.GEOMETRY_INFINITE_FACE_ONLY)
@@ -7436,10 +7461,11 @@ async function main() {
     await require('./derived_host_workflow_test.js')({send,eval_,sleep,click,dblclick,waitForUI,expectNativeDialog,exceptionCount:()=>excN});
   if(inSequence(2))await runWorkspaceContextMenu();
   /* R386: independently owned modules have one explicit, deterministic slot.
-     P359 remains last; legacy sections, their assertions and waits are intact. */
-  if(inSequence(2))await canvasRegistry.dispatch(path.resolve(__dirname,'..'),scope,{send,eval_,sleep,click,dblclick,drag,dragMod,pressDownMod,moveMod,waitForUI,captureNewToasts,expectNativeDialog,exceptionCount:()=>excN,makeCheck:bodyCheck});
+     Full mode runs them here, before P359; in shard mode they are the whole of shard 3 and
+     shard 2 goes straight to P359. Legacy sections, their assertions and waits are intact. */
+  if(inSequence(3))await canvasRegistry.dispatch(path.resolve(__dirname,'..'),scope,{send,eval_,sleep,click,dblclick,drag,dragMod,pressDownMod,moveMod,waitForUI,captureNewToasts,expectNativeDialog,exceptionCount:()=>excN,makeCheck:bodyCheck},{slot:canvasRegistry.MODULE_SHARD});
   /* Last on purpose: its fresh reopen wipes origin storage, which would reset state later sections rely on.
-     It also stays last in the last canvas shard. */
+     It also stays last in the second (stateful) canvas shard. */
   if(inSequence(2)||process.env.GEOMETRY_DEFINITION_IMPORT_ONLY)await require('./definition_import_browser_test.js')({send,eval_,sleep,click,waitForUI,exceptionCount:()=>excN});
   }
   if(shardJournal){
@@ -7493,4 +7519,4 @@ if(require.main===module){
     (async()=>{await assertPortAvailable(PORT);chrome=startBrowser();chrome.on('error',fatal);_log('CDP_SCOPE '+JSON.stringify(scope));await main();})().catch(fatal);
   }
   catch(error){_log('CDP preflight failed:',error.message);process.exitCode=1;}
-} else module.exports={runConfiguration,isCanvasShard,assertionVerdicts,evaluationValue,explicitVerdict,assertPortAvailable,verifyBrowserOwnership};
+} else module.exports={runConfiguration,isolatedBrowserConfiguration,isCanvasShard,assertionVerdicts,evaluationValue,explicitVerdict,assertPortAvailable,verifyBrowserOwnership};

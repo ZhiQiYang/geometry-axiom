@@ -1,0 +1,202 @@
+{
+  "schema": "r15-independent-semantic-mutations/1",
+  "utc": "2026-12-08T09:24:43.952171+00:00",
+  "head": "7de48218d0fa98d49f7f4d4ab7663dde09d9f8f5",
+  "sources": {
+    "geometry-core/kernel/types.h": "8e2db361ebbd20b9cb58a57a10ac80897a622b244f421e86a95039428544458f",
+    "geometry-core/kernel/geometry.h": "72a6268999b3ee636a668e4d5fa6f74203dbb35de52b6b86f24dda48799ad3b1",
+    "geometry-core/kernel/geometry.c": "67025ac086dd48a5f9564d0122198de34589db4701109388d378586fd337dc00",
+    "geometry-core/kernel/grid.h": "2180b532a060a54572f3e352178326c425ad216e67bb6ee567ae6f62666b4454",
+    "geometry-core/kernel/grid.c": "88cc8d880f50856e43a2f362a179649de2f9c8583827227cdced45a2024d8b9f",
+    "geometry-templates/suspended_ceiling/native.h": "9a9c5be380fb936729d22dd5d7ea2b2838f8e5bef4c22ecedee84fafbf50e0cb",
+    "geometry-templates/suspended_ceiling/native.c": "043cdcf6da04b555337dab56fa0a39fc284ef6c9cc317bea2566943a8e00ac3e",
+    "tests/r15_suspended_ceiling_native_harness.c": "86e795c51391344e958ce535ea5f6ef790427a2afaa543139ed35b9ac0e563c5",
+    "tests/test_r15_suspended_ceiling_native.py": "cb20427a501ecb1e5b5221fb8c170f3827012699d29d9af046000c18ef9e2a62",
+    "tests/fixtures/r15_suspended_ceiling_native.json": "89a02dcb938b2ee166ba10a0c13b576ea6372eecbf198d42e09d38d15e0bc7be"
+  },
+  "mutations": [
+    {
+      "label": "main-every-fixed-two",
+      "test": "SuspendedCeilingNative.test_rectangle_1200_all_members_and_bom",
+      "originalSha256": "043cdcf6da04b555337dab56fa0a39fc284ef6c9cc317bea2566943a8e00ac3e",
+      "mutantSha256": "b2f497c68f6b7853f63f1e988230cf8bc69986fba2a0361f82bc30fcc61f9ee1",
+      "phases": [
+        {
+          "phase": "baseline",
+          "command": [
+            "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+            "-B",
+            "/tmp/r15-research/mutations/main-every-fixed-two/baseline/source/tests/test_r15_suspended_ceiling_native.py",
+            "SuspendedCeilingNative.test_rectangle_1200_all_members_and_bom"
+          ],
+          "cwd": "/tmp/r15-research/mutations/main-every-fixed-two/baseline/source",
+          "returncode": 0,
+          "expected": 0,
+          "providerSha256": "043cdcf6da04b555337dab56fa0a39fc284ef6c9cc317bea2566943a8e00ac3e",
+          "testSha256": "cb20427a501ecb1e5b5221fb8c170f3827012699d29d9af046000c18ef9e2a62",
+          "allCompileLinkClientCommandsSucceeded": true,
+          "ordinaryOracleFailure": false
+        },
+        {
+          "phase": "mutant",
+          "command": [
+            "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+            "-B",
+            "/tmp/r15-research/mutations/main-every-fixed-two/mutant/source/tests/test_r15_suspended_ceiling_native.py",
+            "SuspendedCeilingNative.test_rectangle_1200_all_members_and_bom"
+          ],
+          "cwd": "/tmp/r15-research/mutations/main-every-fixed-two/mutant/source",
+          "returncode": 1,
+          "expected": 1,
+          "providerSha256": "b2f497c68f6b7853f63f1e988230cf8bc69986fba2a0361f82bc30fcc61f9ee1",
+          "testSha256": "cb20427a501ecb1e5b5221fb8c170f3827012699d29d9af046000c18ef9e2a62",
+          "allCompileLinkClientCommandsSucceeded": true,
+          "ordinaryOracleFailure": true
+        },
+        {
+          "phase": "restored",
+          "command": [
+            "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+            "-B",
+            "/tmp/r15-research/mutations/main-every-fixed-two/restored/source/tests/test_r15_suspended_ceiling_native.py",
+            "SuspendedCeilingNative.test_rectangle_1200_all_members_and_bom"
+          ],
+          "cwd": "/tmp/r15-research/mutations/main-every-fixed-two/restored/source",
+          "returncode": 0,
+          "expected": 0,
+          "providerSha256": "043cdcf6da04b555337dab56fa0a39fc284ef6c9cc317bea2566943a8e00ac3e",
+          "testSha256": "cb20427a501ecb1e5b5221fb8c170f3827012699d29d9af046000c18ef9e2a62",
+          "allCompileLinkClientCommandsSucceeded": true,
+          "ordinaryOracleFailure": false
+        }
+      ],
+      "sequence": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "label": "world-x-plus-one",
+      "test": "SuspendedCeilingNative.test_translated_face_and_rotated_world_frame",
+      "originalSha256": "043cdcf6da04b555337dab56fa0a39fc284ef6c9cc317bea2566943a8e00ac3e",
+      "mutantSha256": "68ba1c22d1bf6c63874f1f128696e882d5ea1e48e8e01a33c03cee4ffaab868d",
+      "phases": [
+        {
+          "phase": "baseline",
+          "command": [
+            "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+            "-B",
+            "/tmp/r15-research/mutations/world-x-plus-one/baseline/source/tests/test_r15_suspended_ceiling_native.py",
+            "SuspendedCeilingNative.test_translated_face_and_rotated_world_frame"
+          ],
+          "cwd": "/tmp/r15-research/mutations/world-x-plus-one/baseline/source",
+          "returncode": 0,
+          "expected": 0,
+          "providerSha256": "043cdcf6da04b555337dab56fa0a39fc284ef6c9cc317bea2566943a8e00ac3e",
+          "testSha256": "cb20427a501ecb1e5b5221fb8c170f3827012699d29d9af046000c18ef9e2a62",
+          "allCompileLinkClientCommandsSucceeded": true,
+          "ordinaryOracleFailure": false
+        },
+        {
+          "phase": "mutant",
+          "command": [
+            "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+            "-B",
+            "/tmp/r15-research/mutations/world-x-plus-one/mutant/source/tests/test_r15_suspended_ceiling_native.py",
+            "SuspendedCeilingNative.test_translated_face_and_rotated_world_frame"
+          ],
+          "cwd": "/tmp/r15-research/mutations/world-x-plus-one/mutant/source",
+          "returncode": 1,
+          "expected": 1,
+          "providerSha256": "68ba1c22d1bf6c63874f1f128696e882d5ea1e48e8e01a33c03cee4ffaab868d",
+          "testSha256": "cb20427a501ecb1e5b5221fb8c170f3827012699d29d9af046000c18ef9e2a62",
+          "allCompileLinkClientCommandsSucceeded": true,
+          "ordinaryOracleFailure": true
+        },
+        {
+          "phase": "restored",
+          "command": [
+            "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+            "-B",
+            "/tmp/r15-research/mutations/world-x-plus-one/restored/source/tests/test_r15_suspended_ceiling_native.py",
+            "SuspendedCeilingNative.test_translated_face_and_rotated_world_frame"
+          ],
+          "cwd": "/tmp/r15-research/mutations/world-x-plus-one/restored/source",
+          "returncode": 0,
+          "expected": 0,
+          "providerSha256": "043cdcf6da04b555337dab56fa0a39fc284ef6c9cc317bea2566943a8e00ac3e",
+          "testSha256": "cb20427a501ecb1e5b5221fb8c170f3827012699d29d9af046000c18ef9e2a62",
+          "allCompileLinkClientCommandsSucceeded": true,
+          "ordinaryOracleFailure": false
+        }
+      ],
+      "sequence": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "label": "bom-total-plus-one",
+      "test": "SuspendedCeilingNative.test_square_600_all_members_and_bom",
+      "originalSha256": "043cdcf6da04b555337dab56fa0a39fc284ef6c9cc317bea2566943a8e00ac3e",
+      "mutantSha256": "695e334424b36b03b5ed119a942cc883cb6d65e98b843dc91cc31353252aac03",
+      "phases": [
+        {
+          "phase": "baseline",
+          "command": [
+            "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+            "-B",
+            "/tmp/r15-research/mutations/bom-total-plus-one/baseline/source/tests/test_r15_suspended_ceiling_native.py",
+            "SuspendedCeilingNative.test_square_600_all_members_and_bom"
+          ],
+          "cwd": "/tmp/r15-research/mutations/bom-total-plus-one/baseline/source",
+          "returncode": 0,
+          "expected": 0,
+          "providerSha256": "043cdcf6da04b555337dab56fa0a39fc284ef6c9cc317bea2566943a8e00ac3e",
+          "testSha256": "cb20427a501ecb1e5b5221fb8c170f3827012699d29d9af046000c18ef9e2a62",
+          "allCompileLinkClientCommandsSucceeded": true,
+          "ordinaryOracleFailure": false
+        },
+        {
+          "phase": "mutant",
+          "command": [
+            "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+            "-B",
+            "/tmp/r15-research/mutations/bom-total-plus-one/mutant/source/tests/test_r15_suspended_ceiling_native.py",
+            "SuspendedCeilingNative.test_square_600_all_members_and_bom"
+          ],
+          "cwd": "/tmp/r15-research/mutations/bom-total-plus-one/mutant/source",
+          "returncode": 1,
+          "expected": 1,
+          "providerSha256": "695e334424b36b03b5ed119a942cc883cb6d65e98b843dc91cc31353252aac03",
+          "testSha256": "cb20427a501ecb1e5b5221fb8c170f3827012699d29d9af046000c18ef9e2a62",
+          "allCompileLinkClientCommandsSucceeded": true,
+          "ordinaryOracleFailure": true
+        },
+        {
+          "phase": "restored",
+          "command": [
+            "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+            "-B",
+            "/tmp/r15-research/mutations/bom-total-plus-one/restored/source/tests/test_r15_suspended_ceiling_native.py",
+            "SuspendedCeilingNative.test_square_600_all_members_and_bom"
+          ],
+          "cwd": "/tmp/r15-research/mutations/bom-total-plus-one/restored/source",
+          "returncode": 0,
+          "expected": 0,
+          "providerSha256": "043cdcf6da04b555337dab56fa0a39fc284ef6c9cc317bea2566943a8e00ac3e",
+          "testSha256": "cb20427a501ecb1e5b5221fb8c170f3827012699d29d9af046000c18ef9e2a62",
+          "allCompileLinkClientCommandsSucceeded": true,
+          "ordinaryOracleFailure": false
+        }
+      ],
+      "sequence": [
+        0,
+        1,
+        0
+      ]
+    }
+  ]
+}

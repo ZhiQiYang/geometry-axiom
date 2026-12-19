@@ -1,0 +1,594 @@
+﻿2026-12-08T11:32:26.1829168Z Current runner version: '2.338.2'
+2026-12-08T11:32:26.1865485Z ##[group]Runner Image Provisioner
+2026-12-08T11:32:26.1867159Z Hosted Compute Agent
+2026-12-08T11:32:26.1868135Z Version: 20261111.635
+2026-12-08T11:32:26.1869443Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-08T11:32:26.1870705Z Build Date: 2026-11-11T01:49:01Z
+2026-12-08T11:32:26.1872043Z Worker ID: {bcef705d-ad35-4124-bc8b-f3d08e49d82c}
+2026-12-08T11:32:26.1873654Z Region: eastus
+2026-12-08T11:32:26.1874690Z Cloud: Azure
+2026-12-08T11:32:26.1875692Z ##[endgroup]
+2026-12-08T11:32:26.1878275Z ##[group]Operating System
+2026-12-08T11:32:26.1879411Z Ubuntu
+2026-12-08T11:32:26.1880295Z 26.04.1
+2026-12-08T11:32:26.1881247Z LTS
+2026-12-08T11:32:26.1882186Z ##[endgroup]
+2026-12-08T11:32:26.1883426Z ##[group]Runner Image
+2026-12-08T11:32:26.1884525Z Image: ubuntu-26.04
+2026-12-08T11:32:26.1885626Z Version: 20261129.15.1
+2026-12-08T11:32:26.1887713Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md
+2026-12-08T11:32:26.1890607Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15
+2026-12-08T11:32:26.1892311Z ##[endgroup]
+2026-12-08T11:32:26.1894526Z ##[group]GITHUB_TOKEN Permissions
+2026-12-08T11:32:26.1897460Z Contents: read
+2026-12-08T11:32:26.1898651Z Metadata: read
+2026-12-08T11:32:26.1899612Z ##[endgroup]
+2026-12-08T11:32:26.1903035Z Secret source: Actions
+2026-12-08T11:32:26.1904584Z Cache mode: write
+2026-12-08T11:32:26.1905961Z Prepare workflow directory
+2026-12-08T11:32:26.2766709Z Prepare all required actions
+2026-12-08T11:32:26.2844196Z Getting action download info
+2026-12-08T11:32:26.4286335Z Download action repository 'actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683' (SHA:11bd71901bbe5b1630ceea73d27597364c9af683)
+2026-12-08T11:32:26.5205427Z Download action repository 'actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020' (SHA:49933ea5288caeca8642d1e84afbd3f7d6820020)
+2026-12-08T11:32:26.5965803Z Download action repository 'actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+2026-12-08T11:32:26.7669960Z Complete job name: Browser fixes / room-c
+2026-12-08T11:32:26.8552016Z ##[group]Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+2026-12-08T11:32:26.8553313Z with:
+2026-12-08T11:32:26.8553768Z   persist-credentials: false
+2026-12-08T11:32:26.8554333Z   ref: 2ded37b4f670383989621d108f892d9cd59dd5a6
+2026-12-08T11:32:26.8554950Z   sparse-checkout-cone-mode: false
+2026-12-08T11:32:26.8555505Z   sparse-checkout: /*
+!/evidence/
+
+2026-12-08T11:32:26.8556056Z   repository: ZhiQiYang/geometry-axiom
+2026-12-08T11:32:26.8560108Z   token: ***
+2026-12-08T11:32:26.8560535Z   ssh-strict: true
+2026-12-08T11:32:26.8560968Z   ssh-user: git
+2026-12-08T11:32:26.8561392Z   clean: true
+2026-12-08T11:32:26.8561801Z   fetch-depth: 1
+2026-12-08T11:32:26.8562226Z   fetch-tags: false
+2026-12-08T11:32:26.8562657Z   show-progress: true
+2026-12-08T11:32:26.8563233Z   lfs: false
+2026-12-08T11:32:26.8563662Z   submodules: false
+2026-12-08T11:32:26.8564107Z   set-safe-directory: true
+2026-12-08T11:32:26.8564837Z env:
+2026-12-08T11:32:26.8565244Z   LC_ALL: C.UTF-8
+2026-12-08T11:32:26.8565707Z   LANG: C.UTF-8
+2026-12-08T11:32:26.8566150Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-08T11:32:26.8566702Z   GEOMETRY_CHROME: /usr/bin/google-chrome
+2026-12-08T11:32:26.8567300Z   CHROMIUM_EXECUTABLE: /usr/bin/google-chrome
+2026-12-08T11:32:26.8567914Z   GEOMETRY_CHROME_FLAGS: --no-sandbox
+2026-12-08T11:32:26.8568579Z   BROWSER_FIXES_OUT: /tmp/geometry-browser-test-fixes/room-c
+2026-12-08T11:32:26.8569228Z ##[endgroup]
+2026-12-08T11:32:27.1171038Z Syncing repository: ZhiQiYang/geometry-axiom
+2026-12-08T11:32:27.1174073Z ##[group]Getting Git version info
+2026-12-08T11:32:27.1175330Z Working directory is '/home/runner/work/geometry-axiom/geometry-axiom'
+2026-12-08T11:32:27.1177464Z [command]/usr/bin/git version
+2026-12-08T11:32:27.1191737Z git version 2.56.1
+2026-12-08T11:32:27.1222548Z ##[endgroup]
+2026-12-08T11:32:27.1232042Z Temporarily overriding HOME='/home/runner/work/_temp/094bec5b-7ba0-478a-95e5-9da4065a1daa' before making global git config changes
+2026-12-08T11:32:27.1234771Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-08T11:32:27.1238899Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/geometry-axiom/geometry-axiom
+2026-12-08T11:32:27.1309200Z Deleting the contents of '/home/runner/work/geometry-axiom/geometry-axiom'
+2026-12-08T11:32:27.1312338Z ##[group]Initializing the repository
+2026-12-08T11:32:27.1317636Z [command]/usr/bin/git init /home/runner/work/geometry-axiom/geometry-axiom
+2026-12-08T11:32:27.1423183Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-08T11:32:27.1425222Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-08T11:32:27.1426698Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-08T11:32:27.1428106Z hint: call:
+2026-12-08T11:32:27.1428932Z hint:
+2026-12-08T11:32:27.1430001Z hint: 	git config --global init.defaultBranch <name>
+2026-12-08T11:32:27.1431524Z hint:
+2026-12-08T11:32:27.1433037Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-08T11:32:27.1434997Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-08T11:32:27.1436618Z hint:
+2026-12-08T11:32:27.1437524Z hint: 	git branch -m <name>
+2026-12-08T11:32:27.1438541Z hint:
+2026-12-08T11:32:27.1439878Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-08T11:32:27.1442261Z Initialized empty Git repository in /home/runner/work/geometry-axiom/geometry-axiom/.git/
+2026-12-08T11:32:27.1455946Z [command]/usr/bin/git remote add origin https://github.com/ZhiQiYang/geometry-axiom
+2026-12-08T11:32:27.1526653Z ##[endgroup]
+2026-12-08T11:32:27.1528681Z ##[group]Disabling automatic garbage collection
+2026-12-08T11:32:27.1534268Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-08T11:32:27.1599920Z ##[endgroup]
+2026-12-08T11:32:27.1600856Z ##[group]Setting up auth
+2026-12-08T11:32:27.1607782Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-08T11:32:27.1649785Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-08T11:32:27.2296206Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-08T11:32:27.2345960Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-08T11:32:27.2681010Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-08T11:32:27.2727598Z ##[endgroup]
+2026-12-08T11:32:27.2729270Z ##[group]Fetching the repository
+2026-12-08T11:32:27.2739436Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --filter=blob:none --depth=1 origin 2ded37b4f670383989621d108f892d9cd59dd5a6
+2026-12-08T11:32:27.5999409Z From https://github.com/ZhiQiYang/geometry-axiom
+2026-12-08T11:32:27.6001934Z  * branch            2ded37b4f670383989621d108f892d9cd59dd5a6 -> FETCH_HEAD
+2026-12-08T11:32:27.6007767Z ##[endgroup]
+2026-12-08T11:32:27.6009395Z ##[group]Determining the checkout info
+2026-12-08T11:32:27.6011006Z ##[endgroup]
+2026-12-08T11:32:27.6013323Z ##[group]Setting up sparse checkout
+2026-12-08T11:32:27.6015476Z [command]/usr/bin/git config core.sparseCheckout true
+2026-12-08T11:32:27.6054599Z [command]/usr/bin/git rev-parse --git-path info/sparse-checkout
+2026-12-08T11:32:27.6079313Z .git/info/sparse-checkout
+2026-12-08T11:32:27.6088424Z ##[endgroup]
+2026-12-08T11:32:27.6090907Z ##[group]Checking out the ref
+2026-12-08T11:32:27.6100659Z [command]/usr/bin/git checkout --progress --force 2ded37b4f670383989621d108f892d9cd59dd5a6
+2026-12-08T11:32:46.2323875Z Updating files:   0% (1/30029)
+2026-12-08T11:32:46.2573437Z Updating files:   1% (301/30029)
+2026-12-08T11:32:46.2799693Z Updating files:   2% (601/30029)
+2026-12-08T11:32:46.3017822Z Updating files:   3% (901/30029)
+2026-12-08T11:32:46.3232679Z Updating files:   4% (1202/30029)
+2026-12-08T11:32:46.3446777Z Updating files:   5% (1502/30029)
+2026-12-08T11:32:46.3884111Z Updating files:   6% (1802/30029)
+2026-12-08T11:32:46.7255118Z Updating files:   7% (2103/30029)
+2026-12-08T11:32:46.8637385Z Updating files:   7% (2138/30029)
+2026-12-08T11:32:46.9164381Z Updating files:   8% (2403/30029)
+2026-12-08T11:32:46.9588224Z Updating files:   9% (2703/30029)
+2026-12-08T11:32:47.0009307Z Updating files:  10% (3003/30029)
+2026-12-08T11:32:47.0416059Z Updating files:  11% (3304/30029)
+2026-12-08T11:32:47.0830351Z Updating files:  12% (3604/30029)
+2026-12-08T11:32:47.1251015Z Updating files:  13% (3904/30029)
+2026-12-08T11:32:47.1653819Z Updating files:  14% (4205/30029)
+2026-12-08T11:32:47.2112176Z Updating files:  15% (4505/30029)
+2026-12-08T11:32:47.2506073Z Updating files:  16% (4805/30029)
+2026-12-08T11:32:47.2923446Z Updating files:  17% (5105/30029)
+2026-12-08T11:32:47.3334057Z Updating files:  18% (5406/30029)
+2026-12-08T11:32:47.3729875Z Updating files:  19% (5706/30029)
+2026-12-08T11:32:47.4125914Z Updating files:  20% (6006/30029)
+2026-12-08T11:32:47.4519912Z Updating files:  21% (6307/30029)
+2026-12-08T11:32:47.4732439Z Updating files:  22% (6607/30029)
+2026-12-08T11:32:47.5074591Z Updating files:  23% (6907/30029)
+2026-12-08T11:32:47.5306834Z Updating files:  24% (7207/30029)
+2026-12-08T11:32:47.5619991Z Updating files:  25% (7508/30029)
+2026-12-08T11:32:47.5749309Z Updating files:  26% (7808/30029)
+2026-12-08T11:32:47.5884331Z Updating files:  27% (8108/30029)
+2026-12-08T11:32:47.5991405Z Updating files:  28% (8409/30029)
+2026-12-08T11:32:47.6230985Z Updating files:  29% (8709/30029)
+2026-12-08T11:32:47.6749543Z Updating files:  30% (9009/30029)
+2026-12-08T11:32:47.7063469Z Updating files:  31% (9309/30029)
+2026-12-08T11:32:47.7213236Z Updating files:  32% (9610/30029)
+2026-12-08T11:32:47.7523053Z Updating files:  32% (9713/30029)
+2026-12-08T11:32:47.8600468Z Updating files:  33% (9910/30029)
+2026-12-08T11:32:47.9274897Z Updating files:  34% (10210/30029)
+2026-12-08T11:32:48.0043460Z Updating files:  35% (10511/30029)
+2026-12-08T11:32:48.0384634Z Updating files:  36% (10811/30029)
+2026-12-08T11:32:48.1187842Z Updating files:  37% (11111/30029)
+2026-12-08T11:32:48.1444126Z Updating files:  38% (11412/30029)
+2026-12-08T11:32:48.1992596Z Updating files:  39% (11712/30029)
+2026-12-08T11:32:48.2390803Z Updating files:  40% (12012/30029)
+2026-12-08T11:32:48.2753829Z Updating files:  41% (12312/30029)
+2026-12-08T11:32:48.3121511Z Updating files:  42% (12613/30029)
+2026-12-08T11:32:48.3497672Z Updating files:  43% (12913/30029)
+2026-12-08T11:32:48.4145089Z Updating files:  44% (13213/30029)
+2026-12-08T11:32:48.4278564Z Updating files:  45% (13514/30029)
+2026-12-08T11:32:48.4468050Z Updating files:  46% (13814/30029)
+2026-12-08T11:32:48.4859857Z Updating files:  47% (14114/30029)
+2026-12-08T11:32:48.5300119Z Updating files:  48% (14414/30029)
+2026-12-08T11:32:48.5606179Z Updating files:  49% (14715/30029)
+2026-12-08T11:32:48.5980189Z Updating files:  50% (15015/30029)
+2026-12-08T11:32:48.6481001Z Updating files:  51% (15315/30029)
+2026-12-08T11:32:48.6855144Z Updating files:  52% (15616/30029)
+2026-12-08T11:32:48.7212788Z Updating files:  53% (15916/30029)
+2026-12-08T11:32:48.7774700Z Updating files:  53% (16086/30029)
+2026-12-08T11:32:48.8112385Z Updating files:  54% (16216/30029)
+2026-12-08T11:32:48.8536070Z Updating files:  55% (16516/30029)
+2026-12-08T11:32:48.9485760Z Updating files:  56% (16817/30029)
+2026-12-08T11:32:49.0122136Z Updating files:  57% (17117/30029)
+2026-12-08T11:32:49.0709015Z Updating files:  58% (17417/30029)
+2026-12-08T11:32:49.1211190Z Updating files:  59% (17718/30029)
+2026-12-08T11:32:49.2001979Z Updating files:  60% (18018/30029)
+2026-12-08T11:32:49.2313823Z Updating files:  61% (18318/30029)
+2026-12-08T11:32:49.2510621Z Updating files:  62% (18618/30029)
+2026-12-08T11:32:49.2760998Z Updating files:  63% (18919/30029)
+2026-12-08T11:32:49.3291027Z Updating files:  64% (19219/30029)
+2026-12-08T11:32:49.3769518Z Updating files:  65% (19519/30029)
+2026-12-08T11:32:49.4089015Z Updating files:  66% (19820/30029)
+2026-12-08T11:32:49.4303937Z Updating files:  67% (20120/30029)
+2026-12-08T11:32:49.4502147Z Updating files:  68% (20420/30029)
+2026-12-08T11:32:49.4639336Z Updating files:  69% (20721/30029)
+2026-12-08T11:32:49.4741134Z Updating files:  70% (21021/30029)
+2026-12-08T11:32:49.5778196Z Updating files:  71% (21321/30029)
+2026-12-08T11:32:49.7212578Z Updating files:  72% (21621/30029)
+2026-12-08T11:32:49.8070182Z Updating files:  72% (21770/30029)
+2026-12-08T11:32:49.8227476Z Updating files:  73% (21922/30029)
+2026-12-08T11:32:49.8398926Z Updating files:  74% (22222/30029)
+2026-12-08T11:32:49.8628862Z Updating files:  75% (22522/30029)
+2026-12-08T11:32:49.8851455Z Updating files:  76% (22823/30029)
+2026-12-08T11:32:49.9008376Z Updating files:  77% (23123/30029)
+2026-12-08T11:32:49.9969137Z Updating files:  78% (23423/30029)
+2026-12-08T11:32:50.0344719Z Updating files:  79% (23723/30029)
+2026-12-08T11:32:50.0685424Z Updating files:  80% (24024/30029)
+2026-12-08T11:32:50.1342777Z Updating files:  81% (24324/30029)
+2026-12-08T11:32:50.1571626Z Updating files:  82% (24624/30029)
+2026-12-08T11:32:50.1747947Z Updating files:  83% (24925/30029)
+2026-12-08T11:32:50.2344415Z Updating files:  84% (25225/30029)
+2026-12-08T11:32:50.2448327Z Updating files:  85% (25525/30029)
+2026-12-08T11:32:50.2900612Z Updating files:  86% (25825/30029)
+2026-12-08T11:32:50.3173486Z Updating files:  87% (26126/30029)
+2026-12-08T11:32:50.3528491Z Updating files:  88% (26426/30029)
+2026-12-08T11:32:50.3870656Z Updating files:  89% (26726/30029)
+2026-12-08T11:32:50.4153027Z Updating files:  90% (27027/30029)
+2026-12-08T11:32:50.4418818Z Updating files:  91% (27327/30029)
+2026-12-08T11:32:50.4671595Z Updating files:  92% (27627/30029)
+2026-12-08T11:32:50.5030130Z Updating files:  93% (27927/30029)
+2026-12-08T11:32:50.6479638Z Updating files:  94% (28228/30029)
+2026-12-08T11:32:50.6637890Z Updating files:  95% (28528/30029)
+2026-12-08T11:32:50.6774709Z Updating files:  96% (28828/30029)
+2026-12-08T11:32:50.6933359Z Updating files:  97% (29129/30029)
+2026-12-08T11:32:50.7125744Z Updating files:  98% (29429/30029)
+2026-12-08T11:32:50.7210149Z Updating files:  99% (29729/30029)
+2026-12-08T11:32:50.7457945Z Updating files:  99% (29819/30029)
+2026-12-08T11:32:50.7458665Z Updating files: 100% (30029/30029)
+2026-12-08T11:32:50.7459077Z Updating files: 100% (30029/30029), done.
+2026-12-08T11:32:50.8528111Z Note: switching to '2ded37b4f670383989621d108f892d9cd59dd5a6'.
+2026-12-08T11:32:50.8529064Z 
+2026-12-08T11:32:50.8529583Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-08T11:32:50.8530784Z changes and commit them, and you can discard any commits you make in this
+2026-12-08T11:32:50.8532309Z state without impacting any branches by switching back to a branch.
+2026-12-08T11:32:50.8535088Z 
+2026-12-08T11:32:50.8535790Z If you want to create a new branch to retain commits you create, you may
+2026-12-08T11:32:50.8537130Z do so (now or later) by using -c with the switch command. Example:
+2026-12-08T11:32:50.8538014Z 
+2026-12-08T11:32:50.8538393Z   git switch -c <new-branch-name>
+2026-12-08T11:32:50.8538838Z 
+2026-12-08T11:32:50.8539147Z Or undo this operation with:
+2026-12-08T11:32:50.8539639Z 
+2026-12-08T11:32:50.8539958Z   git switch -
+2026-12-08T11:32:50.8540297Z 
+2026-12-08T11:32:50.8540676Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-08T11:32:50.8541209Z 
+2026-12-08T11:32:50.8541629Z HEAD is now at 2ded37b4 fix(test): await and dismiss the parameter lesson before preview
+2026-12-08T11:32:50.8788265Z ##[endgroup]
+2026-12-08T11:32:50.9010817Z [command]/usr/bin/git log -1 --format=%H
+2026-12-08T11:32:50.9038569Z 2ded37b4f670383989621d108f892d9cd59dd5a6
+2026-12-08T11:32:50.9048501Z ##[group]Removing auth
+2026-12-08T11:32:50.9052168Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-08T11:32:50.9095743Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-08T11:32:50.9474401Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-08T11:32:50.9501920Z http.https://github.com/.extraheader
+2026-12-08T11:32:50.9510263Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-08T11:32:50.9639398Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-08T11:32:51.0021408Z ##[endgroup]
+2026-12-08T11:32:51.1096343Z ##[group]Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+2026-12-08T11:32:51.1097013Z with:
+2026-12-08T11:32:51.1097324Z   node-version: 24
+2026-12-08T11:32:51.1097670Z   always-auth: false
+2026-12-08T11:32:51.1098026Z   check-latest: false
+2026-12-08T11:32:51.1102705Z   token: ***
+2026-12-08T11:32:51.1103194Z env:
+2026-12-08T11:32:51.1103497Z   LC_ALL: C.UTF-8
+2026-12-08T11:32:51.1103824Z   LANG: C.UTF-8
+2026-12-08T11:32:51.1104172Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-08T11:32:51.1104612Z   GEOMETRY_CHROME: /usr/bin/google-chrome
+2026-12-08T11:32:51.1105116Z   CHROMIUM_EXECUTABLE: /usr/bin/google-chrome
+2026-12-08T11:32:51.1105617Z   GEOMETRY_CHROME_FLAGS: --no-sandbox
+2026-12-08T11:32:51.1106175Z   BROWSER_FIXES_OUT: /tmp/geometry-browser-test-fixes/room-c
+2026-12-08T11:32:51.1106734Z ##[endgroup]
+2026-12-08T11:32:51.3302699Z Found in cache @ /opt/hostedtoolcache/node/24.22.3/x64
+2026-12-08T11:32:51.3308228Z (node:2460) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-08T11:32:51.3309436Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-08T11:32:51.3310879Z ##[group]Environment details
+2026-12-08T11:32:53.5312072Z node: v24.22.3
+2026-12-08T11:32:53.5312497Z npm: 11.19.1
+2026-12-08T11:32:53.5313177Z yarn: 1.22.22
+2026-12-08T11:32:53.5314693Z ##[endgroup]
+2026-12-08T11:32:53.5466100Z ##[group]Run npm ci --prefix .github/browser-diagnostics --ignore-scripts --no-audit --no-fund
+2026-12-08T11:32:53.5466968Z [36;1mnpm ci --prefix .github/browser-diagnostics --ignore-scripts --no-audit --no-fund[0m
+2026-12-08T11:32:53.5467646Z [36;1mecho "NODE_PATH=$PWD/.github/browser-diagnostics/node_modules" >> "$GITHUB_ENV"[0m
+2026-12-08T11:32:53.5468138Z [36;1mmkdir -p "$BROWSER_FIXES_OUT"[0m
+2026-12-08T11:32:53.5468429Z [36;1mgoogle-chrome --version[0m
+2026-12-08T11:32:53.5528249Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-08T11:32:53.5528682Z env:
+2026-12-08T11:32:53.5528901Z   LC_ALL: C.UTF-8
+2026-12-08T11:32:53.5529141Z   LANG: C.UTF-8
+2026-12-08T11:32:53.5529394Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-08T11:32:53.5529711Z   GEOMETRY_CHROME: /usr/bin/google-chrome
+2026-12-08T11:32:53.5530069Z   CHROMIUM_EXECUTABLE: /usr/bin/google-chrome
+2026-12-08T11:32:53.5530427Z   GEOMETRY_CHROME_FLAGS: --no-sandbox
+2026-12-08T11:32:53.5530878Z   BROWSER_FIXES_OUT: /tmp/geometry-browser-test-fixes/room-c
+2026-12-08T11:32:53.5531286Z ##[endgroup]
+2026-12-08T11:32:54.3933762Z 
+2026-12-08T11:32:54.3940374Z added 2 packages in 776ms
+2026-12-08T11:32:56.1068953Z Google Chrome 158.0.8127.88 
+2026-12-08T11:32:56.1819679Z Prepare all required actions
+2026-12-08T11:32:56.1820238Z Getting action download info
+2026-12-08T11:32:56.2487584Z Download action repository 'actions/cache@5a3ec84eff668545956fd18022155c47e93e2684' (SHA:5a3ec84eff668545956fd18022155c47e93e2684)
+2026-12-08T11:32:56.3671970Z ##[group]Run ./.github/actions/install-cjk-fonts
+2026-12-08T11:32:56.3672492Z env:
+2026-12-08T11:32:56.3672674Z   LC_ALL: C.UTF-8
+2026-12-08T11:32:56.3673199Z   LANG: C.UTF-8
+2026-12-08T11:32:56.3673471Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-08T11:32:56.3673737Z   GEOMETRY_CHROME: /usr/bin/google-chrome
+2026-12-08T11:32:56.3674035Z   CHROMIUM_EXECUTABLE: /usr/bin/google-chrome
+2026-12-08T11:32:56.3674331Z   GEOMETRY_CHROME_FLAGS: --no-sandbox
+2026-12-08T11:32:56.3674685Z   BROWSER_FIXES_OUT: /tmp/geometry-browser-test-fixes/room-c
+2026-12-08T11:32:56.3675264Z   NODE_PATH: /home/runner/work/geometry-axiom/geometry-axiom/.github/browser-diagnostics/node_modules
+2026-12-08T11:32:56.3675735Z ##[endgroup]
+2026-12-08T11:32:56.3733104Z ##[start-action display=Restore cached CJK font package;id=__self.__actions_cache]
+2026-12-08T11:32:56.3791778Z ##[group]Run actions/cache@5a3ec84eff668545956fd18022155c47e93e2684
+2026-12-08T11:32:56.3792120Z with:
+2026-12-08T11:32:56.3792340Z   path: /home/runner/work/_temp/cjk-font-debs
+2026-12-08T11:32:56.3792657Z   key: fonts-noto-cjk-noble-1:20230817+repack1-3
+2026-12-08T11:32:56.3793226Z   enableCrossOsArchive: false
+2026-12-08T11:32:56.3793481Z   fail-on-cache-miss: false
+2026-12-08T11:32:56.3793712Z   lookup-only: false
+2026-12-08T11:32:56.3793919Z   save-always: false
+2026-12-08T11:32:56.3794115Z env:
+2026-12-08T11:32:56.3794290Z   LC_ALL: C.UTF-8
+2026-12-08T11:32:56.3794480Z   LANG: C.UTF-8
+2026-12-08T11:32:56.3794687Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-08T11:32:56.3794945Z   GEOMETRY_CHROME: /usr/bin/google-chrome
+2026-12-08T11:32:56.3795241Z   CHROMIUM_EXECUTABLE: /usr/bin/google-chrome
+2026-12-08T11:32:56.3795538Z   GEOMETRY_CHROME_FLAGS: --no-sandbox
+2026-12-08T11:32:56.3795879Z   BROWSER_FIXES_OUT: /tmp/geometry-browser-test-fixes/room-c
+2026-12-08T11:32:56.3796424Z   NODE_PATH: /home/runner/work/geometry-axiom/geometry-axiom/.github/browser-diagnostics/node_modules
+2026-12-08T11:32:56.3796898Z ##[endgroup]
+2026-12-08T11:32:56.4885427Z (node:2515) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-08T11:32:56.4886623Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-08T11:32:56.5611738Z Cache hit for: fonts-noto-cjk-noble-1:20230817+repack1-3
+2026-12-08T11:32:56.5715472Z (node:2515) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-08T11:32:56.9636955Z Received 61224111 of 61224111 (100.0%), 165.4 MBs/sec
+2026-12-08T11:32:56.9637691Z Cache Size: ~58 MB (61224111 B)
+2026-12-08T11:32:56.9745360Z [command]/usr/bin/tar -xf /home/runner/work/_temp/2938ca56-c62a-42b3-ae1c-e62aa222c851/cache.tzst -P -C /home/runner/work/geometry-axiom/geometry-axiom --use-compress-program unzstd
+2026-12-08T11:32:57.0822019Z Cache restored successfully
+2026-12-08T11:32:57.1017005Z Cache restored from key: fonts-noto-cjk-noble-1:20230817+repack1-3
+2026-12-08T11:32:57.1161694Z ##[end-action id=__self.__actions_cache;outcome=success;conclusion=success;duration_ms=742]
+2026-12-08T11:32:57.1165292Z ##[start-action display=Install Chinese fonts;id=__self.__run]
+2026-12-08T11:32:57.1186746Z ##[group]Run set -euo pipefail
+2026-12-08T11:32:57.1187080Z [36;1mset -euo pipefail[0m
+2026-12-08T11:32:57.1187394Z [36;1mcache_dir="/home/runner/work/_temp/cjk-font-debs"[0m
+2026-12-08T11:32:57.1187740Z [36;1mmkdir -p "$cache_dir"[0m
+2026-12-08T11:32:57.1187994Z [36;1mshopt -s nullglob[0m
+2026-12-08T11:32:57.1188274Z [36;1mdebs=("$cache_dir"/fonts-noto-cjk*.deb)[0m
+2026-12-08T11:32:57.1188591Z [36;1mecho "CJK_CACHE_DIR=$cache_dir"[0m
+2026-12-08T11:32:57.1189098Z [36;1mecho "CJK_DEB_COUNT=${#debs[@]}"[0m
+2026-12-08T11:32:57.1189406Z [36;1mif [ "${#debs[@]}" -gt 0 ]; then[0m
+2026-12-08T11:32:57.1189689Z [36;1m  ls -la "${debs[@]}"[0m
+2026-12-08T11:32:57.1189939Z [36;1m  for deb in "${debs[@]}"; do[0m
+2026-12-08T11:32:57.1190284Z [36;1m    echo "CJK_DEB=$(basename "$deb") bytes=$(wc -c <"$deb")"[0m
+2026-12-08T11:32:57.1190790Z [36;1m  done[0m
+2026-12-08T11:32:57.1191029Z [36;1m  echo "CJK_INSTALL_BRANCH=cached-deb"[0m
+2026-12-08T11:32:57.1191491Z [36;1m  # Install only the local archives; dependency/configuration errors must fail.[0m
+2026-12-08T11:32:57.1192042Z [36;1m  # Keep the mirror guard, without an apt repair/fallback on a cache hit.[0m
+2026-12-08T11:32:57.1192441Z [36;1m  log="$(mktemp)"[0m
+2026-12-08T11:32:57.1192723Z [36;1m  sudo dpkg -i "${debs[@]}" 2>&1 | tee "$log"[0m
+2026-12-08T11:32:57.1193498Z [36;1m  if grep -E "https?://azure\.archive\.ubuntu\.com|Need to get .* of archives" "$log"; then[0m
+2026-12-08T11:32:57.1194005Z [36;1m    echo "CJK_CACHE_HIT_STILL_MIRRORED=1" >&2[0m
+2026-12-08T11:32:57.1194437Z [36;1m    echo "cache-hit path contacted apt mirror; see log above" >&2[0m
+2026-12-08T11:32:57.1194804Z [36;1m    exit 1[0m
+2026-12-08T11:32:57.1195013Z [36;1m  fi[0m
+2026-12-08T11:32:57.1195245Z [36;1m  echo "CJK_CACHE_HIT_STILL_MIRRORED=0"[0m
+2026-12-08T11:32:57.1195556Z [36;1melse[0m
+2026-12-08T11:32:57.1195784Z [36;1m  echo "CJK_INSTALL_BRANCH=apt-miss"[0m
+2026-12-08T11:32:57.1196383Z [36;1m  sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 update[0m
+2026-12-08T11:32:57.1197290Z [36;1m  sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 install -y --no-install-recommends fonts-noto-cjk[0m
+2026-12-08T11:32:57.1198010Z [36;1m  cp /var/cache/apt/archives/fonts-noto-cjk*.deb "$cache_dir/"[0m
+2026-12-08T11:32:57.1198418Z [36;1m  ls -la "$cache_dir"/fonts-noto-cjk*.deb || true[0m
+2026-12-08T11:32:57.1198725Z [36;1mfi[0m
+2026-12-08T11:32:57.1198936Z [36;1mdpkg -s fonts-noto-cjk[0m
+2026-12-08T11:32:57.1199322Z [36;1m# Collect stdout before grep -q so a closed pipe cannot mimic missing fonts.[0m
+2026-12-08T11:32:57.1199744Z [36;1mcjk_fonts="$(fc-list :lang=zh)"[0m
+2026-12-08T11:32:57.1200035Z [36;1mif ! grep -q . <<< "$cjk_fonts"; then[0m
+2026-12-08T11:32:57.1200371Z [36;1m  echo "fc-list :lang=zh found no fonts" >&2[0m
+2026-12-08T11:32:57.1200676Z [36;1m  exit 1[0m
+2026-12-08T11:32:57.1200869Z [36;1mfi[0m
+2026-12-08T11:32:57.1234553Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-08T11:32:57.1234906Z env:
+2026-12-08T11:32:57.1235091Z   LC_ALL: C.UTF-8
+2026-12-08T11:32:57.1235306Z   LANG: C.UTF-8
+2026-12-08T11:32:57.1235522Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-08T11:32:57.1235805Z   GEOMETRY_CHROME: /usr/bin/google-chrome
+2026-12-08T11:32:57.1236111Z   CHROMIUM_EXECUTABLE: /usr/bin/google-chrome
+2026-12-08T11:32:57.1236407Z   GEOMETRY_CHROME_FLAGS: --no-sandbox
+2026-12-08T11:32:57.1236767Z   BROWSER_FIXES_OUT: /tmp/geometry-browser-test-fixes/room-c
+2026-12-08T11:32:57.1237326Z   NODE_PATH: /home/runner/work/geometry-axiom/geometry-axiom/.github/browser-diagnostics/node_modules
+2026-12-08T11:32:57.1237799Z ##[endgroup]
+2026-12-08T11:32:57.1325097Z CJK_CACHE_DIR=/home/runner/work/_temp/cjk-font-debs
+2026-12-08T11:32:57.1325556Z CJK_DEB_COUNT=1
+2026-12-08T11:32:57.1362999Z -rw-r--r-- 1 runner runner 61229778 Nov  7 00:47 /home/runner/work/_temp/cjk-font-debs/fonts-noto-cjk_1%3a20230817+repack1-3_all.deb
+2026-12-08T11:32:57.1446273Z CJK_DEB=fonts-noto-cjk_1%3a20230817+repack1-3_all.deb bytes=61229778
+2026-12-08T11:32:57.1447098Z CJK_INSTALL_BRANCH=cached-deb
+2026-12-08T11:32:57.1868031Z Selecting previously unselected package fonts-noto-cjk.
+2026-12-08T11:32:59.4803046Z (Reading database ... 214387 files and directories currently installed.)
+2026-12-08T11:32:59.4849536Z Preparing to unpack .../fonts-noto-cjk_1%3a20230817+repack1-3_all.deb ...
+2026-12-08T11:32:59.5006331Z Unpacking fonts-noto-cjk (1:20230817+repack1-3) ...
+2026-12-08T11:32:59.9169071Z Setting up fonts-noto-cjk (1:20230817+repack1-3) ...
+2026-12-08T11:32:59.9273445Z Processing triggers for fontconfig (2.17.1-3ubuntu1) ...
+2026-12-08T11:33:00.0559784Z CJK_CACHE_HIT_STILL_MIRRORED=0
+2026-12-08T11:33:00.0815147Z Package: fonts-noto-cjk
+2026-12-08T11:33:00.0815943Z Status: install ok installed
+2026-12-08T11:33:00.0816858Z Priority: optional
+2026-12-08T11:33:00.0817301Z Section: fonts
+2026-12-08T11:33:00.0817767Z Installed-Size: 90994
+2026-12-08T11:33:00.0818996Z Maintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>
+2026-12-08T11:33:00.0820304Z Architecture: all
+2026-12-08T11:33:00.0821248Z Multi-Arch: foreign
+2026-12-08T11:33:00.0822014Z Version: 1:20230817+repack1-3
+2026-12-08T11:33:00.0822602Z Suggests: fonts-noto-cjk-extra
+2026-12-08T11:33:00.0823885Z Description: "No Tofu" font families with large Unicode coverage (CJK regular and bold)
+2026-12-08T11:33:00.0824994Z  Noto is a collection of font families, each visually harmonized across
+2026-12-08T11:33:00.0825689Z  scripts.
+2026-12-08T11:33:00.0826028Z  .
+2026-12-08T11:33:00.0826614Z  This package contains Noto font families for Traditional Chinese,
+2026-12-08T11:33:00.0827364Z  Simplified Chinese, Japanese and Korean:
+2026-12-08T11:33:00.0827863Z  .
+2026-12-08T11:33:00.0828207Z   * Noto Sans CJK JP
+2026-12-08T11:33:00.0828612Z   * Noto Sans CJK KR
+2026-12-08T11:33:00.0829126Z   * Noto Sans CJK SC
+2026-12-08T11:33:00.0829503Z   * Noto Sans CJK TC
+2026-12-08T11:33:00.0829900Z   * Noto Sans Mono CJK JP
+2026-12-08T11:33:00.0830333Z   * Noto Sans Mono CJK KR
+2026-12-08T11:33:00.0830805Z   * Noto Sans Mono CJK SC
+2026-12-08T11:33:00.0831229Z   * Noto Sans Mono CJK TC
+2026-12-08T11:33:00.0831641Z   * Noto Serif CJK JP
+2026-12-08T11:33:00.0831960Z   * Noto Serif CJK KR
+2026-12-08T11:33:00.0832248Z   * Noto Serif CJK SC
+2026-12-08T11:33:00.0832525Z   * Noto Serif CJK TC
+2026-12-08T11:33:00.0832791Z  .
+2026-12-08T11:33:00.0833424Z  These fonts are derived from the font family Source Han Sans.
+2026-12-08T11:33:00.0833880Z  .
+2026-12-08T11:33:00.0834295Z  The name "Noto" is short for "No Tofu", describing the aim of covering
+2026-12-08T11:33:00.0834796Z  all living Unicode scripts.
+2026-12-08T11:33:00.0835109Z  .
+2026-12-08T11:33:00.0835874Z  Tofu (豆腐) is Japanese jargon for unicode replacement character "�"
+2026-12-08T11:33:00.0836525Z  (U+FFFD) often displayed as replacement for unassigned or unknown
+2026-12-08T11:33:00.0837012Z  characters.
+2026-12-08T11:33:00.0837263Z  .
+2026-12-08T11:33:00.0837588Z  This package contains regular and bold fonts.
+2026-12-08T11:33:00.0838251Z Original-Maintainer: Debian Fonts Team <debian-fonts@lists.debian.org>
+2026-12-08T11:33:00.0838897Z Homepage: https://github.com/notofonts/noto-cjk
+2026-12-08T11:33:00.0929444Z ##[end-action id=__self.__run;outcome=success;conclusion=success;duration_ms=2976]
+2026-12-08T11:33:00.0973653Z ##[group]Run ulimit -s 16384
+2026-12-08T11:33:00.0974024Z [36;1mulimit -s 16384[0m
+2026-12-08T11:33:00.0974544Z [36;1mpython3 geometry-web/start_local.py --build-only --binary-dir /tmp/geometry-tests[0m
+2026-12-08T11:33:00.1008108Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-08T11:33:00.1008508Z env:
+2026-12-08T11:33:00.1008730Z   LC_ALL: C.UTF-8
+2026-12-08T11:33:00.1008983Z   LANG: C.UTF-8
+2026-12-08T11:33:00.1009243Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-08T11:33:00.1009580Z   GEOMETRY_CHROME: /usr/bin/google-chrome
+2026-12-08T11:33:00.1009946Z   CHROMIUM_EXECUTABLE: /usr/bin/google-chrome
+2026-12-08T11:33:00.1010315Z   GEOMETRY_CHROME_FLAGS: --no-sandbox
+2026-12-08T11:33:00.1010720Z   BROWSER_FIXES_OUT: /tmp/geometry-browser-test-fixes/room-c
+2026-12-08T11:33:00.1011386Z   NODE_PATH: /home/runner/work/geometry-axiom/geometry-axiom/.github/browser-diagnostics/node_modules
+2026-12-08T11:33:00.1011966Z ##[endgroup]
+2026-12-08T11:34:08.7169733Z   core：建置（找不到 /tmp/geometry-tests/core）…
+2026-12-08T11:34:08.7175011Z   bridge：建置（找不到 /tmp/geometry-tests/bridge）…
+2026-12-08T11:34:08.7176022Z   model-base：建置（找不到 /tmp/geometry-tests/model-base）…
+2026-12-08T11:34:08.7176639Z core: built — 建好 /tmp/geometry-tests/core
+2026-12-08T11:34:08.7177184Z bridge: built — 建好 /tmp/geometry-tests/bridge
+2026-12-08T11:34:08.7177802Z model-base: built — 建好 /tmp/geometry-tests/model-base
+2026-12-08T11:34:08.7978106Z LOCAL_RUNTIME {"root": "/home/runner/work/geometry-axiom/geometry-axiom", "binaryDirectory": "/tmp/geometry-tests", "executables": {"core": "/tmp/geometry-tests/core", "bridge": "/tmp/geometry-tests/bridge", "model-base": "/tmp/geometry-tests/model-base"}, "port": null, "managedPreview": false}
+2026-12-08T11:34:08.8122153Z ##[group]Run export GEOMETRY_MULTIROOM_OUT="$BROWSER_FIXES_OUT"
+2026-12-08T11:34:08.8122649Z [36;1mexport GEOMETRY_MULTIROOM_OUT="$BROWSER_FIXES_OUT"[0m
+2026-12-08T11:34:08.8123593Z [36;1mpython3 -B tests/diagnostics/run_dom_id_audit.py --root . --out "$BROWSER_FIXES_OUT" tests/room_multi_candidate_browser.js[0m
+2026-12-08T11:34:08.8156079Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-08T11:34:08.8156424Z env:
+2026-12-08T11:34:08.8156609Z   LC_ALL: C
+2026-12-08T11:34:08.8156787Z   LANG: C
+2026-12-08T11:34:08.8156985Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-08T11:34:08.8157255Z   GEOMETRY_CHROME: /usr/bin/google-chrome
+2026-12-08T11:34:08.8157572Z   CHROMIUM_EXECUTABLE: /usr/bin/google-chrome
+2026-12-08T11:34:08.8157868Z   GEOMETRY_CHROME_FLAGS: --no-sandbox
+2026-12-08T11:34:08.8158220Z   BROWSER_FIXES_OUT: /tmp/geometry-browser-test-fixes/room-c
+2026-12-08T11:34:08.8158812Z   NODE_PATH: /home/runner/work/geometry-axiom/geometry-axiom/.github/browser-diagnostics/node_modules
+2026-12-08T11:34:08.8159291Z ##[endgroup]
+2026-12-08T11:34:09.8005978Z {"command": ["node", "/home/runner/work/geometry-axiom/geometry-axiom/tests/room_multi_candidate_browser.js"], "services": [{"root": "/home/runner/work/geometry-axiom/geometry-axiom", "url": "http://127.0.0.1:59819/", "pid": 2614, "runtime": {"schema": "geometry-runtime/1", "version": "7c8c9d62458bfb76c6af3e2b1659b1ea4ba824c4f1bf90a5931cd438b2270584", "fresh": true, "root": "/home/runner/work/geometry-axiom/geometry-axiom", "pid": 2614, "session": "fe4105f5306e4f608a026d493e0d2929"}, "head": "2ded37b4f670383989621d108f892d9cd59dd5a6"}]}
+2026-12-08T11:34:11.0258860Z PASS fresh isolated exact checkout
+2026-12-08T11:34:17.8594258Z PASS page title
+2026-12-08T11:34:19.8212490Z PASS setup: imported source is the selected file bytes
+2026-12-08T11:34:21.9245426Z PASS three independent candidate regions, A exact duplicate suppressed
+2026-12-08T11:34:21.9247388Z PASS all ordered candidate millimetres match independent PDF/calibration oracle
+2026-12-08T11:34:22.2371781Z PASS B uses new-room intent and cannot accept without reviewed
+2026-12-08T11:34:22.5923594Z PASS cancelled room naming retires the real intent and preserves pending candidate
+2026-12-08T11:34:23.3520277Z PASS fault-injected detached B input/click cannot modify C
+2026-12-08T11:34:23.5565928Z PASS switch keeps B raw separate from C
+2026-12-08T11:34:23.7766263Z PASS park releases true editor owners, keeps raw and native
+2026-12-08T11:34:23.7774178Z PASS candidate-B: uses real download capability
+2026-12-08T11:34:24.0720675Z PASS candidate-B: real gcanvas file downloaded
+2026-12-08T11:34:24.0792489Z PASS save leaves parked raw
+2026-12-08T11:34:24.2705390Z PASS picker cancel preserves parked raw and formal state
+2026-12-08T11:34:24.5138731Z PASS picker write preserves parked raw and formal state
+2026-12-08T11:34:25.5354591Z PASS cancelled native preview leaves A and pending B intact
+2026-12-08T11:34:26.0735421Z PASS lost executed preview keeps real lease and prevents unsafe parking
+2026-12-08T11:34:26.2922533Z PASS receipt recovery retires stale batch without replacing original room
+2026-12-08T11:34:26.2931206Z PASS recovery reads original receipt and never resends executed preview
+2026-12-08T11:34:26.9052635Z HISTORY before-B-accept {"rooms":1,"draftId":null,"rowStatus":null,"ownerToken":"67f9ced1-ebf7-464d-b594-5db875ace2a7","stale":false,"nativePending":null,"contextToken":"67f9ced1-ebf7-464d-b594-5db875ace2a7","operation":{"context":"343a2a3d-8ba4-4ea7-b7d8-c05b83cb4feb","frame":"2088aa72-98a7-4c6f-b9a8-dbb0215e9e21","revision":9,"contextToken":"67f9ced1-ebf7-464d-b594-5db875ace2a7:fe4105f5306e4f608a026d493e0d2929","undo":"17ad4443-5324-4b6f-8489-44997636a090","redo":null,"group":null,"blocked":false},"undoLabel":"捨棄房間候選草稿","redoLabel":null}
+2026-12-08T11:34:27.6425564Z PASS B accepted, A preserved, C still available
+2026-12-08T11:34:27.6652316Z HISTORY after-B-accept {"rooms":2,"draftId":"9c8c69d0-28a9-44fc-8e70-2f494411d64b","rowStatus":["existing","accepted","pending"],"ownerToken":"67f9ced1-ebf7-464d-b594-5db875ace2a7","stale":false,"nativePending":null,"contextToken":"67f9ced1-ebf7-464d-b594-5db875ace2a7","operation":{"context":"343a2a3d-8ba4-4ea7-b7d8-c05b83cb4feb","frame":"2088aa72-98a7-4c6f-b9a8-dbb0215e9e21","revision":13,"contextToken":"67f9ced1-ebf7-464d-b594-5db875ace2a7:fe4105f5306e4f608a026d493e0d2929","undo":"dd060a02-2a70-4c17-b81d-f8f3770aa752","redo":null,"group":null,"blocked":false},"undoLabel":"新增房間「Room 6」","redoLabel":null}
+2026-12-08T11:34:28.3966885Z PASS keyboard applies dimension without accepting
+2026-12-08T11:34:28.6717210Z PASS mobile-C: uses real download capability
+2026-12-08T11:34:28.8888782Z PASS mobile-C: real gcanvas file downloaded
+2026-12-08T11:34:28.8963137Z PASS ZIP contains exact accepted rooms only, one original source and no candidate session
+2026-12-08T11:34:28.9154698Z HISTORY after-C-park-and-save {"rooms":2,"draftId":"9c8c69d0-28a9-44fc-8e70-2f494411d64b","rowStatus":["existing","accepted","pending"],"ownerToken":"67f9ced1-ebf7-464d-b594-5db875ace2a7","stale":false,"nativePending":null,"contextToken":"67f9ced1-ebf7-464d-b594-5db875ace2a7","operation":{"context":"343a2a3d-8ba4-4ea7-b7d8-c05b83cb4feb","frame":"2088aa72-98a7-4c6f-b9a8-dbb0215e9e21","revision":14,"contextToken":"67f9ced1-ebf7-464d-b594-5db875ace2a7:fe4105f5306e4f608a026d493e0d2929","undo":"013ce415-408a-4c6f-9e82-9bd9a144ebbc","redo":null,"group":null,"blocked":false},"undoLabel":"編輯房間候選草稿","redoLabel":null}
+2026-12-08T11:34:29.3340347Z HISTORY undo-C-park {"rooms":2,"draftId":"9c8c69d0-28a9-44fc-8e70-2f494411d64b","rowStatus":["existing","accepted","pending"],"ownerToken":"c77ac0f3-15c1-45ac-b66f-1eba99337f60","stale":false,"nativePending":false,"contextToken":"c77ac0f3-15c1-45ac-b66f-1eba99337f60","operation":{"context":"343a2a3d-8ba4-4ea7-b7d8-c05b83cb4feb","frame":"0a98d985-b40e-4cb3-a718-c39dce6ecf4f","revision":15,"contextToken":"c77ac0f3-15c1-45ac-b66f-1eba99337f60:fe4105f5306e4f608a026d493e0d2929","undo":"dd060a02-2a70-4c17-b81d-f8f3770aa752","redo":"dda61a66-aa65-4368-b51b-d751235cdbc5","group":null,"blocked":false},"undoLabel":"新增房間「Room 6」","redoLabel":"編輯房間候選草稿"}
+2026-12-08T11:34:29.7192430Z HISTORY undo-B-accept {"rooms":1,"draftId":null,"rowStatus":null,"ownerToken":null,"stale":null,"nativePending":null,"contextToken":"5aee95fb-be96-4aa4-9b13-5461e920158e","operation":{"context":"343a2a3d-8ba4-4ea7-b7d8-c05b83cb4feb","frame":"77e02075-be9e-4a35-919a-4a29e306926b","revision":17,"contextToken":"5aee95fb-be96-4aa4-9b13-5461e920158e:fe4105f5306e4f608a026d493e0d2929","undo":"17ad4443-5324-4b6f-8489-44997636a090","redo":"d332038f-6e77-4671-82eb-e41fc89bcb78","group":null,"blocked":false},"undoLabel":"捨棄房間候選草稿","redoLabel":"新增房間「Room 6」"}
+2026-12-08T11:34:29.7196883Z PASS undo restores parked draft then atomically removes B without reviving old work
+2026-12-08T11:34:30.1498880Z HISTORY redo-B-accept {"rooms":2,"draftId":"9c8c69d0-28a9-44fc-8e70-2f494411d64b","rowStatus":["existing","accepted","pending"],"ownerToken":"73c56f29-5367-421e-b99f-63c1ecf29c2d","stale":false,"nativePending":false,"contextToken":"73c56f29-5367-421e-b99f-63c1ecf29c2d","operation":{"context":"343a2a3d-8ba4-4ea7-b7d8-c05b83cb4feb","frame":"a8680910-ab3d-4940-8e4a-4380e36eb867","revision":19,"contextToken":"73c56f29-5367-421e-b99f-63c1ecf29c2d:fe4105f5306e4f608a026d493e0d2929","undo":"436c4d15-7ad2-4857-9e76-5c288aa16063","redo":"dda61a66-aa65-4368-b51b-d751235cdbc5","group":null,"blocked":false},"undoLabel":"新增房間「Room 6」","redoLabel":"編輯房間候選草稿"}
+2026-12-08T11:34:30.5280274Z HISTORY redo-C-park {"rooms":2,"draftId":"9c8c69d0-28a9-44fc-8e70-2f494411d64b","rowStatus":["existing","accepted","pending"],"ownerToken":"b690ec0b-eb5f-4073-837d-988cd42e4ae8","stale":false,"nativePending":false,"contextToken":"b690ec0b-eb5f-4073-837d-988cd42e4ae8","operation":{"context":"343a2a3d-8ba4-4ea7-b7d8-c05b83cb4feb","frame":"bd3c38c4-aa57-4ee3-a8ec-602bd7d91dc4","revision":20,"contextToken":"b690ec0b-eb5f-4073-837d-988cd42e4ae8:fe4105f5306e4f608a026d493e0d2929","undo":"873ef1d9-7e7e-40e4-8271-53b15ece1f4d","redo":null,"group":null,"blocked":false},"undoLabel":"編輯房間候選草稿","redoLabel":null}
+2026-12-08T11:34:30.5283684Z PASS redo restores B and parked C as separate complete history steps
+2026-12-08T11:34:31.5089242Z PASS late cancelled real Worker cannot clear new batch consumer
+2026-12-08T11:34:31.5554476Z PASS new batch survives late predecessor and uses actual native Worker result
+2026-12-08T11:34:32.0279653Z FAIL changed source display/history refuses old batch result and keeps native rooms
+2026-12-08T11:34:32.0281400Z Error: changed source display/history refuses old batch result and keeps native rooms
+2026-12-08T11:34:32.0283165Z     at check (/home/runner/work/geometry-axiom/geometry-axiom/tests/room_multi_candidate_browser.js:45:16)
+2026-12-08T11:34:32.0284966Z     at workerRaces (/home/runner/work/geometry-axiom/geometry-axiom/tests/room_multi_candidate_browser.js:282:8)
+2026-12-08T11:34:32.0296093Z     at async main (/home/runner/work/geometry-axiom/geometry-axiom/tests/room_multi_candidate_browser.js:381:52)
+2026-12-08T11:34:32.4572444Z ##[error]Process completed with exit code 1.
+2026-12-08T11:34:32.4630896Z ##[group]Run python3 - "$BROWSER_FIXES_OUT/result.json" <<'PY'
+2026-12-08T11:34:32.4631451Z [36;1mpython3 - "$BROWSER_FIXES_OUT/result.json" <<'PY'[0m
+2026-12-08T11:34:32.4631845Z [36;1mimport json, sys[0m
+2026-12-08T11:34:32.4632129Z [36;1mfrom pathlib import Path[0m
+2026-12-08T11:34:32.4632514Z [36;1mreport = json.loads(Path(sys.argv[1]).read_bytes())[0m
+2026-12-08T11:34:32.4633183Z [36;1mresults = report.get("results", [])[0m
+2026-12-08T11:34:32.4633670Z [36;1massert len(results) == 34, f"Expected all 34 assertions, got {len(results)}"[0m
+2026-12-08T11:34:32.4634305Z [36;1massert all(row.get("ok") is True for row in results), "A multi-room assertion failed"[0m
+2026-12-08T11:34:32.4634873Z [36;1massert not report.get("errors"), report["errors"][0m
+2026-12-08T11:34:32.4635301Z [36;1massert not report.get("error"), report["error"][0m
+2026-12-08T11:34:32.4635780Z [36;1mprint("Verified all 34 multi-room assertions, no page errors.")[0m
+2026-12-08T11:34:32.4636236Z [36;1mPY[0m
+2026-12-08T11:34:32.4669561Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-08T11:34:32.4669986Z env:
+2026-12-08T11:34:32.4670200Z   LC_ALL: C.UTF-8
+2026-12-08T11:34:32.4670430Z   LANG: C.UTF-8
+2026-12-08T11:34:32.4670677Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-08T11:34:32.4670983Z   GEOMETRY_CHROME: /usr/bin/google-chrome
+2026-12-08T11:34:32.4671336Z   CHROMIUM_EXECUTABLE: /usr/bin/google-chrome
+2026-12-08T11:34:32.4671677Z   GEOMETRY_CHROME_FLAGS: --no-sandbox
+2026-12-08T11:34:32.4672068Z   BROWSER_FIXES_OUT: /tmp/geometry-browser-test-fixes/room-c
+2026-12-08T11:34:32.4672697Z   NODE_PATH: /home/runner/work/geometry-axiom/geometry-axiom/.github/browser-diagnostics/node_modules
+2026-12-08T11:34:32.4673501Z ##[endgroup]
+2026-12-08T11:34:32.5755941Z Traceback (most recent call last):
+2026-12-08T11:34:32.5756721Z   File "<stdin>", line 5, in <module>
+2026-12-08T11:34:32.5757368Z AssertionError: Expected all 34 assertions, got 29
+2026-12-08T11:34:32.5909176Z ##[error]Process completed with exit code 1.
+2026-12-08T11:34:32.5977690Z ##[group]Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+2026-12-08T11:34:32.5978125Z with:
+2026-12-08T11:34:32.5978369Z   name: browser-test-fixes-room-c-48049091503-1
+2026-12-08T11:34:32.5979032Z   path: /tmp/geometry-browser-test-fixes/room-c/
+/tmp/geometry-download-filename-*/
+!/tmp/geometry-download-filename-*/profile/**
+
+2026-12-08T11:34:32.5979637Z   if-no-files-found: error
+2026-12-08T11:34:32.5979876Z   retention-days: 30
+2026-12-08T11:34:32.5980101Z   compression-level: 6
+2026-12-08T11:34:32.5980325Z   overwrite: false
+2026-12-08T11:34:32.5980546Z   include-hidden-files: false
+2026-12-08T11:34:32.5980783Z env:
+2026-12-08T11:34:32.5980964Z   LC_ALL: C.UTF-8
+2026-12-08T11:34:32.5981370Z   LANG: C.UTF-8
+2026-12-08T11:34:32.5981593Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-08T11:34:32.5981856Z   GEOMETRY_CHROME: /usr/bin/google-chrome
+2026-12-08T11:34:32.5982166Z   CHROMIUM_EXECUTABLE: /usr/bin/google-chrome
+2026-12-08T11:34:32.5982513Z   GEOMETRY_CHROME_FLAGS: --no-sandbox
+2026-12-08T11:34:32.5983102Z   BROWSER_FIXES_OUT: /tmp/geometry-browser-test-fixes/room-c
+2026-12-08T11:34:32.5983674Z   NODE_PATH: /home/runner/work/geometry-axiom/geometry-axiom/.github/browser-diagnostics/node_modules
+2026-12-08T11:34:32.5984167Z ##[endgroup]
+2026-12-08T11:34:32.7688662Z (node:3155) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-08T11:34:32.7690014Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-08T11:34:32.7825287Z With the provided path, there will be 17 files uploaded
+2026-12-08T11:34:32.7838636Z Artifact name is valid!
+2026-12-08T11:34:32.7839704Z Root directory input is valid!
+2026-12-08T11:34:33.0336721Z Beginning upload of artifact content to blob storage
+2026-12-08T11:34:33.0995338Z (node:3155) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-08T11:34:33.1881821Z Uploaded bytes 638864
+2026-12-08T11:34:33.2042472Z Finished uploading artifact content to blob storage!
+2026-12-08T11:34:33.2044603Z SHA256 digest of uploaded artifact zip is 5b59bf0784d9aa94148aecb979c2444d355e45a511178658334f2c01d46a6493
+2026-12-08T11:34:33.2045951Z Finalizing artifact upload
+2026-12-08T11:34:33.5194678Z Artifact browser-test-fixes-room-c-48049091503-1.zip successfully finalized. Artifact ID 16163530927
+2026-12-08T11:34:33.5196429Z Artifact browser-test-fixes-room-c-48049091503-1 has been successfully uploaded! Final size is 638864 bytes. Artifact ID is 16163530927
+2026-12-08T11:34:33.5203587Z Artifact download URL: https://github.com/ZhiQiYang/geometry-axiom/actions/runs/48049091503/artifacts/16163530927
+2026-12-08T11:34:33.5423168Z Post job cleanup.
+2026-12-08T11:34:33.5426896Z ##[start-action display=Restore cached CJK font package;id=__1aba5d93-1181-4e6d-8cee-c792dc3ed6ca.__actions_cache]
+2026-12-08T11:34:33.5430092Z ##[end-action id=__1aba5d93-1181-4e6d-8cee-c792dc3ed6ca.__actions_cache;outcome=skipped;conclusion=skipped;duration_ms=0]
+2026-12-08T11:34:33.5500079Z Post job cleanup.
+2026-12-08T11:34:33.6399228Z [command]/usr/bin/git version
+2026-12-08T11:34:33.6449852Z git version 2.56.1
+2026-12-08T11:34:33.6495740Z Temporarily overriding HOME='/home/runner/work/_temp/eeafd587-d173-4d75-99a6-15fea61fb9a3' before making global git config changes
+2026-12-08T11:34:33.6498493Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-08T11:34:33.6501348Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/geometry-axiom/geometry-axiom
+2026-12-08T11:34:33.6544320Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-08T11:34:33.6586104Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-08T11:34:33.7063676Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-08T11:34:33.7109247Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-08T11:34:33.7759605Z Cleaning up orphan processes
+2026-12-08T11:34:33.8130262Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684, actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683, actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020, actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

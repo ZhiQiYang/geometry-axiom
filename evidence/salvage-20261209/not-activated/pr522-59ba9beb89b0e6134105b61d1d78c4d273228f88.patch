@@ -1,0 +1,39 @@
+diff --git a/tests/test_unittest_runner.py b/tests/test_unittest_runner.py
+--- a/tests/test_unittest_runner.py
++++ b/tests/test_unittest_runner.py
+@@ -132,6 +132,14 @@ def test_synthetic_parent_outcomes(self):
+ R03_ADDED_SUITES = frozenset({'py:test_framing_template', 'node:framing_recipe_project_store',
+                             'node:framing_template_session', 'node:framing_template_browser_scope'})
+ PF6_ADDED_SUITES = frozenset({'py:test_panel_fill_builder', 'py:test_builder_token_owners'})
++# Y7/Z5-S2 (#522): five suites admitted only by their own measured CI receipts.
++Y7_ADDED_SUITES = frozenset({
++    'py:test_transaction_properties',
++    'py:test_y7_io_failures',
++    'py:test_y7_leases',
++    'py:test_y7_runner_contracts',
++    'py:test_y7_transaction_contracts',
++})
+ R443_ADDED_SUITES = frozenset({
+     'node:engineering_override_display', 'node:face_length_overlay',
+ })
+@@ -927,7 +935,19 @@ def test_workspace_historical_budget(self):
+             'R396_LATER_CI_SUITES_REGISTERED_IN_NEW_FRAGMENT')
+         self.assertEqual(later_costs, {name: added.get(name) for name in later_costs},
+                          'R396_LATER_CI_SUITES_HAVE_INDEPENDENT_COSTS')
+-        fragment_additions = PF6_ADDED_SUITES | R443_ADDED_SUITES | later_costs.keys()
++        y7_rows = [row for row in rows if row['name'] in Y7_ADDED_SUITES]
++        self.assertEqual(len(Y7_ADDED_SUITES), len(y7_rows),
++                         'Y7_NEW_SUITES_REGISTERED_ONCE')
++        self.assertEqual(
++            {name: 'new/' + native_registry.key(name) for name in Y7_ADDED_SUITES},
++            {row['name']: row['order'] for row in y7_rows},
++            'Y7_NEW_SUITES_REGISTERED_IN_NEW_FRAGMENT')
++        self.assertEqual(Y7_ADDED_SUITES, set(added) & Y7_ADDED_SUITES,
++                         'Y7_NEW_SUITES_HAVE_INDEPENDENT_COSTS')
++        fragment_additions = (
++            PF6_ADDED_SUITES | R443_ADDED_SUITES |
++            set(later_costs) | Y7_ADDED_SUITES
++        )
+         self.assertEqual(
+             R396_ADDED_SUITES,
+             set(added) - fragment_additions

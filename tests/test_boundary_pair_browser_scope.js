@@ -45,8 +45,8 @@ test('R335_SCOPE a case cannot silently narrow full mode or combine two unrelate
   assert.throws(()=>driver.runConfiguration({...base,GEOMETRY_BOUNDARY_PAIR_ONLY:'true'}),/only 1/);
 });
 test('R335_SCOPE neither pair-only nor a case can pass as a canonical full shard',()=>{
-  assert.throws(()=>driver.runConfiguration({...only,GEOMETRY_CDP_SHARD:'2/2'}),/one contiguous block/);
-  assert.throws(()=>driver.runConfiguration({...base,GEOMETRY_BOUNDARY_PAIR_CASE:'C01',GEOMETRY_CDP_SHARD:'2/2'}),/requires GEOMETRY_BOUNDARY_PAIR_ONLY/);
+  assert.throws(()=>driver.runConfiguration({...only,GEOMETRY_CDP_SHARD:'2/3'}),/one contiguous block/);
+  assert.throws(()=>driver.runConfiguration({...base,GEOMETRY_BOUNDARY_PAIR_CASE:'C01',GEOMETRY_CDP_SHARD:'2/3'}),/requires GEOMETRY_BOUNDARY_PAIR_ONLY/);
 });
 test('R335_COLD stage requires the exact C04 case and saved receipt',()=>{
   const child={...only,GEOMETRY_BOUNDARY_PAIR_CASE:'C04',GEOMETRY_R335_FRESH_STAGE:'open',GEOMETRY_R335_FRESH_RECEIPT:'/tmp/r335-receipt.json'};
@@ -69,5 +69,5 @@ test('R335_EXTENSION rejects count drift, duplicate ownership and a changed exec
 });
 test('R335_SOURCE canonical receipt closure includes the actual new plugin',()=>{
   const plan=evidence.loadPlan();assert.match(plan.sourceHashes['geometry-web/boundary_pair_workflow_test.js'],/^[a-f0-9]{64}$/);
-  assert.equal(plan.units.filter(unit=>unit.sections.includes('P335')).length,1);assert.equal(plan.units.find(unit=>unit.sections.includes('P335')).id,'2/2');
+  assert.equal(plan.units.filter(unit=>unit.sections.includes('P335')).length,1);assert.equal(plan.units.find(unit=>unit.sections.includes('P335')).id,'2/3');
 });

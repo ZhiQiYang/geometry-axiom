@@ -104,7 +104,7 @@ function guideCallerHarness(kind,{holdReload=false}={}) {
   g.refreshedGuide={id:kind==='move'?7:0,source:'local',axis:'u',off:kind==='move'?1700:1500,expression:'spec:authored'};
   Object.assign(g.sandbox.ReferenceWorkspace,{context:()=>g.context,history:g.history});
   Object.assign(g.sandbox,{window:{RoomOutlineWorkspace:{up:async()=>false}},$:()=>pick,
-    connection:g.connection,drawFaceEditor:()=>g.renders.push({kind:'canvas'}),renderFaceLayers:()=>g.renders.push({kind:'layers'}),
+    connection:g.connection,feReadonly:()=>false,drawFaceEditor:()=>g.renders.push({kind:'canvas'}),renderFaceLayers:()=>g.renders.push({kind:'layers'}),
     renderFaceInspector:()=>g.renders.push({kind:'inspector',guides:structuredClone(g.sandbox.fe.guides)}),
     feLoadGuides:async()=>{g.reloads++;g.reloadStarted.resolve();if(holdReload)await g.reloadWait.promise;g.sandbox.fe.guides=[g.refreshedGuide];}});
   const source=fs.readFileSync(process.env.GEOMETRY_GUIDE_APP_JS||require.resolve('../geometry-web/app.js'),'utf8');

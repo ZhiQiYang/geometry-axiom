@@ -1,0 +1,49 @@
+✔ R05_F4B_NATIVE_DIAGNOSTIC_ROWS: native two-root checks are readonly, not physical identity (14.378665ms)
+✔ R05_F4B_EQUAL_DISTINCT_ROOTS: two ordinary timbers stay two diagnostics and two rows (5.683009ms)
+✔ R05_F4B_OLD_MODEL_UNKNOWN: no retroactive pins and historical CSV remains usable (4.750574ms)
+✔ R05_F4B_LOCAL_IDENTITY: activation, placement and same-id recreation are separate checks (4.094723ms)
+✔ R05_F4B_SEPARATE_AXES: real same-value source change cannot pass definition checks (2.777833ms)
+✔ R05_F4B_TYPED_SOURCE_CLOSURE: referenced closure is checked beyond the two roots (2.832378ms)
+✔ R05_F4B_SUPPORT_AXIS: exact native endpoint changes do not hide behind opaque pins (2.965847ms)
+✔ R05_F4B_INCOMPLETE_READ: incomplete or missing facts never certify equal source (6.051926ms)
+✔ R05_F4B_TYPED_PLACEMENT_ROOT_REQUIRED: a present key whose node kind/id differs is not a typed root (18.9962ms)
+✔ R05_F4B_NO_MERGE_AUTHORITY: repeated saved representations remain independent (4.167795ms)
+✔ J5_R05_LOCAL_TYPED_ROOT: malformed baseline/current roots never certify the same mark (21.704524ms)
+✔ J5_R05_LEDGER_TYPED_GRAPH: true native nodes must match key/kind/string-id before continuous (7.865587ms)
+✖ J5_R05_FIXTURE_ORIGINAL_BYTES: the historical native fixture is unchanged (3.109914ms)
+✔ R05_S1_INVALID_READ_CANNOT_PREVIEW: unreadable roots cannot use the manual unknown path (1.24886ms)
+✔ R05_S1_INVALID_READ_CANNOT_CONFIRM: unchanged unknown marks cannot hide a late read fault (0.600886ms)
+✔ R05_S1_READ_FAULT_MESSAGE: invalid reads request another read, not retarget or remove (3.500535ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 15
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 186.34905
+
+✖ failing tests:
+
+test at tests/test_j5_r05_source_diagnostics.cjs:243:1
+✖ J5_R05_FIXTURE_ORIGINAL_BYTES: the historical native fixture is unchanged (3.109914ms)
+  AssertionError [ERR_ASSERTION]: J5_R05_FIXTURE_SHA256
+  + actual - expected
+  
+  + 'edc23ba856a6d9f6d8a60e8678730b1f23fce467438c3658bcd2fe5c31f666e9'
+  - 'b0aad00d5aa04091f548a469e662b07b702254e16b8d50530ac3d88d21e47bc4'
+  
+      at TestContext.<anonymous> (/tmp/claude-0/-home-user-geometry-axiom/0956dffb-6196-51b6-92f4-1795c1c4dacb/scratchpad/w-train2-wt/tests/test_j5_r05_source_diagnostics.cjs:246:10)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19)
+      at Test.run (node:internal/test_runner/test:1101:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'edc23ba856a6d9f6d8a60e8678730b1f23fce467438c3658bcd2fe5c31f666e9',
+    expected: 'b0aad00d5aa04091f548a469e662b07b702254e16b8d50530ac3d88d21e47bc4',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

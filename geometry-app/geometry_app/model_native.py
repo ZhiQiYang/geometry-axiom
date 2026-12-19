@@ -15,7 +15,7 @@ import subprocess
 import sys
 import tempfile
 
-from .model_common import ModelError, SECTION_PROFILE_CAPABILITY, scene_required_capabilities
+from .model_common import ModelError, SECTION_PROFILE_CAPABILITY, scene_required_capabilities, strict_json_loads
 from . import source_closure
 
 _BUILD_DIRS: list[tempfile.TemporaryDirectory] = []
@@ -193,6 +193,7 @@ def _load_base_or_candidate(scene_text: str, executable=None, *, builder=None,
         from .bootstrap import default_provider
         provider = default_provider()
     supported = provider.source_capabilities
+    compact_sources = neutral_sources and getattr(provider, "native_indexed_edges", False) is True
     if source_capabilities - supported:
         raise ModelError("UNSUPPORTED", "CAPABILITY", "I32", "Unsupported required scene capability")
     program = executable or os.environ.get("GEOMETRY_MODEL_BASE") or (builder or _build_adapter)()
@@ -205,7 +206,7 @@ def _load_base_or_candidate(scene_text: str, executable=None, *, builder=None,
             source.write_bytes(encoded)
             command = (command_builder or _adapter_command)(program, source, wsl_distro=wsl_distro)
             if neutral_sources:
-                command = [*command[:-1], "--neutral-sources", command[-1]]
+                command = [*command[:-1], "--space-sources" if compact_sources else "--neutral-sources", command[-1]]
             result = subprocess.run(
                 command, capture_output=True, timeout=20, check=False,
             )
@@ -222,7 +223,8 @@ def _load_base_or_candidate(scene_text: str, executable=None, *, builder=None,
     if current != identity:
         raise ModelError("UNSUPPORTED", "BASE_RUNTIME_CHANGED", "I32", "Model runtime changed while validating the scene.")
     try:
-        snapshot = json.loads(result.stdout.decode("utf-8"))
+        snapshot = (strict_json_loads(result.stdout) if compact_sources
+                    else json.loads(result.stdout.decode("utf-8")))
     except (UnicodeDecodeError, json.JSONDecodeError) as exc:
         raise ModelError("UNSUPPORTED", "BASE_PROTOCOL", "I32", "C scene adapter did not return a valid snapshot.") from exc
     if not isinstance(snapshot, dict):
@@ -256,7 +258,8 @@ def _load_base_or_candidate(scene_text: str, executable=None, *, builder=None,
         # The decoder runs this snapshot contract before its root catalog and
         # adapter binding, so the snapshot diagnostics keep their precedence.
         candidate = _decode_native_candidate(result.stdout, source_bytes=encoded,
-            execution_identity=current, snapshot_check=require_snapshot)
+            execution_identity=current, snapshot_check=require_snapshot,
+            compact_sources=compact_sources, decoded_envelope=snapshot if compact_sources else None)
     else:
         require_snapshot(snapshot)
     return candidate if neutral_sources else snapshot

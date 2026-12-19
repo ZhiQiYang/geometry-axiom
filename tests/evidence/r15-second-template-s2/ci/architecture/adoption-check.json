@@ -1,0 +1,40 @@
+{
+  "command": [
+    "python3",
+    "-B",
+    ".github/scripts/evidence_architecture.py",
+    "check",
+    "--root",
+    "."
+  ],
+  "cwd": "/tmp/r15-second-template-s2-20261209",
+  "exit_code": 0,
+  "ci_run_id": 48031133910,
+  "ci_job_id": 147356129759,
+  "ci_artifact_id": 16154625807,
+  "head": "5abd3c61e2b945a1f662531c56968809c41255a9",
+  "action": "copy original prepared bundle; add only; then original check",
+  "source": "/tmp/r15-research/ci/architecture/bundle",
+  "store": "/tmp/r15-second-template-s2-20261209/.github/evidence/architecture",
+  "new_files": {
+    "b7aeecc57c1de29c260e2f4afff80cc1a7fc8db51b4a3e3dd276a119db643aff/8ff5edadbaef877c1ad29f7eeb57f0da68dab3a4027a994c4685168ed1920195/PRODUCT-ARCHITECTURE.md": "da4fbfbf32b49d7a1a59c465db30c12b8fe493bd5cfcabc882cbe98384875976",
+    "b7aeecc57c1de29c260e2f4afff80cc1a7fc8db51b4a3e3dd276a119db643aff/8ff5edadbaef877c1ad29f7eeb57f0da68dab3a4027a994c4685168ed1920195/architecture-cli.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "b7aeecc57c1de29c260e2f4afff80cc1a7fc8db51b4a3e3dd276a119db643aff/8ff5edadbaef877c1ad29f7eeb57f0da68dab3a4027a994c4685168ed1920195/architecture-cli.stdout": "9dcea69c50a2a5a5b36e4f94dfaceeec7d0f9cf6f44df6c7267baa1ba2a9b2c8",
+    "b7aeecc57c1de29c260e2f4afff80cc1a7fc8db51b4a3e3dd276a119db643aff/8ff5edadbaef877c1ad29f7eeb57f0da68dab3a4027a994c4685168ed1920195/architecture-product.stderr": "b00b7b3a9a317bc8b1712c76d27c27a648542f3b8b62feb8ee610ea226778533",
+    "b7aeecc57c1de29c260e2f4afff80cc1a7fc8db51b4a3e3dd276a119db643aff/8ff5edadbaef877c1ad29f7eeb57f0da68dab3a4027a994c4685168ed1920195/architecture-product.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "b7aeecc57c1de29c260e2f4afff80cc1a7fc8db51b4a3e3dd276a119db643aff/8ff5edadbaef877c1ad29f7eeb57f0da68dab3a4027a994c4685168ed1920195/architecture-unit.stderr": "cfc934836d2d23c6af3fd04941abe9ef32acc2aea04d4e042f6a01f20eed90dd",
+    "b7aeecc57c1de29c260e2f4afff80cc1a7fc8db51b4a3e3dd276a119db643aff/8ff5edadbaef877c1ad29f7eeb57f0da68dab3a4027a994c4685168ed1920195/architecture-unit.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "b7aeecc57c1de29c260e2f4afff80cc1a7fc8db51b4a3e3dd276a119db643aff/8ff5edadbaef877c1ad29f7eeb57f0da68dab3a4027a994c4685168ed1920195/bundle.json": "88ec437731877b452aa6b8b52b86e3979a649e994157f1cc6f2e5178ca0c331f",
+    "b7aeecc57c1de29c260e2f4afff80cc1a7fc8db51b4a3e3dd276a119db643aff/8ff5edadbaef877c1ad29f7eeb57f0da68dab3a4027a994c4685168ed1920195/product-architecture-receipt.json": "8ff5edadbaef877c1ad29f7eeb57f0da68dab3a4027a994c4685168ed1920195",
+    "b7aeecc57c1de29c260e2f4afff80cc1a7fc8db51b4a3e3dd276a119db643aff/8ff5edadbaef877c1ad29f7eeb57f0da68dab3a4027a994c4685168ed1920195/product-architecture-scan.json": "9dcea69c50a2a5a5b36e4f94dfaceeec7d0f9cf6f44df6c7267baa1ba2a9b2c8"
+  },
+  "old_store_file_count": 0,
+  "old_store_sha256": {},
+  "frozen_sha256": {
+    "geometry-core/domain-decoupling/PRODUCT-ARCHITECTURE.md": "101fbae76906febf0c7cc0e0cafea5b08a9e0e9bf988715ad35143be9b52b56e",
+    "geometry-core/domain-decoupling/product-architecture-receipt.json": "e797bc2a2c4690e9fba8e445661d01acbaaa2cfdbbb5b4399515d609298b0fb5",
+    "geometry-core/domain-decoupling/product-architecture-scan.json": "b447a48b612923a89ff799f4651c17adc4a4c8e152f5084b1f19efaf00a120e3"
+  },
+  "existing_store_unchanged": true,
+  "frozen_unchanged": true
+}

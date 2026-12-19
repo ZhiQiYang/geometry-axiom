@@ -1,0 +1,358 @@
+diff --git a/tests/PROPERTY-TRANSACTIONS.md b/tests/PROPERTY-TRANSACTIONS.md
+--- a/tests/PROPERTY-TRANSACTIONS.md
++++ b/tests/PROPERTY-TRANSACTIONS.md
+@@ -23,6 +23,8 @@ Z2 來源：[issue #205，comment 7239751136](https://github.com/ZhiQiYang/geome
+ | 性質 | 真正觀察與裁判 |
+ |---|---|
+ | 預覽、取消、拒絕零寫入 | `Y7_*_WORLD_BYTES`、`Y7_*_HISTORY_BYTES`：`memcmp` 完整 live World 與邏輯有效歷史 entry；另核對 revision 與 identity session |
++| 身分保留序號（Y522-2） | `Y7_{REJECT,SAVE,CANCEL}_IDENTITY_PENDING`、`Y7_PREVIEW_REJECTED_IDENTITY_PENDING`：無效動作不得改 `g_identity_pending_count`；成功取消且已無候選時 `Y7_CANCEL_IDENTITY_PENDING_DROPPED` 要求歸零。裁判撤回以 `-DY7_JUDGE_MUTANT_PENDING_LEAK` 的 mutant observer 驗證 |
++| JS 專案與附件（Y522-2） | `Y7_JS_PROJECT_UNCHANGED`、`Y7_JS_FEATURE_ATTACHMENTS_UNCHANGED`：取消／拒絕／交錯後 ProjectStore 狀態與 featureAttachments 與 baseline 深度相等 |
+ | 確認一筆歷史 | `Y7_CONFIRM_EXACTLY_ONE_HISTORY`：有效 undo count 恰加一、redo 清空；一筆 undo 的完整 World bytes 與 canonical 定義回復、一筆 redo 完整定義回復 |
+ | 取消可達 | `Y7_OWNER_CANCEL_REACHABLE`：送出原 family 的公開取消指令，必須收到該 token 的 `cancelled:true`；成功取消／確認後該 native candidate 不再 active |
+ | 真 JS 租約 | `Y7_R03_LEASE_HAS_REACHABLE_CANCEL`：main 的真 Session、ReferenceWorkspace、EngineeringAdapter 與真 bridge，驗原 Session 能取消並釋放 lease |
+@@ -41,7 +43,7 @@ observer 的 sidecar 記錄 compiler、flags、實際 `cc -MM` include 閉包及
+ 
+ ## 產生器
+ 
+-`make_case(seed, index)` 在讀取產品回應前決定房間、參數、交易 family、交錯序列與是否啟用 identity ledger。沒有因產品失敗重抽。幾何 family 另行抽取，避免與 lifecycle mode 固定綁定。
++`make_case(seed, index)` 在讀取產品回應前決定房間、參數、交易 family、交錯序列與是否啟用 identity ledger。啟用 ledger 時，128-bit `identity_epoch` 也由同一 RNG 最後抽出並寫進 case（Y522-1），重播與減例送出相同 bytes；本修正前保存的 case 沒有這個欄位，重播會回 `Y7_CASE_IDENTITY_EPOCH_MISSING`（infrastructure）。沒有因產品失敗重抽。幾何 family 另行抽取，避免與 lifecycle mode 固定綁定。
+ 
+ 十種 mode 為單純取消、確認→undo→redo→冷開、錯 token、普通編輯後過期、undo/redo 後過期、同程序重開後過期、另存→取消→重開原檔、兩功能交錯、三功能交錯、拒絕普通編輯。R02、PF-6、R03 交叉覆蓋；engineering preview 是跨功能干擾者。
+ 
+diff --git a/tests/diagnostics/y7_lease_probe.cjs b/tests/diagnostics/y7_lease_probe.cjs
+--- a/tests/diagnostics/y7_lease_probe.cjs
++++ b/tests/diagnostics/y7_lease_probe.cjs
+@@ -5,6 +5,7 @@
+ 'use strict';
+ const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
+ const crypto=require('node:crypto'),readline=require('node:readline'),{spawn}=require('node:child_process');
++const {isDeepStrictEqual}=require('node:util');
+ const {fixture}=require('../fixtures/reference_workspace_vm.cjs');
+ const {Session}=require('../../geometry-web/framing-template-session.js');
+ const P=require('../../geometry-web/project-store.js'),F=P.Features.Framing;
+@@ -97,8 +98,10 @@ async function setup(name,{invalid=false,prelude=false}={}){
+ function leaseState(scope){const {w,session:s}=scope;let editable=true,reason=null;try{w.assertEditable();}catch(e){editable=false;reason=e.message;}
+   return {phase:s.phase,pending:s.pending,sessionHasLease:!!s.lease,sessionHasCandidate:!!s.candidate,
+     candidateToken:s.candidate?.token??null,editable,reason,localHistoryCount:w.history.undo.length,project:w.getProjectState()};}
+-async function snapshot(scope){const value={lease:leaseState(scope),dump:(await scope.bridge.ok('dump')).text};
++async function snapshot(scope){const value={lease:leaseState(scope),attachments:structuredClone(scope.w.context().featureAttachments),dump:(await scope.bridge.ok('dump')).text};
+   if(observer){value.native=await scope.bridge.ok('y7-history');value.rawComparison=await scope.bridge.ok('y7-compare');}return value;}
++// Y522-2: every cancel/reject/cross path must leave the JS project and feature attachments exactly as before.
++function jsUnchanged(s,after){return {projectUnchanged:isDeepStrictEqual(after.lease.project,s.before.project),attachmentsUnchanged:isDeepStrictEqual(after.attachments,s.before.attachments)};}
+ async function errorOf(fn){try{return {value:await fn(),error:null};}catch(e){return {value:null,error:{name:e.name,code:e.code??null,message:e.message}};}}
+ 
+ async function scenario(name,options,run){const scope=await setup(name,options);try{const result=await run(scope);write(path.join(scope.dir,'result.json'),result);return {name,...result};}finally{await scope.bridge.close();}}
+@@ -109,16 +112,16 @@ async function main(){const results=[];
+   for(const [name,options]of [['plain-cancel',{}],['edit-undo-redo-then-cancel',{prelude:true}]])await add(name,options,async s=>{
+     await s.session.preview();const held=leaseState(s);const cancelled=await s.session.cancel(),after=await snapshot(s);
+     return {held,cancelled,after,cancelReachable:cancelled.ok&&cancelled.cancelled===true&&!after.lease.pending&&after.lease.editable,
+-      serializedWorldUnchanged:after.dump===s.before.dump,localHistoryUnchanged:s.w.history.undo.length===s.before.history};});
++      serializedWorldUnchanged:after.dump===s.before.dump,localHistoryUnchanged:s.w.history.undo.length===s.before.history,...jsUnchanged(s,after)};});
+   await add('preview-rejected', {invalid:true},async s=>{
+     const rejected=await errorOf(()=>s.session.preview()),after=await snapshot(s);
+     return {rejected,after,cancelReachable:!after.lease.pending&&after.lease.editable,
+-      serializedWorldUnchanged:after.dump===s.before.dump,localHistoryUnchanged:s.w.history.undo.length===s.before.history};});
++      serializedWorldUnchanged:after.dump===s.before.dump,localHistoryUnchanged:s.w.history.undo.length===s.before.history,...jsUnchanged(s,after)};});
+   for(const [name,cmd]of [['edit-blocked-while-lease','line spec y7blocked 12'],['undo-blocked-while-lease','line undo']])await add(name,{},async s=>{
+     await s.session.preview();const beforeRequests=s.bridge.records.length,rejected=await errorOf(()=>s.command(cmd));
+     const reachedNative=s.bridge.records.length!==beforeRequests,cancelled=await s.session.cancel(),after=await snapshot(s);
+     return {rejected,reachedNative,cancelled,after,cancelReachable:cancelled.ok&&cancelled.cancelled===true&&!after.lease.pending&&after.lease.editable,
+-      serializedWorldUnchanged:after.dump===s.before.dump,localHistoryUnchanged:s.w.history.undo.length===s.before.history};});
++      serializedWorldUnchanged:after.dump===s.before.dump,localHistoryUnchanged:s.w.history.undo.length===s.before.history,...jsUnchanged(s,after)};});
+   await add('confirm-one-history',{},async s=>{
+     await s.session.preview();const reply=await s.session.confirm(),after=await snapshot(s);
+     const nativeDelta=observer?after.native.undo_count-s.nativeBefore.undo_count:null;
+@@ -134,7 +137,7 @@ async function main(){const results=[];
+     const exactCancelSucceeded=[firstCancel,retryCancel].some(r=>r.value?.ok===true&&r.value.cancelled===true);
+     return {held,laterToken:later?.token??null,laterValid:later?.valid??false,laterError:laterAttempt.error,firstCancel,afterFirst,laterCancel,retryCancel,afterRetry,
+       exactCancelSucceeded,cancelReachable:exactCancelSucceeded&&!afterRetry.lease.pending&&afterRetry.lease.editable,
+-      serializedWorldUnchanged:afterRetry.dump===s.before.dump,localHistoryUnchanged:s.w.history.undo.length===s.before.history};});
++      serializedWorldUnchanged:afterRetry.dump===s.before.dump,localHistoryUnchanged:s.w.history.undo.length===s.before.history,...jsUnchanged(s,afterRetry)};});
+   const failures=results.filter(r=>!r.cancelReachable).map(r=>r.name);
+   const sourceFiles=['geometry-web/framing-template-session.js','geometry-web/reference-workspace.js','geometry-web/engineering-adapter.js','geometry-web/project-store.js','tests/fixtures/reference_workspace_vm.cjs'];
+   const receipt={schema:'y7-real-js-native-lease-probe/1',source_revision:BASE,binary:path.resolve(binary),binary_sha256:hash(fs.readFileSync(binary)),observer,seed,group,
+diff --git a/tests/property_y7_transactions.py b/tests/property_y7_transactions.py
+--- a/tests/property_y7_transactions.py
++++ b/tests/property_y7_transactions.py
+@@ -13,7 +13,6 @@
+ import json
+ from pathlib import Path
+ import random
+-import secrets
+ import time
+ 
+ from tests.property_geometry.driver import Bridge, InfrastructureError
+@@ -69,7 +68,7 @@ def make_case(seed, index):
+                          "reachable": False, "optional": True})
+     elif mode == "reject-edit":
+         plan += [{"op": "reject-edit"}, cancel]
+-    return {"schema": "y7-transaction-case/1", "seed": seed, "index": index,
++    case = {"schema": "y7-transaction-case/1", "seed": seed, "index": index,
+             "family": family, "mode": mode, "geometry": geometry,
+             "panel": {"width": rng.choice((90, 100, 110)),
+                       "length": rng.choice((100, 120, 150)),
+@@ -78,6 +77,11 @@ def make_case(seed, index):
+                       "offset": [rng.randrange(1, 9), rng.randrange(0, 5)],
+                       "A": rng.choice((20, 21, 27)), "B": rng.choice((30, 33))},
+             "ledger": bool(rng.getrandbits(1)), "plan": plan}
++    # Y522-1: the identity epoch is part of the saved native input. Draw it
++    # last so every earlier field of existing seeds is unchanged, and never
++    # from an unrecorded source: replay and reduction must send the same bytes.
++    case["identity_epoch"] = ("%032x" % (rng.getrandbits(128) | 1)) if case["ledger"] else None
++    return case
+ 
+ 
+ def fill(case, *, changed=False):
+@@ -148,7 +152,10 @@ def prepare(bridge, case):
+     _setup_ok(bridge.command("reset"), "RESET_HISTORY")
+     _setup_ok(bridge.command(f"loadfile {source}"), "RELOAD")
+     if case["ledger"]:
+-        _setup_ok(bridge.command("identity-epoch " + secrets.token_hex(16)), "EPOCH")
++        epoch = case.get("identity_epoch")
++        if not isinstance(epoch, str) or len(epoch) != 32:
++            raise InfrastructureError("Y7_CASE_IDENTITY_EPOCH_MISSING: saved case predates Y522-1")
++        _setup_ok(bridge.command("identity-epoch " + epoch), "EPOCH")
+         _setup_ok(bridge.command("line identity-ledger activate"), "LEDGER")
+ 
+ 
+@@ -193,12 +200,17 @@ def check(condition, code, detail):
+             def capture():
+                 return _setup_ok(bridge.command("y7-capture"), "OBSERVER_CAPTURE")
+ 
+-            def unchanged(kind):
++            def unchanged(kind, *, pending=True):
+                 comparison = _setup_ok(bridge.command("y7-compare"), "OBSERVER_COMPARE")
+                 check(comparison["world_equal"], f"Y7_{kind}_WORLD_BYTES", comparison)
+                 check(comparison["history_equal"], f"Y7_{kind}_HISTORY_BYTES", comparison)
+                 check(comparison["revision_equal"], f"Y7_{kind}_REVISION", comparison)
+                 check(comparison["identity_session_equal"], f"Y7_{kind}_IDENTITY_SESSION", comparison)
++                if pending:
++                    # Y522-2: reserved identity serials are process state that
++                    # shapes the next allocation; a no-op path must keep them.
++                    check(comparison["identity_pending_equal"], f"Y7_{kind}_IDENTITY_PENDING", comparison)
++                return comparison
+ 
+             def snapshot():
+                 return _setup_ok(bridge.command("dump"), "OBSERVE_DUMP")["text"]
+@@ -263,8 +275,11 @@ def preview(family, *, allow_rejection=False):
+                 if op == "preview":
+                     before_preview = capture()
+                     result = preview(event["family"], allow_rejection=event.get("allow_rejection", False))
+-                    unchanged("PREVIEW")
++                    previewed = unchanged("PREVIEW", pending=False)
+                     valid = bool(result.get("ok") and result.get("preview", {}).get("valid"))
++                    if not valid:
++                        # A refused preview may not reserve identity serials.
++                        check(previewed["identity_pending_equal"], "Y7_PREVIEW_REJECTED_IDENTITY_PENDING", previewed)
+                     if valid:
+                         slots[event["slot"]] = (event["family"], result)
+                         slot_revisions[event["slot"]] = before_preview["revision"]
+@@ -318,7 +333,17 @@ def preview(family, *, allow_rejection=False):
+                         check(redone.get("ok") and snapshot() == after_text,
+                               "Y7_CONFIRM_REDO_WHOLE", redone)
+                     else:
+-                        unchanged("CANCEL" if op == "cancel" else "REJECT")
++                        compared = unchanged("CANCEL" if op == "cancel" else "REJECT", pending=op != "cancel")
++                        cancelled_now = op == "cancel" and result.get("ok") and result.get("cancelled") is True
++                        if op == "cancel" and not cancelled_now:
++                            # An ineffective cancel is a no-op and keeps reservations.
++                            check(compared["identity_pending_equal"], "Y7_CANCEL_IDENTITY_PENDING", compared)
++                        if cancelled_now:
++                            # Once no candidate remains, nothing may stay reserved.
++                            ended = _setup_ok(bridge.command("y7-history"), "HISTORY")
++                            if not ended["pending"]:
++                                check(ended["identity_session"]["pending_count"] == "0",
++                                      "Y7_CANCEL_IDENTITY_PENDING_DROPPED", ended)
+                         if op == "cancel" and event.get("reachable"):
+                             state = bridge.command("y7-history")
+                             check(result.get("ok") and result.get("cancelled") is True,
+diff --git a/tests/test_y7_leases.py b/tests/test_y7_leases.py
+--- a/tests/test_y7_leases.py
++++ b/tests/test_y7_leases.py
+@@ -105,9 +105,17 @@ def test_fixed_seed_peer_preview_keeps_exact_r03_cancel_reachable(self):
+                           "retry_cancel": row["retryCancel"],
+                           "remaining_lease": row["afterRetry"]["lease"],
+                       }, ensure_ascii=False, sort_keys=True))
++        self.assert_js_unchanged(row)
+         self.assertEqual([], summary["failures"])
+         self.assertEqual(0, exit_code)
+ 
++    def assert_js_unchanged(self, row):
++        # Y522-2: a cancel, rejection or cross preview must not leave residue in
++        # the production ProjectStore state or the feature attachments.
++        self.assertIs(row["projectUnchanged"], True,
++                      "Y7_JS_PROJECT_UNCHANGED: " + json.dumps(row.get("after", row.get("afterRetry", {})).get("lease", {}).get("project"), ensure_ascii=False, sort_keys=True))
++        self.assertIs(row["attachmentsUnchanged"], True, "Y7_JS_FEATURE_ATTACHMENTS_UNCHANGED")
++
+     def test_fixed_seed_cancel_edit_undo_reject_and_confirm_controls(self):
+         summary, exit_code = self.run_probe("controls")
+         rows = {row["name"]: row for row in summary["results"]}
+@@ -124,6 +132,7 @@ def test_fixed_seed_cancel_edit_undo_reject_and_confirm_controls(self):
+                     self.assertTrue(row["serializedWorldUnchanged"])
+                     # This is the production JS undo entry count, not raw bytes.
+                     self.assertTrue(row["localHistoryUnchanged"])
++                    self.assert_js_unchanged(row)
+                 if name in ("edit-blocked-while-lease", "undo-blocked-while-lease"):
+                     self.assertIsNotNone(row["rejected"]["error"])
+                     self.assertFalse(row["reachedNative"])
+diff --git a/tests/test_y7_transaction_contracts.py b/tests/test_y7_transaction_contracts.py
+--- a/tests/test_y7_transaction_contracts.py
++++ b/tests/test_y7_transaction_contracts.py
+@@ -9,6 +9,7 @@
+ import os
+ from pathlib import Path
+ import shutil
++import subprocess
+ import sys
+ import tempfile
+ import unittest
+@@ -53,7 +54,8 @@ def ok(self, bridge, command):
+     def unchanged(self, bridge):
+         result = self.ok(bridge, "y7-compare")
+         for field in ("world_equal", "history_equal", "history_controls_equal", "undo_equal",
+-                      "redo_equal", "group_base_equal", "revision_equal", "identity_session_equal"):
++                      "redo_equal", "group_base_equal", "revision_equal", "identity_session_equal",
++                      "identity_pending_equal"):
+             self.assertIs(result[field], True, (field, result))
+         return result
+ 
+@@ -188,6 +190,61 @@ def test_supplied_binary_requires_exact_source_and_executable_receipt(self):
+             with self.assertRaisesRegex(ObserverInfrastructureError, "Y7_OBSERVER_STALE"):
+                 verify_observer(copied)
+ 
++    # --- Y522 (ChatGPT pre-review 7252623130) ---------------------------------
++
++    @staticmethod
++    def _ledger_case(mode, family):
++        from tests.property_y7_transactions import make_case
++        for index in range(400):
++            case = make_case(7001, index)
++            if case["ledger"] and case["mode"] == mode and case["family"] == family:
++                return case
++        raise RuntimeError("Y522_FIXTURE: no ledger case for %s/%s" % (mode, family))
++
++    def test_saved_case_replays_identical_native_input_across_processes(self):
++        # Y522-1: a saved case carries its own identity epoch, so two fresh
++        # observer processes receive byte-identical requests and replies.
++        from tests.property_y7_transactions import evaluate_case
++        saved = json.loads(json.dumps(self._ledger_case("cancel", "r02")))
++        epoch = saved["identity_epoch"]
++        self.assertRegex(epoch, r"^[0-9a-f]{32}$", "Y7_CASE_IDENTITY_EPOCH_RECORDED")
++        runs = []
++        for _ in range(2):
++            with tempfile.TemporaryDirectory(prefix="geometry-y7-replay-") as directory:
++                result = evaluate_case(self.observer, json.loads(json.dumps(saved)),
++                                       Path(directory), seconds=20)
++                text = json.dumps(result["commands"], ensure_ascii=False, sort_keys=True)
++                runs.append((result["status"], text.replace(str(Path(directory).resolve()), "<case-dir>")
++                             .replace(directory, "<case-dir>")))
++        self.assertEqual("pass", runs[0][0], runs[0][1][:2000])
++        self.assertIn('"identity-epoch ' + epoch + '"', runs[0][1], "Y7_REPLAY_SENDS_SAVED_EPOCH")
++        self.assertEqual(runs[0][1], runs[1][1], "Y7_REPLAY_IDENTICAL_NATIVE_INPUT")
++
++    def test_pending_only_identity_leak_is_caught(self):
++        # Y522-2 judge withdrawal: a mutant observer leaves one identity serial
++        # reserved after a successful cancel and changes nothing else. The real
++        # observer passes the same case; the mutant must fail on that marker.
++        from tests.property_y7_transactions import evaluate_case
++        from tests.y7_observer import ENTRY, FLAGS, source_identity
++        case = self._ledger_case("cancel", "r02")
++        compiler = source_identity()[0]["compiler"]
++        with tempfile.TemporaryDirectory(prefix="geometry-y7-mutant-") as directory:
++            mutant = Path(directory) / "observer-pending-leak"
++            built = subprocess.run([compiler, *FLAGS, "-DY7_JUDGE_MUTANT_PENDING_LEAK", ENTRY,
++                                    "-lm", "-o", str(mutant)], cwd=ROOT, capture_output=True,
++                                   text=True, timeout=60)
++            if built.returncode:
++                raise RuntimeError("Y522_MUTANT_BUILD: " + built.stderr[-2000:])
++            results = {}
++            for name, executable in (("real", self.observer), ("mutant", str(mutant))):
++                run_dir = Path(directory) / name
++                run_dir.mkdir()
++                results[name] = evaluate_case(executable, json.loads(json.dumps(case)), run_dir, seconds=20)
++        codes = {name: {f["code"] for f in r["failures"]} for name, r in results.items()}
++        self.assertEqual("pass", results["real"]["status"], codes["real"])
++        self.assertIn("Y7_CANCEL_IDENTITY_PENDING_DROPPED", codes["mutant"],
++                      "Y7_JUDGE_CATCHES_PENDING_ONLY_LEAK: " + json.dumps(results["mutant"]["failures"])[:2000])
++
+ 
+ if __name__ == "__main__":
+     unittest.main(verbosity=2)
+diff --git a/tests/y7_transaction_bridge.c b/tests/y7_transaction_bridge.c
+--- a/tests/y7_transaction_bridge.c
++++ b/tests/y7_transaction_bridge.c
+@@ -25,7 +25,7 @@ typedef struct {
+     size_t world_bytes, snapshot_size, capacity;
+     size_t undo_count, redo_count, undo_head, redo_head;
+     bool grouping, group_dirty;
+-    uint64_t revision, identity_next_serial;
++    uint64_t revision, identity_next_serial, identity_pending_count;
+     unsigned char identity_epoch[16];
+     bool identity_epoch_set, identity_serial_exhausted;
+ } Y7Snapshot;
+@@ -106,6 +106,7 @@ static void y7_capture(void)
+     if (s->grouping) memcpy(s->group_base, g_history.group_base, s->snapshot_size);
+     s->revision = g_definition_revision;
+     s->identity_next_serial = g_identity_next_serial;
++    s->identity_pending_count = g_identity_pending_count;
+     s->identity_epoch_set = g_identity_epoch_set;
+     s->identity_serial_exhausted = g_identity_serial_exhausted;
+     memcpy(s->identity_epoch, g_identity_epoch, sizeof s->identity_epoch);
+@@ -139,15 +140,22 @@ static void y7_compare(void)
+         s->identity_epoch_set == g_identity_epoch_set &&
+         s->identity_serial_exhausted == g_identity_serial_exhausted &&
+         !memcmp(s->identity_epoch, g_identity_epoch, sizeof s->identity_epoch);
++    /* Reserved-but-uncommitted identity serials shape the next allocation, so
++     * they are reported on their own: a legal preview may reserve them, while
++     * a rejection, save or failed cancel must leave them exactly as captured. */
++    bool identity_pending = s->identity_pending_count == g_identity_pending_count;
+     bool world = s->world_bytes == sizeof g_world &&
+         !memcmp(s->world, &g_world, sizeof g_world);
+     printf("{\"ok\":true,\"schema\":\"y7-native-observer/1\",\"world_equal\":%s,"
+         "\"history_equal\":%s,\"history_controls_equal\":%s,\"undo_equal\":%s,"
+         "\"redo_equal\":%s,\"group_base_equal\":%s,\"revision_equal\":%s,"
+-        "\"identity_session_equal\":%s,", y7_bool(world),
++        "\"identity_session_equal\":%s,\"identity_pending_equal\":%s,"
++        "\"identity_pending_before\":\"%llu\",\"identity_pending_after\":\"%llu\",", y7_bool(world),
+         y7_bool(controls && undo && redo && group), y7_bool(controls), y7_bool(undo),
+         y7_bool(redo), y7_bool(group), y7_bool(s->revision == g_definition_revision),
+-        y7_bool(identity_session));
++        y7_bool(identity_session), y7_bool(identity_pending),
++        (unsigned long long)s->identity_pending_count,
++        (unsigned long long)g_identity_pending_count);
+     y7_write_history_fields(); fputs("}\n", stdout);
+ }
+ 
+@@ -195,15 +203,31 @@ static bool y7_exact_command(const char *line, const char *command)
+         (!line[n] || !strcmp(line + n, "\n") || !strcmp(line + n, "\r\n"));
+ }
+ 
++#ifdef Y7_JUDGE_MUTANT_PENDING_LEAK
++/* Judge withdrawal only, never in the real observer: after any product
++ * "*-cancel" command returns, leave one identity serial reserved. Nothing else
++ * changes, so only the pending-count judgement can notice it (Y522-2). */
++static bool y7_mutant_leak_next;
++#endif
+ static char *y7_observer_fgets(char *buffer, int capacity, FILE *stream)
+ {
+     for (;;) {
++#ifdef Y7_JUDGE_MUTANT_PENDING_LEAK
++        if (stream == stdin && y7_mutant_leak_next) {
++            g_identity_pending_count = 1; y7_mutant_leak_next = false;
++        }
++#endif
+         char *result = fgets(buffer, capacity, stream);
+         if (!result || stream != stdin) return result;
+         if (y7_exact_command(buffer, "y7-capture")) y7_capture();
+         else if (y7_exact_command(buffer, "y7-compare")) y7_compare();
+         else if (y7_exact_command(buffer, "y7-history")) y7_history();
+-        else return result;
++        else {
++#ifdef Y7_JUDGE_MUTANT_PENDING_LEAK
++            if (strstr(buffer, "-cancel ")) y7_mutant_leak_next = true;
++#endif
++            return result;
++        }
+         fflush(stdout);
+     }
+ }

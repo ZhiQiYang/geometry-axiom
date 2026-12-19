@@ -1,0 +1,29 @@
+{
+  "execution": {
+    "cmd": [
+      "--test",
+      "--test-reporter=spec",
+      "tests/test_h6_cold_open.js"
+    ],
+    "extra_env": {},
+    "kind": "node-test",
+    "label": "tests/test_h6_cold_open.js",
+    "needs": [
+      "bridge",
+      "model-base"
+    ],
+    "needs_node": true,
+    "timeout": 300
+  },
+  "expected": {
+    "count": 3,
+    "mode": "count",
+    "unit": "node test"
+  },
+  "files": [
+    "tests/test_h6_cold_open.js"
+  ],
+  "name": "node:h6_cold_open",
+  "order": "new/node__h6_cold_open",
+  "schema": "geometry-native-suite/1"
+}

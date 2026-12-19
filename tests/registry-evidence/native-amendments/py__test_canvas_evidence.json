@@ -1,0 +1,30 @@
+{
+  "after": {
+    "execution": {
+      "cmd": [
+        "{python}",
+        "{root}/tests/_unittest_runner.py",
+        "{root}/tests/test_canvas_evidence.py"
+      ],
+      "extra_env": {},
+      "kind": "unittest",
+      "label": "tests/test_canvas_evidence.py",
+      "needs": [],
+      "needs_node": false,
+      "timeout": 1200
+    },
+    "expected": {
+      "count": 14,
+      "mode": "count",
+      "unit": "test"
+    },
+    "files": [
+      "tests/test_canvas_evidence.py"
+    ],
+    "order": "legacy/000019"
+  },
+  "before_sha256": "3a5ec32bcd9a48abb2628ba085064a69fd1282b87ced0b8ab9713e297fff8eb4",
+  "name": "py:test_canvas_evidence",
+  "reason": "C3S canvas 三片：complete coverage 恰好三份收據與假 scope／重片負向測試 2 項（12→14）",
+  "schema": "geometry-native-legacy-amendment/1"
+}

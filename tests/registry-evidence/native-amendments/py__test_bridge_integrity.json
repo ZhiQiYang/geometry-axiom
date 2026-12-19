@@ -1,0 +1,32 @@
+{
+  "after": {
+    "execution": {
+      "cmd": [
+        "{python}",
+        "{root}/tests/_unittest_runner.py",
+        "{root}/tests/test_bridge_integrity.py"
+      ],
+      "extra_env": {},
+      "kind": "unittest",
+      "label": "tests/test_bridge_integrity.py",
+      "needs": [
+        "bridge"
+      ],
+      "needs_node": false,
+      "timeout": 1200
+    },
+    "expected": {
+      "count": 26,
+      "mode": "count",
+      "unit": "test"
+    },
+    "files": [
+      "tests/test_bridge_integrity.py"
+    ],
+    "order": "legacy/000018"
+  },
+  "before_sha256": "e212096237738610d9b8474cb208904fd4ef041577da376a043145b5631a40c3",
+  "name": "py:test_bridge_integrity",
+  "reason": "#118 審查查證與 PR #528 兩輪同 head 審查新增的具名測試，tests/test_bridge_integrity.py 預期數 24→26（實跑 tests/run_all.py --only py:test_bridge_integrity：26 通過、0 失敗）。未改 timeout、檔案集合或執行命令。",
+  "schema": "geometry-native-legacy-amendment/1"
+}

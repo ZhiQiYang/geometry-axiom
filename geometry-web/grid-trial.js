@@ -35,12 +35,29 @@
   function mount(host, options) {
     const section=document.createElement('details');section.id='igTrial';section.className='ig-trial';
     section.innerHTML=`<summary><span>進階</span><span class="ig-trial-sub">矩形與角材試擺</span><span class="ig-trial-badge" hidden>試擺中</span><span class="ig-trial-state" aria-hidden="true"></span></summary><label class="ig-trial-toggle"><input id="igTrialEnabled" type="checkbox">顯示試擺（不保存）</label><div class="ig-pair"><label>寬 u mm<input id="igTrialWidth" type="number" step="1" min="1" value="2400"></label><label>高 v mm<input id="igTrialHeight" type="number" step="1" min="1" value="1800"></label><label>左上 u mm<input id="igTrialX" type="number" step="1" value="0"></label><label>左上 v mm<input id="igTrialY" type="number" step="1" value="0"></label></div><div class="ig-pair"><button id="igTrialDraw" type="button" class="btn" aria-pressed="false">拖畫矩形</button><button id="igTrialFit" type="button" class="btn">查看整個矩形</button></div><label>${GeometryApplication.woodworking.section.A} × ${GeometryApplication.woodworking.section.B} mm 角材 · 朝向<select id="igTrialFace">${GeometryApplication.woodworking.trialFaces.map(f=>`<option value="${f.value}">平面寬 ${f.value} · 厚 ${f.thickness} mm</option>`).join('')}<option value="0">只看矩形與格線</option></select></label><label>桿件長軸<select id="igTrialDirection"><option value="u">沿 u →（貼 v 格線）</option><option value="v">沿 v ↓（貼 u 格線）</option><option value="both">兩向疊看</option></select></label><div class="ig-pair"><label>對齊格線<select id="igTrialAlign"><option value="center">中心線</option><option value="min">左／上緣</option><option value="max">右／下緣</option></select></label><label>向右／下偏移 mm<input id="igTrialOffset" type="number" step="1" value="0"></label></div><p id="igTrialNote" role="status">橙色是角材平面投影；紅邊表示超出試擺矩形。只檢查尺寸外觀，不驗證接合、可施工或結構安全；建立仍只保存網格。</p>`;
+    const retry=document.createElement('button');retry.id='igTrialRetry';retry.type='button';retry.className='btn';retry.textContent='重新連線並重試試擺';retry.hidden=true;section.append(retry);
     host.append(section);
-    let disposed=false,serial=0,timer=null,key='',result=null,error='',pending=false,armed=false,drag=null;
+    let disposed=false,serial=0,timer=null,key='',result=null,error='',pending=false,armed=false,drag=null,transportFailed=false,retrying=false;
     const enabled=()=>$('igTrialEnabled')?.checked;
     const value=(name,min=-LIMIT,max=LIMIT)=>{const node=$('igTrial'+name),raw=node.value.trim(),n=Number(raw),valid=/^-?\d+$/.test(raw)&&Number.isSafeInteger(n)&&n>=min&&n<=max;node.setAttribute('aria-invalid',String(!valid));if(!valid)throw Error(`${node.closest('label').firstChild.textContent}須為 ${min} 至 ${max} 的整數。`);return n;};
     function config(){const x=value('X'),y=value('Y'),w=value('Width',1),h=value('Height',1),width=Number($('igTrialFace').value),offset=width?value('Offset'):0,r=[x,y,x+w,y+h];if(r[2]>LIMIT||r[3]>LIMIT)throw Error('矩形右／下緣超出 ±100,000,000 mm。');return {r,width,offset,alignment:$('igTrialAlign').value,direction:$('igTrialDirection').value};}
-    function invalidate(){section.querySelector('.ig-trial-badge').hidden=!enabled();for(const name of ['Direction','Align','Offset'])$('igTrial'+name).disabled=$('igTrialFace').value==='0';++serial;clearTimeout(timer);key='';result=null;error='';pending=false;options.redraw();}
+    function invalidate(){section.querySelector('.ig-trial-badge').hidden=!enabled();for(const name of ['Direction','Align','Offset'])$('igTrial'+name).disabled=$('igTrialFace').value==='0';++serial;clearTimeout(timer);key='';result=null;error='';pending=false;transportFailed=false;retry.hidden=true;options.redraw();}
+    // Only a current read-only trial may be retried. Connection recovery owns
+    // reconciliation of any unrelated pending mutations; never replay them here.
+    retry.onclick=async()=>{
+      if(disposed||!options.current()||!enabled()||!transportFailed||pending||retrying||!options.recover)return;
+      const seq=serial;retrying=true;retry.disabled=true;
+      try{
+        const ready=await options.recover();
+        if(disposed||!options.current()||!enabled())return;
+        // Inputs edited during recovery: that newer trial may have hit the
+        // offline gate. Once ready, query the current inputs instead of
+        // leaving a stale connection error behind.
+        if(seq!==serial){if(ready&&transportFailed&&!pending)invalidate();return;}
+        if(ready)invalidate();else error='仍無法連線，請再試一次。';
+      }catch(e){if(!disposed&&seq===serial&&options.current())error=e.message||'仍無法連線，請再試一次。';}
+      finally{retrying=false;if(!disposed&&options.current()){retry.disabled=false;if(seq===serial){options.redraw();if(!retry.hidden)retry.focus();}}}
+    };
     function cancelDraw(){armed=false;drag=null;$('igTrialDraw')?.setAttribute('aria-pressed','false');}
     $('igTrialEnabled').onchange=()=>{cancelDraw();invalidate();};
     for(const name of fields)$('igTrial'+name).addEventListener('input',invalidate);
@@ -49,12 +66,12 @@
     const handlers={pointerdown:e=>{if(!armed||e.button!==0||!options.inPlot(e))return;e.preventDefault();e.stopImmediatePropagation();const p=options.point(e).map(Math.round);drag={start:p,id:e.pointerId};options.view.setPointerCapture(e.pointerId);},pointermove:e=>{if(!drag)return;e.preventDefault();e.stopImmediatePropagation();const p=options.point(e).map(Math.round),a=drag.start;for(const [name,v] of Object.entries({X:Math.min(a[0],p[0]),Y:Math.min(a[1],p[1]),Width:Math.abs(a[0]-p[0]),Height:Math.abs(a[1]-p[1])}))$('igTrial'+name).value=v;invalidate();},pointerup:e=>{if(!drag)return;e.preventDefault();e.stopImmediatePropagation();cancelDraw();if(options.view.hasPointerCapture(e.pointerId))options.view.releasePointerCapture(e.pointerId);invalidate();},pointercancel:()=>cancelDraw(),lostpointercapture:()=>{if(drag)cancelDraw();}};
     Object.entries(handlers).forEach(([event,fn])=>options.view.addEventListener(event,fn,true));
     function render(ctx, command, sourceError, sourceFingerprint) {
-      if(disposed||!enabled())return false;
+      if(disposed||!enabled()){retry.hidden=true;return false;}
       const note=$('igTrialNote');let c;
-      try{c=config();if(sourceError)throw Error(sourceError);}catch(e){++serial;clearTimeout(timer);key='';result=null;pending=false;note.textContent=e.message;return true;}
+      try{c=config();if(sourceError)throw Error(sourceError);}catch(e){++serial;clearTimeout(timer);key='';result=null;pending=false;transportFailed=false;retry.hidden=true;note.textContent=e.message;return true;}
       const pad=c.width+Math.abs(c.offset),queryRect=[Math.floor(c.r[0]-pad),Math.floor(c.r[1]-pad),Math.ceil(c.r[2]+pad),Math.ceil(c.r[3]+pad)],newKey=JSON.stringify([queryRect,command,sourceFingerprint]);
-      if(queryRect.some(n=>Math.abs(n)>LIMIT)){note.textContent='試擺含角材寬度／偏移後超出座標範圍，請縮小或移動矩形。';return true;}
-      if(newKey!==key){key=newKey;result=null;error='';pending=true;const seq=++serial;clearTimeout(timer);timer=setTimeout(async()=>{try{const r=await options.query(`grid-trial-query rect ${queryRect.join(' ')} ${command}`);if(disposed||seq!==serial||!options.current())return;if(!r.ok)throw Error(r.code==='QUERY_CAPACITY'?'試擺格線過密，無法完整顯示。請縮小矩形或增加格距；未以抽樣代替完整試擺。':r.error||'無法取得完整試擺。');if(!r.exact)throw Error('試擺需要完整資料。');if(['u','v'].reduce((n,a)=>n+r.axes[a].lines.reduce((m,l)=>m+l.segments.length,0),0)>512)throw Error('試擺超過 512 段，請縮小矩形或增加格距；不顯示不完整結果。');result=r;}catch(e){if(disposed||seq!==serial)return;error=e.message;}finally{if(!disposed&&seq===serial){pending=false;options.redraw();}}},180);}
+      if(queryRect.some(n=>Math.abs(n)>LIMIT)){++serial;clearTimeout(timer);key='';result=null;pending=false;transportFailed=false;retry.hidden=true;note.textContent='試擺含角材寬度／偏移後超出座標範圍，請縮小或移動矩形。';return true;}
+      if(newKey!==key){key=newKey;result=null;error='';transportFailed=false;pending=true;const seq=++serial;clearTimeout(timer);timer=setTimeout(async()=>{try{const r=await options.query(`grid-trial-query rect ${queryRect.join(' ')} ${command}`,()=>!disposed&&seq===serial&&options.current());if(disposed||seq!==serial||!options.current())return;if(!r.ok){transportFailed=r.transport===true;throw Error(r.code==='QUERY_CAPACITY'?'試擺格線過密，無法完整顯示。請縮小矩形或增加格距；未以抽樣代替完整試擺。':r.error||'無法取得完整試擺。');}if(!r.exact)throw Error('試擺需要完整資料。');if(['u','v'].reduce((n,a)=>n+r.axes[a].lines.reduce((m,l)=>m+l.segments.length,0),0)>512)throw Error('試擺超過 512 段，請縮小矩形或增加格距；不顯示不完整結果。');result=r;}catch(e){if(!options.current()||disposed||seq!==serial)return;error=e.message;}finally{if(!disposed&&seq===serial&&options.current()){pending=false;options.redraw();}}},180);}
       const {svg,label,plot,px,py,scale}=ctx,r=c.r,rectAttrs=a=>({x:px(a[0]),y:py(a[1]),width:(a[2]-a[0])*scale,height:(a[3]-a[1])*scale});
       svg('rect',{...rectAttrs(r),fill:'#fff',stroke:'#bd6a22','stroke-width':2,'data-ig-trial-boundary':r.join(',')},plot);
       let geometry=null;
@@ -66,6 +83,9 @@
       const fmt=n=>Number(n.toFixed(2));
       note.textContent=pending?'正在取得完整格線，角材暫不顯示…':error||`僅預覽 · 橙色角材／虛線格線；紅邊超出矩形。${geometry?`${geometry.ghosts.length} 段 · 平面占用 ${fmt(100*geometry.occupied/area(r))}% · 重疊 ${geometry.overlaps} 對 · 超出 ${fmt(geometry.outside)} mm²。${geometry.margins?'四側最小餘量（左上右下）'+geometry.margins.map(fmt).join(' / ')+' mm。':''}`:''} 不驗證接合、施工或結構安全；建立只保存網格。`;
       section.dataset.trialState=pending?'pending':error?'error':'ready';
+      const showRetry=!!options.recover&&transportFailed&&!pending,reveal=showRetry&&retry.hidden;
+      retry.hidden=!showRetry;retry.disabled=retrying;
+      if(reveal){section.open=true;retry.focus();}
       return true;
     }
     return {render,dispose(){disposed=true;++serial;clearTimeout(timer);Object.entries(handlers).forEach(([event,fn])=>options.view.removeEventListener(event,fn,true));},cancelDraw};

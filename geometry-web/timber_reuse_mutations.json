@@ -273,8 +273,8 @@
       "changes": [
         {
           "file": "geometry-web/app.js",
-          "before": "  const requestId = connection.session && /^(line |drag |reset$|default$|loadfile |engineering-confirm |assembly-confirm |section-profile-confirm |panel-fill-confirm |definition-import-confirm |timber-edit-confirm |timber-edit-cancel )/.test(cmd) ? crypto.randomUUID() : null;",
-          "after": "  const requestId = connection.session && /^(line |drag |reset$|default$|loadfile |engineering-confirm |assembly-confirm |section-profile-confirm |panel-fill-confirm |definition-import-confirm |timber-edit-cancel )/.test(cmd) ? crypto.randomUUID() : null;"
+          "before": "body: JSON.stringify({ cmd, ...(requestId ? {requestId,session:connection.session,ack} : {}) }), signal: AbortSignal.timeout(15000)",
+          "after": "body: JSON.stringify({ cmd, ...(!cmd.startsWith(\"timber-edit-confirm \") && requestId ? {requestId,session:connection.session,ack} : {}) }), signal: AbortSignal.timeout(15000)"
         }
       ]
     },

@@ -1,0 +1,50 @@
+{
+  "cases": [
+    {
+      "phase": "baseline",
+      "command": [
+        "python3",
+        "-B",
+        "/tmp/r15-research/registry/unknown-third-probe.py",
+        "baseline"
+      ],
+      "cwd": "/tmp/r15-second-template-s2-20261209",
+      "returncode": 0,
+      "source_sha256": "5039bb5de9c445a469cb23f747b7b245460353a7a91446b62c89fa61a36d2ea2"
+    },
+    {
+      "phase": "unknown-third",
+      "command": [
+        "python3",
+        "-B",
+        "/tmp/r15-research/registry/unknown-third-probe.py",
+        "unknown-third"
+      ],
+      "cwd": "/tmp/r15-second-template-s2-20261209",
+      "returncode": 1,
+      "source_sha256": "5039bb5de9c445a469cb23f747b7b245460353a7a91446b62c89fa61a36d2ea2"
+    },
+    {
+      "phase": "restored",
+      "command": [
+        "python3",
+        "-B",
+        "/tmp/r15-research/registry/unknown-third-probe.py",
+        "baseline"
+      ],
+      "cwd": "/tmp/r15-second-template-s2-20261209",
+      "returncode": 0,
+      "source_sha256": "5039bb5de9c445a469cb23f747b7b245460353a7a91446b62c89fa61a36d2ea2"
+    }
+  ],
+  "exits": [
+    0,
+    1,
+    0
+  ],
+  "marker": "R396_NEW_SUITES_HAVE_INDEPENDENT_CI_RECEIPTS",
+  "ordinary_assertion_failure": true,
+  "fixture": "original R447 unknown row and matching cost probe after real timing profile validation; no repository changes",
+  "probe_source_sha256": "d427cf81152d9b079b6b69b52be7eb28e2ac27a074dedb85465dcf132fba5bbd",
+  "original_probe_sha256": "7ce2aecef9a0cadce8782d26be70e4e3c9b23734062ecc036fd62822f6ccbf8b"
+}

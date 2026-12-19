@@ -15,7 +15,7 @@ R443_ORDERS = {
     'node:engineering_override_display': 'new/node__engineering_override_display',
     'node:face_length_overlay': 'new/node__face_length_overlay',
 }
-R443_COSTS = {name: 120000 for name in R443_NAMES}
+R443_COSTS = {name: 5000 for name in R443_NAMES}
 
 
 class PF6HistoricalBudget(unittest.TestCase):
@@ -60,15 +60,20 @@ class PF6HistoricalBudget(unittest.TestCase):
     def test_PF6_R396_UNKNOWN_NEW_ROW_WITH_MATCHING_COST_REJECTED(self):
         # The old set-comprehension silently excluded every new/ row, even
         # when the exact same unauthorized name had a positive cost.
+        # Authenticate real receipts before injecting rows at the mock seam.
+        verified_profile = runner.native_registry.timing_profile(runner.run_all.ROOT)
         rows = runner.native_registry.load_registry(runner.run_all.ROOT)
         costs = runner.native_shards.added_suite_costs()
         extra = 'py:test_r447_unlisted_control'
         self.assertNotIn(extra, costs)
+        self.assertNotIn(extra, verified_profile['added'])
         self.assertFalse(any(row['name'] == extra for row in rows))
         template = next(row for row in rows if row['name'] == 'py:test_panel_fill_builder')
         forged = dict(template, name=extra, order='new/py__test_r447_unlisted_control')
-        with mock.patch.object(runner.native_registry, 'load_registry',
-                               return_value=[*rows, forged]):
+        with (mock.patch.object(runner.native_registry, 'load_registry',
+                                return_value=[*rows, forged]),
+              mock.patch.object(runner.native_registry, 'timing_profile',
+                                return_value=verified_profile)):
             with mock.patch.object(runner.native_shards, 'added_suite_costs',
                                    return_value={**costs, extra: 1000}):
                 with self.assertRaisesRegex(AssertionError,
@@ -99,14 +104,18 @@ def probe(name):
         case.test_R447_MERGE_NAMED_FRAGMENT_ALLOWLIST()
         case.test_r443_current_registry_and_costs()
         return
+    # Keep the authenticated receipt set independent of forged registry rows.
+    verified_profile = runner.native_registry.timing_profile(runner.run_all.ROOT)
     rows = runner.native_registry.load_registry(runner.run_all.ROOT)
     costs = dict(runner.native_shards.added_suite_costs())
     if name == 'R447_UNKNOWN_NEW_WITH_MATCHING_COST':
         extra = 'py:test_r447_unknown_control'
         template = next(row for row in rows if row['name'] == 'py:test_panel_fill_builder')
         forged = dict(template, name=extra, order='new/py__test_r447_unknown_control')
-        with mock.patch.object(runner.native_registry, 'load_registry',
-                               return_value=[*rows, forged]):
+        with (mock.patch.object(runner.native_registry, 'load_registry',
+                                return_value=[*rows, forged]),
+              mock.patch.object(runner.native_registry, 'timing_profile',
+                                return_value=verified_profile)):
             with mock.patch.object(runner.native_shards, 'added_suite_costs',
                                    return_value={**costs, extra: 1000}):
                 case.replay()
@@ -117,13 +126,17 @@ def probe(name):
     elif name == 'R447_R443_WRONG_ORDER':
         changed = [dict(row, order='new/node__wrong') if
                    row['name'] == 'node:face_length_overlay' else row for row in rows]
-        with mock.patch.object(runner.native_registry, 'load_registry', return_value=changed):
+        with (mock.patch.object(runner.native_registry, 'load_registry', return_value=changed),
+              mock.patch.object(runner.native_registry, 'timing_profile',
+                                return_value=verified_profile)):
             with mock.patch.object(runner.native_shards, 'added_suite_costs',
                                    return_value=costs):
                 case.replay()
     elif name == 'R447_R443_MISSING_ROW':
         changed = [row for row in rows if row['name'] != 'node:face_length_overlay']
-        with mock.patch.object(runner.native_registry, 'load_registry', return_value=changed):
+        with (mock.patch.object(runner.native_registry, 'load_registry', return_value=changed),
+              mock.patch.object(runner.native_registry, 'timing_profile',
+                                return_value=verified_profile)):
             with mock.patch.object(runner.native_shards, 'added_suite_costs',
                                    return_value=costs):
                 case.replay()

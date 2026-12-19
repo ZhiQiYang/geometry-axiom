@@ -181,7 +181,7 @@ class WorkspaceViewNative(unittest.TestCase):
         self.assertIn('workspace-view/1', state['capabilities'], 'KILLER[view_capability]')
         cap = state['workspace_view']
         self.assertEqual(cap, {'schema': 'workspace-view/1', 'frames': ['front', 'side', 'top', 'bottom'],
-                              'maxHiddenRoots': 608, 'maxOps': 131072, 'maxRequestBytes': 1048576},
+                              'maxHiddenRoots': 720, 'maxOps': 131072, 'maxRequestBytes': 1048576},
                          'KILLER[view_capacity_matches_root_limits]')
         self.assertTrue(self.command('line placement 0 origin 9000 200 300 u +x v +y rect 0 0 300 500')['ok'])
         self.revision = str(self.command('engineering-read')['revision'])
@@ -196,7 +196,8 @@ class WorkspaceViewNative(unittest.TestCase):
         alias = self.request(hidden=({'kind': 'placement', 'id': 19},))
         self.assertEqual(self.packet('view-read', alias)['status'], 'INVALID', 'KILLER[no_root_alias]')
         self.read(focus='top', hidden=({'kind': 'column', 'id': 71},) * 608)
-        too_many = self.request(hidden=({'kind': 'column', 'id': 71},) * 609)
+        self.read(focus='top', hidden=({'kind': 'column', 'id': 71},) * 720)
+        too_many = self.request(hidden=({'kind': 'column', 'id': 71},) * 721)
         self.assertEqual(self.packet('view-read', too_many)['status'], 'INVALID', 'KILLER[hidden_capacity]')
         self.assertTrue(self.command('line confirm ' + str(pending['token']))['ok'], 'KILLER[view_keeps_candidate]')
         self.assertTrue(self.command('line undo')['ok'])
@@ -238,6 +239,11 @@ class WorkspaceViewNative(unittest.TestCase):
 
 
 class WorkspaceViewTransport(unittest.TestCase):
+    def capabilities(self):
+        return json.dumps({'ok': True, 'schema': 'workspace-view-capabilities/1',
+                           'workspace_view': {'schema': 'workspace-view/1',
+                                              'maxHiddenRoots': 720}}).encode()
+
     def module(self):
         path = ROOT / 'geometry-web/workspace_view_transport.py'
         self.assertTrue(path.is_file(), 'KILLER[view_transport_entry]')
@@ -248,12 +254,14 @@ class WorkspaceViewTransport(unittest.TestCase):
     def test_declared_root_capacity_supports_512_timber_world(self):
         module = self.module()
         paths = []
-        for count in (161, 608):
+        for count in (161, 608, 720):
             request = {'schema': 'workspace-view/1', 'expectedRevision': '0', 'scope': {'kind': 'project'},
                        'presentation': {'mode': 'three', 'focus': None}, 'layers': ['timber'],
                        'hidden': [{'kind': 'timber', 'id': 71}] * count}
             body = json.dumps(request).encode()
             def bridge(command):
+                if command == 'view-capabilities':
+                    return self.capabilities()
                 name, path = command.split(' ', 1)
                 self.assertEqual(name, 'view-read')
                 paths.append(Path(path))
@@ -262,9 +270,10 @@ class WorkspaceViewTransport(unittest.TestCase):
             self.assertEqual(module.file_request(body, bridge), b'{"ok":true}',
                              'KILLER[transport_root_capacity]')
             self.assertFalse(paths[-1].exists())
-        request['hidden'] = [{'kind': 'timber', 'id': 71}] * 609
+        request['hidden'] = [{'kind': 'timber', 'id': 71}] * 721
         result = json.loads(module.file_request(json.dumps(request).encode(),
-                            lambda _: self.fail('KILLER[transport_over_capacity]')))
+                            lambda command: self.capabilities() if command == 'view-capabilities'
+                            else self.fail('KILLER[transport_over_capacity]')))
         self.assertEqual(result['status'], 'INVALID')
 
     def test_bounded_closed_server_generated_path_and_cleanup(self):
@@ -273,6 +282,8 @@ class WorkspaceViewTransport(unittest.TestCase):
                    'presentation': {'mode': 'three', 'focus': None}, 'layers': ['face'], 'hidden': []}
         body = json.dumps(request).encode(); paths = []
         def bridge(command):
+            if command == 'view-capabilities':
+                return self.capabilities()
             name, path = command.split(' ', 1)
             self.assertEqual(name, 'view-read')
             paths.append(Path(path)); self.assertEqual(paths[-1].read_bytes(), body)

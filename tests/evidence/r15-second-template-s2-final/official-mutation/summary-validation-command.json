@@ -1,0 +1,12 @@
+{
+  "command": ["python3", "-B", "-"],
+  "cwd": "/home/agent/r15-evidence-adoption-20261209",
+  "stdin_file": "summary-validation-stdin.py",
+  "returncode": 0,
+  "stdin_script_saved_after_observed_execution": true,
+  "structured_result": "summary-validation.json",
+  "stdout_record": "Original tool response; the same printed JSON was written to structured_result during the original execution",
+  "original_summary_modified": false,
+  "original_ledger_modified": false,
+  "validation_repeated_for_archiving": false
+}

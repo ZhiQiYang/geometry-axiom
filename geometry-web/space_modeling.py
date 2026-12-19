@@ -14,7 +14,8 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "geometry-core"))
 from modeling import ModelError, build_package, canonical_bytes, verify_package
-from modeling.base import load_base
+from modeling.base import load_base, load_space_base, space_source_session
+from modeling.common import PANEL_FILL_CAPABILITY, scene_required_capabilities
 
 LIMIT = 100_000_000
 MAX_FACES = 16  # Authoritative C World boundary and placement capacities.
@@ -95,7 +96,7 @@ class Declarations:
                 self.ids.add(value)
                 if tokens[0] in ("surface", "boundary"):
                     self.boundaries.add(value)
-                if tokens[0] in ("surface", "placement"):
+                if tokens[0] in ("surface", "placement", "derived-placement"):
                     self.placements.add(value)
         self.specs = {s["name"] for s in base["specs"]}
 
@@ -214,7 +215,8 @@ def _timbers(value, base, placement_id, options):
         solid = available.get(identifier)
         if solid is None:
             _fail("SPACE_TIMBERS", f"角材 #{identifier} 不存在或尚未完成放置。", path=path, clause="D7")
-        if solid.get("placement_id") != placement_id:
+        if (solid.get("placement_id") != placement_id and
+                placement_id not in solid.get("source_placement_ids", [])):
             _fail("SPACE_TIMBERS", f"角材 #{identifier} 不屬於來源放置面 #{placement_id}。", path=path, clause="D4")
         roots.append({"kind": "timber", "id": identifier})
         seen.add(identifier)
@@ -506,12 +508,18 @@ def replay_stored(data, expected, *, base_executable=None, max_cells=200000):
 
 
 def _preview(data, *, base_executable=None, max_cells=200000, historical_walls=False):
+    with space_source_session():
+        return _preview_source_session(data, base_executable=base_executable,
+            max_cells=max_cells, historical_walls=historical_walls)
+
+
+def _preview_source_session(data, *, base_executable=None, max_cells=200000, historical_walls=False):
     canonical_bytes(data)
     if type(data) is not dict or data.get("mode") not in ("plan", "faces"):
         _fail("SPACE_MODE", "請選擇沿平面輪廓建立，或組合已有面。")
     if type(data.get("base_scene")) is not str:
         _fail("SPACE_SOURCE", "缺少來源場景。")
-    base = load_base(data["base_scene"], executable=base_executable)
+    base = load_space_base(data["base_scene"], executable=base_executable)
     declarations = Declarations(base)
     if data["mode"] == "plan":
         uses, summary, wall = _plan(data, base, declarations, historical_walls=historical_walls)
@@ -524,6 +532,8 @@ def _preview(data, *, base_executable=None, max_cells=200000, historical_walls=F
         {"kind": "shell", "id": shell_id, "uses": uses},
         {**root, "shell_id": shell_id, "obstacles": obstacles}]}
     options = {"base_executable": base_executable, "max_cells": max_cells}
+    if PANEL_FILL_CAPABILITY in scene_required_capabilities(base["base_scene"]):
+        options["space_panel_fill"] = True
     timbers = _timbers(data["timbers"], base, data["placement_id"], options) if "timbers" in data else None
     profile_runs = _profile_runs(data["profile_runs"], base, options) if "profile_runs" in data else None
     space = _package(definitions, root, "enclosure", "surface-set", options)

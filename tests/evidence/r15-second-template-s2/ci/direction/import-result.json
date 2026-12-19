@@ -1,0 +1,58 @@
+{
+  "suite": "py:test_r15_second_template_direction",
+  "run_id": 48031438572,
+  "job_id": 147357171507,
+  "artifact_id": 16154383668,
+  "member": "report.json",
+  "planning_upper_ms": 10000,
+  "planning_upper_is_measured_duration": false,
+  "api_retrieval": "/tmp/r15-research/ci/direction/api-retrieval.json",
+  "importer_source_sha256": "aede3536cae91ff53ca17b1548562ecdda4e41f1cecbf4c3b9651ad1cd777eac",
+  "importer": "native_registry.import_ci_cost",
+  "transport": "exact pre-fetched official API JSON and original artifact ZIP bytes",
+  "requests": [
+    {
+      "endpoint": "/actions/jobs/147357171507",
+      "bytes": 2660,
+      "sha256": "f4c5f898760b7cd88664b6be708c5c6ced09b346a73390b75df1e9039b506fac"
+    },
+    {
+      "endpoint": "/actions/artifacts/16154383668",
+      "bytes": 731,
+      "sha256": "ecb6d3e9751387136c8dee134c24dffc5293b2c53168e83ac6288dd2de395d22"
+    },
+    {
+      "endpoint": "/actions/artifacts/16154383668/zip",
+      "bytes": 2248,
+      "sha256": "d36f0ad9d61a9d6b5c6a52e2586116de11c62c964f459527a054efa8761cbad9"
+    },
+    {
+      "endpoint": "/actions/runs/48031438572/attempts/1",
+      "bytes": 12841,
+      "sha256": "bc99e4e996ebd4869ca6b80710d428aaa6a6883e61fbb5d6771ba2001f95227c"
+    },
+    {
+      "endpoint": "/git/commits/fbaf5bb56d054dee0dccaa7dae9aba9d878b430c",
+      "bytes": 1221,
+      "sha256": "587f34ea67c6977c977d79d9738132e4b4831c197dc789833df0ec392cd96e59"
+    }
+  ],
+  "stage": "/tmp/r15-research/ci/direction/import-stage",
+  "files": [
+    {
+      "path": "tests/native-costs.d/py__test_r15_second_template_direction.json",
+      "bytes": 232,
+      "sha256": "ed26c3b2cd3594310305003b492f90e1e93a7f6056e366c88b578505fc6433ca"
+    },
+    {
+      "path": "tests/registry-evidence/native/a37eba91b1aec900f2343af54420d82b38db6bbb2800c32db2ec0a909c40f85c.json",
+      "bytes": 43975,
+      "sha256": "a37eba91b1aec900f2343af54420d82b38db6bbb2800c32db2ec0a909c40f85c"
+    },
+    {
+      "path": "tests/suites.d/py__test_r15_second_template_direction.json",
+      "bytes": 623,
+      "sha256": "6e402d984cf873b040a22a566b7e23fb5f9b99647243fc9a6b4b2b7543312c53"
+    }
+  ]
+}

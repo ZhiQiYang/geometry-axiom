@@ -1,0 +1,14 @@
+Traceback (most recent call last):
+  File "/tmp/r15-research/registry/unknown-third-probe.py", line 28, in <module>
+    original.probe('R447_UNKNOWN_NEW_WITH_MATCHING_COST')
+  File "/tmp/r15-second-template-s2-20261209/tests/diagnostics/r447_pf6_historical_budget.py", line 112, in probe
+    case.replay()
+  File "/tmp/r15-second-template-s2-20261209/tests/diagnostics/r447_pf6_historical_budget.py", line 23, in replay
+    runner.NativeShardCoverage('test_workspace_historical_budget').test_workspace_historical_budget()
+  File "/tmp/r15-second-template-s2-20261209/tests/test_unittest_runner.py", line 1099, in test_workspace_historical_budget
+    self.assertEqual(
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/case.py", line 885, in assertEqual
+    assertion_func(first, second, msg=msg)
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/case.py", line 878, in _baseAssertEqual
+    raise self.failureException(msg)
+AssertionError: frozenset({'node:workspace_context_menu_s[90 chars]te'}) != {'py:test_workspace_view', 'node:workspac[111 chars]ate'} : R396_NEW_SUITES_HAVE_INDEPENDENT_CI_RECEIPTS

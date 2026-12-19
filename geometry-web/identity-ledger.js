@@ -115,8 +115,22 @@
       const savedId = root.id;
       const node = liveOf(current, root);
       const currentIncarnation = validMark(node?.incarnation) ? node.incarnation : null;
-      if (!active || !rootValid(root) || root.incarnation == null || root.uncovered) {
-        return {...copy(root), id: savedId, currentIncarnation, status: "unknown", confirmed: false};
+      // Native source-inspector nodes must name the same typed key as the index.
+      // A malformed response cannot certify continuity. A complete read with a
+      // genuinely missing key still reaches R57's absent branch below.
+      // Pure Map adapters retain their existing, already-validated contract.
+      const incompleteNativeRead = graph?.data?.schema === 'source-inspector/1' &&
+        (graph.data.complete !== true || graph.data.live !== true);
+      const malformedNativeRoot = graph?.data?.schema === 'source-inspector/1' &&
+        (node ? node.key !== liveKey(root) || node.kind !== root.kind || node.id !== String(root.id) :
+          entries.some(([, value]) => value?.kind === root.kind &&
+            (value.id === String(root.id) || value.id === root.id)));
+      if (!active || !rootValid(root) || root.incarnation == null || root.uncovered || malformedNativeRoot || incompleteNativeRead) {
+        // An invalid read is not R57's valid legacy/foreign-project unknown.
+        // Keep the five statuses for diagnostics; neither update gate may use it.
+        return {...copy(root), id: savedId, currentIncarnation, status: "unknown", confirmed: false,
+          ...(incompleteNativeRead || malformedNativeRoot ?
+            {readFault: incompleteNativeRead ? 'incomplete-read' : 'malformed-root'} : {})};
       }
       let status = "absent";
       if (node?.conflict === true || entries.some(([key, value]) => key !== liveKey(root) && value?.incarnation === root.incarnation)) status = "conflict";
@@ -140,6 +154,7 @@
 
   function previewAllowed(roots) {
     return !(Array.isArray(roots) ? roots : []).some(root =>
+      root?.readFault ||
       ["absent", "replaced", "conflict"].includes(root?.status) && root.decision !== "retarget" && root.decision !== "remove");
   }
 
@@ -147,6 +162,7 @@
     /* 確認時重比 */
     if (!Array.isArray(reviewed) || !Array.isArray(live) || reviewed.length !== live.length) return {ok: false, code: "STALE"};
     for (let i = 0; i < reviewed.length; i += 1) {
+      if (reviewed[i]?.readFault || live[i]?.readFault) return {ok: false, code: "STALE"};
       if (reviewed[i].status !== live[i].status || reviewed[i].incarnation !== live[i].incarnation || reviewed[i].id !== live[i].id) return {ok: false, code: "STALE"};
       if (['role','kind','fieldId'].some(key => reviewed[i][key] !== live[i][key])) return {ok: false, code: "STALE"};
       const observed = root => Object.hasOwn(root,'currentIncarnation') ? root.currentIncarnation : root.incarnation;

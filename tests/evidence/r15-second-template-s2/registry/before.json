@@ -1,0 +1,43 @@
+{
+  "head": "5abd3c61e2b945a1f662531c56968809c41255a9",
+  "source": "/tmp/r15-second-template-s2-20261209/tests/test_unittest_runner.py",
+  "sha256": "9fc2f54676c8f9227b211d15bc5c8234fd03bc75f580a657606d18c6fb276282",
+  "test_method_names": [
+    "test_synthetic_parent_outcomes",
+    "test_browser_jobs_skip_only_on_explicit_path_scope_false",
+    "test_partition_covers_actual_suite_registry_once",
+    "test_partition_is_deterministic",
+    "test_profile_balances_measured_work",
+    "test_r14_historical_budget",
+    "test_added_suite_provenance_rejects_named_mutations",
+    "test_workspace_historical_budget",
+    "test_workspace_receipt_provenance_rejects_named_mutations",
+    "test_r12_receipt_provenance_rejects_named_mutations",
+    "test_r03_workspace_cost_provenance",
+    "test_invalid_shards_are_rejected",
+    "test_shards_cannot_update_or_filter_expected",
+    "test_partition_rejects_missing_duplicate_and_unknown",
+    "test_orphan_expected_entry_is_rejected_for_shard",
+    "test_selected_count_mismatch_is_rejected",
+    "test_cross_shard_report_requires_all_rows",
+    "test_cross_shard_report_rejects_inconsistent_counters",
+    "test_inventory_keeps_zero_assertions_and_requires_real_child_exit"
+  ],
+  "test_method_count": 19,
+  "planned_test": [
+    "python3",
+    "-B",
+    "-m",
+    "unittest",
+    "-v",
+    "test_unittest_runner.NativeShardCoverage.test_workspace_historical_budget"
+  ],
+  "planned_test_cwd": "/tmp/r15-second-template-s2-20261209/tests",
+  "planned_negative_control": [
+    "python3",
+    "-B",
+    "tests/diagnostics/r447_pf6_historical_budget.py",
+    "--probe",
+    "R447_UNKNOWN_NEW_WITH_MATCHING_COST"
+  ]
+}

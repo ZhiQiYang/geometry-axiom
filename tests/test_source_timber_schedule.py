@@ -51,6 +51,19 @@ const refs=JSON.parse(fs.readFileSync(0,'utf8')),before=JSON.stringify(refs);
   // source-face rows, not on a missing newly introduced function/field.
   const snapshot=(S.deriveSource&&refs.scheduleScopes?S.deriveSource:S.derive)(refs,1);
   assert.equal(snapshot.rows.length,15,'U1_NATIVE_BRIDGE_NODE_SOURCE_ROWS_0_TO_15');
+  const nativeEntry=refs.timberSupports.entries.find(entry=>
+    ['start','finish'].some(end=>entry[end]?.relation?.kind==='derived-edge'));
+  assert.ok(nativeEntry,'G2_F3_REAL_NATIVE_DERIVED_EDGE_PRESENT');
+  const end=['start','finish'].find(end=>nativeEntry[end]?.relation?.kind==='derived-edge');
+  const part=nativeEntry[end].relation.edgeKey[0];
+  for(const key of [[part,part],[[part[0],0,2],[part[0],1,2]]]){
+    const malformed=structuredClone(refs);
+    malformed.timberSupports.entries.find(entry=>entry.id===nativeEntry.id)[end].relation.edgeKey=key;
+    const invalidBefore=JSON.stringify(malformed);
+    assert.throws(()=>S.deriveSource(malformed,1),/支撐衍生邊身分無法核對/,
+      'G2_F3_REAL_NATIVE_DUPLICATE_EDGE_SOURCE_REJECTED');
+    assert.equal(JSON.stringify(malformed),invalidBefore,'G2_F3_REAL_NATIVE_REJECTION_ZERO_WRITE');
+  }
   const settings={kerf:3,allowance:0,minRemnant:100,
     stockTypes:[{key:1,name:'明選 3000 mm 原材',section:[27,33],material:null,length:3000,endTrim:0}],
     remnants:[],nextStockKey:2,nextRemnantKey:1};
@@ -61,6 +74,19 @@ const refs=JSON.parse(fs.readFileSync(0,'utf8')),before=JSON.stringify(refs);
   assert.equal(JSON.stringify(refs),before,'U1_NODE_READ_DOES_NOT_REWRITE_NATIVE_SNAPSHOT');
   console.log(JSON.stringify({snapshot,scopes,plan,csv}));
 })().catch(error=>{console.error(error);process.exitCode=1;});
+'''
+
+NODE_ORPHAN_SCOPE = r'''
+const assert=require('node:assert/strict'),fs=require('node:fs');
+const core=require(process.argv[1]+'/geometry-web/timber-schedule.js');
+const S=require(process.argv[1]+'/geometry-web/timber-supports.js')(core);
+const refs=JSON.parse(fs.readFileSync(0,'utf8')),before=JSON.stringify(refs);
+assert.deepEqual(core.derive(refs,31).ids,[1000],
+  'G2_F2_UNRELATED_DIRECT_HOST_REMAINS_EVALUATED');
+for(const surface of [1,31])assert.throws(()=>S.deriveSource(refs,surface),
+  {code:'SOURCE_SCOPE_UNVERIFIED'},'G2_F2_UNKNOWN_ORPHAN_OWNER_MUST_FAIL_CLOSED');
+assert.equal(JSON.stringify(refs),before,'G2_F2_SOURCE_READ_ZERO_WRITE');
+console.log('G2_F2_UNKNOWN_ORPHAN_OWNER_MUST_FAIL_CLOSED surfaces=1,31; direct=1000; zero-write');
 '''
 
 
@@ -192,12 +218,28 @@ class SourceTimberScheduleNative(FramingTemplateHarness):
 
     def test_U1_05_private_orphan_chain_fails_closed(self):
         self.generate()
+        # A real, unrelated ordinary host stays evaluable. Once a derived
+        # host loses its fill/finish, its boundary membership is unknowable;
+        # a source-face union must not silently omit that orphan.
+        self.ok('line boundary 41 outline 0,0 1000,0 1000,1000 0,1000')
+        self.ok('line placement 31 on boundary 41 origin 6000 0 2500 u +x v +y')
+        self.ok('line timber 1000 27 33 role boundary')
+        self.ok('line place 1000 on 31 at-face e0 +u +n')
+        references = self.ok('references')
+        self.assertEqual({1000}, self.scoped_ids(references, 31),
+                         'G2_F2_VALID_UNRELATED_SOURCE_SCOPE_HAS_REAL_MEMBER')
         for mode in ('missing-fill', 'missing-finish'):
             with self.subTest(mode=mode):
-                block = self.native_probe(mode).get('scheduleScopes', {})
+                orphan = self.native_probe(mode)
+                block = orphan.get('scheduleScopes', {})
                 self.assertEqual({'schema': 'native-timber-scopes/1', 'ok': False,
                                   'code': 'SOURCE_CHAIN_INVALID', 'scopes': []}, block,
                                  'U1_ORPHAN_SOURCE_CHAIN_FAILS_CLOSED')
+                result = subprocess.run([os.environ.get('NODE', 'node'), '-e', NODE_ORPHAN_SCOPE, str(ROOT)],
+                                        input=json.dumps(orphan), capture_output=True,
+                                        text=True, timeout=30)
+                self.assertEqual(0, result.returncode,
+                                 'G2_F2_NATIVE_ORPHAN_SCOPE: ' + result.stdout + result.stderr)
 
     def test_U1_06_existing_project_view_has_every_actual_timber_owner(self):
         self.generate()

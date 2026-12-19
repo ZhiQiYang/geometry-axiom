@@ -1,0 +1,29 @@
+--- a/geometry-templates/suspended_ceiling/native.c
++++ b/geometry-templates/suspended_ceiling/native.c
+@@ -140,7 +140,7 @@
+     GeoCoord mains[SC_MAX_LINES];
+     size_t main_indices[SC_MAX_LINES],main_count=0;
+     for(size_t i=0;i<across_count;i++)
+-        if(across[i].index%(int64_t)rules->main_every==0)mains[main_count++]=across[i].coordinate;
++        if(across[i].index%2==0)mains[main_count++]=across[i].coordinate;
+     uint64_t required=4+main_count+along_count*(main_count+1)+(across_count-main_count)*(along_count+1);
+     if(required>SC_MAX_MEMBERS){d->required=required;return reject(d,SC_CAPACITY);}
+ 
+@@ -159,7 +159,7 @@
+             return reject(d,SC_CORE_FAILURE);
+     size_t m=0;
+     for(size_t i=0;i<across_count;i++){
+-        if(across[i].index%(int64_t)rules->main_every!=0)continue;
++        if(across[i].index%2!=0)continue;
+         GeoSegment2 segment;
+         if(!clipped(&face->region.outline,main_u,across[i].coordinate,&segment))
+             return reject(d,SC_CORE_FAILURE);
+@@ -184,7 +184,7 @@
+         }
+     }
+     for(size_t i=0;i<across_count;i++){
+-        if(across[i].index%(int64_t)rules->main_every==0)continue;
++        if(across[i].index%2==0)continue;
+         GeoSegment2 full;
+         if(!clipped(&face->region.outline,main_u,across[i].coordinate,&full))
+             return reject(d,SC_CORE_FAILURE);

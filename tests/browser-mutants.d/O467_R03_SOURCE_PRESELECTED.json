@@ -1,0 +1,25 @@
+{
+  "id": "O467_R03_SOURCE_PRESELECTED",
+  "case": "P2052",
+  "assertions": [
+    "SOURCES_BLANK"
+  ],
+  "meaning": "Choose a framework without explicit user selection; use unchanged P2052 entry-source assertions.",
+  "changes": [
+    {
+      "file": "geometry-web/framing-template-workspace.js",
+      "before": "const emptySources=session=>({on:'',panel:'',threshold:'',obstacles:'',materials:false,",
+      "after": "const emptySources=session=>({on:'1',panel:'',threshold:'',obstacles:'',materials:false,"
+    }
+  ],
+  "beforeBytes": 34505,
+  "beforeSha256": "1ac9bbaeb25141cd32b1aba5e94566646c30e6893b8c78eb35032bb0f7cd53d7",
+  "afterBytes": 34506,
+  "afterSha256": "4e17b44f1e4a3fe18d13c148167bac3ada9b88c8da4806b9b7ced164bf56ab57",
+  "legacyPlan": {
+    "selector": "GEOMETRY_FRAMING_JIG_ONLY=1",
+    "test": "node geometry-web/cdp_test.js",
+    "status": "unrun-real-Chromium-required",
+    "resultContract": "original full section and golden; no generic per-case receipt exists"
+  }
+}

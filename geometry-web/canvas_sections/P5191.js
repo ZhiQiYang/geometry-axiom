@@ -5,6 +5,7 @@
  * actual .gcanvas file. This is same-process reopen, NOT a cold-process claim.
  */
 'use strict';
+const {openSourceInspector}=require('../../tests/diagnostics/source_face_inspector.cjs');
 const {randomUUID,createHash}=require('node:crypto');
 const {tmpdir}=require('node:os');
 const {join}=require('node:path');
@@ -165,8 +166,7 @@ module.exports=async helpers=>{
   }
   async function rightPanel(){
     await wait("!document.getElementById('objectWorkspace').hidden&&!document.getElementById('faceWorkspaceLayout').hidden");
-    if(await visible('#workspaceToggleRight')&&!await read("document.body.classList.contains('drawer-right-open')"))
-      await ctl('#workspaceToggleRight');
+    await openSourceInspector({read,wait,send,click,sleep,frame});
     await wait("document.querySelector('#faceInspectorTabs').getBoundingClientRect().width>0");
   }
   async function sourceFace(){
@@ -256,8 +256,10 @@ module.exports=async helpers=>{
       await ctl('#cuttingSave');await wait("document.getElementById('cuttingStatus').textContent==='裁切設定已保存。'");
       const calculationBefore=await state();await ctl('#cuttingCalculate');
       await wait("document.getElementById('cuttingStatus').textContent.startsWith('COMPLETE')");
+      // Train 3 (b): a derived host column reads 面 N 的鋪排（承載面 S） (D4 :124, D42 :867, R50 :2706);
+      // the actual host id S must still equal the native timber surface.
       const planRows=await read(`[...document.querySelectorAll('[data-cutting-timber]')].map(r=>[...r.cells].map(c=>c.textContent))`);
-      check('U1_CUTTING_USES_ACTUAL_HOSTS '+width,same(planRows.map(r=>Number(r.at(0))).sort((a,b)=>a-b),ids)&&planRows.every(row=>{const t=native.find(n=>n.id===Number(row.at(0)));return Number(row.at(1))===t.geometry.surface&&Number(row.at(2))===t.geometry.length&&Number(row.at(3))===t.geometry.length;}),{rows:planRows});
+      check('U1_CUTTING_USES_ACTUAL_HOSTS '+width,same(planRows.map(r=>Number(r.at(0))).sort((a,b)=>a-b),ids)&&planRows.every(row=>{const t=native.find(n=>n.id===Number(row.at(0)));const host=/^面 \d+ 的鋪排（承載面 (\d+)）$/.exec(row.at(1));return (host?Number(host[1]):Number(row.at(1)))===t.geometry.surface&&Number(row.at(2))===t.geometry.length&&Number(row.at(3))===t.geometry.length;}),{rows:planRows});
       const downloadStart=await read('window.__p5191.downloads.length');await ctl('#cuttingExport');
       const csvDownload=await downloaded(directory,'.csv',downloadStart),csv=await read(`(async()=>new TextDecoder('utf-8',{ignoreBOM:true}).decode(await window.__p5191.downloads.slice(${downloadStart}).find(r=>r.name.endsWith('.csv')).blob.arrayBuffer()))()`),facts=csvFacts(csv,native);
       check('U1_PURCHASE_CSV_EXACT '+width,facts.exact&&facts.conservation&&facts.oneEndPerStock&&facts.newStocks>0&&same(facts.ids,ids)&&facts.bytes===csvDownload.bytes&&facts.sha256===csvDownload.sha256&&await read(`document.getElementById('cuttingPlan').textContent.includes('新料需購入 ${facts.newStocks} 支')`),facts);

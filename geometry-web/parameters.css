@@ -379,18 +379,18 @@ body.parameter-editing .sidebar-right { scroll-padding-bottom: 96px; }
 }
 #paramGridLesson.is-grid #paramGridLessonOpen { box-shadow: none; }
 #paramGridLessonOpen svg { width: 22px; height: 22px; flex: none; }
-/* 窄螢幕畫布被參數面板壓得很矮，展開的圖改貼在視窗下方，名稱欄留在圖的上方。
-   收合後的圖解留在畫布左上、繪圖工具下方，層級低於框選教學，避免蓋住那個「知道了」。 */
+/* 窄螢幕的參數表單已獨占畫布下方的一列。圖解留在剩餘畫布內，
+   內容過長沿原卡片捲動，不蓋住表單的重新試算、確認或返回控制。 */
 @media (max-width: 900px) {
   #paramGridLesson.is-canvas.is-open {
-    position: fixed;
-    z-index: 30;
-    top: auto;
+    position: absolute;
+    z-index: 9;
+    top: 8px;
     right: 12px;
-    bottom: calc(var(--statusbar-h) + 8px);
+    bottom: auto;
     left: 12px;
     width: auto;
-    max-height: min(340px, calc(100dvh - var(--topbar-h) - var(--statusbar-h) - 220px));
+    max-height: calc(100% - 16px);
   }
   #paramGridLesson.is-canvas.is-collapsed { z-index: 6; }
 }

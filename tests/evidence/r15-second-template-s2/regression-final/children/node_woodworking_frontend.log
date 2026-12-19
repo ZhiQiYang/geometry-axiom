@@ -1,0 +1,31 @@
+✔ R06 outer edge choices retain exact R41 keys and exclude perpendicular edges (1.659542ms)
+✔ the host fixes the same immutable woodworking provider in browser and Node (5.483674ms)
+✔ missing fixed template refuses composition before any editor is started (1.117779ms)
+✔ new material recipes preserve panel suggestions and deliberately blank timber dimensions (0.363285ms)
+✔ editing a new draft never changes the fixed recipe or the next new draft (0.267863ms)
+✔ section recipes retain orientation and source kinds instead of flattening them (0.190266ms)
+✔ the actual material creation entry gets its suggestions from the injected provider (1.359702ms)
+✔ declining draft replacement keeps saved input and never calls a creation recipe (1.077859ms)
+✔ the actual section new-member entry uses typed template sources (1.309716ms)
+✔ woodworking primary direction derives only from actual primary and boundary members (3.873697ms)
+✔ click-role policy distinguishes outer edges, reference lines and conflicting evidence (1.886944ms)
+✔ role controls preserve the custom-role exception and retain uncertain evidence (0.454232ms)
+✔ subgrid warnings preserve missing, conflicting and parallel actual-support evidence (0.122684ms)
+✔ actual host placement controls consume injected policies without interpreting labels (11.183113ms)
+✔ actual material shortcut markup retains original values and accepts provider data (2.906525ms)
+✔ actual section kind switch requests its recipe while preserving identity and position (1.200653ms)
+✔ assembly creation preserves typed roles, directions and endpoint sources without sharing mutable defaults (0.385028ms)
+✔ assembly retargeting retains identities and the original secondary role constraints (0.356796ms)
+✔ P118 a native receipt after a failed refresh retires the submitted form so a retry cannot publish twice (11.224395ms)
+✔ P118 a native receipt after a failed refresh is reported as applied, not as an unapplied failure (3.620007ms)
+✔ P118 a failed definition read after a non-grid confirmation is not overwritten by the success message (2.205652ms)
+✔ P118 while a new project read is pending the previous project form cannot cancel it or write its drafts (12.358518ms)
+✔ P118 a preview token abandoned by post-processing or a late response is retired without an unhandled rejection (3.432494ms)
+ℹ tests 23
+ℹ suites 0
+ℹ pass 23
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 258.407699

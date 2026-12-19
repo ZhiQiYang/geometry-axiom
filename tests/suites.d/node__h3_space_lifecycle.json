@@ -1,0 +1,29 @@
+{
+  "execution": {
+    "cmd": [
+      "--test",
+      "--test-reporter=spec",
+      "tests/test_h3_space_lifecycle.js"
+    ],
+    "extra_env": {},
+    "kind": "node-test",
+    "label": "tests/test_h3_space_lifecycle.js",
+    "needs": [
+      "bridge",
+      "model-base"
+    ],
+    "needs_node": true,
+    "timeout": 300
+  },
+  "expected": {
+    "count": 2,
+    "mode": "count",
+    "unit": "node test"
+  },
+  "files": [
+    "tests/test_h3_space_lifecycle.js"
+  ],
+  "name": "node:h3_space_lifecycle",
+  "order": "new/node__h3_space_lifecycle",
+  "schema": "geometry-native-suite/1"
+}

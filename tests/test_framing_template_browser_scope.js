@@ -7,7 +7,7 @@ const base={GEOMETRY_TEST_URL:'http://127.0.0.1:48991/',GEOMETRY_FEEDBACK_DIR:pa
 test('R03_BROWSER_SCOPE is explicit partial and cannot pretend to be full or mixed',()=>{
  assert.deepEqual(driver.runConfiguration({...base,GEOMETRY_FRAMING_TEMPLATE_ONLY:'1'}).filters,['GEOMETRY_FRAMING_TEMPLATE_ONLY']);
  assert.equal(driver.runConfiguration({...base,GEOMETRY_FRAMING_TEMPLATE_ONLY:'1'}).mode,'partial');
- assert.throws(()=>driver.runConfiguration({...base,GEOMETRY_FRAMING_TEMPLATE_ONLY:'1',GEOMETRY_CDP_SHARD:'2/2'}),/one contiguous block/);
+ assert.throws(()=>driver.runConfiguration({...base,GEOMETRY_FRAMING_TEMPLATE_ONLY:'1',GEOMETRY_CDP_SHARD:'2/3'}),/one contiguous block/);
  assert.throws(()=>driver.runConfiguration({...base,GEOMETRY_FRAMING_TEMPLATE_ONLY:'1',GEOMETRY_PANEL_FILL_ONLY:'1'}),/only one/);
  assert.throws(()=>driver.runConfiguration({...base,GEOMETRY_FRAMING_TEMPLATE_ONLY:'yes'}),/only 1/);
 });
@@ -35,7 +35,7 @@ test('R03A_SCOPE keeps the fixed-jig slice explicit, partial and separate from v
  assert.match(source,/SCOPE_FLAGS\.push\([^\n]*'GEOMETRY_FRAMING_JIG_ONLY'/,'R03A_SCOPE_REGISTERED');
  const config=driver.runConfiguration({...base,GEOMETRY_FRAMING_JIG_ONLY:'1'});
  assert.equal(config.mode,'partial');assert.deepEqual(config.filters,['GEOMETRY_FRAMING_JIG_ONLY']);
- for(const delta of [{GEOMETRY_CDP_SHARD:'2/2'},{GEOMETRY_FRAMING_TEMPLATE_ONLY:'1'},{GEOMETRY_PANEL_FILL_ONLY:'1'}])
+ for(const delta of [{GEOMETRY_CDP_SHARD:'2/3'},{GEOMETRY_FRAMING_TEMPLATE_ONLY:'1'},{GEOMETRY_PANEL_FILL_ONLY:'1'}])
   assert.throws(()=>driver.runConfiguration({...base,GEOMETRY_FRAMING_JIG_ONLY:'1',...delta}),/one contiguous block|only one/);
  assert.throws(()=>driver.runConfiguration({...base,GEOMETRY_FRAMING_JIG_ONLY:'yes'}),/only 1/);
 });

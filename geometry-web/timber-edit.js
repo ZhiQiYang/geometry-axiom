@@ -16,7 +16,13 @@
   // Keep its token/lease until an affirmative reply, including through the
   // caller's synchronous handoff to the next mutation.
   let retiringCandidate = null, mutationPreflight = null;
-  const selectedIds = () => fe.timberSelection.size ? [...fe.timberSelection] : fe.sel?.kind === 'timber' ? [fe.sel.id] : [];
+  // 範圍限制（決策包第 10 題 H3-3），不是條文規定：D45 921 確認後的是一般 D7 角材，R41 2597 允許在派生承載面上放置。
+  function readonlyReason() {
+    if (oc.edit?.readonly) return '這一版還沒開放在派生承載面上編輯角材；此頁僅供查看。';
+    if (fe.sel?.kind === 'skeleton') return '這一版還沒開放從骨架疊圖編輯這支角材；疊圖僅供查看。';
+    return '';
+  }
+  const selectedIds = () => readonlyReason() ? [] : fe.timberSelection.size ? [...fe.timberSelection] : fe.sel?.kind === 'timber' ? [fe.sel.id] : [];
   function snapshot() {
     return {context:ReferenceWorkspace.context(), frame:ReferenceWorkspace.history.frame,
       edit:oc.edit, focus:oc.focus, boundaryId:oc.edit?.bid, placementId:feSid(oc.edit?.bid),
@@ -24,7 +30,7 @@
       selection:JSON.stringify(selectedIds()), selected:JSON.stringify(fe.sel), tool:fe.tool};
   }
   function sameOwner(stamp) {
-    return !!stamp && stamp.context === ReferenceWorkspace.context() && stamp.frame === ReferenceWorkspace.history.frame &&
+    return !readonlyReason() && !!stamp && stamp.context === ReferenceWorkspace.context() && stamp.frame === ReferenceWorkspace.history.frame &&
       stamp.edit === oc.edit && stamp.focus === oc.focus && oc.focus?.t === 'face' && stamp.boundaryId === oc.edit?.bid &&
       stamp.placementId === feSid(oc.edit?.bid) && stamp.session === connection.session && stamp.epoch === connectionEpoch;
   }
@@ -35,6 +41,7 @@
   const selectionCurrent = stamp => stamp.selection === JSON.stringify(selectedIds()) && stamp.selected === JSON.stringify(fe.sel) && stamp.tool === fe.tool;
   const live = value => form === value && current(value.stamp) && !value.closed;
   function writeReason() {
+    if (readonlyReason()) return readonlyReason();
     if(window.BoundaryPairWorkspace?.hasWork)return '互頂輸入或候選尚未保存；請先確認或取消，再修改或重用單支角材';
     if (connection.phase !== 'ready' || oc.busy) return '請先等候目前操作或重新連線';
     try { ReferenceWorkspace.assertEditable(); }
@@ -53,8 +60,23 @@
       throw Error('優先序缺少完整整數定義，請重新讀取或更新服務。');
     return text;
   }
-  async function post(path, body) {
+  async function post(path, body, owner = null, assertCurrent = null) {
     const session = connection.session;
+    if (path === '/timber-edit/preview') {
+      try {
+        await ReferenceWorkspace.prepareExternalPreview({kind:'timber-edit',owner});
+        ReferenceWorkspace.assertTimberPreview(owner);
+        if (!session || connection.session !== session || connection.phase !== 'ready')
+          throw Error('角材預覽的服務已變更，未送出預覽。');
+        assertCurrent();
+      } catch (error) {
+        // No HTTP request exists yet: only this attempt's unused lease may
+        // be released, even if its original service changed while waiting.
+        error.timberPreviewRejected = true;
+        error.timberPreviewNotDispatched = true;
+        throw error;
+      }
+    }
     const response = await fetch(path, {method:'POST',headers:{'Content-Type':'application/json','X-Geometry-Version':pageRuntimeVersion},
       body:JSON.stringify(body),signal:AbortSignal.timeout(30000)});
     checkApiSession(response);
@@ -66,7 +88,7 @@
       // These native/transport validation codes reject before creating a
       // candidate. A bridge failure can also be ok:false, without such proof.
       if (path === '/timber-edit/preview' && response.ok && result?.ok === false &&
-          /^(TIMBER_(INPUT|ENCODING|JSON|SCHEMA)|HISTORY_GROUP|STALE|CAPACITY|MEMORY)$/.test(result.code)) error.timberPreviewRejected = true;
+          /^(TIMBER_(INPUT|ENCODING|JSON|SCHEMA)|HISTORY_GROUP|STALE|CAPACITY|MEMORY|PENDING)$/.test(result.code)) error.timberPreviewRejected = true;
       throw error;
     }
     return result;
@@ -115,6 +137,8 @@
     return current(value.stamp, false) ? '' : '來源或工作世代已變更，請重新複製或建立';
   }
   function menuItems() {
+    const blocked = readonlyReason();
+    if (blocked) return {copy:blocked,paste:blocked,repeat:blocked,batch:blocked};
     const ids = selectedIds(), ready = menuRead && current(menuRead.stamp) && canonical(menuRead.ids) === canonical(ids);
     const reason = !ids.length ? '請選取同面單支普通已放置角材' : !ready ? '正在核對原生資格' : menuRead.result.reason || '';
     const copyReason = ids.length !== 1 ? '複製只支援單支普通已放置角材' : connection.phase !== 'ready' ? '請先重新連線' : reason;
@@ -122,6 +146,7 @@
       repeat:writeReason() || recipeReason(repeat,'本工作世代尚無成功建立的角材'), batch:writeReason() || reason};
   }
   async function prepareMenu() {
+    if (readonlyReason()) return;
     const ids = selectedIds(), stamp = snapshot();
     if (!ids.length || connection.phase !== 'ready') return;
     if (menuRead && current(menuRead.stamp) && canonical(menuRead.ids) === canonical(ids)) return;
@@ -136,6 +161,7 @@
     }
   }
   async function copy() {
+    const reason = readonlyReason(); if (reason) throw Error(reason);
     const ids = selectedIds(), stamp = snapshot();
     if (ids.length !== 1 || connection.phase !== 'ready') throw Error('請選取同面單支普通已放置角材。');
     const initial = await read(ids,stamp);
@@ -340,6 +366,7 @@
     pane.innerHTML = batchHTML(value); bind(value);
   }
   async function openBatch() {
+    const reason = writeReason(); if (reason) throw Error(reason);
     if (!selectedIds().length) throw Error('請先選取角材。');
     const value = start('batch');
     fiShowTab('timber');renderBatch(value);
@@ -348,6 +375,7 @@
     if (live(value)) $('timberEditForm')?.querySelector('[data-timber-patch]')?.focus();
   }
   function openCreate(action) {
+    const blocked = writeReason(); if (blocked) throw Error(blocked);
     const recipe = action === 'repeat' ? repeat : clipboard;
     const reason = recipeReason(recipe,action === 'repeat' ? '本工作世代尚無成功建立的角材' : '尚未複製本面角材');
     if (reason) throw Error(reason);
@@ -359,6 +387,7 @@
   }
   const cloneRecipe = value => ({...value,definition:clone(value.definition),effective:clone(value.effective)});
   function renderInspector(pane) {
+    if (readonlyReason()) {if(form && !form.confirming)close(false);return false;}
     if(window.BoundaryPairWorkspace?.hasWork)return false;
     if (form && !live(form) && !form.confirming) close(false);
     if (form?.confirming && (!sameOwner(form.stamp) || !selectionCurrent(form.stamp))) return false;
@@ -428,12 +457,19 @@
     const proposed = operations(value);
     if (!proposed.length) {report(value,'沒有勾選修改欄位；未提交任何變更。');return;}
     if (value.mode === 'batch' && (!value.read?.eligible || proposed.length > value.read.maxOperations)) throw Error('選取超過可修改範圍或資格已失效。');
-    await cancelCandidate(value); if (!live(value)) return;
-    const generation = value.generation, input = rawForm();
-    value.lease = ReferenceWorkspace.beginTimberPreview();value.busy = true;updateActions(value);
+    const generation = value.generation, input = rawForm(), proposedInput = canonical(proposed);
+    const requestCurrent = () => live(value) && connection.phase === 'ready' && generation === value.generation &&
+      input === rawForm() && proposedInput === canonical(operations(value));
+    await cancelCandidate(value); if (!requestCurrent()) return;
+    await ReferenceWorkspace.prepareExternalPreview({kind:'timber-edit'});
+    if (!requestCurrent()) return;
+    const lease = ReferenceWorkspace.beginTimberPreview();
+    value.lease = lease;value.busy = true;updateActions(value);
     const expectedRevision = value.mode === 'create' ? value.recipe.nativeRevision : value.read.revision;
     value.previewUncertain = true;
-    const pending = post('/timber-edit/preview',{schema:'timber-edit-transaction/1',expectedRevision:revision(expectedRevision),boundaryId:value.stamp.boundaryId,operations:proposed});
+    const pending = post('/timber-edit/preview',{schema:'timber-edit-transaction/1',expectedRevision:revision(expectedRevision),boundaryId:value.stamp.boundaryId,operations:proposed},lease,()=>{
+      if (!requestCurrent()) throw Error('角材輸入或工作世代已變更，未送出預覽。');
+    });
     value.pending = pending;
     try {
       const result = await pending, candidate = result.preview;
@@ -442,7 +478,7 @@
           !Array.isArray(candidate.before) || !Array.isArray(candidate.after) || !Array.isArray(candidate.violations) ||
           (candidate.noOp ? candidate.token !== null : (!Number.isInteger(candidate.token) || candidate.token<1 || candidate.token>4294967295))) throw Error('候選資料不完整，未開放確認。');
       value.preview = candidate; value.pending = null; value.previewUncertain = false;
-      if (!live(value) || generation !== value.generation || input !== rawForm()) {await cancelCandidate(value);return;}
+      if (!requestCurrent()) {await cancelCandidate(value);return;}
       if (candidate.noOp) {
         ReferenceWorkspace.finishTimberPreview(value.lease);value.lease=null;
       } else ReferenceWorkspace.bindTimberPreview(value.lease,candidate.token);
@@ -451,7 +487,9 @@
     } catch (error) {
       if (error.timberPreviewRejected === true) value.previewUncertain = false;
       value.pending = null;
-      await cancelCandidate(value).catch(()=>{});
+      if (error.timberPreviewNotDispatched === true && value.lease === lease && value.preview?.token == null && mutationPreflight?.value !== value)
+        releaseCandidate(value);
+      else await cancelCandidate(value).catch(()=>{});
       if (live(value)) report(value,value.previewUncertain ? '角材預覽結果尚未確認；請重新載入，未開放其他修改。' : error.message,true);
     } finally {value.pending=null;value.busy=false;if(live(value))updateActions(value);}
   }
@@ -477,6 +515,7 @@
     toast('角材變更已一次套用，可復原整筆操作。');
   }
   async function recordCreated(id,boundaryId) {
+    if (readonlyReason()) return;
     const stamp=snapshot();if(stamp.boundaryId!==boundaryId || connection.phase!=='ready')return;
     try {
       const initial=await read([id],stamp,false),{result,catalog}=await readCatalog([id],stamp,initial,false);
@@ -534,6 +573,8 @@
     else {form=null;value.closed=true;toast(result.error || '這次候選未提交，請重新選取。');}
   }
   async function applyLegacyFields(id, releasePreflight = () => {}) {
+    // A handled refusal must not fall through to the legacy command writer.
+    const blocked = readonlyReason(); if (blocked) {toast(blocked);return true;}
     const stamp=snapshot(), ids=selectedIds();if(ids.length!==1||ids[0]!==id)return false;
     const input=Object.fromEntries(['A','B','Dir','Side','Role','Pri','Anchor','Selector'].map(key=>[key,$('tbEdit'+key)?.value ?? '']));
     const priorityEdited=input.Pri!==$('tbEditPri')?.getAttribute('value');
@@ -580,6 +621,7 @@
     const key=event.key.toLowerCase();
     if(!(event.ctrlKey||event.metaKey) || event.altKey || !['c','v','d'].includes(key))return;
     event.preventDefault();event.stopImmediatePropagation();
+    const reason=readonlyReason();if(reason){toast(reason);return;}
     safe(()=>key==='c'?copy():openCreate(key==='v'?'paste':'repeat'));
   },true);
   window.addEventListener('geometry-definition-changed',()=>invalidate());

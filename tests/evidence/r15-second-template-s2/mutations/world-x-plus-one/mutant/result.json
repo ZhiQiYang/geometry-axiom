@@ -1,0 +1,14 @@
+{
+  "phase": "mutant",
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "-B",
+    "/tmp/r15-research/mutations/world-x-plus-one/mutant/source/tests/test_r15_suspended_ceiling_native.py",
+    "SuspendedCeilingNative.test_translated_face_and_rotated_world_frame"
+  ],
+  "cwd": "/tmp/r15-research/mutations/world-x-plus-one/mutant/source",
+  "returncode": 1,
+  "expected": 1,
+  "providerSha256": "68ba1c22d1bf6c63874f1f128696e882d5ea1e48e8e01a33c03cee4ffaab868d",
+  "testSha256": "cb20427a501ecb1e5b5221fb8c170f3827012699d29d9af046000c18ef9e2a62"
+}

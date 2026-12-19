@@ -31,7 +31,7 @@ const cases = [
       'R335_EXTENSION rejects count drift, duplicate ownership and a changed execution position'], oracle: 'TRAIN3_CANVAS_TAIL'},
   {id: 'R433_WITHDRAW_CANVAS_PROJECTION', file: CANVAS, count: 41,
     before: 'const touchBase = touchExtension.project(touchInput.golden, touchInput.plan);', after: 'const touchBase = touchInput;',
-    test: '完整、互斥、逐段相等的兩片收據彙總為綠，total 等於 golden', oracle: 'R433_P1162_PROJECTED_BEFORE_LEGACY_ORACLES'}
+    test: '完整、互斥、逐段相等的三片收據彙總為綠，total 等於 golden', oracle: 'R433_P1162_PROJECTED_BEFORE_LEGACY_ORACLES'}
 ];
 
 assert.equal(process.argv.length, 3, 'usage: node r433_canvas_projection_mutations.cjs NEW_OUTPUT_DIR');

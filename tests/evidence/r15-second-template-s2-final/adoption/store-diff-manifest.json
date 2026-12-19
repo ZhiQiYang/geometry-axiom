@@ -1,0 +1,1602 @@
+{
+  "head": "499d0c6af98f4998a04889106cf4bcef1d8a18fd",
+  "origin_head": "725ba1c7621fae67cf10c535ff1550dba11ad5fa",
+  "source_run_id": 48034578420,
+  "artifact_id": 16158342803,
+  "store": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations",
+  "updated_id_count": 78,
+  "retained_id_count": 74,
+  "fixed_seed_restored": true,
+  "old_immutable_files_unchanged": true,
+  "retained_references_unchanged": true,
+  "staged_only_store": true,
+  "committed": false,
+  "pushed": false,
+  "added_file_count": 158,
+  "modified_file_count": 0,
+  "added_content_bytes": 12309290,
+  "replacement_content_bytes": 0,
+  "total_content_bytes": 12309290,
+  "files": [
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/candidates/M100/e53fcd42ad41c9b59b58932784d15a5360dc1c19c4ec1d701fd0b2897bbcd28a/68567322e92bcf40aa170a43b552fcf9c4fb0d7e4f36cda741eb69aedd9def45.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/candidates/M100/e53fcd42ad41c9b59b58932784d15a5360dc1c19c4ec1d701fd0b2897bbcd28a/68567322e92bcf40aa170a43b552fcf9c4fb0d7e4f36cda741eb69aedd9def45.json",
+      "oid": "d4def48b9a8172938761490f4a84d9e78e676062",
+      "bytes": 341,
+      "sha256": "68567322e92bcf40aa170a43b552fcf9c4fb0d7e4f36cda741eb69aedd9def45",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/candidates/M101/c2e020414a4b0fbae3f101bf29d96ad0e6547e5039f37ca70e11025f5df49ce3/294d50939b007951acd34e0618cbd6ed135bcc9ffac55a5b6af2be33bd878a2b.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/candidates/M101/c2e020414a4b0fbae3f101bf29d96ad0e6547e5039f37ca70e11025f5df49ce3/294d50939b007951acd34e0618cbd6ed135bcc9ffac55a5b6af2be33bd878a2b.json",
+      "oid": "b207d28a69a402f7319b0b673408235e2299d987",
+      "bytes": 341,
+      "sha256": "294d50939b007951acd34e0618cbd6ed135bcc9ffac55a5b6af2be33bd878a2b",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/candidates/M102/124f02c4c80a1934dd98b0b1c10512f5d452243001421dc81819adcad6b980fa/e1729d819123963fdd0c03dbc07f9e960582b9ccc17977702ea0ee78e1194b12.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/candidates/M102/124f02c4c80a1934dd98b0b1c10512f5d452243001421dc81819adcad6b980fa/e1729d819123963fdd0c03dbc07f9e960582b9ccc17977702ea0ee78e1194b12.json",
+      "oid": "35c4f512f7f98aeed9b6d752ae266b8598401b65",
+      "bytes": 341,
+      "sha256": "e1729d819123963fdd0c03dbc07f9e960582b9ccc17977702ea0ee78e1194b12",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/candidates/M103/0d5f363361da2f9844754162b9cdf74145404ae793149646b986ece0e8393ae3/aeb676c4a28bae680df29bf4f423270f683edf39a17c22561b4fbca0b98dcd08.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/candidates/M103/0d5f363361da2f9844754162b9cdf74145404ae793149646b986ece0e8393ae3/aeb676c4a28bae680df29bf4f423270f683edf39a17c22561b4fbca0b98dcd08.json",
+      "oid": "5861e57ee25f6615d2542f9f7af78a4120da1e50",
+      "bytes": 341,
+      "sha256": "aeb676c4a28bae680df29bf4f423270f683edf39a17c22561b4fbca0b98dcd08",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/candidates/M104/e423fa8ca2603a4a8371d17056348b6affcde90cfa034b2f31475b54dd8f0f85/1c734d64d127658f972314b107f17c5863949ecbb12a74bcb2aded7fe68c8417.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/candidates/M104/e423fa8ca2603a4a8371d17056348b6affcde90cfa034b2f31475b54dd8f0f85/1c734d64d127658f972314b107f17c5863949ecbb12a74bcb2aded7fe68c8417.json",
+      "oid": "f7dadb161f229ab472c0e193707fdc82dcd8ebd4",
+      "bytes": 341,
+      "sha256": "1c734d64d127658f972314b107f17c5863949ecbb12a74bcb2aded7fe68c8417",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/candidates/M105/9dbf69806071cafb379d8d76a18d9e60cece051244b3278a1789e95b45a600d2/b472324f518c9d30a0d6d3a2eea431d8e5fbada9347f7b691928e466f3eb7049.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/candidates/M105/9dbf69806071cafb379d8d76a18d9e60cece051244b3278a1789e95b45a600d2/b472324f518c9d30a0d6d3a2eea431d8e5fbada9347f7b691928e466f3eb7049.json",
+      "oid": "5094b75956ff98239a310c82d78565b8b018bb39",
+      "bytes": 341,
+      "sha256": "b472324f518c9d30a0d6d3a2eea431d8e5fbada9347f7b691928e466f3eb7049",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/candidates/M106/aacec556fdedac471b91a52600c7361846f019a2e965a18f36735cfc15dbb7da/aecc346e941a3cf9d865ced255724e3fe88692da0d517019e6aecccd889b515b.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/candidates/M106/aacec556fdedac471b91a52600c7361846f019a2e965a18f36735cfc15dbb7da/aecc346e941a3cf9d865ced255724e3fe88692da0d517019e6aecccd889b515b.json",
+      "oid": "22c170fa05a800b0b47ea006c7ad1e46d72ed50f",
+      "bytes": 341,
+      "sha256": "aecc346e941a3cf9d865ced255724e3fe88692da0d517019e6aecccd889b515b",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/candidates/M107/77c439ec721f2f039c0a671ec7a95ffa1bd303c506fb296d0ea18fafe5489507/132430ffb379e74224b669a2d2857ba63ecdc410c52c50492ac5e15c43fee06a.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/candidates/M107/77c439ec721f2f039c0a671ec7a95ffa1bd303c506fb296d0ea18fafe5489507/132430ffb379e74224b669a2d2857ba63ecdc410c52c50492ac5e15c43fee06a.json",
+      "oid": "fbf26d59a402a7fc1045f1dab3bab1797c0f248b",
+      "bytes": 341,
+      "sha256": "132430ffb379e74224b669a2d2857ba63ecdc410c52c50492ac5e15c43fee06a",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/candidates/M108/73642f01146ff8cf5a12e56be5aef6137f990ae9570ff59673c3ec78ac908d73/790bc84ad9819d6695fe6957c65a4f96b2cd7e6e00f6e1b4f51333be86eab528.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/candidates/M108/73642f01146ff8cf5a12e56be5aef6137f990ae9570ff59673c3ec78ac908d73/790bc84ad9819d6695fe6957c65a4f96b2cd7e6e00f6e1b4f51333be86eab528.json",
+      "oid": "f58783ff036e854b1fa1f7fab32b8bec9dfe4d9d",
+      "bytes": 341,
+      "sha256": "790bc84ad9819d6695fe6957c65a4f96b2cd7e6e00f6e1b4f51333be86eab528",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/candidates/M109/1e8d81784cb17de446796ee34951bc5f4342a89a6d64b8986de4d49e40a82fc4/435dc70a8e3b2ebb82ab5c41dcf06c1bc8090d457f6b60055e1d3e657cc79e34.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/candidates/M109/1e8d81784cb17de446796ee34951bc5f4342a89a6d64b8986de4d49e40a82fc4/435dc70a8e3b2ebb82ab5c41dcf06c1bc8090d457f6b60055e1d3e657cc79e34.json",
+      "oid": "677b22ee84c1a19347a1f4413e3286c7b23519f1",
+      "bytes": 341,
+      "sha256": "435dc70a8e3b2ebb82ab5c41dcf06c1bc8090d457f6b60055e1d3e657cc79e34",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/candidates/M110/20ecd366bc2dbab0e1d81eab297dc7cb7c0cc81faba8438facdc590c0292cb49/478af1d85e9885e703998525cf611ce8de713631eaf3f7b786e1e654dc9c618b.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/candidates/M110/20ecd366bc2dbab0e1d81eab297dc7cb7c0cc81faba8438facdc590c0292cb49/478af1d85e9885e703998525cf611ce8de713631eaf3f7b786e1e654dc9c618b.json",
+      "oid": "c79a42672ba373153936a6d0e2497aa7038977d3",
+      "bytes": 341,
+      "sha256": "478af1d85e9885e703998525cf611ce8de713631eaf3f7b786e1e654dc9c618b",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/candidates/M111/e052ff79682b3b3c2af18d36faf8c1f1690c8b6a7e974460eb90fdca2afafc44/7b76292428ddb54962427c71b644632b98a1cf692a4018415e28e61a764c0899.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/candidates/M111/e052ff79682b3b3c2af18d36faf8c1f1690c8b6a7e974460eb90fdca2afafc44/7b76292428ddb54962427c71b644632b98a1cf692a4018415e28e61a764c0899.json",
+      "oid": "f156ac87caa1790604792d230f2f616c2d6dcb31",
+      "bytes": 341,
+      "sha256": "7b76292428ddb54962427c71b644632b98a1cf692a4018415e28e61a764c0899",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/candidates/M112/53037b12d50c99a24680653a074cac099170646e571b2dee3ea37a4cc314e4ac/68ff7a1609a9b8ff6d24fdb5f4c020d3b9a8381b608945656fa5348e6dab21c8.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/candidates/M112/53037b12d50c99a24680653a074cac099170646e571b2dee3ea37a4cc314e4ac/68ff7a1609a9b8ff6d24fdb5f4c020d3b9a8381b608945656fa5348e6dab21c8.json",
+      "oid": "bb123edf5acdb8fb4e0ac1a6f1806f5aebcae1eb",
+      "bytes": 341,
+      "sha256": "68ff7a1609a9b8ff6d24fdb5f4c020d3b9a8381b608945656fa5348e6dab21c8",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/candidates/M113/472883721009cc0235211920932300c8d1e3997d2fd7a9b42948c84fd8ca013e/ac4eb82f1c03c32c066f80ebea5724e2c48545417853bf31eb1f9be845edba7e.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/candidates/M113/472883721009cc0235211920932300c8d1e3997d2fd7a9b42948c84fd8ca013e/ac4eb82f1c03c32c066f80ebea5724e2c48545417853bf31eb1f9be845edba7e.json",
+      "oid": "cf92f3a3acbfb0400b2530f8bbeb4d2b7f45da76",
+      "bytes": 341,
+      "sha256": "ac4eb82f1c03c32c066f80ebea5724e2c48545417853bf31eb1f9be845edba7e",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/candidates/M114/97b214b1387db0f7003591b66e1c3cbfa07f3018a139e8c12aab866e41eff47b/e67931fb31754a158c8c994555ba42d235bb4895fb26197096e71b9f290e65d5.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/candidates/M114/97b214b1387db0f7003591b66e1c3cbfa07f3018a139e8c12aab866e41eff47b/e67931fb31754a158c8c994555ba42d235bb4895fb26197096e71b9f290e65d5.json",
+      "oid": "bc99ebc7109df725f12b597d3b8d43f8591992c3",
+      "bytes": 341,
+      "sha256": "e67931fb31754a158c8c994555ba42d235bb4895fb26197096e71b9f290e65d5",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/candidates/M115/d13399a2601af8509eb7a18839a19cb6c976f95ed4335ba56eb538e2cc25edf2/7082a0930e078afca6b5420db1346b7300ed5b2b2159c39ff295d74d681b3fb6.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/candidates/M115/d13399a2601af8509eb7a18839a19cb6c976f95ed4335ba56eb538e2cc25edf2/7082a0930e078afca6b5420db1346b7300ed5b2b2159c39ff295d74d681b3fb6.json",
+      "oid": "7141e0b5575ad84f839f59319c6eb6f7b1b0741f",
+      "bytes": 341,
+      "sha256": "7082a0930e078afca6b5420db1346b7300ed5b2b2159c39ff295d74d681b3fb6",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/candidates/M116/6a692eada98c4c5f49f13f52d19da8e209b934d6e0dd8867e17eb0aa5d05cc95/93cf88d69e1fce3419a5f16abf7ab69cffc42f69643cc7676dd59163165f10e3.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/candidates/M116/6a692eada98c4c5f49f13f52d19da8e209b934d6e0dd8867e17eb0aa5d05cc95/93cf88d69e1fce3419a5f16abf7ab69cffc42f69643cc7676dd59163165f10e3.json",
+      "oid": "f6c5adee4df3dc89e1be069e82e172c5a0f3aa61",
+      "bytes": 341,
+      "sha256": "93cf88d69e1fce3419a5f16abf7ab69cffc42f69643cc7676dd59163165f10e3",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/candidates/M117/68d9bd1eb7c8b0e61a2a91c7da30ace3a9e6ccaf6f6bc6613fd4927be46b859f/d701207b158237258a9d8505568e399de4f8b206943533bfaedcc420dd66b103.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/candidates/M117/68d9bd1eb7c8b0e61a2a91c7da30ace3a9e6ccaf6f6bc6613fd4927be46b859f/d701207b158237258a9d8505568e399de4f8b206943533bfaedcc420dd66b103.json",
+      "oid": "92f97037acf59f3f0010ca21afccd767fac826f1",
+      "bytes": 341,
+      "sha256": "d701207b158237258a9d8505568e399de4f8b206943533bfaedcc420dd66b103",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/candidates/M118/f93baee6c7c70bf654444f54adabcd02aef95342acf29a5ce4fcc0c37abc354b/0151c97cdfd6a438c2876e13ab0f7457c7c699a7032925e72bdbe809ec36e4c8.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/candidates/M118/f93baee6c7c70bf654444f54adabcd02aef95342acf29a5ce4fcc0c37abc354b/0151c97cdfd6a438c2876e13ab0f7457c7c699a7032925e72bdbe809ec36e4c8.json",
+      "oid": "d5c6b9cc345cff7e269c84d9c87ab9b0ab1a21e9",
+      "bytes": 341,
+      "sha256": "0151c97cdfd6a438c2876e13ab0f7457c7c699a7032925e72bdbe809ec36e4c8",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/candidates/M119/0d8f452554c54f4220f52c0bcf337d11bf960ac9b11fe4027a9aafbd3ef8c5b5/3a9e5e1acc883eaaa2656d337d7796e8b1c94df70079ff01fd1df0c64cb44457.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/candidates/M119/0d8f452554c54f4220f52c0bcf337d11bf960ac9b11fe4027a9aafbd3ef8c5b5/3a9e5e1acc883eaaa2656d337d7796e8b1c94df70079ff01fd1df0c64cb44457.json",
+      "oid": "668690c982b1b8a44e90a001b38be14801f6dabd",
+      "bytes": 341,
+      "sha256": "3a9e5e1acc883eaaa2656d337d7796e8b1c94df70079ff01fd1df0c64cb44457",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/candidates/M120/fdb72cff000072c2df8f9fbc33be9425f7431d925a624e8e00cda95092c867c3/1f1d5be9ae34743d035fa876d788ad0d94a5e1f5cfa36ff41bfa24f77b358258.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/candidates/M120/fdb72cff000072c2df8f9fbc33be9425f7431d925a624e8e00cda95092c867c3/1f1d5be9ae34743d035fa876d788ad0d94a5e1f5cfa36ff41bfa24f77b358258.json",
+      "oid": "1812e7cfc16d50dd3d17bd6b2598494b898cb4ee",
+      "bytes": 341,
+      "sha256": "1f1d5be9ae34743d035fa876d788ad0d94a5e1f5cfa36ff41bfa24f77b358258",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/candidates/M121/f401d8393d1ccfd4c14405816e9bceea212caabd265db0db371ad72fd77aff5f/402a1f271547454b1e0d8cdc31b0a7da4c5d85ab323f939a6706a539719e08c3.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/candidates/M121/f401d8393d1ccfd4c14405816e9bceea212caabd265db0db371ad72fd77aff5f/402a1f271547454b1e0d8cdc31b0a7da4c5d85ab323f939a6706a539719e08c3.json",
+      "oid": "ae180c0cd311a1cf6a258c58a6ad9f431770bd35",
+      "bytes": 341,
+      "sha256": "402a1f271547454b1e0d8cdc31b0a7da4c5d85ab323f939a6706a539719e08c3",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/candidates/M140/9cb0f0a64945c9eb64b01248f8c2e500529884bce7e08976a563fe9f27499fdf/7a073e08978fd0c640a71888783607058c326b86da7dc27b421a26d14ce81937.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/candidates/M140/9cb0f0a64945c9eb64b01248f8c2e500529884bce7e08976a563fe9f27499fdf/7a073e08978fd0c640a71888783607058c326b86da7dc27b421a26d14ce81937.json",
+      "oid": "cb3d0314d4cd9a3b6bcfbd1b083bdc7f55c7e803",
+      "bytes": 341,
+      "sha256": "7a073e08978fd0c640a71888783607058c326b86da7dc27b421a26d14ce81937",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/candidates/M141/c89e099e063ca3f16b711f994ba3dcfcc4faa3de216728fb11505151a20086bd/51000d57a38a76b78710a7903e31dcd12152ec4542027f88a1081debdf4134ea.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/candidates/M141/c89e099e063ca3f16b711f994ba3dcfcc4faa3de216728fb11505151a20086bd/51000d57a38a76b78710a7903e31dcd12152ec4542027f88a1081debdf4134ea.json",
+      "oid": "e34861e2db2e3653c995e42bd4c785010953b1dd",
+      "bytes": 341,
+      "sha256": "51000d57a38a76b78710a7903e31dcd12152ec4542027f88a1081debdf4134ea",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/candidates/M142/060ed8f4fa0aa67c71b932bb3c02df50b3cb63164ae1b63576a7f76b1b9a8db6/6bc217f313da5da927b7f4568c4e8987992af3d1be89a4855e6f07c522ffeda3.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/candidates/M142/060ed8f4fa0aa67c71b932bb3c02df50b3cb63164ae1b63576a7f76b1b9a8db6/6bc217f313da5da927b7f4568c4e8987992af3d1be89a4855e6f07c522ffeda3.json",
+      "oid": "5219a2f3b6991accec0170aa31f7c61179f54592",
+      "bytes": 341,
+      "sha256": "6bc217f313da5da927b7f4568c4e8987992af3d1be89a4855e6f07c522ffeda3",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/candidates/M143/c6e78669542be3747ab8378822d636c5e9ddd998f9d4e8bd3d1af2120b42b494/5ae65f46f4299e10c081df94efcde9665b951d977da8f31d17019a09e9642ba3.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/candidates/M143/c6e78669542be3747ab8378822d636c5e9ddd998f9d4e8bd3d1af2120b42b494/5ae65f46f4299e10c081df94efcde9665b951d977da8f31d17019a09e9642ba3.json",
+      "oid": "29d1a179af2c42f403b03b5ad7636b3a71db903e",
+      "bytes": 341,
+      "sha256": "5ae65f46f4299e10c081df94efcde9665b951d977da8f31d17019a09e9642ba3",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/candidates/M144/6261728bcc08d6dccee6e48e020839fc9e89db13f526e90ef1419ea4a64f4e80/7e270037e17a85ebbe99015765e472a4359ce0ee7c27d7f9daa7c901046ec773.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/candidates/M144/6261728bcc08d6dccee6e48e020839fc9e89db13f526e90ef1419ea4a64f4e80/7e270037e17a85ebbe99015765e472a4359ce0ee7c27d7f9daa7c901046ec773.json",
+      "oid": "6fa8fd951e307ed8e08dd9d49f66a8f40181b0e8",
+      "bytes": 341,
+      "sha256": "7e270037e17a85ebbe99015765e472a4359ce0ee7c27d7f9daa7c901046ec773",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/candidates/M145/a05ea5b087bff43294bd8c3e4a053009c4f499b5e17e607b5447dc4266ff9d7d/21931c29989102bc582f42b937705949fa1f4073348027414b974d3dda5e7c49.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/candidates/M145/a05ea5b087bff43294bd8c3e4a053009c4f499b5e17e607b5447dc4266ff9d7d/21931c29989102bc582f42b937705949fa1f4073348027414b974d3dda5e7c49.json",
+      "oid": "3dde732d362b77dd6047ba525abf60e50cb989bc",
+      "bytes": 341,
+      "sha256": "21931c29989102bc582f42b937705949fa1f4073348027414b974d3dda5e7c49",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/candidates/M146/a6289472d7152c15b1cc226b6c2ae1c0617becd3985ffa65e570cb118b86a800/e7dcfbdd5f501d1ed880d55d8e0dca0208e6e6706885bf92378f7b7589df0260.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/candidates/M146/a6289472d7152c15b1cc226b6c2ae1c0617becd3985ffa65e570cb118b86a800/e7dcfbdd5f501d1ed880d55d8e0dca0208e6e6706885bf92378f7b7589df0260.json",
+      "oid": "74cee2a39423da4f565a680653318198597aca01",
+      "bytes": 341,
+      "sha256": "e7dcfbdd5f501d1ed880d55d8e0dca0208e6e6706885bf92378f7b7589df0260",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/candidates/M147/508fd0df7ac89a420c54dc73a4df4a6658c9d89139f4d16738280331f5059dd8/a0026fa474ac1823b944efd623e8652821bbed832e5e280c9e5256dd85ff1640.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/candidates/M147/508fd0df7ac89a420c54dc73a4df4a6658c9d89139f4d16738280331f5059dd8/a0026fa474ac1823b944efd623e8652821bbed832e5e280c9e5256dd85ff1640.json",
+      "oid": "454db41668d6fa35fcdf6f288b009052c9f83c92",
+      "bytes": 341,
+      "sha256": "a0026fa474ac1823b944efd623e8652821bbed832e5e280c9e5256dd85ff1640",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/candidates/M148/73631980b7f99fa6c55ba55777f400e750978fff8b02587b190feec8c74abc25/dc4567ce71208f0c1100d97723ecc32b8ac8630fceb1ecd14b32f28df6ec226b.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/candidates/M148/73631980b7f99fa6c55ba55777f400e750978fff8b02587b190feec8c74abc25/dc4567ce71208f0c1100d97723ecc32b8ac8630fceb1ecd14b32f28df6ec226b.json",
+      "oid": "c0f2fadacca25db83681babad2919fb8431037f7",
+      "bytes": 341,
+      "sha256": "dc4567ce71208f0c1100d97723ecc32b8ac8630fceb1ecd14b32f28df6ec226b",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/candidates/M149/6767487cf0aa6b9532034888e40123a1bae70cfa4f97d7f8080f4e871041e2df/34a3f8750379becf6f72ff9f739c1ea3275281c42a500fdf43f9fcf481a9e38e.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/candidates/M149/6767487cf0aa6b9532034888e40123a1bae70cfa4f97d7f8080f4e871041e2df/34a3f8750379becf6f72ff9f739c1ea3275281c42a500fdf43f9fcf481a9e38e.json",
+      "oid": "fa95e20fa95a4292c09e3d88fd6683d1c50e471b",
+      "bytes": 341,
+      "sha256": "34a3f8750379becf6f72ff9f739c1ea3275281c42a500fdf43f9fcf481a9e38e",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/candidates/M150/a6ddd58693d98fbb134d191793882e6c155f834aeb4745feb1e2489ec8f21e15/e920a717a64d8f00443d3704a264ef0a43d990f2b8733930d1588b0d39cf9206.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/candidates/M150/a6ddd58693d98fbb134d191793882e6c155f834aeb4745feb1e2489ec8f21e15/e920a717a64d8f00443d3704a264ef0a43d990f2b8733930d1588b0d39cf9206.json",
+      "oid": "4f0c3f185ae5160083111c49c00751979c95a9c0",
+      "bytes": 341,
+      "sha256": "e920a717a64d8f00443d3704a264ef0a43d990f2b8733930d1588b0d39cf9206",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/candidates/M151/e6456d25e36898801fcb46116f2325f09e4d981b9cf86dc34969e6635ca31023/cb0d9e71af1bc8313bbe4ed1b0a5459e91be8840ebcb728ab970c1288d4d2687.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/candidates/M151/e6456d25e36898801fcb46116f2325f09e4d981b9cf86dc34969e6635ca31023/cb0d9e71af1bc8313bbe4ed1b0a5459e91be8840ebcb728ab970c1288d4d2687.json",
+      "oid": "6bcb72726d90905e6334b00216a454ce799c1d21",
+      "bytes": 341,
+      "sha256": "cb0d9e71af1bc8313bbe4ed1b0a5459e91be8840ebcb728ab970c1288d4d2687",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/candidates/M61/e0a1cd46d80bf63d9c45414dab00b2b2493b89126cdf149c524e66675094a56d/fd6f3c0adc13ca3eed47511714dd6f8bd256c55eb5a6d228a3e0854d9cd95a62.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/candidates/M61/e0a1cd46d80bf63d9c45414dab00b2b2493b89126cdf149c524e66675094a56d/fd6f3c0adc13ca3eed47511714dd6f8bd256c55eb5a6d228a3e0854d9cd95a62.json",
+      "oid": "0c006df229793cc69ddabba239739a200caaca45",
+      "bytes": 340,
+      "sha256": "fd6f3c0adc13ca3eed47511714dd6f8bd256c55eb5a6d228a3e0854d9cd95a62",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/candidates/M62/0f6e39a7cb0084f95b1aa5d0241dfc02af0cb1940b5dd9dcaa9fa39b41dd4283/fc3c445fb7cdcadfef7daffe2208e10c45ab748a7fb873e4456dab3fc98da504.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/candidates/M62/0f6e39a7cb0084f95b1aa5d0241dfc02af0cb1940b5dd9dcaa9fa39b41dd4283/fc3c445fb7cdcadfef7daffe2208e10c45ab748a7fb873e4456dab3fc98da504.json",
+      "oid": "d3a0c2e8336740aa8a84069584704a70177e5aef",
+      "bytes": 340,
+      "sha256": "fc3c445fb7cdcadfef7daffe2208e10c45ab748a7fb873e4456dab3fc98da504",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/candidates/M63/e32a5582fdc77c702222f27ae1daf8ee877b622ca4e46a17693e64130064bdc4/6971a3b261f856ef9d49181e6260d36a0815f129e598b25525a1e73decd881cd.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/candidates/M63/e32a5582fdc77c702222f27ae1daf8ee877b622ca4e46a17693e64130064bdc4/6971a3b261f856ef9d49181e6260d36a0815f129e598b25525a1e73decd881cd.json",
+      "oid": "9a3de7a417104b27cb5eb88e7e2164dab8a9f73c",
+      "bytes": 340,
+      "sha256": "6971a3b261f856ef9d49181e6260d36a0815f129e598b25525a1e73decd881cd",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/candidates/M64/76af630d7d8344e9416daf705a07b1519ccec4bc31841ae16a97b2abf53074b1/1d4dcd57bb554371ba9247f46796238baac1d2ca888ab43d39a7215a42fa296b.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/candidates/M64/76af630d7d8344e9416daf705a07b1519ccec4bc31841ae16a97b2abf53074b1/1d4dcd57bb554371ba9247f46796238baac1d2ca888ab43d39a7215a42fa296b.json",
+      "oid": "e6bc2a144ac5b6b5b9a3ad7b10521e4fe060d6b5",
+      "bytes": 340,
+      "sha256": "1d4dcd57bb554371ba9247f46796238baac1d2ca888ab43d39a7215a42fa296b",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/candidates/M65/d2a455b1910b6502b2d9679f856422a1d23218bc78e2d960e6335dfb9435fb3f/ab4c6d204b7ba9d5d852884d1583d3603f53ceae76acdcbdbf95a19a62327c22.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/candidates/M65/d2a455b1910b6502b2d9679f856422a1d23218bc78e2d960e6335dfb9435fb3f/ab4c6d204b7ba9d5d852884d1583d3603f53ceae76acdcbdbf95a19a62327c22.json",
+      "oid": "30b22af9a1639db2895fbabb871b83a102be9eed",
+      "bytes": 340,
+      "sha256": "ab4c6d204b7ba9d5d852884d1583d3603f53ceae76acdcbdbf95a19a62327c22",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/candidates/M66/8699047329c4f18f96185bb1d6f82f87c5bcaf48e4edf5bbfdde1b431001043a/a22b0cce920c23a0ada40f51581d33b5df13a2fdb3a130edad6370f04dba24a8.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/candidates/M66/8699047329c4f18f96185bb1d6f82f87c5bcaf48e4edf5bbfdde1b431001043a/a22b0cce920c23a0ada40f51581d33b5df13a2fdb3a130edad6370f04dba24a8.json",
+      "oid": "c3dc1b4f825dd12639f4f28d530147dee87769a2",
+      "bytes": 340,
+      "sha256": "a22b0cce920c23a0ada40f51581d33b5df13a2fdb3a130edad6370f04dba24a8",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/candidates/M67/6204a24c7a8e60fb66fd70bd20c29d0742725d3c6ec3d471162664348ecb14b6/32fad13cf6b996f48496d79b608348d9ba1795eb838738dc797f6676e191488e.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/candidates/M67/6204a24c7a8e60fb66fd70bd20c29d0742725d3c6ec3d471162664348ecb14b6/32fad13cf6b996f48496d79b608348d9ba1795eb838738dc797f6676e191488e.json",
+      "oid": "81a5e88395c73a06870841b592144beb17ddc49d",
+      "bytes": 340,
+      "sha256": "32fad13cf6b996f48496d79b608348d9ba1795eb838738dc797f6676e191488e",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/candidates/M68/410006b5ed253baf286a9b768c7fe349522a2867219b5d5644bfa35f27250271/b2d086d9f39a590306a232a9001ddc68e88f0a6d0e5672c4b48d8b6df23f70ab.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/candidates/M68/410006b5ed253baf286a9b768c7fe349522a2867219b5d5644bfa35f27250271/b2d086d9f39a590306a232a9001ddc68e88f0a6d0e5672c4b48d8b6df23f70ab.json",
+      "oid": "84c6b6c3b397d9ffe6f17b5609b29a5952294bec",
+      "bytes": 340,
+      "sha256": "b2d086d9f39a590306a232a9001ddc68e88f0a6d0e5672c4b48d8b6df23f70ab",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/candidates/M69/cc502ce33fb6b30cd3ef98c9c2058d409f0822e67a6a7b2707e8c06bd49fb02a/a8db921bf149d1ff82044722f785c517f4b2be2460c1f369cad4d9cdf3f4487c.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/candidates/M69/cc502ce33fb6b30cd3ef98c9c2058d409f0822e67a6a7b2707e8c06bd49fb02a/a8db921bf149d1ff82044722f785c517f4b2be2460c1f369cad4d9cdf3f4487c.json",
+      "oid": "38dceda691d19d29be2adf1f6ebd242c55ba8d4c",
+      "bytes": 340,
+      "sha256": "a8db921bf149d1ff82044722f785c517f4b2be2460c1f369cad4d9cdf3f4487c",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/candidates/M70/d891ac3205f8f7efc422ed408e2d64280bdafe50a190c72453555103acb642ac/844ad4ae648a42902ed4d23eb362e998b90447964f24fb99828cd747fc911ef4.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/candidates/M70/d891ac3205f8f7efc422ed408e2d64280bdafe50a190c72453555103acb642ac/844ad4ae648a42902ed4d23eb362e998b90447964f24fb99828cd747fc911ef4.json",
+      "oid": "a6b2c327d834f131fbae58ef00ddd4fd21a9eef7",
+      "bytes": 340,
+      "sha256": "844ad4ae648a42902ed4d23eb362e998b90447964f24fb99828cd747fc911ef4",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/candidates/M78/9d72f1424e61678b049c700739a635bc28cffd6d871a70512dc0d5cef8109727/1fbd39c3564ca37388d07e78b82c0118d5e11816f8101987c1173ae3e8fa10b8.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/candidates/M78/9d72f1424e61678b049c700739a635bc28cffd6d871a70512dc0d5cef8109727/1fbd39c3564ca37388d07e78b82c0118d5e11816f8101987c1173ae3e8fa10b8.json",
+      "oid": "e2aed042210621edc1bbff7c36a8fb8ef22a68c4",
+      "bytes": 340,
+      "sha256": "1fbd39c3564ca37388d07e78b82c0118d5e11816f8101987c1173ae3e8fa10b8",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/candidates/M79/4628cf3549b27ffa5a08cd6ef53e24475b016dd0b3c5a39a0594434b5c67b9c1/394d91de8e96ce9b875d235131ef05bff635fe635515f88ded2d17072ead6e44.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/candidates/M79/4628cf3549b27ffa5a08cd6ef53e24475b016dd0b3c5a39a0594434b5c67b9c1/394d91de8e96ce9b875d235131ef05bff635fe635515f88ded2d17072ead6e44.json",
+      "oid": "74976e27dc0f714b66d95b316b0c4db87680dc6c",
+      "bytes": 340,
+      "sha256": "394d91de8e96ce9b875d235131ef05bff635fe635515f88ded2d17072ead6e44",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/candidates/M80/3db55453e4dfa3733e55e1137b19db79f960db43366a0fd513d84430795bb973/9c59b6e2be563a8d8670249823703100ecb84a7bb83eee04316cf092e963db4a.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/candidates/M80/3db55453e4dfa3733e55e1137b19db79f960db43366a0fd513d84430795bb973/9c59b6e2be563a8d8670249823703100ecb84a7bb83eee04316cf092e963db4a.json",
+      "oid": "d3e8d2feb694026d1b362f39f71890a8e1aae219",
+      "bytes": 340,
+      "sha256": "9c59b6e2be563a8d8670249823703100ecb84a7bb83eee04316cf092e963db4a",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/candidates/M81/5f5d5173ee4696d8e95c1e222d8cf7f63024692d2cbad7b9b08abf54958ef312/aa62945b003b4c327df341aa9ebfc406ea29ca6fa4fa05c9e64c8b14d5906d51.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/candidates/M81/5f5d5173ee4696d8e95c1e222d8cf7f63024692d2cbad7b9b08abf54958ef312/aa62945b003b4c327df341aa9ebfc406ea29ca6fa4fa05c9e64c8b14d5906d51.json",
+      "oid": "790090b1fc6310620d5f460b55276b373f66e666",
+      "bytes": 340,
+      "sha256": "aa62945b003b4c327df341aa9ebfc406ea29ca6fa4fa05c9e64c8b14d5906d51",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/candidates/M82/c8f4b815f4df0a937103b3399445a453065ba09d963aebf9a86cf546e5a2a476/90758305a76621cf95e00098d4113ba35d7722196847e32c75d4ac790187263e.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/candidates/M82/c8f4b815f4df0a937103b3399445a453065ba09d963aebf9a86cf546e5a2a476/90758305a76621cf95e00098d4113ba35d7722196847e32c75d4ac790187263e.json",
+      "oid": "3cad7a70a2cf6ea2f69863103a2fcb8aaa3c6ae9",
+      "bytes": 340,
+      "sha256": "90758305a76621cf95e00098d4113ba35d7722196847e32c75d4ac790187263e",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/candidates/M83/5b4bf8e485192a8ecd763c8e20799bca09ec14c1311f75127b076234e09c5260/364db2dec1b00f5d58616ee0b17f3759d042704549db7b553d962d2060d39cea.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/candidates/M83/5b4bf8e485192a8ecd763c8e20799bca09ec14c1311f75127b076234e09c5260/364db2dec1b00f5d58616ee0b17f3759d042704549db7b553d962d2060d39cea.json",
+      "oid": "db8b8e86ec8053408cce8ccffaa90715bd4b8480",
+      "bytes": 340,
+      "sha256": "364db2dec1b00f5d58616ee0b17f3759d042704549db7b553d962d2060d39cea",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/candidates/M84/b9bf01d3a735f7e0aba5e8ffdcc6fa207a1b8feda0d87bfcdb1b4265441a76bc/eddec640f81f7d84b5a4f33a84fdeba5008e590d34803256d9a4c19d233732a2.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/candidates/M84/b9bf01d3a735f7e0aba5e8ffdcc6fa207a1b8feda0d87bfcdb1b4265441a76bc/eddec640f81f7d84b5a4f33a84fdeba5008e590d34803256d9a4c19d233732a2.json",
+      "oid": "72e769f6dc23d5121340c3bece6747a5368e814d",
+      "bytes": 340,
+      "sha256": "eddec640f81f7d84b5a4f33a84fdeba5008e590d34803256d9a4c19d233732a2",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/candidates/M85/c32d0b759c18495ae62953bf0c96f7d72c077ee6ce209f756b5f661f1e5252d7/475ca5b4d380cd77f3d9cff58d4c01b51d5e9e50cdc42a8d430ac92df78d08a6.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/candidates/M85/c32d0b759c18495ae62953bf0c96f7d72c077ee6ce209f756b5f661f1e5252d7/475ca5b4d380cd77f3d9cff58d4c01b51d5e9e50cdc42a8d430ac92df78d08a6.json",
+      "oid": "aa77158100d8817de530a932376c757dcc528193",
+      "bytes": 340,
+      "sha256": "475ca5b4d380cd77f3d9cff58d4c01b51d5e9e50cdc42a8d430ac92df78d08a6",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/candidates/M99/9dc3de08e44922e5e6d7a60d41a393f93e43864d36bd473e0686f8a7ef7e289a/51ab06290267f8cc6d17a35fbd742a102f6f9817ce82eb3e0413f029c1d6d2b8.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/candidates/M99/9dc3de08e44922e5e6d7a60d41a393f93e43864d36bd473e0686f8a7ef7e289a/51ab06290267f8cc6d17a35fbd742a102f6f9817ce82eb3e0413f029c1d6d2b8.json",
+      "oid": "292ed5c6e2a4d92628ce0f1758f0ec2293167ccd",
+      "bytes": 340,
+      "sha256": "51ab06290267f8cc6d17a35fbd742a102f6f9817ce82eb3e0413f029c1d6d2b8",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/candidates/PF6_OMIT_DEPENDENT_REVALIDATION/c1e3f619cf448f1d0647539d08bc0ce8a6b71f02eeed940af157f2ebdc2853c6/ffa255b438767baa87617dfc28cf651eee603c5fc62b24c7920e78b82270fe1b.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/candidates/PF6_OMIT_DEPENDENT_REVALIDATION/c1e3f619cf448f1d0647539d08bc0ce8a6b71f02eeed940af157f2ebdc2853c6/ffa255b438767baa87617dfc28cf651eee603c5fc62b24c7920e78b82270fe1b.json",
+      "oid": "f42a4249282680d7a6adc434d56c0bbae0b87c88",
+      "bytes": 368,
+      "sha256": "ffa255b438767baa87617dfc28cf651eee603c5fc62b24c7920e78b82270fe1b",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/candidates/PF6_OWNER_FRAMING_TEMPLATE_REJECTS_ENGINEERING_CONFIRM/623fe0c91097c0f6aed642ccb67731a1c4d67029ba311dd9e7a3933ff4a13c75/4390b87aa7306571473b6531a75f931a5eb4a9ab138732eddf9cab584afe9b2b.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/candidates/PF6_OWNER_FRAMING_TEMPLATE_REJECTS_ENGINEERING_CONFIRM/623fe0c91097c0f6aed642ccb67731a1c4d67029ba311dd9e7a3933ff4a13c75/4390b87aa7306571473b6531a75f931a5eb4a9ab138732eddf9cab584afe9b2b.json",
+      "oid": "dd43aad58731884e550817f2fbb4d11e5c52eb0a",
+      "bytes": 391,
+      "sha256": "4390b87aa7306571473b6531a75f931a5eb4a9ab138732eddf9cab584afe9b2b",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/candidates/PF6_OWNER_FRAMING_TEMPLATE_REJECTS_LINE_CANCEL/c2bcac980daac5bab0d30abc8d8e3c9abc1ecbdb12f40e11a871c99bc91c8c05/bdc29699ecb334bdd96f8a936df34ad52b4a9c7f2354d6505c18306bcbfa50e4.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/candidates/PF6_OWNER_FRAMING_TEMPLATE_REJECTS_LINE_CANCEL/c2bcac980daac5bab0d30abc8d8e3c9abc1ecbdb12f40e11a871c99bc91c8c05/bdc29699ecb334bdd96f8a936df34ad52b4a9c7f2354d6505c18306bcbfa50e4.json",
+      "oid": "578c78aaecb917d35f57a6130b1f495ed953adc0",
+      "bytes": 383,
+      "sha256": "bdc29699ecb334bdd96f8a936df34ad52b4a9c7f2354d6505c18306bcbfa50e4",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/candidates/PF6_OWNER_LOAD_CAPACITY_RETAINS_CANDIDATE/63177379a8f2a04341e432cfe24df3212c7be01c5c40c73d0a9b980812b2d26c/090b2b692aa283195a6982869fef8aa8755d43a5ac2e10a1cf4f26196954d2f6.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/candidates/PF6_OWNER_LOAD_CAPACITY_RETAINS_CANDIDATE/63177379a8f2a04341e432cfe24df3212c7be01c5c40c73d0a9b980812b2d26c/090b2b692aa283195a6982869fef8aa8755d43a5ac2e10a1cf4f26196954d2f6.json",
+      "oid": "ed937ec0f1243d9a9281ce67dae318803294d1d5",
+      "bytes": 378,
+      "sha256": "090b2b692aa283195a6982869fef8aa8755d43a5ac2e10a1cf4f26196954d2f6",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/candidates/PF6_OWNER_LOAD_COUNTER_CAPACITY/213fce22f8a58f7b693abc59b4892fd5738864e4bd91da480e775ef91f5d5b46/362fa0e9cadada6c58fa5f98f208785a9b677d37c01c4661260a449c3800ac42.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/candidates/PF6_OWNER_LOAD_COUNTER_CAPACITY/213fce22f8a58f7b693abc59b4892fd5738864e4bd91da480e775ef91f5d5b46/362fa0e9cadada6c58fa5f98f208785a9b677d37c01c4661260a449c3800ac42.json",
+      "oid": "87ecf927da0cc41c9fc05d8fa3e074ee458fc297",
+      "bytes": 368,
+      "sha256": "362fa0e9cadada6c58fa5f98f208785a9b677d37c01c4661260a449c3800ac42",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/candidates/PF6_OWNER_PF6_REJECTS_ENGINEERING_CONFIRM/35f981cbf48973e5b8b11cf2e81a62852f153744ce191e37282ae5369b0966c1/25aa43717ae5580678a219e5571952a4225b67f973c752fd742a558818306e7a.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/candidates/PF6_OWNER_PF6_REJECTS_ENGINEERING_CONFIRM/35f981cbf48973e5b8b11cf2e81a62852f153744ce191e37282ae5369b0966c1/25aa43717ae5580678a219e5571952a4225b67f973c752fd742a558818306e7a.json",
+      "oid": "e811644acdb0dbe8e9d74dde8ebdf4eee3e5fc99",
+      "bytes": 378,
+      "sha256": "25aa43717ae5580678a219e5571952a4225b67f973c752fd742a558818306e7a",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/candidates/PF6_OWNER_PREVIEW_COUNTER_CAPACITY/5431d051e00d58b10dbd6ab573418c486895f840b56048b14df3d4d09e874153/ebc8956f8c7f79f3585a43eaaef89c29e01edf89d0a4f9e910ec69675e3f9b07.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/candidates/PF6_OWNER_PREVIEW_COUNTER_CAPACITY/5431d051e00d58b10dbd6ab573418c486895f840b56048b14df3d4d09e874153/ebc8956f8c7f79f3585a43eaaef89c29e01edf89d0a4f9e910ec69675e3f9b07.json",
+      "oid": "9323e65ef8f00990a63f49cfd47073fd3ccad543",
+      "bytes": 371,
+      "sha256": "ebc8956f8c7f79f3585a43eaaef89c29e01edf89d0a4f9e910ec69675e3f9b07",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/candidates/PF6_OWNER_SHARED_LOAD_TOKEN/7b139e545084e854c6c1bad50f72ba1352cf04d5b6825696c9fc2fddfdff252e/d708ac391f1e4e9f28c295a931650670a87cf65a6c4868f436e86dc4d8e9de1e.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/candidates/PF6_OWNER_SHARED_LOAD_TOKEN/7b139e545084e854c6c1bad50f72ba1352cf04d5b6825696c9fc2fddfdff252e/d708ac391f1e4e9f28c295a931650670a87cf65a6c4868f436e86dc4d8e9de1e.json",
+      "oid": "1a8be28ae50c4236218ad5ae297254e19867dc7e",
+      "bytes": 364,
+      "sha256": "d708ac391f1e4e9f28c295a931650670a87cf65a6c4868f436e86dc4d8e9de1e",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/candidates/PF6_PARTIAL_SUCCESS_WRITES/73a5e4fcdaf5c73c03fde83b41e78cf31d129c71f98679475e7a07f6521c31d7/d0505d5629fe3d28012364e9d84591e7a59bf18099294d756c3782db204304a9.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/candidates/PF6_PARTIAL_SUCCESS_WRITES/73a5e4fcdaf5c73c03fde83b41e78cf31d129c71f98679475e7a07f6521c31d7/d0505d5629fe3d28012364e9d84591e7a59bf18099294d756c3782db204304a9.json",
+      "oid": "7d2771ff6fd2bd9ba8f527b4c664af7c4fcb1cfc",
+      "bytes": 363,
+      "sha256": "d0505d5629fe3d28012364e9d84591e7a59bf18099294d756c3782db204304a9",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/candidates/PF6_UNSELECTED_CREATES/b1df4bd6cdedf30c7c9d7100ef44f219e95ac7f1ac31c5c7cb5973a2602eaaaf/b41ebd847f7f802d8ffb5992fbba6d7bed883fa597c15a4449de738d07036c7b.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/candidates/PF6_UNSELECTED_CREATES/b1df4bd6cdedf30c7c9d7100ef44f219e95ac7f1ac31c5c7cb5973a2602eaaaf/b41ebd847f7f802d8ffb5992fbba6d7bed883fa597c15a4449de738d07036c7b.json",
+      "oid": "39e5b8334cc9dec899f963213ed685df2b16b1ed",
+      "bytes": 359,
+      "sha256": "b41ebd847f7f802d8ffb5992fbba6d7bed883fa597c15a4449de738d07036c7b",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/candidates/R09A_N01_ZERO_ID_REOPEN/b925ab5cc0a5bde1c8e1eb2101f4ac415cd0f1c170e7294791870abd1e7f0213/664e2b2b0e3c32a1b984a7f536892e5be39c7ee5efa5c1f727324446fc5214c6.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/candidates/R09A_N01_ZERO_ID_REOPEN/b925ab5cc0a5bde1c8e1eb2101f4ac415cd0f1c170e7294791870abd1e7f0213/664e2b2b0e3c32a1b984a7f536892e5be39c7ee5efa5c1f727324446fc5214c6.json",
+      "oid": "05ad47a20ad9403116a0bfeb1d7b7bdb643c022a",
+      "bytes": 360,
+      "sha256": "664e2b2b0e3c32a1b984a7f536892e5be39c7ee5efa5c1f727324446fc5214c6",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/candidates/R09A_N02_EXPLICIT_DELETE/c621ac742423c4fc49f938825eb59e269b6cb95484615643aa07d173fdeacee5/216724abb7669fa5ecba09da2c15c559b20bf12316e1bc508cadd4a9472cac79.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/candidates/R09A_N02_EXPLICIT_DELETE/c621ac742423c4fc49f938825eb59e269b6cb95484615643aa07d173fdeacee5/216724abb7669fa5ecba09da2c15c559b20bf12316e1bc508cadd4a9472cac79.json",
+      "oid": "ab776ff556c4d50d697e3d6a68a8fd61dcf27f0d",
+      "bytes": 361,
+      "sha256": "216724abb7669fa5ecba09da2c15c559b20bf12316e1bc508cadd4a9472cac79",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/candidates/R09A_N03_COUNT_REBIRTH/b994b962858583513ca42d73adf2ab9e8b8bafec2e5ee4948cd4d88d03c38e57/f11fc10ed18d58b5d4a9758c4e3afa5605016892916344aa77207ffa6afa6799.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/candidates/R09A_N03_COUNT_REBIRTH/b994b962858583513ca42d73adf2ab9e8b8bafec2e5ee4948cd4d88d03c38e57/f11fc10ed18d58b5d4a9758c4e3afa5605016892916344aa77207ffa6afa6799.json",
+      "oid": "12d2e8bcf291ac7fafee0e1c2f6e80af04a0315a",
+      "bytes": 359,
+      "sha256": "f11fc10ed18d58b5d4a9758c4e3afa5605016892916344aa77207ffa6afa6799",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/candidates/R09A_N04_PREVIEW_DELETIONS/ca817d9b6744e0116908ec18fd58689e398db9dfdafcddef4fd4c8f86c042f59/c6c041ab3ba009761eb7ef6eaf25b8e0505e13e10f2d325eae4c307a44073bd5.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/candidates/R09A_N04_PREVIEW_DELETIONS/ca817d9b6744e0116908ec18fd58689e398db9dfdafcddef4fd4c8f86c042f59/c6c041ab3ba009761eb7ef6eaf25b8e0505e13e10f2d325eae4c307a44073bd5.json",
+      "oid": "a82bf64d1a9f86dea545ff64278ad56192841f30",
+      "bytes": 363,
+      "sha256": "c6c041ab3ba009761eb7ef6eaf25b8e0505e13e10f2d325eae4c307a44073bd5",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/candidates/R09A_N05_PARAMETER_DELETE/2ddc30f282fa113ca2878e61ba3b1bed808b1696f9c8e07442581fb36ba90d42/e62adf173db8f044414d1d0ff93e8a58506b2131ec1ff643bd30d9ec50a78520.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/candidates/R09A_N05_PARAMETER_DELETE/2ddc30f282fa113ca2878e61ba3b1bed808b1696f9c8e07442581fb36ba90d42/e62adf173db8f044414d1d0ff93e8a58506b2131ec1ff643bd30d9ec50a78520.json",
+      "oid": "39f7dea0edd525310979c4e5099d7e3db207d3bd",
+      "bytes": 362,
+      "sha256": "e62adf173db8f044414d1d0ff93e8a58506b2131ec1ff643bd30d9ec50a78520",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/candidates/R09A_N06_FIELD_DELETE/9e19939aeb8d3cdfcd8f19308d03f1dc038cbb80852cc027e6df8dab514f4566/0a685c9541bb1b9adbb1bd8e386131e7fd1c0740eed39f3e6c9336e388d441fb.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/candidates/R09A_N06_FIELD_DELETE/9e19939aeb8d3cdfcd8f19308d03f1dc038cbb80852cc027e6df8dab514f4566/0a685c9541bb1b9adbb1bd8e386131e7fd1c0740eed39f3e6c9336e388d441fb.json",
+      "oid": "aba61cbb66cbe66a4d071ea2f824c1bac0409b2e",
+      "bytes": 358,
+      "sha256": "0a685c9541bb1b9adbb1bd8e386131e7fd1c0740eed39f3e6c9336e388d441fb",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/candidates/R09A_N07_BATCH_SETTLEMENT/88a694dadf06e95212b12f7877a65f6c21254b5bf58ab497bbc40b86ff81d2d3/20a126fa825c24c8c3408cfe3fb148026b88279b3794106c6427cd9748e395f0.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/candidates/R09A_N07_BATCH_SETTLEMENT/88a694dadf06e95212b12f7877a65f6c21254b5bf58ab497bbc40b86ff81d2d3/20a126fa825c24c8c3408cfe3fb148026b88279b3794106c6427cd9748e395f0.json",
+      "oid": "8a250addfc508739e69bd6fce437725bb6d24540",
+      "bytes": 362,
+      "sha256": "20a126fa825c24c8c3408cfe3fb148026b88279b3794106c6427cd9748e395f0",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/candidates/R09A_N08_LINE_NOOP_RECEIPT/2c3ae1ae02ab7f9f4e83a415006d4812457c16ce87a0926596a72361d61da9f2/c25423fcdd652aa2f970daaf8247695880845d92e40c86d45403ca72b74a1453.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/candidates/R09A_N08_LINE_NOOP_RECEIPT/2c3ae1ae02ab7f9f4e83a415006d4812457c16ce87a0926596a72361d61da9f2/c25423fcdd652aa2f970daaf8247695880845d92e40c86d45403ca72b74a1453.json",
+      "oid": "bf3cf57e53f728c09e5a8bd3c14882dbcc4fd877",
+      "bytes": 363,
+      "sha256": "c25423fcdd652aa2f970daaf8247695880845d92e40c86d45403ca72b74a1453",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/candidates/R09A_N09_DRAG_NOOP_RECEIPT/b77fbf75347563eed6295eff4c02cd9a0e5a7d381570e442109a8e974e647e62/64855aaf3959f9c783747c20d0fb804d3124af43ba72fffa61711ebd7e131cae.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/candidates/R09A_N09_DRAG_NOOP_RECEIPT/b77fbf75347563eed6295eff4c02cd9a0e5a7d381570e442109a8e974e647e62/64855aaf3959f9c783747c20d0fb804d3124af43ba72fffa61711ebd7e131cae.json",
+      "oid": "da1434507b83cc074f1e0cec2353c37ecc8f310c",
+      "bytes": 363,
+      "sha256": "64855aaf3959f9c783747c20d0fb804d3124af43ba72fffa61711ebd7e131cae",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/candidates/R09A_N10_REPLACEMENT_EPOCH/71ac2ba4b48dc74a67879e4d701dd8a287dc647c99d6f45b4a2d7a25e5ca485e/bfe8f35a2e584bbd7e7d96c6a549b6fe97a9fc309b644ba12ebcd62fc36af4e0.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/candidates/R09A_N10_REPLACEMENT_EPOCH/71ac2ba4b48dc74a67879e4d701dd8a287dc647c99d6f45b4a2d7a25e5ca485e/bfe8f35a2e584bbd7e7d96c6a549b6fe97a9fc309b644ba12ebcd62fc36af4e0.json",
+      "oid": "da468c81e11c4891aa2f2e7021c530610db9fdcc",
+      "bytes": 363,
+      "sha256": "bfe8f35a2e584bbd7e7d96c6a549b6fe97a9fc309b644ba12ebcd62fc36af4e0",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/candidates/R09A_N11_DERIVED_COVERAGE/c27bbfe7bb55c78588283884d33b1d09fb08bb9f72fa6fd565af7548c244d9b9/60ef12cd263b480f696412689b441f0bccfc4da616a95d6afc21706cdacdae14.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/candidates/R09A_N11_DERIVED_COVERAGE/c27bbfe7bb55c78588283884d33b1d09fb08bb9f72fa6fd565af7548c244d9b9/60ef12cd263b480f696412689b441f0bccfc4da616a95d6afc21706cdacdae14.json",
+      "oid": "fe69d0489657c79c4a1d732def75b62829009654",
+      "bytes": 362,
+      "sha256": "60ef12cd263b480f696412689b441f0bccfc4da616a95d6afc21706cdacdae14",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/candidates/R09A_N12_DERIVED_DELETE/9dd09e02481c7799d1a1a5941f5924b7389e98ae06e4916e07a952eb711eda85/3caf923d99f06b18f7b6f0640ce0f5e7c1c01dd4bfc4ec2bcec15e4e7f8deae6.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/candidates/R09A_N12_DERIVED_DELETE/9dd09e02481c7799d1a1a5941f5924b7389e98ae06e4916e07a952eb711eda85/3caf923d99f06b18f7b6f0640ce0f5e7c1c01dd4bfc4ec2bcec15e4e7f8deae6.json",
+      "oid": "24c27e0b30161afb0bd7f37559c1d0142a914edb",
+      "bytes": 360,
+      "sha256": "3caf923d99f06b18f7b6f0640ce0f5e7c1c01dd4bfc4ec2bcec15e4e7f8deae6",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/candidates/R09A_N13_CHANGED_INCLUDES_MARKS/f9f43b81b94afb83cf53c5c46bba2f14597eebeec9e10f781132f06035a52086/a186ed5bebf485f2d21e5b0c813938caf36943b24b5d4438225d7783ecb72a94.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/candidates/R09A_N13_CHANGED_INCLUDES_MARKS/f9f43b81b94afb83cf53c5c46bba2f14597eebeec9e10f781132f06035a52086/a186ed5bebf485f2d21e5b0c813938caf36943b24b5d4438225d7783ecb72a94.json",
+      "oid": "b07d998197bde3e94da1c43b4f4db53f6eb102ec",
+      "bytes": 368,
+      "sha256": "a186ed5bebf485f2d21e5b0c813938caf36943b24b5d4438225d7783ecb72a94",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/candidates/R09A_N14_CONTINUED_MARKS/109d4ac8cd348ec04fc85bdda5b731d874878e2cd099faa2481064bfd363c6ee/3fa43f88d131200f787c6c47ee0fa32a8e7ee0bbf4f1cc2d6862f3577552c202.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/candidates/R09A_N14_CONTINUED_MARKS/109d4ac8cd348ec04fc85bdda5b731d874878e2cd099faa2481064bfd363c6ee/3fa43f88d131200f787c6c47ee0fa32a8e7ee0bbf4f1cc2d6862f3577552c202.json",
+      "oid": "79ad7c7bb3f2062b62cf966e97fec1fc30e84d56",
+      "bytes": 361,
+      "sha256": "3fa43f88d131200f787c6c47ee0fa32a8e7ee0bbf4f1cc2d6862f3577552c202",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/candidates/R09A_N17_DEFINITION_IMPORT_SERIAL_COMMIT/05a3ca8e315b1450c695d21302044de4aedba1b529ac242d101d5a06cf208d03/f372e296b73b77a2b133bccee508a5c213a99e8f8dc36d07e7a31d1db170543d.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/candidates/R09A_N17_DEFINITION_IMPORT_SERIAL_COMMIT/05a3ca8e315b1450c695d21302044de4aedba1b529ac242d101d5a06cf208d03/f372e296b73b77a2b133bccee508a5c213a99e8f8dc36d07e7a31d1db170543d.json",
+      "oid": "d5a03619e56f21244274d0947445b97b7d8269c1",
+      "bytes": 377,
+      "sha256": "f372e296b73b77a2b133bccee508a5c213a99e8f8dc36d07e7a31d1db170543d",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/ledgers/07cfecc50af0fc5b17d6b483b68ebc86179747469102666f5d6f8c0bccab7a5a.json.gz",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/ledgers/07cfecc50af0fc5b17d6b483b68ebc86179747469102666f5d6f8c0bccab7a5a.json.gz",
+      "oid": "4987701cda1fa37944d35bc32f565ff3f318c748",
+      "bytes": 2661630,
+      "sha256": "c4f49d5d9a9c352424e44eb781156de1f51750c27e05e51efc416322be4686f1",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/objects/012a7d1c06f308e98928aa74b6836781a2ba57cf4b3617cc4773671771b7380f.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/objects/012a7d1c06f308e98928aa74b6836781a2ba57cf4b3617cc4773671771b7380f.json",
+      "oid": "2769adff05f630f06f8c40cd09f0d2de7c84a6b5",
+      "bytes": 120925,
+      "sha256": "012a7d1c06f308e98928aa74b6836781a2ba57cf4b3617cc4773671771b7380f",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/objects/02382b0119cbfcc0121fb34b6e021d9cca3767074967e1e1eaddf88e890f2f62.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/objects/02382b0119cbfcc0121fb34b6e021d9cca3767074967e1e1eaddf88e890f2f62.json",
+      "oid": "c7a1ac7fe336ddd1a0e017cf285058cc44ab8fad",
+      "bytes": 121198,
+      "sha256": "02382b0119cbfcc0121fb34b6e021d9cca3767074967e1e1eaddf88e890f2f62",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/objects/03308e265c68d2afae9785c0051f0835291cf6e5ac49cecc6c4e4756c71e1e75.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/objects/03308e265c68d2afae9785c0051f0835291cf6e5ac49cecc6c4e4756c71e1e75.json",
+      "oid": "0a89697bc45d5d7c82894acd034c0a98afefaf7a",
+      "bytes": 120918,
+      "sha256": "03308e265c68d2afae9785c0051f0835291cf6e5ac49cecc6c4e4756c71e1e75",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/objects/04cffd888ddf109831d5d02512d7879198ecefbc6d747cb33f9017632d66bf46.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/objects/04cffd888ddf109831d5d02512d7879198ecefbc6d747cb33f9017632d66bf46.json",
+      "oid": "7063212c20d6d23b2537b108ed53e6a779cadfed",
+      "bytes": 120935,
+      "sha256": "04cffd888ddf109831d5d02512d7879198ecefbc6d747cb33f9017632d66bf46",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/objects/0812de42fdd905fd1aefdd69ca1a6b3758526029cc01376d5474942b58ff836f.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/objects/0812de42fdd905fd1aefdd69ca1a6b3758526029cc01376d5474942b58ff836f.json",
+      "oid": "42bc72eecddbbc7e255c928b34c7a1ab660359be",
+      "bytes": 121449,
+      "sha256": "0812de42fdd905fd1aefdd69ca1a6b3758526029cc01376d5474942b58ff836f",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/objects/0f57e587af876dd0f206972f9497f93775e340f75ef512e0be10ed3b69111f3a.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/objects/0f57e587af876dd0f206972f9497f93775e340f75ef512e0be10ed3b69111f3a.json",
+      "oid": "d38474f1cd0a76ec33ffba387eb4a25e29369fa9",
+      "bytes": 124905,
+      "sha256": "0f57e587af876dd0f206972f9497f93775e340f75ef512e0be10ed3b69111f3a",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/objects/1e5d3486d276616923e295d236a339abaafd96675b774b3e7f0480c788861a19.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/objects/1e5d3486d276616923e295d236a339abaafd96675b774b3e7f0480c788861a19.json",
+      "oid": "863830a36c75e06a6e3101fe31019ebdb511405b",
+      "bytes": 125571,
+      "sha256": "1e5d3486d276616923e295d236a339abaafd96675b774b3e7f0480c788861a19",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/objects/1f522c883229afd0ad0db2a985dd46c22ead7045689b1fa64c3771dce6f43b1e.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/objects/1f522c883229afd0ad0db2a985dd46c22ead7045689b1fa64c3771dce6f43b1e.json",
+      "oid": "e03bced8c2a715a9b9daa27214f86bb5159b5db1",
+      "bytes": 121207,
+      "sha256": "1f522c883229afd0ad0db2a985dd46c22ead7045689b1fa64c3771dce6f43b1e",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/objects/2135c6b1b144bcbf5bbbb0a9f996fe3d8f701b2f0064905b07de52c7c8320a7e.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/objects/2135c6b1b144bcbf5bbbb0a9f996fe3d8f701b2f0064905b07de52c7c8320a7e.json",
+      "oid": "b9eb715559afe872bcd9b7e0e14f1711bd52d43f",
+      "bytes": 121764,
+      "sha256": "2135c6b1b144bcbf5bbbb0a9f996fe3d8f701b2f0064905b07de52c7c8320a7e",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/objects/22406e5617588355ca02990a49ed6a56491799f8f1c5252f2495752fe4082e7d.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/objects/22406e5617588355ca02990a49ed6a56491799f8f1c5252f2495752fe4082e7d.json",
+      "oid": "52826241554ee59bedaa2e04be38d8be5370f2dd",
+      "bytes": 124119,
+      "sha256": "22406e5617588355ca02990a49ed6a56491799f8f1c5252f2495752fe4082e7d",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/objects/23d4c75a0429ec0bff14c64085e4933f7fcb15635388caf588bf64dbd9717a4f.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/objects/23d4c75a0429ec0bff14c64085e4933f7fcb15635388caf588bf64dbd9717a4f.json",
+      "oid": "eb8c20df6c3904c715842ae66eb2d7b5c1d4f807",
+      "bytes": 120930,
+      "sha256": "23d4c75a0429ec0bff14c64085e4933f7fcb15635388caf588bf64dbd9717a4f",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/objects/2b2dde2f667ea843c42ee88021de3b02301bebb85b67e43f8c6399f96ff2b93c.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/objects/2b2dde2f667ea843c42ee88021de3b02301bebb85b67e43f8c6399f96ff2b93c.json",
+      "oid": "81a9a3e45ce3e0d47dc62cafe8192803d7f87da9",
+      "bytes": 124886,
+      "sha256": "2b2dde2f667ea843c42ee88021de3b02301bebb85b67e43f8c6399f96ff2b93c",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/objects/2f64a394660a28d2d06822c4aa7e8163bbd5cf5bfb5aaea045363a90196b428a.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/objects/2f64a394660a28d2d06822c4aa7e8163bbd5cf5bfb5aaea045363a90196b428a.json",
+      "oid": "feb2b25d6d0acd272426dd7aa407cefbff234962",
+      "bytes": 121196,
+      "sha256": "2f64a394660a28d2d06822c4aa7e8163bbd5cf5bfb5aaea045363a90196b428a",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/objects/3410e7daef576a052bdc543ffda39466798e0fe296b8a4d796e166f0ca9830e2.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/objects/3410e7daef576a052bdc543ffda39466798e0fe296b8a4d796e166f0ca9830e2.json",
+      "oid": "7e471324f526ffacafe8301ca82174b306c1ce38",
+      "bytes": 120932,
+      "sha256": "3410e7daef576a052bdc543ffda39466798e0fe296b8a4d796e166f0ca9830e2",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/objects/37e929a63a9c680e5f4f4534229c7d0c708b806742f95151c0243a4440ff4bea.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/objects/37e929a63a9c680e5f4f4534229c7d0c708b806742f95151c0243a4440ff4bea.json",
+      "oid": "9457552fe1dcaf56cad5796d315b68db210bfac7",
+      "bytes": 125239,
+      "sha256": "37e929a63a9c680e5f4f4534229c7d0c708b806742f95151c0243a4440ff4bea",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/objects/3e5adcdebd2ac6ed11255e92aec9811773bc2b68cfe5f35d4cc232eaeb3bb4ec.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/objects/3e5adcdebd2ac6ed11255e92aec9811773bc2b68cfe5f35d4cc232eaeb3bb4ec.json",
+      "oid": "1676d51acae8b7a685c4fae536437a463f27607c",
+      "bytes": 124080,
+      "sha256": "3e5adcdebd2ac6ed11255e92aec9811773bc2b68cfe5f35d4cc232eaeb3bb4ec",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/objects/41e2da7360a91ba6d0c5993ed3dc354a2c3c9de58cdbcb8e631027a0ed1de368.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/objects/41e2da7360a91ba6d0c5993ed3dc354a2c3c9de58cdbcb8e631027a0ed1de368.json",
+      "oid": "a1401b4e988bcb37c926d5616ec7204fd9f7b4b5",
+      "bytes": 120940,
+      "sha256": "41e2da7360a91ba6d0c5993ed3dc354a2c3c9de58cdbcb8e631027a0ed1de368",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/objects/4299f07cca95887c586bef57199688e44df1d26789f2b6fb45cec11b38e49c99.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/objects/4299f07cca95887c586bef57199688e44df1d26789f2b6fb45cec11b38e49c99.json",
+      "oid": "6272a945f472f6d64b0c7c6ae6379f255c4de169",
+      "bytes": 121571,
+      "sha256": "4299f07cca95887c586bef57199688e44df1d26789f2b6fb45cec11b38e49c99",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/objects/4527731ac383e21bec129eb0b3789011d61ef0f93410214333c89f7f57c06eab.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/objects/4527731ac383e21bec129eb0b3789011d61ef0f93410214333c89f7f57c06eab.json",
+      "oid": "7a5d291ebd48fc1efb8dd50e1d0a72c9138b8554",
+      "bytes": 121185,
+      "sha256": "4527731ac383e21bec129eb0b3789011d61ef0f93410214333c89f7f57c06eab",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/objects/4681e6a68add4c4f02123d30db570341bfb2e291a32851274fb199608ee53ce9.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/objects/4681e6a68add4c4f02123d30db570341bfb2e291a32851274fb199608ee53ce9.json",
+      "oid": "c2c1ea56ffb60236aefd55a8fe31475ae03c5af9",
+      "bytes": 121139,
+      "sha256": "4681e6a68add4c4f02123d30db570341bfb2e291a32851274fb199608ee53ce9",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/objects/4aef18d72691f0a84d86a1cb3780e4c2fe035fc6457cd15c2ce1f48d9250b744.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/objects/4aef18d72691f0a84d86a1cb3780e4c2fe035fc6457cd15c2ce1f48d9250b744.json",
+      "oid": "b2f5e507a714f3dd54db8e6871530656162bafbb",
+      "bytes": 121074,
+      "sha256": "4aef18d72691f0a84d86a1cb3780e4c2fe035fc6457cd15c2ce1f48d9250b744",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/objects/4bc50402e4ed93680ba9987fb945c0b88592ed578423e0bbbbb624eb0dbb96a9.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/objects/4bc50402e4ed93680ba9987fb945c0b88592ed578423e0bbbbb624eb0dbb96a9.json",
+      "oid": "b1f7a05cfac8b22f61bda1b99212f945a979638d",
+      "bytes": 121823,
+      "sha256": "4bc50402e4ed93680ba9987fb945c0b88592ed578423e0bbbbb624eb0dbb96a9",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/objects/516675662fafc8dd9478101b0e0004f2fec6e134b7d0b40281c31319ebae8411.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/objects/516675662fafc8dd9478101b0e0004f2fec6e134b7d0b40281c31319ebae8411.json",
+      "oid": "632edbfd2df0895b229a8f5e3aba063b776f6570",
+      "bytes": 123609,
+      "sha256": "516675662fafc8dd9478101b0e0004f2fec6e134b7d0b40281c31319ebae8411",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/objects/5436aa6339f68acf82047f9cabbbf2865c9d60880e883ff9e1222faf40a4e30f.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/objects/5436aa6339f68acf82047f9cabbbf2865c9d60880e883ff9e1222faf40a4e30f.json",
+      "oid": "c6bdd0191dfe993ec13db5cf4c08870176120c64",
+      "bytes": 123477,
+      "sha256": "5436aa6339f68acf82047f9cabbbf2865c9d60880e883ff9e1222faf40a4e30f",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/objects/569da724987f7d2e9bcbc00837936e33290f83cf39567a50c3fcbfe25f07321d.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/objects/569da724987f7d2e9bcbc00837936e33290f83cf39567a50c3fcbfe25f07321d.json",
+      "oid": "566240c0a4513c44c130476acb66affdf581921c",
+      "bytes": 144273,
+      "sha256": "569da724987f7d2e9bcbc00837936e33290f83cf39567a50c3fcbfe25f07321d",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/objects/608f4e5d9e7df2f4a2feab3050fca9b4d72489a99e86755ff10343d09f07f305.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/objects/608f4e5d9e7df2f4a2feab3050fca9b4d72489a99e86755ff10343d09f07f305.json",
+      "oid": "33cba0b2afbcc13b4b5d3dfe281f18b4ba3cc9b7",
+      "bytes": 122046,
+      "sha256": "608f4e5d9e7df2f4a2feab3050fca9b4d72489a99e86755ff10343d09f07f305",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/objects/61fc879ad74d00fa314b7de2008bfd87c6757d983ee83662e4a16dde270f585e.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/objects/61fc879ad74d00fa314b7de2008bfd87c6757d983ee83662e4a16dde270f585e.json",
+      "oid": "2d102d5159682e860baec5ff78e405249c891cca",
+      "bytes": 121132,
+      "sha256": "61fc879ad74d00fa314b7de2008bfd87c6757d983ee83662e4a16dde270f585e",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/objects/638cd021330de108ed09f5bee05769efe63fbf28292f17e9d2f4e4a6f42fe943.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/objects/638cd021330de108ed09f5bee05769efe63fbf28292f17e9d2f4e4a6f42fe943.json",
+      "oid": "f3575a2b7c344b0af0194f48043ede2d7cfd8d29",
+      "bytes": 121051,
+      "sha256": "638cd021330de108ed09f5bee05769efe63fbf28292f17e9d2f4e4a6f42fe943",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/objects/6ad25940bf67903a0f7b91262dcd92c1dc64b45e67fde20b736bef403debe5a2.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/objects/6ad25940bf67903a0f7b91262dcd92c1dc64b45e67fde20b736bef403debe5a2.json",
+      "oid": "50a3cfd7934c7eb9d3a0173caab2ae1fcc83c87e",
+      "bytes": 120950,
+      "sha256": "6ad25940bf67903a0f7b91262dcd92c1dc64b45e67fde20b736bef403debe5a2",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/objects/6f496dfe902729fe87a8593c5da7637073eda8a828d5b20e0afefb62fac3d9d4.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/objects/6f496dfe902729fe87a8593c5da7637073eda8a828d5b20e0afefb62fac3d9d4.json",
+      "oid": "d98a37a3b246352c0736d0ca8d7d2cf78375cea4",
+      "bytes": 122923,
+      "sha256": "6f496dfe902729fe87a8593c5da7637073eda8a828d5b20e0afefb62fac3d9d4",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/objects/7174371a5a22e54680a2dda73517a903f0cafca99df4e4c096db0405b4270010.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/objects/7174371a5a22e54680a2dda73517a903f0cafca99df4e4c096db0405b4270010.json",
+      "oid": "5b69afaeed6751e2aa29dff8fe467cc703e284b7",
+      "bytes": 129122,
+      "sha256": "7174371a5a22e54680a2dda73517a903f0cafca99df4e4c096db0405b4270010",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/objects/7256639e109955d420313bd97b79aa8dbfae1dd7703bc500f030d3d42b6dba49.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/objects/7256639e109955d420313bd97b79aa8dbfae1dd7703bc500f030d3d42b6dba49.json",
+      "oid": "faf1cf0f3878f6783b2113c4efb649a73d661bc4",
+      "bytes": 121147,
+      "sha256": "7256639e109955d420313bd97b79aa8dbfae1dd7703bc500f030d3d42b6dba49",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/objects/767079fab30dc851043616aa3468c77f7f29bcae6a88bdb33aaa620ac6f2a098.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/objects/767079fab30dc851043616aa3468c77f7f29bcae6a88bdb33aaa620ac6f2a098.json",
+      "oid": "8b8a4ec1d9a6e94a9faf323d41f0f43058003fc4",
+      "bytes": 123903,
+      "sha256": "767079fab30dc851043616aa3468c77f7f29bcae6a88bdb33aaa620ac6f2a098",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/objects/776c053ffebcf1811f48046176674e8aa4026a3f1b9e6e89cdbbab9e609fee3a.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/objects/776c053ffebcf1811f48046176674e8aa4026a3f1b9e6e89cdbbab9e609fee3a.json",
+      "oid": "4b3c423c222b5acc14ed684edf5b24db58769eb8",
+      "bytes": 123535,
+      "sha256": "776c053ffebcf1811f48046176674e8aa4026a3f1b9e6e89cdbbab9e609fee3a",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/objects/7e340c300ba4075b218537e4cb7c2657e4839d763430e6256517c6c451df6fc2.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/objects/7e340c300ba4075b218537e4cb7c2657e4839d763430e6256517c6c451df6fc2.json",
+      "oid": "3c7aaaff04f629aa7ed8b690e52af194b7347fcd",
+      "bytes": 120986,
+      "sha256": "7e340c300ba4075b218537e4cb7c2657e4839d763430e6256517c6c451df6fc2",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/objects/7e9682a3b5b555d98a51a326f2f04334489ebed183b518874c3cfd7e3a0b9059.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/objects/7e9682a3b5b555d98a51a326f2f04334489ebed183b518874c3cfd7e3a0b9059.json",
+      "oid": "a2759370596aa2c059dc2b7f545b3dc34e7805a2",
+      "bytes": 123491,
+      "sha256": "7e9682a3b5b555d98a51a326f2f04334489ebed183b518874c3cfd7e3a0b9059",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/objects/7edb88a8c617acfbf013ae9f9e0e8d4a642548ee4cad388fa8d7cabb9c678d8c.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/objects/7edb88a8c617acfbf013ae9f9e0e8d4a642548ee4cad388fa8d7cabb9c678d8c.json",
+      "oid": "4e90d0cd7e90e8b88cac9f26e63b02a6b2d83397",
+      "bytes": 122793,
+      "sha256": "7edb88a8c617acfbf013ae9f9e0e8d4a642548ee4cad388fa8d7cabb9c678d8c",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/objects/7f9032ce7ca9f8f2d605faa3d9773d565abb4d9200a4adb145f3c0749d54293f.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/objects/7f9032ce7ca9f8f2d605faa3d9773d565abb4d9200a4adb145f3c0749d54293f.json",
+      "oid": "276743be0a4cd8b34a285782b48095d82977221a",
+      "bytes": 125598,
+      "sha256": "7f9032ce7ca9f8f2d605faa3d9773d565abb4d9200a4adb145f3c0749d54293f",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/objects/8393c2a59c1dbf2d2f32b042d4a174b37f6e60159466afef225b2e4e078e09ea.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/objects/8393c2a59c1dbf2d2f32b042d4a174b37f6e60159466afef225b2e4e078e09ea.json",
+      "oid": "c97ef996ab1cda3e62dca90a0d65b809b08b7c12",
+      "bytes": 122064,
+      "sha256": "8393c2a59c1dbf2d2f32b042d4a174b37f6e60159466afef225b2e4e078e09ea",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/objects/88f941e06a99a31a4b530d8df9c9a757cda936ddff8cab79a87ce5f071f8f65d.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/objects/88f941e06a99a31a4b530d8df9c9a757cda936ddff8cab79a87ce5f071f8f65d.json",
+      "oid": "c0ff274b5904a656501c99d0db736c40656c364a",
+      "bytes": 129152,
+      "sha256": "88f941e06a99a31a4b530d8df9c9a757cda936ddff8cab79a87ce5f071f8f65d",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/objects/8b007fd865e7fe25717001de76562fb5fd278b6dfccde3fd531d3fb020ad2886.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/objects/8b007fd865e7fe25717001de76562fb5fd278b6dfccde3fd531d3fb020ad2886.json",
+      "oid": "48a8ac8ec773d7990482ab3131f84256a09ff1ad",
+      "bytes": 121463,
+      "sha256": "8b007fd865e7fe25717001de76562fb5fd278b6dfccde3fd531d3fb020ad2886",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/objects/90d1f0d4a30f4d3c2cc11d832e2185c223db6dda4f20eb96b83f37f027525559.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/objects/90d1f0d4a30f4d3c2cc11d832e2185c223db6dda4f20eb96b83f37f027525559.json",
+      "oid": "cf1ffeb048d75887f703ae42a6f8264a306b04bf",
+      "bytes": 121217,
+      "sha256": "90d1f0d4a30f4d3c2cc11d832e2185c223db6dda4f20eb96b83f37f027525559",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/objects/93c561a23ba7a694aa7c00995ee1b31613e63c60a521c382334ba326816cb882.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/objects/93c561a23ba7a694aa7c00995ee1b31613e63c60a521c382334ba326816cb882.json",
+      "oid": "a0983b69ae2646b3229f4f7089dbf719321077a3",
+      "bytes": 121222,
+      "sha256": "93c561a23ba7a694aa7c00995ee1b31613e63c60a521c382334ba326816cb882",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/objects/966ddd0468acbf9c7c32de51de95ba7cec7d8a129a5e39944d2ed06cb39db23a.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/objects/966ddd0468acbf9c7c32de51de95ba7cec7d8a129a5e39944d2ed06cb39db23a.json",
+      "oid": "92051f07e2f78bc2173eac2ae99f90c94b22bb5f",
+      "bytes": 125531,
+      "sha256": "966ddd0468acbf9c7c32de51de95ba7cec7d8a129a5e39944d2ed06cb39db23a",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/objects/98f36981e313d49907e4dcbe8df1277b9819b98511c88e7bcdaca8a8d87bbbe8.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/objects/98f36981e313d49907e4dcbe8df1277b9819b98511c88e7bcdaca8a8d87bbbe8.json",
+      "oid": "128c0ef6d0c0446b461aa2b1d87113c4dafc9f1b",
+      "bytes": 124664,
+      "sha256": "98f36981e313d49907e4dcbe8df1277b9819b98511c88e7bcdaca8a8d87bbbe8",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/objects/9bcdea66cc735b8ed77dc74fd650bfea94a834e50427ee2fe1bfbb5c2ba7c774.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/objects/9bcdea66cc735b8ed77dc74fd650bfea94a834e50427ee2fe1bfbb5c2ba7c774.json",
+      "oid": "ff478c31852abf0620cfff0575f1febe15844335",
+      "bytes": 121201,
+      "sha256": "9bcdea66cc735b8ed77dc74fd650bfea94a834e50427ee2fe1bfbb5c2ba7c774",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/objects/9d31ab70f0d7bc601fcb265a8af0c20e6583647122604c2f20ae36cf3cf682c3.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/objects/9d31ab70f0d7bc601fcb265a8af0c20e6583647122604c2f20ae36cf3cf682c3.json",
+      "oid": "61a4dc6e1ccd9bf2f783c7524f657fd13861e76b",
+      "bytes": 125589,
+      "sha256": "9d31ab70f0d7bc601fcb265a8af0c20e6583647122604c2f20ae36cf3cf682c3",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/objects/9d5e9df5570918d905932d90eca581623f78857faa0de65bde50eb919f1da436.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/objects/9d5e9df5570918d905932d90eca581623f78857faa0de65bde50eb919f1da436.json",
+      "oid": "d7cc14a4a271942e255408211b5cebf1ac7299fe",
+      "bytes": 120941,
+      "sha256": "9d5e9df5570918d905932d90eca581623f78857faa0de65bde50eb919f1da436",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/objects/9d6525a3725acb26dfc83ddd16f2f4f494274636b1cb0c0b4d11342fc10bab08.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/objects/9d6525a3725acb26dfc83ddd16f2f4f494274636b1cb0c0b4d11342fc10bab08.json",
+      "oid": "c49e995a6a60bfd1c6c67222ee0870151c2c586b",
+      "bytes": 121222,
+      "sha256": "9d6525a3725acb26dfc83ddd16f2f4f494274636b1cb0c0b4d11342fc10bab08",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/objects/9e78cd4c3ca1905779857518cb6683c6c28187f90d39badcac733d27ef571925.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/objects/9e78cd4c3ca1905779857518cb6683c6c28187f90d39badcac733d27ef571925.json",
+      "oid": "0703f30d2a11116d34b189a5d882af5fabd7b02d",
+      "bytes": 123588,
+      "sha256": "9e78cd4c3ca1905779857518cb6683c6c28187f90d39badcac733d27ef571925",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/objects/a1f5126196ae83faa1ac86393e92e48634dbb3a338a340ad3d23833b79b50e00.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/objects/a1f5126196ae83faa1ac86393e92e48634dbb3a338a340ad3d23833b79b50e00.json",
+      "oid": "68949d6f31405240459c9f9d38bfb4575b10a35a",
+      "bytes": 122668,
+      "sha256": "a1f5126196ae83faa1ac86393e92e48634dbb3a338a340ad3d23833b79b50e00",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/objects/a37254025bfc339de9080d4cc80d4807920a65a1b73ceba1fb06ba1d8d0f06b8.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/objects/a37254025bfc339de9080d4cc80d4807920a65a1b73ceba1fb06ba1d8d0f06b8.json",
+      "oid": "fbda504b70d86712f8ac29802738512fee12bd45",
+      "bytes": 120225,
+      "sha256": "a37254025bfc339de9080d4cc80d4807920a65a1b73ceba1fb06ba1d8d0f06b8",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/objects/a98948086243ef83eeacfcc12e8784ee093b3ca1d84c47d87752863374bb69e7.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/objects/a98948086243ef83eeacfcc12e8784ee093b3ca1d84c47d87752863374bb69e7.json",
+      "oid": "ff534cf5b19a50f17b8af14eaedc1234d54a456a",
+      "bytes": 121480,
+      "sha256": "a98948086243ef83eeacfcc12e8784ee093b3ca1d84c47d87752863374bb69e7",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/objects/add156970d2a9ddd91bf33ba11142026ba79b386bbcd1bd7bc25a3e7a9b772c8.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/objects/add156970d2a9ddd91bf33ba11142026ba79b386bbcd1bd7bc25a3e7a9b772c8.json",
+      "oid": "3c507ff800f1294cfacc189dfae6eb890806a19d",
+      "bytes": 123532,
+      "sha256": "add156970d2a9ddd91bf33ba11142026ba79b386bbcd1bd7bc25a3e7a9b772c8",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/objects/af1241ff6a768efcc9f69c512d50e25ea86e5e110cada76339e08709cd619bb6.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/objects/af1241ff6a768efcc9f69c512d50e25ea86e5e110cada76339e08709cd619bb6.json",
+      "oid": "ede9fec81a3234de9215e0681de7febf77841ea2",
+      "bytes": 141498,
+      "sha256": "af1241ff6a768efcc9f69c512d50e25ea86e5e110cada76339e08709cd619bb6",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/objects/af2ec7e5db8412f391ec4b9149850deb2ac7c73fa388746a60e4f3ed20af315c.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/objects/af2ec7e5db8412f391ec4b9149850deb2ac7c73fa388746a60e4f3ed20af315c.json",
+      "oid": "56b67d8de08d5df4299cb4b2fd84e5f80cf586eb",
+      "bytes": 121162,
+      "sha256": "af2ec7e5db8412f391ec4b9149850deb2ac7c73fa388746a60e4f3ed20af315c",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/objects/b0401a04c0c082c63578fef9175c7bf61caff59eecdf3faadaadcbed092322be.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/objects/b0401a04c0c082c63578fef9175c7bf61caff59eecdf3faadaadcbed092322be.json",
+      "oid": "0382a8405c6d53563794e8985c59382c9e490ebb",
+      "bytes": 123501,
+      "sha256": "b0401a04c0c082c63578fef9175c7bf61caff59eecdf3faadaadcbed092322be",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/objects/b3176376b5bd8db066787cc25f23c2528f9320187baaa6eaa8686452310a0748.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/objects/b3176376b5bd8db066787cc25f23c2528f9320187baaa6eaa8686452310a0748.json",
+      "oid": "91f4f31ed5e5cecc8509ee78e5337e0af6ed9262",
+      "bytes": 120924,
+      "sha256": "b3176376b5bd8db066787cc25f23c2528f9320187baaa6eaa8686452310a0748",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/objects/b424458e439c6595d730593655bfdeafb74fec23a0f98d9940e960afbdb40583.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/objects/b424458e439c6595d730593655bfdeafb74fec23a0f98d9940e960afbdb40583.json",
+      "oid": "1128216ac9710ed96a49cb42ded5d576ef8e1398",
+      "bytes": 121479,
+      "sha256": "b424458e439c6595d730593655bfdeafb74fec23a0f98d9940e960afbdb40583",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/objects/b512a705806f7bd722847e82f521c5116983dd3adb74618e6cd9ecf175563641.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/objects/b512a705806f7bd722847e82f521c5116983dd3adb74618e6cd9ecf175563641.json",
+      "oid": "be87e07c0fabac253f8dd526c4198c9b8c85f08f",
+      "bytes": 126775,
+      "sha256": "b512a705806f7bd722847e82f521c5116983dd3adb74618e6cd9ecf175563641",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/objects/b59a2de57562e16b9fd92cf86ed8b409a5239b0904bde0938708a03677368118.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/objects/b59a2de57562e16b9fd92cf86ed8b409a5239b0904bde0938708a03677368118.json",
+      "oid": "0a787deded0872931e86aa5c70dd538ec6666ff2",
+      "bytes": 124235,
+      "sha256": "b59a2de57562e16b9fd92cf86ed8b409a5239b0904bde0938708a03677368118",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/objects/baa15a0a6414b6dbc30bca1275890e2d7190244ed41c8621adc55c10450d367f.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/objects/baa15a0a6414b6dbc30bca1275890e2d7190244ed41c8621adc55c10450d367f.json",
+      "oid": "3a1591255eed83c9c6bb64ee37df8b2130b34a8a",
+      "bytes": 121181,
+      "sha256": "baa15a0a6414b6dbc30bca1275890e2d7190244ed41c8621adc55c10450d367f",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/objects/beac257bda9757a986b4924dd43a927c93488264c91d1a4c3ea938906ad9e5c0.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/objects/beac257bda9757a986b4924dd43a927c93488264c91d1a4c3ea938906ad9e5c0.json",
+      "oid": "3f1552438a789c06bbd4db7802f71bab859525b1",
+      "bytes": 123902,
+      "sha256": "beac257bda9757a986b4924dd43a927c93488264c91d1a4c3ea938906ad9e5c0",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/objects/c093a5f9d5bf05e26173b723f2dac814e2ecc855a8b1bd01ebe338bc456c7682.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/objects/c093a5f9d5bf05e26173b723f2dac814e2ecc855a8b1bd01ebe338bc456c7682.json",
+      "oid": "8553c1c6e9185e5ea27ce47dab9a22412e82265d",
+      "bytes": 126046,
+      "sha256": "c093a5f9d5bf05e26173b723f2dac814e2ecc855a8b1bd01ebe338bc456c7682",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/objects/cc2a02a6439871991b08a2b3888599d49cc1796784437baf46b4e63c8d6d3e30.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/objects/cc2a02a6439871991b08a2b3888599d49cc1796784437baf46b4e63c8d6d3e30.json",
+      "oid": "da2a986e32045c8832c7b591d238ccd5ab14f7f7",
+      "bytes": 120939,
+      "sha256": "cc2a02a6439871991b08a2b3888599d49cc1796784437baf46b4e63c8d6d3e30",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/objects/d01e4f7d592d56e764a237330ec2ac6d4befe7789f81f7ccb4e070194853c975.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/objects/d01e4f7d592d56e764a237330ec2ac6d4befe7789f81f7ccb4e070194853c975.json",
+      "oid": "c5f60a8fcc11922731a56ed75f5f3d40427e9f85",
+      "bytes": 121231,
+      "sha256": "d01e4f7d592d56e764a237330ec2ac6d4befe7789f81f7ccb4e070194853c975",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/objects/d09d9822580882e830d48721187c96abd76bb97d57b7396dc295f02ed4bdb72b.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/objects/d09d9822580882e830d48721187c96abd76bb97d57b7396dc295f02ed4bdb72b.json",
+      "oid": "3236db154fe40b0ef924491b136b5291b8b6415a",
+      "bytes": 121230,
+      "sha256": "d09d9822580882e830d48721187c96abd76bb97d57b7396dc295f02ed4bdb72b",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/objects/d5959cd9afe409f578d8c74dbec9259e12bbda79aeeaa3c7983eab593df775e8.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/objects/d5959cd9afe409f578d8c74dbec9259e12bbda79aeeaa3c7983eab593df775e8.json",
+      "oid": "e14d21f98bc7709ff0fae0f7ba25a409dc3ffdfd",
+      "bytes": 120929,
+      "sha256": "d5959cd9afe409f578d8c74dbec9259e12bbda79aeeaa3c7983eab593df775e8",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/objects/d97269c8f24822b4223235abe7df67762db0d21f702f21b5263284344b392ecc.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/objects/d97269c8f24822b4223235abe7df67762db0d21f702f21b5263284344b392ecc.json",
+      "oid": "4684f8d6ff9043c803b40c81c911bf2419d9ca42",
+      "bytes": 123384,
+      "sha256": "d97269c8f24822b4223235abe7df67762db0d21f702f21b5263284344b392ecc",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/objects/d9775da8582ae2ebabc875cadcc8fe84e54e565f6635bd94f13b8e4a1840b47c.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/objects/d9775da8582ae2ebabc875cadcc8fe84e54e565f6635bd94f13b8e4a1840b47c.json",
+      "oid": "51efbdb677a715321627bff1d6b5f1861f1d8067",
+      "bytes": 121212,
+      "sha256": "d9775da8582ae2ebabc875cadcc8fe84e54e565f6635bd94f13b8e4a1840b47c",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/objects/e26102b5040ea5d27aa475349977920e87e1c88132d4673c0e4ea04c25a655aa.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/objects/e26102b5040ea5d27aa475349977920e87e1c88132d4673c0e4ea04c25a655aa.json",
+      "oid": "2c3eeae53658d912252252bcf1e76cc70cc008d4",
+      "bytes": 121162,
+      "sha256": "e26102b5040ea5d27aa475349977920e87e1c88132d4673c0e4ea04c25a655aa",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/objects/e4257b3e005723547a62b2c3a297e337cb46396fcbf06035b85e341a06e9a492.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/objects/e4257b3e005723547a62b2c3a297e337cb46396fcbf06035b85e341a06e9a492.json",
+      "oid": "22a45278be3b3f94a96b27bbb343e86c6d202e7b",
+      "bytes": 123817,
+      "sha256": "e4257b3e005723547a62b2c3a297e337cb46396fcbf06035b85e341a06e9a492",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/objects/e5069498f64412a34c42331c220dc1accfafb620e0917c46e6be5a9425d1373c.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/objects/e5069498f64412a34c42331c220dc1accfafb620e0917c46e6be5a9425d1373c.json",
+      "oid": "42fb95c6909659bf797fb2428c5fd4547e6caca4",
+      "bytes": 128135,
+      "sha256": "e5069498f64412a34c42331c220dc1accfafb620e0917c46e6be5a9425d1373c",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/objects/eaafa961470ebabf642d9fa81952ce6972b2bc3d8a3e438d75dec639a7920e8c.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/objects/eaafa961470ebabf642d9fa81952ce6972b2bc3d8a3e438d75dec639a7920e8c.json",
+      "oid": "dc8ef59f61b89c4239cd3f3316e17ee92cc9e6f8",
+      "bytes": 121190,
+      "sha256": "eaafa961470ebabf642d9fa81952ce6972b2bc3d8a3e438d75dec639a7920e8c",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/objects/f2bd5e8c985f83529efdb770aa3dbacfef408bc0d45f64a32a5566afd437b36e.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/objects/f2bd5e8c985f83529efdb770aa3dbacfef408bc0d45f64a32a5566afd437b36e.json",
+      "oid": "61919b94e8106bb5d2ceb567d107fc79125241eb",
+      "bytes": 125563,
+      "sha256": "f2bd5e8c985f83529efdb770aa3dbacfef408bc0d45f64a32a5566afd437b36e",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/objects/fa4d0a3cfce11e62a6791501e0f3e2c19c19dd52f0edcc185109021dc9663921.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/objects/fa4d0a3cfce11e62a6791501e0f3e2c19c19dd52f0edcc185109021dc9663921.json",
+      "oid": "a619a09e0e616779197304656af66ac0b6d12411",
+      "bytes": 120951,
+      "sha256": "fa4d0a3cfce11e62a6791501e0f3e2c19c19dd52f0edcc185109021dc9663921",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/objects/fba43015e8cfb62871ede8c66fa493b80b4b93a436bef9be34eaf3ced2463471.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/objects/fba43015e8cfb62871ede8c66fa493b80b4b93a436bef9be34eaf3ced2463471.json",
+      "oid": "9dd48e961ec8ac1c821ed7d84b4ba6893fb3bd66",
+      "bytes": 120937,
+      "sha256": "fba43015e8cfb62871ede8c66fa493b80b4b93a436bef9be34eaf3ced2463471",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/objects/fd141e696a16715c690a9e41ef4e268104a1048f7e5a14e2a7b8f41dd83e9a86.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/objects/fd141e696a16715c690a9e41ef4e268104a1048f7e5a14e2a7b8f41dd83e9a86.json",
+      "oid": "a7fadf22b0cfabcebba0558bde78232a601e3120",
+      "bytes": 123844,
+      "sha256": "fd141e696a16715c690a9e41ef4e268104a1048f7e5a14e2a7b8f41dd83e9a86",
+      "before_oid": null,
+      "before_bytes": null
+    },
+    {
+      "status": "A",
+      "path": ".github/evidence/mutations/origins/cc2e19d262104ad06a3d5d9736001975d596b06bc024fbb43fcee1f24a481aba.json",
+      "absolute_path": "/home/agent/r15-evidence-adoption-20261209/.github/evidence/mutations/origins/cc2e19d262104ad06a3d5d9736001975d596b06bc024fbb43fcee1f24a481aba.json",
+      "oid": "772f33fc08124baa20b784aafe56aa06e8254b60",
+      "bytes": 11433,
+      "sha256": "cc2e19d262104ad06a3d5d9736001975d596b06bc024fbb43fcee1f24a481aba",
+      "before_oid": null,
+      "before_bytes": null
+    }
+  ]
+}
