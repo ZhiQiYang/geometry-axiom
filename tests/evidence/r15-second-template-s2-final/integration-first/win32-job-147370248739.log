@@ -1,0 +1,389 @@
+﻿2026-12-08T10:00:51.2737629Z Current runner version: '2.338.2'
+2026-12-08T10:00:51.2780339Z ##[group]Runner Image Provisioner
+2026-12-08T10:00:51.2781841Z Hosted Compute Agent
+2026-12-08T10:00:51.2783023Z Version: 20261111.635
+2026-12-08T10:00:51.2784213Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-08T10:00:51.2785443Z Build Date: 2026-11-11T01:49:01Z
+2026-12-08T10:00:51.2787111Z Worker ID: {fab69c4f-9b04-4165-925a-aa33c2144cc9}
+2026-12-08T10:00:51.2788380Z Region: eastus
+2026-12-08T10:00:51.2789445Z Cloud: Azure
+2026-12-08T10:00:51.2790434Z ##[endgroup]
+2026-12-08T10:00:51.2793244Z ##[group]Operating System
+2026-12-08T10:00:51.2794400Z Ubuntu
+2026-12-08T10:00:51.2795409Z 26.04.1
+2026-12-08T10:00:51.2796573Z LTS
+2026-12-08T10:00:51.2797460Z ##[endgroup]
+2026-12-08T10:00:51.2798533Z ##[group]Runner Image
+2026-12-08T10:00:51.2799603Z Image: ubuntu-26.04
+2026-12-08T10:00:51.2800706Z Version: 20261129.15.1
+2026-12-08T10:00:51.2802992Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md
+2026-12-08T10:00:51.2805978Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15
+2026-12-08T10:00:51.2807922Z ##[endgroup]
+2026-12-08T10:00:51.2810040Z ##[group]GITHUB_TOKEN Permissions
+2026-12-08T10:00:51.2812861Z Contents: read
+2026-12-08T10:00:51.2813907Z Metadata: read
+2026-12-08T10:00:51.2814880Z ##[endgroup]
+2026-12-08T10:00:51.2820199Z Secret source: Actions
+2026-12-08T10:00:51.2821899Z Cache mode: write
+2026-12-08T10:00:51.2823486Z Prepare workflow directory
+2026-12-08T10:00:51.3337141Z Prepare all required actions
+2026-12-08T10:00:51.3412014Z Getting action download info
+2026-12-08T10:00:51.5059133Z Download action repository 'actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683' (SHA:11bd71901bbe5b1630ceea73d27597364c9af683)
+2026-12-08T10:00:51.8455104Z Complete job name: win32 build (mingw-w64 _WIN32 +
+2026-12-08T10:00:51.9351641Z ##[group]Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+2026-12-08T10:00:51.9352750Z with:
+2026-12-08T10:00:51.9353208Z   persist-credentials: false
+2026-12-08T10:00:51.9353723Z   filter: blob:none
+2026-12-08T10:00:51.9354199Z   sparse-checkout-cone-mode: false
+2026-12-08T10:00:51.9354809Z   sparse-checkout: /*
+!/evidence/
+!/tests/evidence/
+
+2026-12-08T10:00:51.9355477Z   repository: ZhiQiYang/geometry-axiom
+2026-12-08T10:00:51.9359955Z   token: ***
+2026-12-08T10:00:51.9360402Z   ssh-strict: true
+2026-12-08T10:00:51.9360832Z   ssh-user: git
+2026-12-08T10:00:51.9361257Z   clean: true
+2026-12-08T10:00:51.9361682Z   fetch-depth: 1
+2026-12-08T10:00:51.9362118Z   fetch-tags: false
+2026-12-08T10:00:51.9362570Z   show-progress: true
+2026-12-08T10:00:51.9363014Z   lfs: false
+2026-12-08T10:00:51.9363428Z   submodules: false
+2026-12-08T10:00:51.9363874Z   set-safe-directory: true
+2026-12-08T10:00:51.9364615Z ##[endgroup]
+2026-12-08T10:00:52.5450528Z Syncing repository: ZhiQiYang/geometry-axiom
+2026-12-08T10:00:52.5452596Z ##[group]Getting Git version info
+2026-12-08T10:00:52.5453589Z Working directory is '/home/runner/work/geometry-axiom/geometry-axiom'
+2026-12-08T10:00:52.5570813Z [command]/usr/bin/git version
+2026-12-08T10:00:52.5629971Z git version 2.56.1
+2026-12-08T10:00:52.5658528Z ##[endgroup]
+2026-12-08T10:00:52.5674857Z Temporarily overriding HOME='/home/runner/work/_temp/aa423e63-c779-4f6e-8e82-4b13f1241184' before making global git config changes
+2026-12-08T10:00:52.5678163Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-08T10:00:52.5680439Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/geometry-axiom/geometry-axiom
+2026-12-08T10:00:52.5760124Z Deleting the contents of '/home/runner/work/geometry-axiom/geometry-axiom'
+2026-12-08T10:00:52.5765448Z ##[group]Initializing the repository
+2026-12-08T10:00:52.5770409Z [command]/usr/bin/git init /home/runner/work/geometry-axiom/geometry-axiom
+2026-12-08T10:00:52.6089303Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-08T10:00:52.6092579Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-08T10:00:52.6095683Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-08T10:00:52.6098017Z hint: call:
+2026-12-08T10:00:52.6099039Z hint:
+2026-12-08T10:00:52.6100224Z hint: 	git config --global init.defaultBranch <name>
+2026-12-08T10:00:52.6101632Z hint:
+2026-12-08T10:00:52.6102974Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-08T10:00:52.6104977Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-08T10:00:52.6106890Z hint:
+2026-12-08T10:00:52.6107941Z hint: 	git branch -m <name>
+2026-12-08T10:00:52.6109200Z hint:
+2026-12-08T10:00:52.6110654Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-08T10:00:52.6130250Z Initialized empty Git repository in /home/runner/work/geometry-axiom/geometry-axiom/.git/
+2026-12-08T10:00:52.6144100Z [command]/usr/bin/git remote add origin https://github.com/ZhiQiYang/geometry-axiom
+2026-12-08T10:00:52.6214632Z ##[endgroup]
+2026-12-08T10:00:52.6215975Z ##[group]Disabling automatic garbage collection
+2026-12-08T10:00:52.6218157Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-08T10:00:52.6264436Z ##[endgroup]
+2026-12-08T10:00:52.6267133Z ##[group]Setting up auth
+2026-12-08T10:00:52.6277009Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-08T10:00:52.6328490Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-08T10:00:52.7080577Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-08T10:00:52.7118597Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-08T10:00:52.7395211Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-08T10:00:52.7579763Z ##[endgroup]
+2026-12-08T10:00:52.7582430Z ##[group]Fetching the repository
+2026-12-08T10:00:52.7592833Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --filter=blob:none --depth=1 origin +d2573d33625bdb8840dfa87ed00e332924052f51:refs/remotes/pull/576/merge
+2026-12-08T10:00:53.1570894Z From https://github.com/ZhiQiYang/geometry-axiom
+2026-12-08T10:00:53.1572520Z  * [new ref]         d2573d33625bdb8840dfa87ed00e332924052f51 -> pull/576/merge
+2026-12-08T10:00:53.1577438Z ##[endgroup]
+2026-12-08T10:00:53.1579493Z ##[group]Determining the checkout info
+2026-12-08T10:00:53.1581706Z ##[endgroup]
+2026-12-08T10:00:53.1583942Z ##[group]Setting up sparse checkout
+2026-12-08T10:00:53.1585930Z [command]/usr/bin/git config core.sparseCheckout true
+2026-12-08T10:00:53.1622369Z [command]/usr/bin/git rev-parse --git-path info/sparse-checkout
+2026-12-08T10:00:53.1645360Z .git/info/sparse-checkout
+2026-12-08T10:00:53.1654057Z ##[endgroup]
+2026-12-08T10:00:53.1655649Z ##[group]Checking out the ref
+2026-12-08T10:00:53.1659722Z [command]/usr/bin/git checkout --progress --force refs/remotes/pull/576/merge
+2026-12-08T10:01:04.8982330Z Updating files:   0% (1/16052)
+2026-12-08T10:01:04.9115532Z Updating files:   1% (161/16052)
+2026-12-08T10:01:04.9253416Z Updating files:   2% (322/16052)
+2026-12-08T10:01:04.9386012Z Updating files:   3% (482/16052)
+2026-12-08T10:01:04.9503937Z Updating files:   4% (643/16052)
+2026-12-08T10:01:04.9619953Z Updating files:   5% (803/16052)
+2026-12-08T10:01:04.9735355Z Updating files:   6% (964/16052)
+2026-12-08T10:01:04.9852403Z Updating files:   7% (1124/16052)
+2026-12-08T10:01:04.9967417Z Updating files:   8% (1285/16052)
+2026-12-08T10:01:05.0090012Z Updating files:   9% (1445/16052)
+2026-12-08T10:01:05.0205094Z Updating files:  10% (1606/16052)
+2026-12-08T10:01:05.0319835Z Updating files:  11% (1766/16052)
+2026-12-08T10:01:05.0430770Z Updating files:  12% (1927/16052)
+2026-12-08T10:01:05.3208898Z Updating files:  13% (2087/16052)
+2026-12-08T10:01:05.5084716Z Updating files:  13% (2137/16052)
+2026-12-08T10:01:05.5439594Z Updating files:  14% (2248/16052)
+2026-12-08T10:01:05.5723025Z Updating files:  15% (2408/16052)
+2026-12-08T10:01:05.5999228Z Updating files:  16% (2569/16052)
+2026-12-08T10:01:05.6243848Z Updating files:  17% (2729/16052)
+2026-12-08T10:01:05.6465008Z Updating files:  18% (2890/16052)
+2026-12-08T10:01:05.6704598Z Updating files:  19% (3050/16052)
+2026-12-08T10:01:05.6940085Z Updating files:  20% (3211/16052)
+2026-12-08T10:01:05.7155427Z Updating files:  21% (3371/16052)
+2026-12-08T10:01:05.7387887Z Updating files:  22% (3532/16052)
+2026-12-08T10:01:05.7621117Z Updating files:  23% (3692/16052)
+2026-12-08T10:01:05.7854011Z Updating files:  24% (3853/16052)
+2026-12-08T10:01:05.8083599Z Updating files:  25% (4013/16052)
+2026-12-08T10:01:05.8303252Z Updating files:  26% (4174/16052)
+2026-12-08T10:01:05.8517164Z Updating files:  27% (4335/16052)
+2026-12-08T10:01:05.8730369Z Updating files:  28% (4495/16052)
+2026-12-08T10:01:05.8949120Z Updating files:  29% (4656/16052)
+2026-12-08T10:01:05.9169496Z Updating files:  30% (4816/16052)
+2026-12-08T10:01:05.9385454Z Updating files:  31% (4977/16052)
+2026-12-08T10:01:05.9599700Z Updating files:  32% (5137/16052)
+2026-12-08T10:01:05.9821163Z Updating files:  33% (5298/16052)
+2026-12-08T10:01:06.0039488Z Updating files:  34% (5458/16052)
+2026-12-08T10:01:06.0265073Z Updating files:  35% (5619/16052)
+2026-12-08T10:01:06.0477785Z Updating files:  36% (5779/16052)
+2026-12-08T10:01:06.0682565Z Updating files:  37% (5940/16052)
+2026-12-08T10:01:06.0895159Z Updating files:  38% (6100/16052)
+2026-12-08T10:01:06.1113064Z Updating files:  39% (6261/16052)
+2026-12-08T10:01:06.1316798Z Updating files:  40% (6421/16052)
+2026-12-08T10:01:06.1475510Z Updating files:  41% (6582/16052)
+2026-12-08T10:01:06.1555868Z Updating files:  42% (6742/16052)
+2026-12-08T10:01:06.1653413Z Updating files:  43% (6903/16052)
+2026-12-08T10:01:06.1932634Z Updating files:  44% (7063/16052)
+2026-12-08T10:01:06.2049834Z Updating files:  45% (7224/16052)
+2026-12-08T10:01:06.2152777Z Updating files:  46% (7384/16052)
+2026-12-08T10:01:06.2327538Z Updating files:  47% (7545/16052)
+2026-12-08T10:01:06.2484165Z Updating files:  48% (7705/16052)
+2026-12-08T10:01:06.2552928Z Updating files:  49% (7866/16052)
+2026-12-08T10:01:06.2646643Z Updating files:  50% (8026/16052)
+2026-12-08T10:01:06.2718170Z Updating files:  51% (8187/16052)
+2026-12-08T10:01:06.2778753Z Updating files:  52% (8348/16052)
+2026-12-08T10:01:06.2847883Z Updating files:  53% (8508/16052)
+2026-12-08T10:01:06.2917442Z Updating files:  54% (8669/16052)
+2026-12-08T10:01:06.3061559Z Updating files:  55% (8829/16052)
+2026-12-08T10:01:06.3163075Z Updating files:  56% (8990/16052)
+2026-12-08T10:01:06.3206580Z Updating files:  56% (9110/16052)
+2026-12-08T10:01:06.3589432Z Updating files:  57% (9150/16052)
+2026-12-08T10:01:06.3740344Z Updating files:  58% (9311/16052)
+2026-12-08T10:01:06.3925115Z Updating files:  59% (9471/16052)
+2026-12-08T10:01:06.4184149Z Updating files:  60% (9632/16052)
+2026-12-08T10:01:06.4495399Z Updating files:  61% (9792/16052)
+2026-12-08T10:01:06.5149065Z Updating files:  62% (9953/16052)
+2026-12-08T10:01:06.5519409Z Updating files:  63% (10113/16052)
+2026-12-08T10:01:06.5859289Z Updating files:  64% (10274/16052)
+2026-12-08T10:01:06.6238573Z Updating files:  65% (10434/16052)
+2026-12-08T10:01:06.6741818Z Updating files:  66% (10595/16052)
+2026-12-08T10:01:06.6958175Z Updating files:  67% (10755/16052)
+2026-12-08T10:01:06.7212598Z Updating files:  68% (10916/16052)
+2026-12-08T10:01:06.7347127Z Updating files:  69% (11076/16052)
+2026-12-08T10:01:06.7493378Z Updating files:  70% (11237/16052)
+2026-12-08T10:01:06.8048353Z Updating files:  71% (11397/16052)
+2026-12-08T10:01:06.8105988Z Updating files:  72% (11558/16052)
+2026-12-08T10:01:06.8163258Z Updating files:  73% (11718/16052)
+2026-12-08T10:01:06.8506864Z Updating files:  74% (11879/16052)
+2026-12-08T10:01:06.8641563Z Updating files:  75% (12039/16052)
+2026-12-08T10:01:06.8780369Z Updating files:  76% (12200/16052)
+2026-12-08T10:01:06.9026592Z Updating files:  77% (12361/16052)
+2026-12-08T10:01:06.9171101Z Updating files:  78% (12521/16052)
+2026-12-08T10:01:06.9322076Z Updating files:  79% (12682/16052)
+2026-12-08T10:01:06.9545871Z Updating files:  80% (12842/16052)
+2026-12-08T10:01:06.9692353Z Updating files:  81% (13003/16052)
+2026-12-08T10:01:06.9842711Z Updating files:  82% (13163/16052)
+2026-12-08T10:01:06.9954427Z Updating files:  83% (13324/16052)
+2026-12-08T10:01:07.0104293Z Updating files:  84% (13484/16052)
+2026-12-08T10:01:07.0272564Z Updating files:  85% (13645/16052)
+2026-12-08T10:01:07.0414938Z Updating files:  86% (13805/16052)
+2026-12-08T10:01:07.0683877Z Updating files:  87% (13966/16052)
+2026-12-08T10:01:07.0805741Z Updating files:  88% (14126/16052)
+2026-12-08T10:01:07.2161848Z Updating files:  89% (14287/16052)
+2026-12-08T10:01:07.2279561Z Updating files:  90% (14447/16052)
+2026-12-08T10:01:07.2338794Z Updating files:  91% (14608/16052)
+2026-12-08T10:01:07.2431681Z Updating files:  92% (14768/16052)
+2026-12-08T10:01:07.2518989Z Updating files:  93% (14929/16052)
+2026-12-08T10:01:07.2576875Z Updating files:  94% (15089/16052)
+2026-12-08T10:01:07.2679267Z Updating files:  95% (15250/16052)
+2026-12-08T10:01:07.2738496Z Updating files:  96% (15410/16052)
+2026-12-08T10:01:07.2868515Z Updating files:  97% (15571/16052)
+2026-12-08T10:01:07.3011897Z Updating files:  98% (15731/16052)
+2026-12-08T10:01:07.3163314Z Updating files:  99% (15892/16052)
+2026-12-08T10:01:07.3213393Z Updating files:  99% (16033/16052)
+2026-12-08T10:01:07.3213830Z Updating files: 100% (16052/16052)
+2026-12-08T10:01:07.3214245Z Updating files: 100% (16052/16052), done.
+2026-12-08T10:01:07.3848193Z Note: switching to 'refs/remotes/pull/576/merge'.
+2026-12-08T10:01:07.3849029Z 
+2026-12-08T10:01:07.3849374Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-08T10:01:07.3850186Z changes and commit them, and you can discard any commits you make in this
+2026-12-08T10:01:07.3850957Z state without impacting any branches by switching back to a branch.
+2026-12-08T10:01:07.3851397Z 
+2026-12-08T10:01:07.3851597Z If you want to create a new branch to retain commits you create, you may
+2026-12-08T10:01:07.3852053Z do so (now or later) by using -c with the switch command. Example:
+2026-12-08T10:01:07.3852323Z 
+2026-12-08T10:01:07.3852431Z   git switch -c <new-branch-name>
+2026-12-08T10:01:07.3852610Z 
+2026-12-08T10:01:07.3852709Z Or undo this operation with:
+2026-12-08T10:01:07.3852884Z 
+2026-12-08T10:01:07.3852974Z   git switch -
+2026-12-08T10:01:07.3853098Z 
+2026-12-08T10:01:07.3853320Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-08T10:01:07.3853644Z 
+2026-12-08T10:01:07.3854016Z HEAD is now at d2573d33 Merge 499d0c6af98f4998a04889106cf4bcef1d8a18fd into 16f64b652bf9100c8db1d563dbba5b1c7f42a459
+2026-12-08T10:01:07.4010242Z ##[endgroup]
+2026-12-08T10:01:07.4065948Z [command]/usr/bin/git log -1 --format=%H
+2026-12-08T10:01:07.4090708Z d2573d33625bdb8840dfa87ed00e332924052f51
+2026-12-08T10:01:07.4100910Z ##[group]Removing auth
+2026-12-08T10:01:07.4104922Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-08T10:01:07.4137405Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-08T10:01:07.4529154Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-08T10:01:07.4556086Z http.https://github.com/.extraheader
+2026-12-08T10:01:07.4564681Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-08T10:01:07.4599200Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-08T10:01:07.4968493Z ##[endgroup]
+2026-12-08T10:01:07.5187807Z ##[group]Run sudo apt-get update -q
+2026-12-08T10:01:07.5188203Z [36;1msudo apt-get update -q[0m
+2026-12-08T10:01:07.5188687Z [36;1msudo apt-get install -y -q --no-install-recommends gcc-mingw-w64-x86-64-posix[0m
+2026-12-08T10:01:07.5189202Z [36;1mx86_64-w64-mingw32-gcc --version | head -1[0m
+2026-12-08T10:01:07.5225889Z shell: /usr/bin/bash -e {0}
+2026-12-08T10:01:07.5226454Z ##[endgroup]
+2026-12-08T10:01:07.6158348Z Get:1 file:/etc/apt/apt-mirrors.txt Mirrorlist [144 B]
+2026-12-08T10:01:07.6399349Z Get:6 https://packages.microsoft.com/ubuntu/26.04/prod resolute InRelease [3964 B]
+2026-12-08T10:01:07.6546992Z Hit:2 http://azure.archive.ubuntu.com/ubuntu resolute InRelease
+2026-12-08T10:01:07.6577881Z Get:3 http://azure.archive.ubuntu.com/ubuntu resolute-updates InRelease [137 kB]
+2026-12-08T10:01:07.6621582Z Get:4 http://azure.archive.ubuntu.com/ubuntu resolute-backports InRelease [137 kB]
+2026-12-08T10:01:07.6651471Z Get:5 http://azure.archive.ubuntu.com/ubuntu resolute-security InRelease [137 kB]
+2026-12-08T10:01:07.6757371Z Get:7 https://packages.microsoft.com/ubuntu/26.04/prod resolute/main arm64 Packages [187 kB]
+2026-12-08T10:01:07.6947750Z Get:8 https://packages.microsoft.com/ubuntu/26.04/prod resolute/main amd64 Packages [201 kB]
+2026-12-08T10:01:07.7138144Z Get:9 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 Packages [986 kB]
+2026-12-08T10:01:07.7357430Z Get:10 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main Translation-en [218 kB]
+2026-12-08T10:01:07.7380359Z Get:11 http://azure.archive.ubuntu.com/ubuntu resolute-updates/universe amd64v3 Packages [470 kB]
+2026-12-08T10:01:07.7555648Z Get:12 http://azure.archive.ubuntu.com/ubuntu resolute-updates/universe Translation-en [158 kB]
+2026-12-08T10:01:07.7563872Z Get:13 http://azure.archive.ubuntu.com/ubuntu resolute-updates/restricted amd64v3 Packages [708 kB]
+2026-12-08T10:01:07.7599125Z Get:14 http://azure.archive.ubuntu.com/ubuntu resolute-updates/restricted Translation-en [145 kB]
+2026-12-08T10:01:07.7620071Z Get:15 http://azure.archive.ubuntu.com/ubuntu resolute-updates/multiverse amd64v3 Packages [18.5 kB]
+2026-12-08T10:01:07.7621503Z Get:16 http://azure.archive.ubuntu.com/ubuntu resolute-updates/multiverse Translation-en [2512 B]
+2026-12-08T10:01:07.7637093Z Get:17 http://azure.archive.ubuntu.com/ubuntu resolute-security/main amd64v3 Packages [792 kB]
+2026-12-08T10:01:07.7709923Z Get:18 http://azure.archive.ubuntu.com/ubuntu resolute-security/main Translation-en [174 kB]
+2026-12-08T10:01:07.8207126Z Get:19 http://azure.archive.ubuntu.com/ubuntu resolute-security/universe amd64v3 Packages [283 kB]
+2026-12-08T10:01:07.8232548Z Get:20 http://azure.archive.ubuntu.com/ubuntu resolute-security/universe Translation-en [101 kB]
+2026-12-08T10:01:07.8254142Z Get:21 http://azure.archive.ubuntu.com/ubuntu resolute-security/restricted amd64v3 Packages [647 kB]
+2026-12-08T10:01:07.8304034Z Get:22 http://azure.archive.ubuntu.com/ubuntu resolute-security/restricted Translation-en [134 kB]
+2026-12-08T10:01:07.8313467Z Get:23 http://azure.archive.ubuntu.com/ubuntu resolute-security/multiverse amd64v3 Packages [28.7 kB]
+2026-12-08T10:01:07.8332113Z Get:24 http://azure.archive.ubuntu.com/ubuntu resolute-security/multiverse Translation-en [4024 B]
+2026-12-08T10:01:11.2315270Z Fetched 5673 kB in 0s (11.7 MB/s)
+2026-12-08T10:01:11.9400805Z Reading package lists...
+2026-12-08T10:01:11.9753252Z Reading package lists...
+2026-12-08T10:01:12.1294804Z Building dependency tree...
+2026-12-08T10:01:12.1302075Z Reading state information...
+2026-12-08T10:01:12.2161059Z Solving dependencies...
+2026-12-08T10:01:12.2990460Z The following additional packages will be installed:
+2026-12-08T10:01:12.2991392Z   binutils-mingw-w64-base binutils-mingw-w64-x86-64 gcc-mingw-w64-base
+2026-12-08T10:01:12.2999469Z   gcc-mingw-w64-x86-64-posix-runtime mingw-w64-common mingw-w64-x86-64-dev
+2026-12-08T10:01:12.3005155Z Suggested packages:
+2026-12-08T10:01:12.3005918Z   gcc-13-locales wine64
+2026-12-08T10:01:12.3240887Z The following NEW packages will be installed:
+2026-12-08T10:01:12.3241605Z   binutils-mingw-w64-base binutils-mingw-w64-x86-64 gcc-mingw-w64-base
+2026-12-08T10:01:12.3245568Z   gcc-mingw-w64-x86-64-posix gcc-mingw-w64-x86-64-posix-runtime
+2026-12-08T10:01:12.3247452Z   mingw-w64-common mingw-w64-x86-64-dev
+2026-12-08T10:01:12.3456571Z 0 upgraded, 7 newly installed, 0 to remove and 89 not upgraded.
+2026-12-08T10:01:12.3457218Z Need to get 64.3 MB of archives.
+2026-12-08T10:01:12.3457635Z After this operation, 442 MB of additional disk space will be used.
+2026-12-08T10:01:12.3458145Z Get:1 file:/etc/apt/apt-mirrors.txt Mirrorlist [144 B]
+2026-12-08T10:01:12.3664285Z Get:2 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 binutils-mingw-w64-base amd64 2.45.90.20260125-1ubuntu1+13.3 [163 kB]
+2026-12-08T10:01:12.3718355Z Get:3 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 binutils-mingw-w64-x86-64 amd64 2.45.90.20260125-1ubuntu1+13.3 [3097 kB]
+2026-12-08T10:01:12.3922790Z Get:4 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 mingw-w64-common all 13.0.0-2ubuntu1 [6144 kB]
+2026-12-08T10:01:12.4315473Z Get:5 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 mingw-w64-x86-64-dev all 13.0.0-2ubuntu1 [5292 kB]
+2026-12-08T10:01:12.4704418Z Get:6 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 gcc-mingw-w64-base amd64 13.2.0-6ubuntu1+26.1 [188 kB]
+2026-12-08T10:01:12.4737156Z Get:7 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 gcc-mingw-w64-x86-64-posix-runtime amd64 13.2.0-6ubuntu1+26.1 [14.0 MB]
+2026-12-08T10:01:12.5800908Z Get:8 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 gcc-mingw-w64-x86-64-posix amd64 13.2.0-6ubuntu1+26.1 [35.4 MB]
+2026-12-08T10:01:13.5029887Z Fetched 64.3 MB in 1s (76.9 MB/s)
+2026-12-08T10:01:13.5268290Z Selecting previously unselected package binutils-mingw-w64-base.
+2026-12-08T10:01:13.5582695Z (Reading database ... 
+2026-12-08T10:01:13.5583360Z (Reading database ... 5%
+2026-12-08T10:01:13.5583829Z (Reading database ... 10%
+2026-12-08T10:01:13.5584320Z (Reading database ... 15%
+2026-12-08T10:01:13.5584736Z (Reading database ... 20%
+2026-12-08T10:01:13.5585146Z (Reading database ... 25%
+2026-12-08T10:01:13.5585556Z (Reading database ... 30%
+2026-12-08T10:01:13.5585970Z (Reading database ... 35%
+2026-12-08T10:01:13.5586796Z (Reading database ... 40%
+2026-12-08T10:01:13.5587418Z (Reading database ... 45%
+2026-12-08T10:01:13.5587975Z (Reading database ... 50%
+2026-12-08T10:01:13.5929344Z (Reading database ... 55%
+2026-12-08T10:01:13.6391230Z (Reading database ... 60%
+2026-12-08T10:01:13.6801307Z (Reading database ... 65%
+2026-12-08T10:01:13.7177186Z (Reading database ... 70%
+2026-12-08T10:01:13.7703695Z (Reading database ... 75%
+2026-12-08T10:01:13.9059414Z (Reading database ... 80%
+2026-12-08T10:01:14.1113961Z (Reading database ... 85%
+2026-12-08T10:01:14.2547087Z (Reading database ... 90%
+2026-12-08T10:01:14.4642701Z (Reading database ... 95%
+2026-12-08T10:01:14.4643505Z (Reading database ... 100%
+2026-12-08T10:01:14.4644397Z (Reading database ... 214387 files and directories currently installed.)
+2026-12-08T10:01:14.4688949Z Preparing to unpack .../0-binutils-mingw-w64-base_2.45.90.20260125-1ubuntu1+13.3_amd64v3.deb ...
+2026-12-08T10:01:14.4712147Z Unpacking binutils-mingw-w64-base (2.45.90.20260125-1ubuntu1+13.3) ...
+2026-12-08T10:01:14.5035256Z Selecting previously unselected package binutils-mingw-w64-x86-64.
+2026-12-08T10:01:14.5176949Z Preparing to unpack .../1-binutils-mingw-w64-x86-64_2.45.90.20260125-1ubuntu1+13.3_amd64v3.deb ...
+2026-12-08T10:01:14.5186724Z Unpacking binutils-mingw-w64-x86-64 (2.45.90.20260125-1ubuntu1+13.3) ...
+2026-12-08T10:01:14.6300456Z Selecting previously unselected package mingw-w64-common.
+2026-12-08T10:01:14.6438957Z Preparing to unpack .../2-mingw-w64-common_13.0.0-2ubuntu1_all.deb ...
+2026-12-08T10:01:14.6450257Z Unpacking mingw-w64-common (13.0.0-2ubuntu1) ...
+2026-12-08T10:01:15.1021764Z Selecting previously unselected package mingw-w64-x86-64-dev.
+2026-12-08T10:01:15.1164387Z Preparing to unpack .../3-mingw-w64-x86-64-dev_13.0.0-2ubuntu1_all.deb ...
+2026-12-08T10:01:15.1172505Z Unpacking mingw-w64-x86-64-dev (13.0.0-2ubuntu1) ...
+2026-12-08T10:01:15.6936436Z Selecting previously unselected package gcc-mingw-w64-base:amd64.
+2026-12-08T10:01:15.7084735Z Preparing to unpack .../4-gcc-mingw-w64-base_13.2.0-6ubuntu1+26.1_amd64.deb ...
+2026-12-08T10:01:15.7095081Z Unpacking gcc-mingw-w64-base:amd64 (13.2.0-6ubuntu1+26.1) ...
+2026-12-08T10:01:15.7330817Z Selecting previously unselected package gcc-mingw-w64-x86-64-posix-runtime.
+2026-12-08T10:01:15.7469542Z Preparing to unpack .../5-gcc-mingw-w64-x86-64-posix-runtime_13.2.0-6ubuntu1+26.1_amd64.deb ...
+2026-12-08T10:01:15.7478389Z Unpacking gcc-mingw-w64-x86-64-posix-runtime (13.2.0-6ubuntu1+26.1) ...
+2026-12-08T10:01:15.9740651Z Selecting previously unselected package gcc-mingw-w64-x86-64-posix.
+2026-12-08T10:01:15.9879595Z Preparing to unpack .../6-gcc-mingw-w64-x86-64-posix_13.2.0-6ubuntu1+26.1_amd64.deb ...
+2026-12-08T10:01:15.9887189Z Unpacking gcc-mingw-w64-x86-64-posix (13.2.0-6ubuntu1+26.1) ...
+2026-12-08T10:01:16.5301919Z Setting up gcc-mingw-w64-base:amd64 (13.2.0-6ubuntu1+26.1) ...
+2026-12-08T10:01:16.5327899Z Setting up mingw-w64-common (13.0.0-2ubuntu1) ...
+2026-12-08T10:01:16.5351690Z Setting up binutils-mingw-w64-base (2.45.90.20260125-1ubuntu1+13.3) ...
+2026-12-08T10:01:16.5381406Z Setting up mingw-w64-x86-64-dev (13.0.0-2ubuntu1) ...
+2026-12-08T10:01:16.5404574Z Setting up binutils-mingw-w64-x86-64 (2.45.90.20260125-1ubuntu1+13.3) ...
+2026-12-08T10:01:16.5425140Z Setting up gcc-mingw-w64-x86-64-posix-runtime (13.2.0-6ubuntu1+26.1) ...
+2026-12-08T10:01:16.5447577Z Setting up gcc-mingw-w64-x86-64-posix (13.2.0-6ubuntu1+26.1) ...
+2026-12-08T10:01:16.5506799Z update-alternatives: using /usr/bin/x86_64-w64-mingw32-gcc-posix to provide /usr/bin/x86_64-w64-mingw32-gcc (x86_64-w64-mingw32-gcc) in auto mode
+2026-12-08T10:01:16.5539916Z Processing triggers for man-db (2.13.1-1build1) ...
+2026-12-08T10:01:16.5563921Z Not building database; man-db/auto-update is not 'true'.
+2026-12-08T10:01:17.2281363Z 
+2026-12-08T10:01:17.2282441Z Running kernel seems to be up-to-date.
+2026-12-08T10:01:17.2283000Z 
+2026-12-08T10:01:17.2283255Z Restarting services...
+2026-12-08T10:01:17.2380482Z 
+2026-12-08T10:01:17.2381022Z Service restarts being deferred:
+2026-12-08T10:01:17.2384287Z  systemctl restart hosted-compute-agent.service
+2026-12-08T10:01:17.2384878Z 
+2026-12-08T10:01:17.2385265Z No containers need to be restarted.
+2026-12-08T10:01:17.2385653Z 
+2026-12-08T10:01:17.2385834Z No user sessions are running outdated binaries.
+2026-12-08T10:01:17.2386483Z 
+2026-12-08T10:01:17.2386898Z No VM guests are running outdated hypervisor (qemu) binaries on this host.
+2026-12-08T10:01:18.1505464Z x86_64-w64-mingw32-gcc (GCC) 13-posix
+2026-12-08T10:01:18.1567597Z ##[group]Run python3 -m unittest -v tests.test_gdi_contract.Win32Build412
+2026-12-08T10:01:18.1568196Z [36;1mpython3 -m unittest -v tests.test_gdi_contract.Win32Build412[0m
+2026-12-08T10:01:18.1603191Z shell: /usr/bin/bash -e {0}
+2026-12-08T10:01:18.1603455Z env:
+2026-12-08T10:01:18.1603667Z   GEOMETRY_REQUIRE_MINGW: 1
+2026-12-08T10:01:18.1603926Z ##[endgroup]
+2026-12-08T10:01:39.3074467Z test_win32_build_compiles_and_scene_load_keeps_world_off_stack (tests.test_gdi_contract.Win32Build412.test_win32_build_compiles_and_scene_load_keeps_world_off_stack) ... ok
+2026-12-08T10:01:39.3075872Z 
+2026-12-08T10:01:39.3076386Z ----------------------------------------------------------------------
+2026-12-08T10:01:39.3077119Z Ran 1 test in 20.850s
+2026-12-08T10:01:39.3077361Z 
+2026-12-08T10:01:39.3077503Z OK
+2026-12-08T10:01:39.3077678Z 
+2026-12-08T10:01:39.3077938Z #412 _WIN32 chain stack = 3518384 B (16 MiB margin 13258832 B)
+2026-12-08T10:01:39.3300764Z Post job cleanup.
+2026-12-08T10:01:39.4177068Z [command]/usr/bin/git version
+2026-12-08T10:01:39.4201154Z git version 2.56.1
+2026-12-08T10:01:39.4248465Z Temporarily overriding HOME='/home/runner/work/_temp/7d85c6a8-9347-47f1-8b68-a0c98e6ee2d5' before making global git config changes
+2026-12-08T10:01:39.4250297Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-08T10:01:39.4255014Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/geometry-axiom/geometry-axiom
+2026-12-08T10:01:39.4298479Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-08T10:01:39.4360401Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-08T10:01:39.4834142Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-08T10:01:39.4895310Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-08T10:01:39.5543030Z Cleaning up orphan processes
+2026-12-08T10:01:39.6047568Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

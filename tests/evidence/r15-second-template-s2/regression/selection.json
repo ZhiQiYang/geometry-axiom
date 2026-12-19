@@ -1,0 +1,744 @@
+{
+  "baseline": "16f64b652bf9100c8db1d563dbba5b1c7f42a459",
+  "filters": [
+    "py:test_geo261_wood_",
+    "node:woodworking_frontend",
+    "py:test_rectangular_",
+    "py:test_geo261_domain_product",
+    "py:test_geo261_default_native",
+    "py:test_geo261_panel_native",
+    "py:test_domain_decoupling_compatibility",
+    "py:test_geo261_contact_sources",
+    "py:test_geo261_assembly_sources",
+    "py:test_geo261_finish_sources"
+  ],
+  "suites": [
+    {
+      "name": "node:woodworking_frontend",
+      "expected": {
+        "count": 23,
+        "mode": "count",
+        "unit": "node test"
+      },
+      "execution": {
+        "cmd": [
+          "--test",
+          "--test-reporter=spec",
+          "tests/test_woodworking_frontend.js"
+        ],
+        "extra_env": {},
+        "kind": "node-test",
+        "label": "tests/test_woodworking_frontend.js",
+        "needs": [],
+        "needs_node": true,
+        "timeout": 300
+      },
+      "files": [
+        "tests/test_woodworking_frontend.js"
+      ]
+    },
+    {
+      "name": "py:test_domain_decoupling_compatibility",
+      "expected": {
+        "count": 14,
+        "mode": "count",
+        "unit": "test"
+      },
+      "execution": {
+        "cmd": [
+          "{python}",
+          "{root}/tests/_unittest_runner.py",
+          "{root}/tests/test_domain_decoupling_compatibility.py"
+        ],
+        "extra_env": {},
+        "kind": "unittest",
+        "label": "tests/test_domain_decoupling_compatibility.py",
+        "needs": [
+          "model-base"
+        ],
+        "needs_node": false,
+        "timeout": 1200
+      },
+      "files": [
+        "tests/test_domain_decoupling_compatibility.py"
+      ]
+    },
+    {
+      "name": "py:test_geo261_assembly_sources",
+      "expected": {
+        "count": 8,
+        "mode": "count",
+        "unit": "test"
+      },
+      "execution": {
+        "cmd": [
+          "{python}",
+          "{root}/tests/_unittest_runner.py",
+          "{root}/tests/test_geo261_assembly_sources.py"
+        ],
+        "extra_env": {},
+        "kind": "unittest",
+        "label": "tests/test_geo261_assembly_sources.py",
+        "needs": [],
+        "needs_node": false,
+        "timeout": 1200
+      },
+      "files": [
+        "tests/test_geo261_assembly_sources.py"
+      ]
+    },
+    {
+      "name": "py:test_geo261_contact_sources",
+      "expected": {
+        "count": 15,
+        "mode": "count",
+        "unit": "test"
+      },
+      "execution": {
+        "cmd": [
+          "{python}",
+          "{root}/tests/_unittest_runner.py",
+          "{root}/tests/test_geo261_contact_sources.py"
+        ],
+        "extra_env": {},
+        "kind": "unittest",
+        "label": "tests/test_geo261_contact_sources.py",
+        "needs": [],
+        "needs_node": false,
+        "timeout": 1200
+      },
+      "files": [
+        "tests/test_geo261_contact_sources.py"
+      ]
+    },
+    {
+      "name": "py:test_geo261_default_native",
+      "expected": {
+        "count": 13,
+        "mode": "count",
+        "unit": "test"
+      },
+      "execution": {
+        "cmd": [
+          "{python}",
+          "{root}/tests/_unittest_runner.py",
+          "{root}/tests/test_geo261_default_native.py"
+        ],
+        "extra_env": {},
+        "kind": "unittest",
+        "label": "tests/test_geo261_default_native.py",
+        "needs": [
+          "bridge",
+          "model-base"
+        ],
+        "needs_node": false,
+        "timeout": 1200
+      },
+      "files": [
+        "tests/test_geo261_default_native.py"
+      ]
+    },
+    {
+      "name": "py:test_geo261_domain_product",
+      "expected": {
+        "count": 9,
+        "mode": "count",
+        "unit": "test"
+      },
+      "execution": {
+        "cmd": [
+          "{python}",
+          "{root}/tests/_unittest_runner.py",
+          "{root}/tests/test_geo261_domain_product.py"
+        ],
+        "extra_env": {},
+        "kind": "unittest",
+        "label": "tests/test_geo261_domain_product.py",
+        "needs": [],
+        "needs_node": false,
+        "timeout": 1200
+      },
+      "files": [
+        "tests/test_geo261_domain_product.py"
+      ]
+    },
+    {
+      "name": "py:test_geo261_finish_sources",
+      "expected": {
+        "count": 8,
+        "mode": "count",
+        "unit": "test"
+      },
+      "execution": {
+        "cmd": [
+          "{python}",
+          "{root}/tests/_unittest_runner.py",
+          "{root}/tests/test_geo261_finish_sources.py"
+        ],
+        "extra_env": {},
+        "kind": "unittest",
+        "label": "tests/test_geo261_finish_sources.py",
+        "needs": [],
+        "needs_node": false,
+        "timeout": 1200
+      },
+      "files": [
+        "tests/test_geo261_finish_sources.py"
+      ]
+    },
+    {
+      "name": "py:test_geo261_panel_native",
+      "expected": {
+        "count": 13,
+        "mode": "count",
+        "unit": "test"
+      },
+      "execution": {
+        "cmd": [
+          "{python}",
+          "{root}/tests/_unittest_runner.py",
+          "{root}/tests/test_geo261_panel_native.py"
+        ],
+        "extra_env": {},
+        "kind": "unittest",
+        "label": "tests/test_geo261_panel_native.py",
+        "needs": [],
+        "needs_node": false,
+        "timeout": 1200
+      },
+      "files": [
+        "tests/test_geo261_panel_native.py"
+      ]
+    },
+    {
+      "name": "py:test_geo261_wood_assembly",
+      "expected": {
+        "count": 13,
+        "mode": "count",
+        "unit": "test"
+      },
+      "execution": {
+        "cmd": [
+          "{python}",
+          "{root}/tests/_unittest_runner.py",
+          "{root}/tests/test_geo261_wood_assembly.py"
+        ],
+        "extra_env": {},
+        "kind": "unittest",
+        "label": "tests/test_geo261_wood_assembly.py",
+        "needs": [],
+        "needs_node": false,
+        "timeout": 1200
+      },
+      "files": [
+        "tests/test_geo261_wood_assembly.py"
+      ]
+    },
+    {
+      "name": "py:test_geo261_wood_contact_world",
+      "expected": {
+        "count": 16,
+        "mode": "count",
+        "unit": "test"
+      },
+      "execution": {
+        "cmd": [
+          "{python}",
+          "{root}/tests/_unittest_runner.py",
+          "{root}/tests/test_geo261_wood_contact_world.py"
+        ],
+        "extra_env": {},
+        "kind": "unittest",
+        "label": "tests/test_geo261_wood_contact_world.py",
+        "needs": [],
+        "needs_node": false,
+        "timeout": 1200
+      },
+      "files": [
+        "tests/test_geo261_wood_contact_world.py"
+      ]
+    },
+    {
+      "name": "py:test_geo261_wood_contacts",
+      "expected": {
+        "count": 10,
+        "mode": "count",
+        "unit": "test"
+      },
+      "execution": {
+        "cmd": [
+          "{python}",
+          "{root}/tests/_unittest_runner.py",
+          "{root}/tests/test_geo261_wood_contacts.py"
+        ],
+        "extra_env": {},
+        "kind": "unittest",
+        "label": "tests/test_geo261_wood_contacts.py",
+        "needs": [],
+        "needs_node": false,
+        "timeout": 1200
+      },
+      "files": [
+        "tests/test_geo261_wood_contacts.py"
+      ]
+    },
+    {
+      "name": "py:test_geo261_wood_contacts_product",
+      "expected": {
+        "count": 1,
+        "mode": "count",
+        "unit": "test"
+      },
+      "execution": {
+        "cmd": [
+          "{python}",
+          "{root}/tests/_unittest_runner.py",
+          "{root}/tests/test_geo261_wood_contacts_product.py"
+        ],
+        "extra_env": {},
+        "kind": "unittest",
+        "label": "tests/test_geo261_wood_contacts_product.py",
+        "needs": [],
+        "needs_node": false,
+        "timeout": 1200
+      },
+      "files": [
+        "tests/test_geo261_wood_contacts_product.py"
+      ]
+    },
+    {
+      "name": "py:test_geo261_wood_derived_placement",
+      "expected": {
+        "count": 14,
+        "mode": "count",
+        "unit": "test"
+      },
+      "execution": {
+        "cmd": [
+          "{python}",
+          "{root}/tests/_unittest_runner.py",
+          "{root}/tests/test_geo261_wood_derived_placement.py"
+        ],
+        "extra_env": {},
+        "kind": "unittest",
+        "label": "tests/test_geo261_wood_derived_placement.py",
+        "needs": [],
+        "needs_node": false,
+        "timeout": 1200
+      },
+      "files": [
+        "tests/test_geo261_wood_derived_placement.py"
+      ]
+    },
+    {
+      "name": "py:test_geo261_wood_engineering",
+      "expected": {
+        "count": 12,
+        "mode": "count",
+        "unit": "test"
+      },
+      "execution": {
+        "cmd": [
+          "{python}",
+          "{root}/tests/_unittest_runner.py",
+          "{root}/tests/test_geo261_wood_engineering.py"
+        ],
+        "extra_env": {},
+        "kind": "unittest",
+        "label": "tests/test_geo261_wood_engineering.py",
+        "needs": [],
+        "needs_node": false,
+        "timeout": 1200
+      },
+      "files": [
+        "tests/test_geo261_wood_engineering.py"
+      ]
+    },
+    {
+      "name": "py:test_geo261_wood_engineering_operations",
+      "expected": {
+        "count": 15,
+        "mode": "count",
+        "unit": "test"
+      },
+      "execution": {
+        "cmd": [
+          "{python}",
+          "{root}/tests/_unittest_runner.py",
+          "{root}/tests/test_geo261_wood_engineering_operations.py"
+        ],
+        "extra_env": {},
+        "kind": "unittest",
+        "label": "tests/test_geo261_wood_engineering_operations.py",
+        "needs": [],
+        "needs_node": false,
+        "timeout": 1200
+      },
+      "files": [
+        "tests/test_geo261_wood_engineering_operations.py"
+      ]
+    },
+    {
+      "name": "py:test_geo261_wood_finish",
+      "expected": {
+        "count": 12,
+        "mode": "count",
+        "unit": "test"
+      },
+      "execution": {
+        "cmd": [
+          "{python}",
+          "{root}/tests/_unittest_runner.py",
+          "{root}/tests/test_geo261_wood_finish.py"
+        ],
+        "extra_env": {},
+        "kind": "unittest",
+        "label": "tests/test_geo261_wood_finish.py",
+        "needs": [],
+        "needs_node": false,
+        "timeout": 1200
+      },
+      "files": [
+        "tests/test_geo261_wood_finish.py"
+      ]
+    },
+    {
+      "name": "py:test_geo261_wood_grid_application",
+      "expected": {
+        "count": 23,
+        "mode": "count",
+        "unit": "test"
+      },
+      "execution": {
+        "cmd": [
+          "{python}",
+          "{root}/tests/_unittest_runner.py",
+          "{root}/tests/test_geo261_wood_grid_application.py"
+        ],
+        "extra_env": {},
+        "kind": "unittest",
+        "label": "tests/test_geo261_wood_grid_application.py",
+        "needs": [],
+        "needs_node": false,
+        "timeout": 1200
+      },
+      "files": [
+        "tests/test_geo261_wood_grid_application.py"
+      ]
+    },
+    {
+      "name": "py:test_geo261_wood_grid_cells",
+      "expected": {
+        "count": 13,
+        "mode": "count",
+        "unit": "test"
+      },
+      "execution": {
+        "cmd": [
+          "{python}",
+          "{root}/tests/_unittest_runner.py",
+          "{root}/tests/test_geo261_wood_grid_cells.py"
+        ],
+        "extra_env": {},
+        "kind": "unittest",
+        "label": "tests/test_geo261_wood_grid_cells.py",
+        "needs": [],
+        "needs_node": false,
+        "timeout": 1200
+      },
+      "files": [
+        "tests/test_geo261_wood_grid_cells.py"
+      ]
+    },
+    {
+      "name": "py:test_geo261_wood_grid_engineering",
+      "expected": {
+        "count": 14,
+        "mode": "count",
+        "unit": "test"
+      },
+      "execution": {
+        "cmd": [
+          "{python}",
+          "{root}/tests/_unittest_runner.py",
+          "{root}/tests/test_geo261_wood_grid_engineering.py"
+        ],
+        "extra_env": {},
+        "kind": "unittest",
+        "label": "tests/test_geo261_wood_grid_engineering.py",
+        "needs": [],
+        "needs_node": false,
+        "timeout": 1200
+      },
+      "files": [
+        "tests/test_geo261_wood_grid_engineering.py"
+      ]
+    },
+    {
+      "name": "py:test_geo261_wood_member_declaration",
+      "expected": {
+        "count": 9,
+        "mode": "count",
+        "unit": "test"
+      },
+      "execution": {
+        "cmd": [
+          "{python}",
+          "{root}/tests/_unittest_runner.py",
+          "{root}/tests/test_geo261_wood_member_declaration.py"
+        ],
+        "extra_env": {},
+        "kind": "unittest",
+        "label": "tests/test_geo261_wood_member_declaration.py",
+        "needs": [],
+        "needs_node": false,
+        "timeout": 1200
+      },
+      "files": [
+        "tests/test_geo261_wood_member_declaration.py"
+      ]
+    },
+    {
+      "name": "py:test_geo261_wood_members",
+      "expected": {
+        "count": 10,
+        "mode": "count",
+        "unit": "test"
+      },
+      "execution": {
+        "cmd": [
+          "{python}",
+          "{root}/tests/_unittest_runner.py",
+          "{root}/tests/test_geo261_wood_members.py"
+        ],
+        "extra_env": {},
+        "kind": "unittest",
+        "label": "tests/test_geo261_wood_members.py",
+        "needs": [],
+        "needs_node": false,
+        "timeout": 1200
+      },
+      "files": [
+        "tests/test_geo261_wood_members.py"
+      ]
+    },
+    {
+      "name": "py:test_geo261_wood_product",
+      "expected": {
+        "count": 2,
+        "mode": "count",
+        "unit": "test"
+      },
+      "execution": {
+        "cmd": [
+          "{python}",
+          "{root}/tests/_unittest_runner.py",
+          "{root}/tests/test_geo261_wood_product.py"
+        ],
+        "extra_env": {},
+        "kind": "unittest",
+        "label": "tests/test_geo261_wood_product.py",
+        "needs": [],
+        "needs_node": false,
+        "timeout": 1200
+      },
+      "files": [
+        "tests/test_geo261_wood_product.py"
+      ]
+    },
+    {
+      "name": "py:test_geo261_wood_report_policy",
+      "expected": {
+        "count": 11,
+        "mode": "count",
+        "unit": "test"
+      },
+      "execution": {
+        "cmd": [
+          "{python}",
+          "{root}/tests/_unittest_runner.py",
+          "{root}/tests/test_geo261_wood_report_policy.py"
+        ],
+        "extra_env": {},
+        "kind": "unittest",
+        "label": "tests/test_geo261_wood_report_policy.py",
+        "needs": [],
+        "needs_node": false,
+        "timeout": 1200
+      },
+      "files": [
+        "tests/test_geo261_wood_report_policy.py"
+      ]
+    },
+    {
+      "name": "py:test_geo261_wood_section_profile",
+      "expected": {
+        "count": 12,
+        "mode": "count",
+        "unit": "test"
+      },
+      "execution": {
+        "cmd": [
+          "{python}",
+          "{root}/tests/_unittest_runner.py",
+          "{root}/tests/test_geo261_wood_section_profile.py"
+        ],
+        "extra_env": {},
+        "kind": "unittest",
+        "label": "tests/test_geo261_wood_section_profile.py",
+        "needs": [],
+        "needs_node": false,
+        "timeout": 1200
+      },
+      "files": [
+        "tests/test_geo261_wood_section_profile.py"
+      ]
+    },
+    {
+      "name": "py:test_geo261_wood_supports",
+      "expected": {
+        "count": 13,
+        "mode": "count",
+        "unit": "test"
+      },
+      "execution": {
+        "cmd": [
+          "{python}",
+          "{root}/tests/_unittest_runner.py",
+          "{root}/tests/test_geo261_wood_supports.py"
+        ],
+        "extra_env": {},
+        "kind": "unittest",
+        "label": "tests/test_geo261_wood_supports.py",
+        "needs": [],
+        "needs_node": false,
+        "timeout": 1200
+      },
+      "files": [
+        "tests/test_geo261_wood_supports.py"
+      ]
+    },
+    {
+      "name": "py:test_geo261_wood_supports_product",
+      "expected": {
+        "count": 2,
+        "mode": "count",
+        "unit": "test"
+      },
+      "execution": {
+        "cmd": [
+          "{python}",
+          "{root}/tests/_unittest_runner.py",
+          "{root}/tests/test_geo261_wood_supports_product.py"
+        ],
+        "extra_env": {},
+        "kind": "unittest",
+        "label": "tests/test_geo261_wood_supports_product.py",
+        "needs": [],
+        "needs_node": false,
+        "timeout": 1200
+      },
+      "files": [
+        "tests/test_geo261_wood_supports_product.py"
+      ]
+    },
+    {
+      "name": "py:test_geo261_wood_world_validation",
+      "expected": {
+        "count": 15,
+        "mode": "count",
+        "unit": "test"
+      },
+      "execution": {
+        "cmd": [
+          "{python}",
+          "{root}/tests/_unittest_runner.py",
+          "{root}/tests/test_geo261_wood_world_validation.py"
+        ],
+        "extra_env": {},
+        "kind": "unittest",
+        "label": "tests/test_geo261_wood_world_validation.py",
+        "needs": [],
+        "needs_node": false,
+        "timeout": 1200
+      },
+      "files": [
+        "tests/test_geo261_wood_world_validation.py"
+      ]
+    },
+    {
+      "name": "py:test_rectangular_bridge",
+      "expected": {
+        "count": 2,
+        "mode": "count",
+        "unit": "test"
+      },
+      "execution": {
+        "cmd": [
+          "{python}",
+          "{root}/tests/_unittest_runner.py",
+          "{root}/tests/test_rectangular_bridge.py"
+        ],
+        "extra_env": {},
+        "kind": "unittest",
+        "label": "tests/test_rectangular_bridge.py",
+        "needs": [],
+        "needs_node": false,
+        "timeout": 1200
+      },
+      "files": [
+        "tests/test_rectangular_bridge.py"
+      ]
+    },
+    {
+      "name": "py:test_rectangular_python",
+      "expected": {
+        "count": 9,
+        "mode": "count",
+        "unit": "test"
+      },
+      "execution": {
+        "cmd": [
+          "{python}",
+          "{root}/tests/_unittest_runner.py",
+          "{root}/tests/test_rectangular_python.py"
+        ],
+        "extra_env": {},
+        "kind": "unittest",
+        "label": "tests/test_rectangular_python.py",
+        "needs": [],
+        "needs_node": false,
+        "timeout": 1200
+      },
+      "files": [
+        "tests/test_rectangular_python.py"
+      ]
+    },
+    {
+      "name": "py:test_rectangular_template",
+      "expected": {
+        "count": 13,
+        "mode": "count",
+        "unit": "test"
+      },
+      "execution": {
+        "cmd": [
+          "{python}",
+          "{root}/tests/_unittest_runner.py",
+          "{root}/tests/test_rectangular_template.py"
+        ],
+        "extra_env": {},
+        "kind": "unittest",
+        "label": "tests/test_rectangular_template.py",
+        "needs": [],
+        "needs_node": false,
+        "timeout": 1200
+      },
+      "files": [
+        "tests/test_rectangular_template.py"
+      ]
+    }
+  ],
+  "count": 30,
+  "expected_tests": 344
+}

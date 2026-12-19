@@ -1,0 +1,116 @@
+{
+  "argv": [
+    "node",
+    "--test",
+    "--test-reporter=spec",
+    "tests/test_j5_r05_source_diagnostics.cjs"
+  ],
+  "cwd": "/tmp/claude-0/-home-user-geometry-axiom/0956dffb-6196-51b6-92f4-1795c1c4dacb/scratchpad/w-train2-wt",
+  "exit": 1,
+  "elapsed_seconds": 0.16839389999950072,
+  "tests": 16,
+  "pass": 4,
+  "fail": 12,
+  "skipped": 0,
+  "cancelled": 0,
+  "stdout_sha256": "16db19300ba3a7917b5c50479a919d382f33a609b0e9e6d3399f438473f17f28",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "failure_details": [
+    {
+      "location": "tests/test_j5_r05_source_diagnostics.cjs:27:1",
+      "name": "AssertionError",
+      "header_code": "ERR_ASSERTION",
+      "reported_codes": [
+        "ERR_ASSERTION"
+      ]
+    },
+    {
+      "location": "tests/test_j5_r05_source_diagnostics.cjs:44:1",
+      "name": "AssertionError",
+      "header_code": "ERR_ASSERTION",
+      "reported_codes": [
+        "ERR_ASSERTION"
+      ]
+    },
+    {
+      "location": "tests/test_j5_r05_source_diagnostics.cjs:51:1",
+      "name": "AssertionError",
+      "header_code": "ERR_ASSERTION",
+      "reported_codes": [
+        "ERR_ASSERTION"
+      ]
+    },
+    {
+      "location": "tests/test_j5_r05_source_diagnostics.cjs:57:1",
+      "name": "AssertionError",
+      "header_code": "ERR_ASSERTION",
+      "reported_codes": [
+        "ERR_ASSERTION"
+      ]
+    },
+    {
+      "location": "tests/test_j5_r05_source_diagnostics.cjs:66:1",
+      "name": "AssertionError",
+      "header_code": "ERR_ASSERTION",
+      "reported_codes": [
+        "ERR_ASSERTION"
+      ]
+    },
+    {
+      "location": "tests/test_j5_r05_source_diagnostics.cjs:76:1",
+      "name": "AssertionError",
+      "header_code": "ERR_ASSERTION",
+      "reported_codes": [
+        "ERR_ASSERTION"
+      ]
+    },
+    {
+      "location": "tests/test_j5_r05_source_diagnostics.cjs:83:1",
+      "name": "AssertionError",
+      "header_code": "ERR_ASSERTION",
+      "reported_codes": [
+        "ERR_ASSERTION"
+      ]
+    },
+    {
+      "location": "tests/test_j5_r05_source_diagnostics.cjs:92:1",
+      "name": "AssertionError",
+      "header_code": "ERR_ASSERTION",
+      "reported_codes": [
+        "ERR_ASSERTION"
+      ]
+    },
+    {
+      "location": "tests/test_j5_r05_source_diagnostics.cjs:123:1",
+      "name": "AssertionError",
+      "header_code": "ERR_ASSERTION",
+      "reported_codes": [
+        "ERR_ASSERTION"
+      ]
+    },
+    {
+      "location": "tests/test_j5_r05_source_diagnostics.cjs:168:1",
+      "name": "AssertionError",
+      "header_code": "ERR_ASSERTION",
+      "reported_codes": [
+        "ERR_ASSERTION"
+      ]
+    },
+    {
+      "location": "tests/test_j5_r05_source_diagnostics.cjs:192:1",
+      "name": "AssertionError",
+      "header_code": "ERR_ASSERTION",
+      "reported_codes": [
+        "ERR_ASSERTION"
+      ]
+    },
+    {
+      "location": "tests/test_j5_r05_source_diagnostics.cjs:217:1",
+      "name": "AssertionError",
+      "header_code": "ERR_ASSERTION",
+      "reported_codes": [
+        "ERR_ASSERTION"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,279 @@
+# -*- coding: utf-8 -*-
+"""Check the analysis table against the sole normative source 公理層.md.
+
+This is the rescued PR #331 checker, not a second canonical reader.  Only
+chapters one through three define clauses; bold I/R headers and the adopted
+temporary FT1 identifiers are included.  No classification or policy is inferred.
+
+Run from any directory:
+  python geometry-core/domain-decoupling/check_axiom_layering.py.txt
+  python geometry-core/domain-decoupling/check_axiom_layering.py.txt --selftest
+  python geometry-core/domain-decoupling/check_axiom_layering.py.txt --refresh-derived
+The last command only regenerates source SHA, counts and reverse-cite lists.
+It refuses incomplete/duplicate tables; classifications remain author input.
+"""
+from collections import Counter
+import hashlib
+from pathlib import Path
+import re
+import sys
+
+ROOT = Path(__file__).resolve().parents[2]
+AXIOM = ROOT / '公理層.md'
+DRAFT = ROOT / 'geometry-core/domain-decoupling/AXIOM-LAYERING-DRAFT.md'
+ID = r'[DIR](?:\d+[a-z]?|⟨FT1⟩)'
+HEADER = re.compile(r'^(?:\*\*([DIR]\d+[a-z]?)|([IR]\d+[a-z]?)|([DIR]⟨FT1⟩))\s')
+CITE = re.compile(r'(?<![A-Za-z0-9])(' + ID + r')(?![A-Za-z0-9])')
+ROW = re.compile(r'^\| (' + ID + r') \| (核心|宿主|木工|混合) \| [^|]* \| ([^|]*) \|', re.M)
+START = '<!-- CLASSIFICATION-TABLE-START -->'
+END = '<!-- CLASSIFICATION-TABLE-END -->'
+SUMMARY = re.compile(r'^分類 (\d+) 條。核心 (\d+)、宿主 (\d+)、木工 (\d+)、混合 (\d+)。$', re.M)
+SOURCE = re.compile(r'^現行來源 LF SHA-256：`([0-9a-f]{64})`。$', re.M)
+CITE_PREFIX = '拆開後要跟著改的引用：'
+CATEGORIES = ('核心', '宿主', '木工', '混合')
+
+
+def lf(text):
+    return text.replace('\r\n', '\n')
+
+
+def clause_records(text):
+    """Keep real headers separate from unbolded D references in paragraphs.
+
+    Section boundaries terminate the preceding record, so exclusion prose or
+    a later section heading cannot become part of the last normative clause.
+    The FT1 triplet appears inside chapter one and has distinct adopted ids.
+    """
+    records = []
+    current = None
+    active = False
+    for line in lf(text).splitlines():
+        if line.startswith('## 一、'):
+            active = True
+        if line.startswith('## '):
+            if current is not None:
+                records.append((current[0], '\n'.join(current[1])))
+                current = None
+            if line.startswith('## 四、'):
+                break
+            continue
+        if not active:
+            continue
+        match = HEADER.match(line)
+        if match:
+            if current is not None:
+                records.append((current[0], '\n'.join(current[1])))
+            current = (next(group for group in match.groups() if group), [line])
+        elif current is not None:
+            current[1].append(line)
+    if current is not None:
+        records.append((current[0], '\n'.join(current[1])))
+    return records
+
+
+def parse_axiom(text):
+    return [cid for cid, _ in clause_records(text)]
+
+
+def table_rows(draft):
+    if draft.count(START) != 1 or draft.count(END) != 1:
+        return [], ['table markers missing or duplicate']
+    start, end = draft.index(START), draft.index(END)
+    if end < start:
+        return [], ['table markers reversed']
+    table = draft[start + len(START):end]
+    problems = []
+    for line in table.splitlines():
+        if line.startswith('| ') and not line.startswith(('| 條號 |', '| --- |')) and not ROW.match(line):
+            problems.append('malformed table row ' + line)
+    return ROW.findall(table), problems
+
+
+def structural_problems(axiom, draft):
+    ids = parse_axiom(axiom)
+    rows, problems = table_rows(draft)
+    if not ids:
+        problems.append('axiom normative clauses missing')
+    for cid, count in Counter(ids).items():
+        if count != 1:
+            problems.append('axiom duplicate ' + cid)
+    for cid, count in Counter(row[0] for row in rows).items():
+        if count != 1:
+            problems.append('duplicate ' + cid)
+    seen = {cid for cid, _, _ in rows}
+    problems.extend('missing ' + cid for cid in sorted(set(ids) - seen))
+    problems.extend('extra ' + cid for cid in sorted(seen - set(ids)))
+    for cid, category, reason in rows:
+        if category == '混合' and draft.count('\n### ' + cid + '\n') != 1:
+            problems.append('mixed without unique split ' + cid)
+        if category == '宿主' and '沒有木工政策的宿主機制' not in reason:
+            problems.append('host reason missing ' + cid)
+    return ids, rows, problems
+
+
+def reverse_cites(axiom):
+    cites = {}
+    for cid, body in clause_records(axiom):
+        for target in CITE.findall(body):
+            if target != cid:
+                cites.setdefault(target, set()).add(cid)
+    return cites
+
+
+def reverse_lists(draft):
+    """A cite line belongs to its own section, never a following heading."""
+    result = []
+    section = None
+    for line in lf(draft).splitlines():
+        if line.startswith('## '):
+            section = None
+        if line.startswith('### '):
+            title = line[4:]
+            section = title if re.fullmatch(ID, title) else None
+        if section is not None and line.startswith(CITE_PREFIX):
+            result.append((section, line[len(CITE_PREFIX):].strip()))
+    return result
+
+
+def reverse_cite_problems(axiom, draft, expected_mixed):
+    cites = reverse_cites(axiom)
+    lists = reverse_lists(draft)
+    problems = []
+    seen = Counter(cid for cid, _ in lists)
+    for cid, count in seen.items():
+        if count != 1:
+            problems.append('duplicate reverse list ' + cid)
+    for cid, raw in lists:
+        values = CITE.findall(raw)
+        if not values and raw != '沒有其他條文。':
+            problems.append('invalid reverse list ' + cid)
+        if len(values) != len(set(values)):
+            problems.append('duplicate reverse cite ' + cid)
+        have = set(values)
+        want = cites.get(cid, set())
+        if want - have:
+            problems.append('reverse miss %s: %s' % (cid, ' '.join(sorted(want - have))))
+        if have - want:
+            problems.append('reverse extra %s: %s' % (cid, ' '.join(sorted(have - want))))
+    problems.extend('reverse list missing ' + cid for cid in sorted(set(expected_mixed) - set(seen)))
+    problems.extend('reverse list unexpected ' + cid for cid in sorted(set(seen) - set(expected_mixed)))
+    return problems
+
+
+def check(axiom, draft):
+    axiom, draft = lf(axiom), lf(draft)
+    ids, rows, problems = structural_problems(axiom, draft)
+    counts = Counter(category for _, category, _ in rows)
+    summary = SUMMARY.findall(draft)
+    expected = (len(ids), *(counts[category] for category in CATEGORIES))
+    if len(summary) != 1:
+        problems.append('summary line missing or duplicate')
+    elif tuple(map(int, summary[0])) != expected:
+        problems.append('summary %s != source/table %s' % (summary[0], expected))
+    pins = SOURCE.findall(draft)
+    digest = hashlib.sha256(axiom.encode('utf-8')).hexdigest()
+    if pins != [digest]:
+        problems.append('source LF sha256 stale or missing')
+    mixed = {cid for cid, category, _ in rows if category == '混合'}
+    problems.extend(reverse_cite_problems(axiom, draft, mixed))
+    return problems
+
+
+def refresh_derived(axiom, draft):
+    """Generate only auditable derived fields; never choose classifications."""
+    axiom, draft = lf(axiom), lf(draft)
+    ids, rows, problems = structural_problems(axiom, draft)
+    mixed = {cid for cid, category, _ in rows if category == '混合'}
+    listed = Counter(cid for cid, _ in reverse_lists(draft))
+    if set(listed) != mixed or any(value != 1 for value in listed.values()):
+        problems.append('refresh requires one existing reverse list per mixed row')
+    if len(SUMMARY.findall(draft)) != 1 or len(SOURCE.findall(draft)) != 1:
+        problems.append('refresh requires unique summary/source placeholders')
+    if problems:
+        raise ValueError('\n'.join(problems))
+    counts = Counter(category for _, category, _ in rows)
+    summary = '分類 %d 條。核心 %d、宿主 %d、木工 %d、混合 %d。' % (
+        len(ids), *(counts[category] for category in CATEGORIES))
+    draft = SUMMARY.sub(summary, draft)
+    draft = SOURCE.sub('現行來源 LF SHA-256：`' + hashlib.sha256(axiom.encode('utf-8')).hexdigest() + '`。', draft)
+    cites = reverse_cites(axiom)
+    lines = draft.splitlines(keepends=True)
+    section = None
+    for i, line in enumerate(lines):
+        if line.startswith('## '):
+            section = None
+        if line.startswith('### '):
+            section = line[4:].strip()
+        if section in mixed and line.startswith(CITE_PREFIX):
+            targets = cites.get(section, set())
+            text = '、'.join(sorted(targets)) + '。' if targets else '沒有其他條文。'
+            lines[i] = CITE_PREFIX + text + '\n'
+    result = ''.join(lines)
+    problems = check(axiom, result)
+    if problems:
+        raise ValueError('\n'.join(problems))
+    return result
+
+
+def delete_reverse_line(draft, cid):
+    lines = draft.splitlines(keepends=True)
+    section = None
+    for i, line in enumerate(lines):
+        if line.startswith('## '):
+            section = None
+        if line.startswith('### '):
+            section = line[4:].strip()
+        if section == cid and line.startswith(CITE_PREFIX):
+            return ''.join(lines[:i] + lines[i + 1:])
+    return None
+
+
+def main():
+    axiom = AXIOM.read_text(encoding='utf-8')
+    draft = DRAFT.read_text(encoding='utf-8')
+    problems = check(axiom, draft)
+    ids = parse_axiom(axiom)
+    rows, _ = table_rows(draft)
+    counts = Counter(category for _, category, _ in rows)
+    print('axiom %d' % len(ids))
+    print('table %d' % len(rows))
+    for category in CATEGORIES:
+        print('%s %d' % (category, counts[category]))
+    if problems:
+        print('PROBLEMS %d' % len(problems))
+        print('\n'.join(problems))
+        return 1
+    print('OK each clause id appears once')
+    print('OK reverse cites')
+    print('OK source LF sha256')
+    return 0
+
+
+def selftest():
+    if main() != 0:
+        print('SELFTEST baseline failed')
+        return 1
+    axiom = AXIOM.read_text(encoding='utf-8')
+    draft = DRAFT.read_text(encoding='utf-8')
+    mutated = delete_reverse_line(draft, 'D3')
+    if mutated is None or '\n### D3\n' not in mutated:
+        print('SELFTEST cannot isolate D3 cite-line deletion')
+        return 1
+    wanted = 'reverse list missing D3'
+    if wanted not in check(axiom, mutated):
+        print('SELFTEST negative control missed D3')
+        return 1
+    print('SELFTEST caught: ' + wanted)
+    return 0
+
+
+if __name__ == '__main__':
+    if sys.argv[1:] == ['--refresh-derived']:
+        DRAFT.write_text(refresh_derived(AXIOM.read_text(encoding='utf-8'), DRAFT.read_text(encoding='utf-8')),
+                         encoding='utf-8', newline='\n')
+        sys.exit(main())
+    if sys.argv[1:] == ['--selftest']:
+        sys.exit(selftest())
+    if sys.argv[1:]:
+        raise SystemExit('usage: check_axiom_layering.py.txt [--selftest|--refresh-derived]')
+    sys.exit(main())

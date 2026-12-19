@@ -1,0 +1,36 @@
+{
+  "argv": [
+    "node",
+    "--test",
+    "--test-reporter=spec",
+    "tests/test_j5_r05_source_diagnostics.cjs"
+  ],
+  "cwd": "/tmp/claude-0/-home-user-geometry-axiom/0956dffb-6196-51b6-92f4-1795c1c4dacb/scratchpad/w-train2-wt",
+  "exit": 1,
+  "elapsed_seconds": 0.22623411900167412,
+  "tests": 16,
+  "pass": 14,
+  "fail": 2,
+  "skipped": 0,
+  "cancelled": 0,
+  "stdout_sha256": "6566e017242fa43b73138ecde7d5b0924f29f7ad305325564e2cd9f27f2f30c0",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "failure_details": [
+    {
+      "location": "tests/test_j5_r05_source_diagnostics.cjs:123:1",
+      "name": "AssertionError",
+      "header_code": "ERR_ASSERTION",
+      "reported_codes": [
+        "ERR_ASSERTION"
+      ]
+    },
+    {
+      "location": "tests/test_j5_r05_source_diagnostics.cjs:192:1",
+      "name": "AssertionError",
+      "header_code": "ERR_ASSERTION",
+      "reported_codes": [
+        "ERR_ASSERTION"
+      ]
+    }
+  ]
+}

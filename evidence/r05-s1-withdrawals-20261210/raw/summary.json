@@ -1,0 +1,994 @@
+[
+  {
+    "name": "PARTIAL_READ_AS_ABSENT",
+    "marker": "R05_F4B_PARTIAL_NOT_ABSENT",
+    "targets": [
+      {
+        "file": "geometry-web/source-inspector.js",
+        "before": "if(saved&&found&&typed(baseline,want)&&current.data.live===true&&current.data.complete===true){",
+        "after": "if(saved&&found&&typed(baseline,want)&&current.data.live===true){",
+        "source_sha256": "5406c879bb0ad3dc5e8ce7f57dd484d483447c14da313a0c0ffd74bae04422fb",
+        "withdrawn_sha256": "20352b9d1ef2b4504aead9ad90775296bfac13b3f8bbf4d460d890631f3504b3",
+        "restored_sha256": "5406c879bb0ad3dc5e8ce7f57dd484d483447c14da313a0c0ffd74bae04422fb"
+      },
+      {
+        "file": "geometry-web/identity-ledger.js",
+        "before": "(graph.data.complete !== true || graph.data.live !== true);",
+        "after": "(graph.data.live !== true);",
+        "source_sha256": "4717d8a284472506d91c488e6a7e214ce9571b17bb044380b8d06d104f558730",
+        "withdrawn_sha256": "56d2223ab5306adf40e968bb138f6f5cb294a93ebc4d8d388fad945bb00cdc03",
+        "restored_sha256": "4717d8a284472506d91c488e6a7e214ce9571b17bb044380b8d06d104f558730"
+      }
+    ],
+    "codes": [
+      0,
+      1,
+      0
+    ],
+    "failure_details": [
+      {
+        "location": "tests/test_j5_r05_source_diagnostics.cjs:92:1",
+        "name": "AssertionError",
+        "header_code": "ERR_ASSERTION",
+        "reported_codes": [
+          "ERR_ASSERTION"
+        ]
+      },
+      {
+        "location": "tests/test_j5_r05_source_diagnostics.cjs:217:1",
+        "name": "AssertionError",
+        "header_code": "ERR_ASSERTION",
+        "reported_codes": [
+          "ERR_ASSERTION"
+        ]
+      },
+      {
+        "location": "tests/test_j5_r05_source_diagnostics.cjs:265:1",
+        "name": "AssertionError",
+        "header_code": "ERR_ASSERTION",
+        "reported_codes": [
+          "ERR_ASSERTION"
+        ]
+      },
+      {
+        "location": "tests/test_j5_r05_source_diagnostics.cjs:293:1",
+        "name": "AssertionError",
+        "header_code": "ERR_ASSERTION",
+        "reported_codes": [
+          "ERR_ASSERTION"
+        ]
+      }
+    ],
+    "all_failures_ERR_ASSERTION": true,
+    "passed": true
+  },
+  {
+    "name": "DROP_SOURCE_CHECKS",
+    "marker": "R05_F4B_SOURCE_CHECKS_PRESENT",
+    "targets": [
+      {
+        "file": "geometry-web/source-inspector.js",
+        "before": "sourceChecks:modelSourceChecks(record,baseline,result.graph,rows)",
+        "after": "sourceChecksOmitted:modelSourceChecks(record,baseline,result.graph,rows)",
+        "source_sha256": "5406c879bb0ad3dc5e8ce7f57dd484d483447c14da313a0c0ffd74bae04422fb",
+        "withdrawn_sha256": "c55dedd94d606ec397f72c9d598d5d93966ada6f5d179494c1f62241d5ff059f",
+        "restored_sha256": "5406c879bb0ad3dc5e8ce7f57dd484d483447c14da313a0c0ffd74bae04422fb"
+      }
+    ],
+    "codes": [
+      0,
+      1,
+      0
+    ],
+    "failure_details": [
+      {
+        "location": "tests/test_j5_r05_source_diagnostics.cjs:27:1",
+        "name": "AssertionError",
+        "header_code": "ERR_ASSERTION",
+        "reported_codes": [
+          "ERR_ASSERTION"
+        ]
+      },
+      {
+        "location": "tests/test_j5_r05_source_diagnostics.cjs:44:1",
+        "name": "AssertionError",
+        "header_code": "ERR_ASSERTION",
+        "reported_codes": [
+          "ERR_ASSERTION"
+        ]
+      },
+      {
+        "location": "tests/test_j5_r05_source_diagnostics.cjs:51:1",
+        "name": "AssertionError",
+        "header_code": "ERR_ASSERTION",
+        "reported_codes": [
+          "ERR_ASSERTION"
+        ]
+      },
+      {
+        "location": "tests/test_j5_r05_source_diagnostics.cjs:57:1",
+        "name": "AssertionError",
+        "header_code": "ERR_ASSERTION",
+        "reported_codes": [
+          "ERR_ASSERTION"
+        ]
+      },
+      {
+        "location": "tests/test_j5_r05_source_diagnostics.cjs:66:1",
+        "name": "AssertionError",
+        "header_code": "ERR_ASSERTION",
+        "reported_codes": [
+          "ERR_ASSERTION"
+        ]
+      },
+      {
+        "location": "tests/test_j5_r05_source_diagnostics.cjs:76:1",
+        "name": "AssertionError",
+        "header_code": "ERR_ASSERTION",
+        "reported_codes": [
+          "ERR_ASSERTION"
+        ]
+      },
+      {
+        "location": "tests/test_j5_r05_source_diagnostics.cjs:83:1",
+        "name": "AssertionError",
+        "header_code": "ERR_ASSERTION",
+        "reported_codes": [
+          "ERR_ASSERTION"
+        ]
+      },
+      {
+        "location": "tests/test_j5_r05_source_diagnostics.cjs:92:1",
+        "name": "AssertionError",
+        "header_code": "ERR_ASSERTION",
+        "reported_codes": [
+          "ERR_ASSERTION"
+        ]
+      },
+      {
+        "location": "tests/test_j5_r05_source_diagnostics.cjs:123:1",
+        "name": "AssertionError",
+        "header_code": "ERR_ASSERTION",
+        "reported_codes": [
+          "ERR_ASSERTION"
+        ]
+      },
+      {
+        "location": "tests/test_j5_r05_source_diagnostics.cjs:168:1",
+        "name": "AssertionError",
+        "header_code": "ERR_ASSERTION",
+        "reported_codes": [
+          "ERR_ASSERTION"
+        ]
+      },
+      {
+        "location": "tests/test_j5_r05_source_diagnostics.cjs:192:1",
+        "name": "AssertionError",
+        "header_code": "ERR_ASSERTION",
+        "reported_codes": [
+          "ERR_ASSERTION"
+        ]
+      },
+      {
+        "location": "tests/test_j5_r05_source_diagnostics.cjs:217:1",
+        "name": "AssertionError",
+        "header_code": "ERR_ASSERTION",
+        "reported_codes": [
+          "ERR_ASSERTION"
+        ]
+      }
+    ],
+    "all_failures_ERR_ASSERTION": true,
+    "passed": true
+  },
+  {
+    "name": "INVENT_PROJECT_SCOPE",
+    "marker": "R05_F4B_SCOPE_NOT_INVENTED",
+    "targets": [
+      {
+        "file": "geometry-web/source-inspector.js",
+        "before": "scopeProof:'unverified'",
+        "after": "scopeProof:'proved'",
+        "source_sha256": "5406c879bb0ad3dc5e8ce7f57dd484d483447c14da313a0c0ffd74bae04422fb",
+        "withdrawn_sha256": "597d476ba19c2235238ee384b72f41f9f6e3579081778677364c7bf12f1f3b0c",
+        "restored_sha256": "5406c879bb0ad3dc5e8ce7f57dd484d483447c14da313a0c0ffd74bae04422fb"
+      }
+    ],
+    "codes": [
+      0,
+      1,
+      0
+    ],
+    "failure_details": [
+      {
+        "location": "tests/test_j5_r05_source_diagnostics.cjs:27:1",
+        "name": "AssertionError",
+        "header_code": "ERR_ASSERTION",
+        "reported_codes": [
+          "ERR_ASSERTION"
+        ]
+      }
+    ],
+    "all_failures_ERR_ASSERTION": true,
+    "passed": true
+  },
+  {
+    "name": "CLAIM_PHYSICAL_SAMENESS",
+    "marker": "R05_F4B_NO_PHYSICAL_IDENTITY",
+    "targets": [
+      {
+        "file": "geometry-web/source-inspector.js",
+        "before": "physicalSameness:'unverified'",
+        "after": "physicalSameness:'proved'",
+        "source_sha256": "5406c879bb0ad3dc5e8ce7f57dd484d483447c14da313a0c0ffd74bae04422fb",
+        "withdrawn_sha256": "592b5be947ab4bf65c2b37a48d8af3f3545fcf1e37073297caad096b9e1f6df1",
+        "restored_sha256": "5406c879bb0ad3dc5e8ce7f57dd484d483447c14da313a0c0ffd74bae04422fb"
+      }
+    ],
+    "codes": [
+      0,
+      1,
+      0
+    ],
+    "failure_details": [
+      {
+        "location": "tests/test_j5_r05_source_diagnostics.cjs:27:1",
+        "name": "AssertionError",
+        "header_code": "ERR_ASSERTION",
+        "reported_codes": [
+          "ERR_ASSERTION"
+        ]
+      },
+      {
+        "location": "tests/test_j5_r05_source_diagnostics.cjs:168:1",
+        "name": "AssertionError",
+        "header_code": "ERR_ASSERTION",
+        "reported_codes": [
+          "ERR_ASSERTION"
+        ]
+      }
+    ],
+    "all_failures_ERR_ASSERTION": true,
+    "passed": true
+  },
+  {
+    "name": "COLLAPSE_EQUAL_ROWS",
+    "marker": "R05_F4B_NO_DIMENSION_DEDUP",
+    "targets": [
+      {
+        "file": "geometry-web/source-inspector.js",
+        "before": "const result=rows.map(row=>{",
+        "after": "const result=rows.slice(0,1).map(row=>{",
+        "source_sha256": "5406c879bb0ad3dc5e8ce7f57dd484d483447c14da313a0c0ffd74bae04422fb",
+        "withdrawn_sha256": "1260abbcbef4d5400daf526e456e09f59205f4af48e5ea565e6a8faf9c0fa738",
+        "restored_sha256": "5406c879bb0ad3dc5e8ce7f57dd484d483447c14da313a0c0ffd74bae04422fb"
+      }
+    ],
+    "codes": [
+      0,
+      1,
+      0
+    ],
+    "failure_details": [
+      {
+        "location": "tests/test_j5_r05_source_diagnostics.cjs:44:1",
+        "name": "AssertionError",
+        "header_code": "ERR_ASSERTION",
+        "reported_codes": [
+          "ERR_ASSERTION"
+        ]
+      }
+    ],
+    "all_failures_ERR_ASSERTION": true,
+    "passed": true
+  },
+  {
+    "name": "IGNORE_LEDGER_ACTIVATION",
+    "marker": "R05_F4B_ACTIVE_LEDGER_REQUIRED",
+    "targets": [
+      {
+        "file": "geometry-web/source-inspector.js",
+        "before": "else if(current.data.identityLedger?.active!==true)status='inactive';",
+        "after": "else if(current.data.identityLedger?.active!==true)status='same-mark';",
+        "source_sha256": "5406c879bb0ad3dc5e8ce7f57dd484d483447c14da313a0c0ffd74bae04422fb",
+        "withdrawn_sha256": "a95ffb0a736853abe412695bed5693495d6e82ecdea12bf93d3393cb655c7f1f",
+        "restored_sha256": "5406c879bb0ad3dc5e8ce7f57dd484d483447c14da313a0c0ffd74bae04422fb"
+      }
+    ],
+    "codes": [
+      0,
+      1,
+      0
+    ],
+    "failure_details": [
+      {
+        "location": "tests/test_j5_r05_source_diagnostics.cjs:57:1",
+        "name": "AssertionError",
+        "header_code": "ERR_ASSERTION",
+        "reported_codes": [
+          "ERR_ASSERTION"
+        ]
+      }
+    ],
+    "all_failures_ERR_ASSERTION": true,
+    "passed": true
+  },
+  {
+    "name": "IGNORE_PLACEMENT_ROOT",
+    "marker": "R05_F4B_LOCAL_TWO_ROOTS",
+    "targets": [
+      {
+        "file": "geometry-web/source-inspector.js",
+        "before": "localIncarnationComparison:[local(timberRoot),local(placementRoot)]",
+        "after": "localIncarnationComparison:[local(timberRoot),local(timberRoot)]",
+        "source_sha256": "5406c879bb0ad3dc5e8ce7f57dd484d483447c14da313a0c0ffd74bae04422fb",
+        "withdrawn_sha256": "21ada579728edb8e650cfc1115c1d87d687a214f844e0968db1eb180964cd320",
+        "restored_sha256": "5406c879bb0ad3dc5e8ce7f57dd484d483447c14da313a0c0ffd74bae04422fb"
+      }
+    ],
+    "codes": [
+      0,
+      1,
+      0
+    ],
+    "failure_details": [
+      {
+        "location": "tests/test_j5_r05_source_diagnostics.cjs:27:1",
+        "name": "AssertionError",
+        "header_code": "ERR_ASSERTION",
+        "reported_codes": [
+          "ERR_ASSERTION"
+        ]
+      },
+      {
+        "location": "tests/test_j5_r05_source_diagnostics.cjs:51:1",
+        "name": "AssertionError",
+        "header_code": "ERR_ASSERTION",
+        "reported_codes": [
+          "ERR_ASSERTION"
+        ]
+      },
+      {
+        "location": "tests/test_j5_r05_source_diagnostics.cjs:57:1",
+        "name": "AssertionError",
+        "header_code": "ERR_ASSERTION",
+        "reported_codes": [
+          "ERR_ASSERTION"
+        ]
+      },
+      {
+        "location": "tests/test_j5_r05_source_diagnostics.cjs:192:1",
+        "name": "AssertionError",
+        "header_code": "ERR_ASSERTION",
+        "reported_codes": [
+          "ERR_ASSERTION"
+        ]
+      }
+    ],
+    "all_failures_ERR_ASSERTION": true,
+    "passed": true
+  },
+  {
+    "name": "RECREATE_AS_CONTINUOUS",
+    "marker": "R05_F4B_RECREATE_NOT_CONTINUOUS",
+    "targets": [
+      {
+        "file": "geometry-web/source-inspector.js",
+        "before": "else status=found.status==='continuous'?(typed(current,want)?'same-mark':'unknown'):found.status;",
+        "after": "else status=found.status==='continuous'||(want.kind==='timber'&&found.status==='replaced')?'same-mark':found.status;",
+        "source_sha256": "5406c879bb0ad3dc5e8ce7f57dd484d483447c14da313a0c0ffd74bae04422fb",
+        "withdrawn_sha256": "f56f65465e67a8a608df1d7078ffca98b02fbd9ab6f98b34f0eebc07e6bc73aa",
+        "restored_sha256": "5406c879bb0ad3dc5e8ce7f57dd484d483447c14da313a0c0ffd74bae04422fb"
+      }
+    ],
+    "codes": [
+      0,
+      1,
+      0
+    ],
+    "failure_details": [
+      {
+        "location": "tests/test_j5_r05_source_diagnostics.cjs:57:1",
+        "name": "AssertionError",
+        "header_code": "ERR_ASSERTION",
+        "reported_codes": [
+          "ERR_ASSERTION"
+        ]
+      }
+    ],
+    "all_failures_ERR_ASSERTION": true,
+    "passed": true
+  },
+  {
+    "name": "DEFINITION_USES_VALUE",
+    "marker": "R05_F4B_DEFINITION_NOT_VALUE",
+    "targets": [
+      {
+        "file": "geometry-web/source-inspector.js",
+        "before": "definition:axis('definitionFingerprint')",
+        "after": "definition:axis('valueFingerprint')",
+        "source_sha256": "5406c879bb0ad3dc5e8ce7f57dd484d483447c14da313a0c0ffd74bae04422fb",
+        "withdrawn_sha256": "e9a69b69939d9b69b72424077039c2f8a688f5cc3d505f08b5a2a7c5f194dd74",
+        "restored_sha256": "5406c879bb0ad3dc5e8ce7f57dd484d483447c14da313a0c0ffd74bae04422fb"
+      }
+    ],
+    "codes": [
+      0,
+      1,
+      0
+    ],
+    "failure_details": [
+      {
+        "location": "tests/test_j5_r05_source_diagnostics.cjs:66:1",
+        "name": "AssertionError",
+        "header_code": "ERR_ASSERTION",
+        "reported_codes": [
+          "ERR_ASSERTION"
+        ]
+      }
+    ],
+    "all_failures_ERR_ASSERTION": true,
+    "passed": true
+  },
+  {
+    "name": "VALUE_USES_DEFINITION",
+    "marker": "R05_F4B_VALUE_INDEPENDENT",
+    "targets": [
+      {
+        "file": "geometry-web/source-inspector.js",
+        "before": "effectiveValues:axis('valueFingerprint')",
+        "after": "effectiveValues:axis('definitionFingerprint')",
+        "source_sha256": "5406c879bb0ad3dc5e8ce7f57dd484d483447c14da313a0c0ffd74bae04422fb",
+        "withdrawn_sha256": "cd9f63689b06e437e5de9a78d987cbdf8cad63284e4db6ad582fe0349e1c3843",
+        "restored_sha256": "5406c879bb0ad3dc5e8ce7f57dd484d483447c14da313a0c0ffd74bae04422fb"
+      }
+    ],
+    "codes": [
+      0,
+      1,
+      0
+    ],
+    "failure_details": [
+      {
+        "location": "tests/test_j5_r05_source_diagnostics.cjs:66:1",
+        "name": "AssertionError",
+        "header_code": "ERR_ASSERTION",
+        "reported_codes": [
+          "ERR_ASSERTION"
+        ]
+      }
+    ],
+    "all_failures_ERR_ASSERTION": true,
+    "passed": true
+  },
+  {
+    "name": "IGNORE_SOURCE_CLOSURE",
+    "marker": "R05_F4B_CLOSURE_CHANGE",
+    "targets": [
+      {
+        "file": "geometry-web/source-inspector.js",
+        "before": ":freshness(baseline,current,roots)};",
+        "after": ":{contentStatus:'consistent'}};",
+        "source_sha256": "5406c879bb0ad3dc5e8ce7f57dd484d483447c14da313a0c0ffd74bae04422fb",
+        "withdrawn_sha256": "fc82ce9779ed65286aaf87eaa9f09e055395b2f3fe26da72ff354e2dcdd96d56",
+        "restored_sha256": "5406c879bb0ad3dc5e8ce7f57dd484d483447c14da313a0c0ffd74bae04422fb"
+      }
+    ],
+    "codes": [
+      0,
+      1,
+      0
+    ],
+    "failure_details": [
+      {
+        "location": "tests/test_j5_r05_source_diagnostics.cjs:66:1",
+        "name": "AssertionError",
+        "header_code": "ERR_ASSERTION",
+        "reported_codes": [
+          "ERR_ASSERTION"
+        ]
+      },
+      {
+        "location": "tests/test_j5_r05_source_diagnostics.cjs:76:1",
+        "name": "AssertionError",
+        "header_code": "ERR_ASSERTION",
+        "reported_codes": [
+          "ERR_ASSERTION"
+        ]
+      },
+      {
+        "location": "tests/test_j5_r05_source_diagnostics.cjs:123:1",
+        "name": "AssertionError",
+        "header_code": "ERR_ASSERTION",
+        "reported_codes": [
+          "ERR_ASSERTION"
+        ]
+      }
+    ],
+    "all_failures_ERR_ASSERTION": true,
+    "passed": true
+  },
+  {
+    "name": "IGNORE_EXACT_SUPPORT",
+    "marker": "R05_F4B_SUPPORT_NOT_ROOT_HASH",
+    "targets": [
+      {
+        "file": "geometry-web/source-inspector.js",
+        "before": "equal(a,b)?'consistent':'changed'",
+        "after": "'consistent'",
+        "source_sha256": "5406c879bb0ad3dc5e8ce7f57dd484d483447c14da313a0c0ffd74bae04422fb",
+        "withdrawn_sha256": "36a0ed29c8e9ae1ba9b784e2f86e322c61c7dcda1e7b36954c8a8423d0149e3f",
+        "restored_sha256": "5406c879bb0ad3dc5e8ce7f57dd484d483447c14da313a0c0ffd74bae04422fb"
+      }
+    ],
+    "codes": [
+      0,
+      1,
+      0
+    ],
+    "failure_details": [
+      {
+        "location": "tests/test_j5_r05_source_diagnostics.cjs:83:1",
+        "name": "AssertionError",
+        "header_code": "ERR_ASSERTION",
+        "reported_codes": [
+          "ERR_ASSERTION"
+        ]
+      }
+    ],
+    "all_failures_ERR_ASSERTION": true,
+    "passed": true
+  },
+  {
+    "name": "IGNORE_NATIVE_COMPLETENESS",
+    "marker": "R05_F4B_COMPLETE_NATIVE_REQUIRED",
+    "targets": [
+      {
+        "file": "geometry-web/source-inspector.js",
+        "before": "const complete=baseline.data.complete===true&&current.data.complete===true&&current.data.live===true;",
+        "after": "const complete=true;",
+        "source_sha256": "5406c879bb0ad3dc5e8ce7f57dd484d483447c14da313a0c0ffd74bae04422fb",
+        "withdrawn_sha256": "1db5f1b05146b69373c313b96076f655eeec64f22db2fce486ed4d0b72279a47",
+        "restored_sha256": "5406c879bb0ad3dc5e8ce7f57dd484d483447c14da313a0c0ffd74bae04422fb"
+      }
+    ],
+    "codes": [
+      0,
+      1,
+      0
+    ],
+    "failure_details": [
+      {
+        "location": "tests/test_j5_r05_source_diagnostics.cjs:92:1",
+        "name": "AssertionError",
+        "header_code": "ERR_ASSERTION",
+        "reported_codes": [
+          "ERR_ASSERTION"
+        ]
+      }
+    ],
+    "all_failures_ERR_ASSERTION": true,
+    "passed": true
+  },
+  {
+    "name": "UNKNOWN_SUPPORT_AS_EXACT",
+    "marker": "R05_F4B_UNKNOWN_SUPPORT_NOT_EQUAL",
+    "targets": [
+      {
+        "file": "geometry-web/source-inspector.js",
+        "before": "!complete||!exact(a)||!exact(b)?'unchecked'",
+        "after": "!complete?'unchecked'",
+        "source_sha256": "5406c879bb0ad3dc5e8ce7f57dd484d483447c14da313a0c0ffd74bae04422fb",
+        "withdrawn_sha256": "cedb8fce125f1adf56e227c9ecf71e06c8f331b95063fe0833e10f4c4b0edf77",
+        "restored_sha256": "5406c879bb0ad3dc5e8ce7f57dd484d483447c14da313a0c0ffd74bae04422fb"
+      }
+    ],
+    "codes": [
+      0,
+      1,
+      0
+    ],
+    "failure_details": [
+      {
+        "location": "tests/test_j5_r05_source_diagnostics.cjs:83:1",
+        "name": "AssertionError",
+        "header_code": "ERR_ASSERTION",
+        "reported_codes": [
+          "ERR_ASSERTION"
+        ]
+      }
+    ],
+    "all_failures_ERR_ASSERTION": true,
+    "passed": true
+  },
+  {
+    "name": "MISSING_ROOT_AS_EQUAL",
+    "marker": "R05_F4B_MISSING_ROOT",
+    "targets": [
+      {
+        "file": "geometry-web/source-inspector.js",
+        "before": "if(!haveRoots)return 'missing';",
+        "after": "if(!haveRoots)return 'consistent';",
+        "source_sha256": "5406c879bb0ad3dc5e8ce7f57dd484d483447c14da313a0c0ffd74bae04422fb",
+        "withdrawn_sha256": "921ee1b05ca53fe8bd83a3466edfbd85a18068a516cfef10f31c79605a9e57c0",
+        "restored_sha256": "5406c879bb0ad3dc5e8ce7f57dd484d483447c14da313a0c0ffd74bae04422fb"
+      }
+    ],
+    "codes": [
+      0,
+      1,
+      0
+    ],
+    "failure_details": [
+      {
+        "location": "tests/test_j5_r05_source_diagnostics.cjs:92:1",
+        "name": "AssertionError",
+        "header_code": "ERR_ASSERTION",
+        "reported_codes": [
+          "ERR_ASSERTION"
+        ]
+      },
+      {
+        "location": "tests/test_j5_r05_source_diagnostics.cjs:123:1",
+        "name": "AssertionError",
+        "header_code": "ERR_ASSERTION",
+        "reported_codes": [
+          "ERR_ASSERTION"
+        ]
+      },
+      {
+        "location": "tests/test_j5_r05_source_diagnostics.cjs:192:1",
+        "name": "AssertionError",
+        "header_code": "ERR_ASSERTION",
+        "reported_codes": [
+          "ERR_ASSERTION"
+        ]
+      }
+    ],
+    "all_failures_ERR_ASSERTION": true,
+    "passed": true
+  },
+  {
+    "name": "TYPED_ROOT_AS_MAP_KEY",
+    "marker": "R05_F4B_TYPED_PLACEMENT_ROOT_REQUIRED",
+    "targets": [
+      {
+        "file": "geometry-web/source-inspector.js",
+        "before": "const haveRoots=[timberRoot,placementRoot].every(root=>typed(baseline,root)&&typed(current,root));",
+        "after": "const haveRoots=roots.every(k=>baseline.nodes.has(k)&&current.nodes.has(k));",
+        "source_sha256": "5406c879bb0ad3dc5e8ce7f57dd484d483447c14da313a0c0ffd74bae04422fb",
+        "withdrawn_sha256": "57094d9a716678aa1e00d69e4639717d1a7b0172b73f49e32d5d5f01acb3bc91",
+        "restored_sha256": "5406c879bb0ad3dc5e8ce7f57dd484d483447c14da313a0c0ffd74bae04422fb"
+      }
+    ],
+    "codes": [
+      0,
+      1,
+      0
+    ],
+    "failure_details": [
+      {
+        "location": "tests/test_j5_r05_source_diagnostics.cjs:123:1",
+        "name": "AssertionError",
+        "header_code": "ERR_ASSERTION",
+        "reported_codes": [
+          "ERR_ASSERTION"
+        ]
+      },
+      {
+        "location": "tests/test_j5_r05_source_diagnostics.cjs:192:1",
+        "name": "AssertionError",
+        "header_code": "ERR_ASSERTION",
+        "reported_codes": [
+          "ERR_ASSERTION"
+        ]
+      }
+    ],
+    "all_failures_ERR_ASSERTION": true,
+    "passed": true
+  },
+  {
+    "name": "BASELINE_LOCAL_TYPED_ROOT",
+    "marker": "J5_R05_LOCAL_TYPED_ROOT:baseline:wrong-id",
+    "targets": [
+      {
+        "file": "geometry-web/source-inspector.js",
+        "before": "if(saved&&found&&typed(baseline,want)&&current.data.live===true&&current.data.complete===true){",
+        "after": "if(saved&&found&&current.data.live===true&&current.data.complete===true){",
+        "source_sha256": "5406c879bb0ad3dc5e8ce7f57dd484d483447c14da313a0c0ffd74bae04422fb",
+        "withdrawn_sha256": "5da5bc276c002f5f534ca36a51a28549e221b396c0b1f39f7428364165239dc5",
+        "restored_sha256": "5406c879bb0ad3dc5e8ce7f57dd484d483447c14da313a0c0ffd74bae04422fb"
+      }
+    ],
+    "codes": [
+      0,
+      1,
+      0
+    ],
+    "failure_details": [
+      {
+        "location": "tests/test_j5_r05_source_diagnostics.cjs:192:1",
+        "name": "AssertionError",
+        "header_code": "ERR_ASSERTION",
+        "reported_codes": [
+          "ERR_ASSERTION"
+        ]
+      }
+    ],
+    "all_failures_ERR_ASSERTION": true,
+    "passed": true
+  },
+  {
+    "name": "NATIVE_LEDGER_TYPED_ROOT",
+    "marker": "J5_R05_LEDGER_TYPED_GRAPH:wrong-id",
+    "targets": [
+      {
+        "file": "geometry-web/identity-ledger.js",
+        "before": "root.uncovered || malformedNativeRoot || incompleteNativeRead)",
+        "after": "root.uncovered || incompleteNativeRead)",
+        "source_sha256": "4717d8a284472506d91c488e6a7e214ce9571b17bb044380b8d06d104f558730",
+        "withdrawn_sha256": "2383bbf6463e6438fe942c2c83ac7e613998a78b7286c44a17f098f972ff468a",
+        "restored_sha256": "4717d8a284472506d91c488e6a7e214ce9571b17bb044380b8d06d104f558730"
+      }
+    ],
+    "codes": [
+      0,
+      1,
+      0
+    ],
+    "failure_details": [
+      {
+        "location": "tests/test_j5_r05_source_diagnostics.cjs:192:1",
+        "name": "AssertionError",
+        "header_code": "ERR_ASSERTION",
+        "reported_codes": [
+          "ERR_ASSERTION"
+        ]
+      },
+      {
+        "location": "tests/test_j5_r05_source_diagnostics.cjs:217:1",
+        "name": "AssertionError",
+        "header_code": "ERR_ASSERTION",
+        "reported_codes": [
+          "ERR_ASSERTION"
+        ]
+      },
+      {
+        "location": "tests/test_j5_r05_source_diagnostics.cjs:265:1",
+        "name": "AssertionError",
+        "header_code": "ERR_ASSERTION",
+        "reported_codes": [
+          "ERR_ASSERTION"
+        ]
+      },
+      {
+        "location": "tests/test_j5_r05_source_diagnostics.cjs:310:1",
+        "name": "AssertionError",
+        "header_code": "ERR_ASSERTION",
+        "reported_codes": [
+          "ERR_ASSERTION"
+        ]
+      }
+    ],
+    "all_failures_ERR_ASSERTION": true,
+    "passed": true
+  },
+  {
+    "name": "NATIVE_LEDGER_COMPLETE_READ",
+    "marker": "J5_R05_LEDGER_NATIVE_READ:complete:present",
+    "targets": [
+      {
+        "file": "geometry-web/identity-ledger.js",
+        "before": "root.uncovered || malformedNativeRoot || incompleteNativeRead)",
+        "after": "root.uncovered || malformedNativeRoot)",
+        "source_sha256": "4717d8a284472506d91c488e6a7e214ce9571b17bb044380b8d06d104f558730",
+        "withdrawn_sha256": "5bc12caeda4f289e8828561cc1e9148dbe6de81a1789d8be15d91b349c67f6a7",
+        "restored_sha256": "4717d8a284472506d91c488e6a7e214ce9571b17bb044380b8d06d104f558730"
+      }
+    ],
+    "codes": [
+      0,
+      1,
+      0
+    ],
+    "failure_details": [
+      {
+        "location": "tests/test_j5_r05_source_diagnostics.cjs:217:1",
+        "name": "AssertionError",
+        "header_code": "ERR_ASSERTION",
+        "reported_codes": [
+          "ERR_ASSERTION"
+        ]
+      },
+      {
+        "location": "tests/test_j5_r05_source_diagnostics.cjs:265:1",
+        "name": "AssertionError",
+        "header_code": "ERR_ASSERTION",
+        "reported_codes": [
+          "ERR_ASSERTION"
+        ]
+      }
+    ],
+    "all_failures_ERR_ASSERTION": true,
+    "passed": true
+  },
+  {
+    "name": "ORIGINAL_FIXTURE_BYTE_PIN",
+    "marker": "J5_R05_FIXTURE_SHA256",
+    "targets": [
+      {
+        "file": "tests/fixtures/r05_source_checks.json",
+        "before": "\"schema\":\"l467-native-source-evidence/1\"",
+        "after": "\"schema\":\"l467-native-source-evidence/2\"",
+        "source_sha256": "b0aad00d5aa04091f548a469e662b07b702254e16b8d50530ac3d88d21e47bc4",
+        "withdrawn_sha256": "edc23ba856a6d9f6d8a60e8678730b1f23fce467438c3658bcd2fe5c31f666e9",
+        "restored_sha256": "b0aad00d5aa04091f548a469e662b07b702254e16b8d50530ac3d88d21e47bc4"
+      }
+    ],
+    "codes": [
+      0,
+      1,
+      0
+    ],
+    "failure_details": [
+      {
+        "location": "tests/test_j5_r05_source_diagnostics.cjs:243:1",
+        "name": "AssertionError",
+        "header_code": "ERR_ASSERTION",
+        "reported_codes": [
+          "ERR_ASSERTION"
+        ]
+      }
+    ],
+    "all_failures_ERR_ASSERTION": true,
+    "passed": true
+  },
+  {
+    "name": "DROP_NATIVE_READ_FAULT",
+    "marker": "R05_S1_INVALID_READ_PREVIEW:wrong-kind",
+    "targets": [
+      {
+        "file": "geometry-web/identity-ledger.js",
+        "before": "{readFault: incompleteNativeRead ? 'incomplete-read' : 'malformed-root'}",
+        "after": "{}",
+        "source_sha256": "4717d8a284472506d91c488e6a7e214ce9571b17bb044380b8d06d104f558730",
+        "withdrawn_sha256": "7f57f3fd815497699c432db13b20343d5a999ce848ebcfbcbad5fd287e661734",
+        "restored_sha256": "4717d8a284472506d91c488e6a7e214ce9571b17bb044380b8d06d104f558730"
+      }
+    ],
+    "codes": [
+      0,
+      1,
+      0
+    ],
+    "failure_details": [
+      {
+        "location": "tests/test_j5_r05_source_diagnostics.cjs:265:1",
+        "name": "AssertionError",
+        "header_code": "ERR_ASSERTION",
+        "reported_codes": [
+          "ERR_ASSERTION"
+        ]
+      },
+      {
+        "location": "tests/test_j5_r05_source_diagnostics.cjs:293:1",
+        "name": "AssertionError",
+        "header_code": "ERR_ASSERTION",
+        "reported_codes": [
+          "ERR_ASSERTION"
+        ]
+      },
+      {
+        "location": "tests/test_j5_r05_source_diagnostics.cjs:310:1",
+        "name": "AssertionError",
+        "header_code": "ERR_ASSERTION",
+        "reported_codes": [
+          "ERR_ASSERTION"
+        ]
+      }
+    ],
+    "all_failures_ERR_ASSERTION": true,
+    "passed": true
+  },
+  {
+    "name": "INVALID_READ_PREVIEW_GATE",
+    "marker": "R05_S1_INVALID_READ_PREVIEW:wrong-kind",
+    "targets": [
+      {
+        "file": "geometry-web/identity-ledger.js",
+        "before": "      root?.readFault ||\n",
+        "after": "",
+        "source_sha256": "4717d8a284472506d91c488e6a7e214ce9571b17bb044380b8d06d104f558730",
+        "withdrawn_sha256": "1424ddd867f8a4499d7751da4b8086e06c6a0abe408bfc8e95620524cc666bef",
+        "restored_sha256": "4717d8a284472506d91c488e6a7e214ce9571b17bb044380b8d06d104f558730"
+      }
+    ],
+    "codes": [
+      0,
+      1,
+      0
+    ],
+    "failure_details": [
+      {
+        "location": "tests/test_j5_r05_source_diagnostics.cjs:265:1",
+        "name": "AssertionError",
+        "header_code": "ERR_ASSERTION",
+        "reported_codes": [
+          "ERR_ASSERTION"
+        ]
+      },
+      {
+        "location": "tests/test_j5_r05_source_diagnostics.cjs:310:1",
+        "name": "AssertionError",
+        "header_code": "ERR_ASSERTION",
+        "reported_codes": [
+          "ERR_ASSERTION"
+        ]
+      }
+    ],
+    "all_failures_ERR_ASSERTION": true,
+    "passed": true
+  },
+  {
+    "name": "INVALID_READ_CONFIRM_GATE",
+    "marker": "R05_S1_INVALID_READ_CONFIRM:wrong-kind",
+    "targets": [
+      {
+        "file": "geometry-web/identity-ledger.js",
+        "before": "      if (reviewed[i]?.readFault || live[i]?.readFault) return {ok: false, code: \"STALE\"};\n",
+        "after": "",
+        "source_sha256": "4717d8a284472506d91c488e6a7e214ce9571b17bb044380b8d06d104f558730",
+        "withdrawn_sha256": "a8304b8488a76ff8f068968c75ee1913c0d341e7540190c467f421ca73e09ac2",
+        "restored_sha256": "4717d8a284472506d91c488e6a7e214ce9571b17bb044380b8d06d104f558730"
+      }
+    ],
+    "codes": [
+      0,
+      1,
+      0
+    ],
+    "failure_details": [
+      {
+        "location": "tests/test_j5_r05_source_diagnostics.cjs:293:1",
+        "name": "AssertionError",
+        "header_code": "ERR_ASSERTION",
+        "reported_codes": [
+          "ERR_ASSERTION"
+        ]
+      }
+    ],
+    "all_failures_ERR_ASSERTION": true,
+    "passed": true
+  },
+  {
+    "name": "INVALID_READ_MESSAGE",
+    "marker": "R05_S1_READ_FAULT_MESSAGE_REQUESTS_REREAD",
+    "targets": [
+      {
+        "file": "geometry-web/model-update-app.js",
+        "before": "current.judged.some(root => root.readFault) ? '來源讀取不完整或不一致，請重新開啟並檢查來源後再預覽。' : '有來源已不存在、已重建或衝突。請明確移除或改指後再預覽。'",
+        "after": "'有來源已不存在、已重建或衝突。請明確移除或改指後再預覽。'",
+        "source_sha256": "2ada5315d4ca0a28f7074731ec4fec3345c3e48ca2e399d1fb75d382540dc03f",
+        "withdrawn_sha256": "ea89559a187099c44c7d003c87eebaaca5043625d982fc9f1f1bb753533445d3",
+        "restored_sha256": "2ada5315d4ca0a28f7074731ec4fec3345c3e48ca2e399d1fb75d382540dc03f"
+      }
+    ],
+    "codes": [
+      0,
+      1,
+      0
+    ],
+    "failure_details": [
+      {
+        "location": "tests/test_j5_r05_source_diagnostics.cjs:310:1",
+        "name": "AssertionError",
+        "header_code": "ERR_ASSERTION",
+        "reported_codes": [
+          "ERR_ASSERTION"
+        ]
+      }
+    ],
+    "all_failures_ERR_ASSERTION": true,
+    "passed": true
+  }
+]

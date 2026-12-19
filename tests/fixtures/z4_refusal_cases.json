@@ -1,0 +1,123 @@
+{
+  "schema": "z4-refusal-diagnostics/1",
+  "basis": "R17/D17 diagnostic obligations; I25a and R32 native refusals. Literal inputs and required user actions are independent of the message formatter.",
+  "cases": [
+    {
+      "id": "Z4_01_DIVISION_NOT_EXACT",
+      "code": "DIVISION_NOT_EXACT",
+      "command": "line preview grid-source-rule 0 create name-hex 7a34 selector all-cells divide 7 2",
+      "raw": "line 5: I25a: DIVISION_NOT_EXACT source 0 rule 1",
+      "clause": "I25a",
+      "where": ["來源\\s*0", "(?:規則|rule)\\s*1"],
+      "why": ["整除|整數.*毫米|整數.*mm"],
+      "fix": ["等分數|等分次數", "間距|整除"],
+      "recovery": "grid-source-rule 0 create name-hex 7a34 selector all-cells divide 3 2"
+    },
+    {
+      "id": "Z4_02_DIVISION_RANGE",
+      "code": "DIVISION_RANGE",
+      "command": "line preview grid-source-rule 0 create name-hex 7a34 selector all-cells divide 1 1",
+      "raw": "line 5: I25a: DIVISION_RANGE source 0 rule 1",
+      "clause": "I25a",
+      "where": ["來源\\s*0", "(?:規則|rule)\\s*1"],
+      "why": ["1\\s*[～~–至-]\\s*65", "至少一軸.*(?:大於|>)\\s*1"],
+      "fix": ["等分數|等分次數"],
+      "recovery": "grid-source-rule 0 create name-hex 7a34 selector all-cells divide 3 2"
+    },
+    {
+      "id": "Z4_03_SOURCE_KIND",
+      "code": "SOURCE_KIND",
+      "command": "line preview grid-source-rule 0 create name-hex 7a34 selector all-cells divide 3 2",
+      "raw": "line 5: I25a: SOURCE_KIND source 0 rule 0",
+      "clause": "I25a",
+      "where": ["來源\\s*0"],
+      "why": ["重複|無限", "來源|軸"],
+      "fix": ["來源", "重複|無限", "新增|改選|選擇"],
+      "recovery_before": ["grid-system 1 name-hex 7a34 main-along none u repeat 0 600 v repeat 0 400"],
+      "recovery": "grid-source-rule 1 create name-hex 7a34 selector all-cells divide 3 2"
+    },
+    {
+      "id": "Z4_04_RULE_OVERLAP",
+      "code": "RULE_OVERLAP",
+      "command": "line preview grid-source-rule 0 create name-hex 7a34 selector all-cells divide 3 2",
+      "raw": "line 7: I25a: RULE_OVERLAP source 0 rules 1/2",
+      "clause": "I25a",
+      "where": ["來源\\s*0", "(?:規則|rule).*1.*2"],
+      "why": ["重疊|同一.*格|同格"],
+      "fix": ["範圍|既有規則|現有規則"],
+      "recovery": "grid-source-rule 0 key 1 name-hex 7a34 selector all-cells divide 6 2"
+    },
+    {
+      "id": "Z4_05_RULE_REFERENCED",
+      "code": "RULE_REFERENCED",
+      "command": "line preview grid-source-rule 0 key 1 name-hex 7a34 selector all-cells divide 6 2",
+      "raw": "line 14: I25a: RULE_REFERENCED source 0 rule 1",
+      "clause": "I25a",
+      "where": ["來源\\s*0", "(?:規則|rule)\\s*1"],
+      "why": ["引用"],
+      "fix": ["先", "引用", "修改|改用|移除|解除"],
+      "recovery_before": ["delete guide 1"],
+      "recovery": "grid-source-rule 0 key 1 name-hex 7a34 selector all-cells divide 6 2"
+    },
+    {
+      "id": "Z4_06_RULE_MISSING",
+      "code": "RULE_MISSING",
+      "command": "line preview grid-source-rule 0 key 2 name-hex 7a34 selector all-cells divide 3 2",
+      "raw": "line 7: I25a: RULE_MISSING",
+      "clause": "I25a",
+      "where": ["來源\\s*0", "(?:規則|rule)\\s*2"],
+      "why": ["不存在|找不到|已刪除"],
+      "fix": ["重新.*(?:讀取|載入|開啟)|重讀|選.*(?:現有|既有)|新增"],
+      "recovery": "grid-source-rule 0 key 1 name-hex 7a34 selector all-cells divide 6 2"
+    },
+    {
+      "id": "Z4_07_MANUAL_CONFLICT",
+      "code": "MANUAL_CONFLICT",
+      "command": "line preview grid-source-rule 0 create name-hex 7a34 selector cell -2 1 divide 3 2",
+      "raw": "line 12: I25a: MANUAL_CONFLICT source 0 rule 1 manual 11 parent 10 cell (-2,1)",
+      "clause": "I25a",
+      "where": ["來源\\s*0", "(?:規則|rule)\\s*1", "11", "10", "-2\\s*,\\s*1"],
+      "why": ["手動", "衝突|重疊|同一.*格|同格"],
+      "fix": ["移除|刪除|避開|改.*範圍"],
+      "recovery_before": ["delete grid 11"],
+      "recovery": "grid-source-rule 0 create name-hex 7a34 selector cell -2 1 divide 3 2"
+    },
+    {
+      "id": "Z4_08_INDEX_RANGE",
+      "code": "INDEX_RANGE",
+      "command": "line preview place 9 on 1 at-line rule 10 0 1 -2 1 u 2 +v +n",
+      "raw": "I25a: INDEX_RANGE source 0 rule 1",
+      "clause": "I25a",
+      "where": ["來源\\s*0", "(?:規則|rule)\\s*1", "角材\\s*9"],
+      "why": ["子線", "索引|範圍"],
+      "fix": ["查|選", "子線"],
+      "recovery": "place 9 on 1 at-line rule 10 0 1 -2 1 u 0 +v +n"
+    },
+    {
+      "id": "Z4_09_SELECTOR_MISS",
+      "code": "SELECTOR_MISS",
+      "command": "grid-rule-query system 0 rule 1 cell -1 1",
+      "raw": "I25a: SELECTOR_MISS source 0 rule 1",
+      "clause": "I25a",
+      "target": {"kind": "system", "id": 0, "systemId": 0, "ruleKey": 1, "cell": ["-1", "1"]},
+      "where": ["來源\\s*0", "(?:規則|rule)\\s*1", "-1\\s*,\\s*1"],
+      "why": ["涵蓋|範圍|選取"],
+      "fix": ["涵蓋|範圍", "cell|格"],
+      "recovery": "grid-rule-query system 0 rule 1 cell -2 1",
+      "recovery_target": {"kind": "system", "id": 0, "systemId": 0, "ruleKey": 1, "cell": ["-2", "1"]}
+    },
+    {
+      "id": "Z4_10_QUERY_CAPACITY",
+      "code": "QUERY_CAPACITY",
+      "command": "grid-rule-query system 0 rule 1 rect 0 0 2050 2 mode exact limit 1024",
+      "raw": "R32: QUERY_CAPACITY requires 1025 cells; limit 1024",
+      "clause": "R32",
+      "target": {"kind": "system", "id": 0, "systemId": 0, "ruleKey": 1},
+      "where": ["來源\\s*0", "(?:規則|rule)\\s*1"],
+      "why": ["1025", "1024", "超過|上限"],
+      "fix": ["縮小", "不完整|抽樣|sample"],
+      "recovery": "grid-rule-query system 0 rule 1 rect 0 0 4 2 mode exact limit 1024",
+      "recovery_target": {"kind": "system", "id": 0, "systemId": 0, "ruleKey": 1}
+    }
+  ]
+}

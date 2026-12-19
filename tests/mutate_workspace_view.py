@@ -58,7 +58,7 @@ MUTATIONS = [
      '#define WV_ROOT_MAX 160',
      case('capabilities_placement_zero_and_pending_candidate_remain_authoritative'), 'view_capacity_matches_root_limits'),
     ('R11-V10-transport-root-capacity', 'geometry-web/workspace_view_transport.py',
-     'MAX_HIDDEN_ROOTS = 16 + 16 + 512 + 2 * 32', 'MAX_HIDDEN_ROOTS = 160',
+     "        maximum = declaration['workspace_view']['maxHiddenRoots']", '        maximum = 160',
      'WorkspaceViewTransport.test_declared_root_capacity_supports_512_timber_world', 'transport_root_capacity'),
 ]
 

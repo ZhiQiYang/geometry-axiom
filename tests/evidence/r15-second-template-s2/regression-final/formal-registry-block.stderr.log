@@ -1,0 +1,13 @@
+Traceback (most recent call last):
+  File "/tmp/r15-second-template-s2-20261209/tests/run_all.py", line 1522, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/run_all.py", line 1307, in main
+    suites = build_suites(allow_pending=bool(args.measure_suite))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/run_all.py", line 725, in build_suites
+    for row in native_registry.load_registry(ROOT, allow_pending=allow_pending)]
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/native_registry.py", line 222, in load_registry
+    raise ValueError('R386_NATIVE_EXACT_EXPECTED: ' + name)
+ValueError: R386_NATIVE_EXACT_EXPECTED: py:test_r15_second_template_direction

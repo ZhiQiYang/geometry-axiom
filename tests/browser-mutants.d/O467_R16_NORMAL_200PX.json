@@ -1,0 +1,19 @@
+{
+  "id": "O467_R16_NORMAL_200PX",
+  "case": "P1231",
+  "assertions": [
+    "R123H_HEIGHT"
+  ],
+  "meaning": "Constrain ordinary canvas and face canvas to 200px regardless of viewport.",
+  "changes": [
+    {
+      "file": "geometry-web/workspace-height.css",
+      "before": "#canvasViewport, #faceEditorViewport { overflow: visible; }",
+      "after": "#canvasViewport, #faceEditorViewport { overflow: visible; height: 200px; max-height: 200px; }"
+    }
+  ],
+  "beforeBytes": 20026,
+  "beforeSha256": "c51777b3531dd13090640315ed2e09649dd20cefee32ff90638406e96404b1fd",
+  "afterBytes": 20060,
+  "afterSha256": "a597f13846255bc2a6ccd47e63008773d5afafee1a27e85ee67a2e70831e8593"
+}

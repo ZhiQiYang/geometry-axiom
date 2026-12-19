@@ -5,6 +5,15 @@ import re
 import tempfile
 
 MAX_BYTES = 1024 * 1024
+READ_PROTOCOLS = {
+    ('flat-ceiling', 1): 1,
+    ('flat-ceiling', 2): 2,
+    ('flat-ceiling', 7): 7,
+    ('flat-ceiling', 3): 3,
+    ('flat-ceiling-rbutt', 1): 2,
+    ('flat-ceiling', 4): 4,
+    ('flat-ceiling-rc-column', 1): 2,
+}
 
 
 def _pairs(pairs):
@@ -48,10 +57,16 @@ def request(body, ask_bridge, *, mode):
             raise ValueError('需 1 MiB 內完整 read／preview JSON')
         value = json.loads(body.decode('utf-8'), object_pairs_hook=_pairs, parse_constant=_constant)
         _strings(value)
-        versioned = mode == 'read' and type(value) is dict and value.get('schema') in ('framing-template-read/2', 'framing-template-read/7')
+        template = value.get('template') if type(value) is dict else None
+        openings_profile = (mode == 'preview' and type(template) is dict
+                            and type(template.get('version')) is int
+                            and (template.get('id'), template.get('version')) == ('flat-ceiling', 4))
+        versioned = mode == 'read' and type(value) is dict and 'template' in value
         keys = ({'schema', 'boundaryId', 'template'} if versioned else {'schema', 'boundaryId'}) if mode == 'read' else {
             'schema', 'boundaryId', 'on', 'contextKey', 'definitionFingerprint',
             'expectedRevision', 'template', 'parameters', 'layout', 'material', 'sources'}
+        if openings_profile:
+            keys.add('openings')
         if mode == 'preview' and type(value) is dict and 'existing' in value:
             keys.add('existing')
             existing = value['existing']
@@ -66,9 +81,12 @@ def request(body, ask_bridge, *, mode):
         if versioned:
             template = value['template']
             if (type(template) is not dict or set(template) != {'id', 'version', 'policyFingerprint'}
-                    or template['id'] != 'flat-ceiling' or type(template['version']) is not int
-                    or template['version'] != int(schema.rsplit('/', 1)[1]) or not _key(template['policyFingerprint'])):
-                raise ValueError('版本化 read 需明選對應的 flat-ceiling 版本與政策指紋')
+                    or type(template['id']) is not str or type(template['version']) is not int
+                    or not _key(template['policyFingerprint'])):
+                raise ValueError('版本化 read 需明選完整的模板 id、版本與政策指紋')
+            protocol = READ_PROTOCOLS.get((template['id'], template['version']))
+            if protocol is None or protocol == 1 or schema != f'framing-template-read/{protocol}':
+                raise ValueError('模板 id／版本與讀取協定不在明列對照表內；不代換其他配方')
         if mode == 'preview':
             revision = value['expectedRevision']
             if (not _u32(value['on']) or not _key(value['contextKey']) or not _key(value['definitionFingerprint'])
@@ -79,6 +97,8 @@ def request(body, ask_bridge, *, mode):
             # The transport rejects non-object substitutions before any file.
             if any(type(value[key]) is not dict for key in ('template', 'parameters', 'layout', 'material', 'sources')):
                 raise ValueError('模板、參數、排向、材料與來源必須是完整物件')
+            if openings_profile and type(value['openings']) is not list:
+                raise ValueError('普通開口需完整用途陣列；數量及真孔對應由原生判定')
     except (ValueError, UnicodeError, RecursionError, TypeError, KeyError) as error:
         return json.dumps({'ok': False, 'code': 'SCHEMA', 'error': str(error)}, ensure_ascii=False).encode()
     path = None

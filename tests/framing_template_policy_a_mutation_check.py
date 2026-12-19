@@ -39,11 +39,11 @@ CASES = {
         'scope': 'Omit the existing oracle merge/split when the last jig mark intersects the end member.'},
     'R03A_REJECT_WRITES': {
         'file': BRIDGE,
-        'old': 'if(!valid){eng_bridge_error("NATIVE_INVALID",',
-        'new': 'if(!valid){ /* withdrawn rejection isolation: real World write */\n'
+        'old': '    if(!valid){\n        const char *message=g_engineering_error[0]?g_engineering_error:"原生完整候選封存失敗";',
+        'new': '    if(!valid){ /* withdrawn rejection isolation: real World write */\n'
                '        history_record(&g_world);char write[]="spec r03a_rejected_write 1";\n'
                '        framing_template_line(&g_world,write);++g_definition_revision;\n'
-               '        eng_bridge_error("NATIVE_INVALID",',
+               '        const char *message=g_engineering_error[0]?g_engineering_error:"原生完整候選封存失敗";',
         'test': 'test_A04_rejected_candidate_cannot_write_any_formal_state',
         'marker': 'R03A_REJECT_WRITES',
         'scope': 'Write an ordinary spec and a history frame after the full native candidate has been rejected.'},

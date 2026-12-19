@@ -1,0 +1,21 @@
+test_rectangle_1200_all_members_and_bom (__main__.SuspendedCeilingNative.test_rectangle_1200_all_members_and_bom) ... FAIL
+
+======================================================================
+FAIL: test_rectangle_1200_all_members_and_bom (__main__.SuspendedCeilingNative.test_rectangle_1200_all_members_and_bom)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r15-research/mutations/main-every-fixed-two/mutant/source/tests/test_r15_suspended_ceiling_native.py", line 212, in test_rectangle_1200_all_members_and_bom
+    def test_rectangle_1200_all_members_and_bom(self): self.case("B")
+                                                       ^^^^^^^^^^^^^^
+  File "/tmp/r15-research/mutations/main-every-fixed-two/mutant/source/tests/test_r15_suspended_ceiling_native.py", line 198, in case
+    return self.layout(fixtures()[name]["input"])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/r15-research/mutations/main-every-fixed-two/mutant/source/tests/test_r15_suspended_ceiling_native.py", line 194, in layout
+    self.assertEqual(expected, actual, "R15_NATIVE_FULL_ORACLE: coordinates, roles, provenance, supports and BOM")
+AssertionError: {'sch[445 chars]embers': [{'role': 0, 'line': -1, 'bay': 0, 'l[2993 chars]7600} != {'sch[445 chars]ember_count': 15, 'bom_count': 6, 'total_span'[3107 chars]00}]}
+Diff is 9314 characters long. Set self.maxDiff to None to see it. : R15_NATIVE_FULL_ORACLE: coordinates, roles, provenance, supports and BOM
+
+----------------------------------------------------------------------
+Ran 1 test in 0.254s
+
+FAILED (failures=1)

@@ -52,7 +52,8 @@ const frames={
   check:between(app,'function checkApiSession(response) {','async function readApiReceipt('),
   connection:between(app,'function connectionFailed(message) {','$("connectionRetry").addEventListener('),
   api:between(app,'async function apiRequest(cmd, roomLease = null) {','function setStatus('),
-  guides:between(app,'async function feLoadGuides() {','/* GEO-191:'),
+  // 列車四：feLoadGuides 依 H3（U3）呼叫同段上方的 faceSkeletonSnapshot 等原生讀模型函式。
+  guides:between(app,'/* U3 face read model','/* GEO-191:'),
   exporter:between(app,'$("btnExport").onclick = async () => {','window.addEventListener("keydown", async e => {')
 };
 if(mutant==='L12-EXPORT-FULL')frames.exporter=replaceOnce(frames.exporter,'api("dump-deidentified")','api("dump")');
@@ -118,7 +119,7 @@ async function environment(b,{storage=transactionalDB(),restore=true,connect=fal
     return originalFetch(url,options);
   };
   if(connect){
-    Object.assign(e,{$:f.element,performance,crypto,pendingApiResults:new Map(),acknowledgedApiResults:new Set(),pendingAssemblyConfirmations:new Map(),
+    Object.assign(e,{$:f.element,performance,crypto,pendingApiResults:new Map(),pendingApiSessions:new Map(),pendingApiSnapshotRequests:new Set(),acknowledgedApiResults:new Set(),pendingAssemblyConfirmations:new Map(),
       showConnectionState(){},recoverApiResults:async()=>{},renderObjects:async()=>true,refreshSurfaces:async()=>{},render:async()=>{},drawObjects(){},
       resetSceneFocus(){},drawFaceEditor(){},renderFaceLayers(){},renderFaceInspector(){},GridRuleLines:{clear(){}},ReferenceVisibility:{prune(){}},feSid:()=>1});
     e.oc.on=true;e.oc.focus=null;e.oc.edit={bid:1};e.fe.guidesLoadSeq=0;e.fe.timberSelection=new Set();

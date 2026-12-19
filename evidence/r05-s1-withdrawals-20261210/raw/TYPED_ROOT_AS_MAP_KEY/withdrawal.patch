@@ -1,0 +1,11 @@
+--- a/geometry-web/source-inspector.js
++++ b/geometry-web/source-inspector.js
+@@ -160,7 +160,7 @@
+       const timberRoot={kind:'timber',id:row.id},placementRoot={kind:'placement',id:row.surface};
+       const roots=[key('timber',row.id),key('placement',row.surface)];
+       // P472-1: an index key is not a typed root; the node must name itself.
+-      const haveRoots=[timberRoot,placementRoot].every(root=>typed(baseline,root)&&typed(current,root));
++      const haveRoots=roots.every(k=>baseline.nodes.has(k)&&current.nodes.has(k));
+       const mistyped=roots.filter((k,i)=>baseline.nodes.has(k)&&current.nodes.has(k)&&![baseline,current].every(g=>typed(g,[timberRoot,placementRoot][i])));
+       const axis=field=>{
+         if(!haveRoots)return 'missing';

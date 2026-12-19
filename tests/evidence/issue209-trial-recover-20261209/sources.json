@@ -1,0 +1,97 @@
+{
+  "base": "16f64b652bf9100c8db1d563dbba5b1c7f42a459",
+  "branch": "codex/209-trial-recover-20261209",
+  "testedWorkingTreeHead": "16f64b652bf9100c8db1d563dbba5b1c7f42a459",
+  "note": "Evidence identities are original: compare source hashes to delivered Git blobs; tests ran with an uncommitted worktree.",
+  "playwright": "1.62.0",
+  "files": [
+    {
+      "path": "geometry-web/app.js",
+      "baseSha256": "1d46d6eacc8d1cfec6ef69d1a0bcb739b089b1a0f7f83d469a71e9283a6a23cd",
+      "sha256": "d60c69316bc766c003bcbee987caa56ecdb403713ea12d3a5ce4d1b7ca5e6b93",
+      "gitBlob": "6b26f9d949cab2a497596e19a06676eef4bb850d",
+      "bytes": 692732,
+      "unchangedFromBase": false
+    },
+    {
+      "path": "geometry-web/grid-trial.js",
+      "baseSha256": "ae089d50cf078776ecd123a3a2ac7b00822c23b51cb5accee13d4e9adf46c4b9",
+      "sha256": "d7d7c9d71a09b04183daaad6f2d550638d345544ed47ef779293c2d486b85014",
+      "gitBlob": "42d0f33b859fbeb40b55167ae90ac8324f188f29",
+      "bytes": 13184,
+      "unchangedFromBase": false
+    },
+    {
+      "path": "geometry-web/grid-system-workspace.js",
+      "baseSha256": "aa0ab9434823fe79c39271f302ccf97214f2006381539aa2fc85dbc0651943d7",
+      "sha256": "a361e7cdadfcff98a13c3f56c6df5b8d28267ddc87b60a9305cdf98bc83b71b2",
+      "gitBlob": "d6e805ef616e199349df862fda2d633abae32dac",
+      "bytes": 146093,
+      "unchangedFromBase": false
+    },
+    {
+      "path": "geometry-web/grid_trial_test.js",
+      "baseSha256": "2493c5aeb2ca31168277a882538991b50707ac39aab9a91f70586c9901607139",
+      "sha256": "2493c5aeb2ca31168277a882538991b50707ac39aab9a91f70586c9901607139",
+      "gitBlob": "7f1fe6c9860ba0793392d7e3913f74c75d5f7b28",
+      "bytes": 10480,
+      "unchangedFromBase": true
+    },
+    {
+      "path": "geometry-web/cdp_test.js",
+      "baseSha256": "0683a5a818a5aa0badca82d8624d9cec8fec5b17f433a5543cf01bfe8c701bca",
+      "sha256": "0683a5a818a5aa0badca82d8624d9cec8fec5b17f433a5543cf01bfe8c701bca",
+      "gitBlob": "77e39ef883d08e098f1ecdfa128a5acb22a02305",
+      "bytes": 540042,
+      "unchangedFromBase": true
+    },
+    {
+      "path": "geometry-web/start_local.py",
+      "baseSha256": "31137d9635da7c62d34a72d1f4cadcf60e2240f33aff418ddba28bea55c5ce29",
+      "sha256": "31137d9635da7c62d34a72d1f4cadcf60e2240f33aff418ddba28bea55c5ce29",
+      "gitBlob": "8d100790377f991cfae854885392fce19023c408",
+      "bytes": 7031,
+      "unchangedFromBase": true
+    },
+    {
+      "path": "公理層.md",
+      "baseSha256": "480708e9b2547b31bd29164bc0310cb69007d9112d6b3bc4376d5c9a7b1bcecd",
+      "sha256": "480708e9b2547b31bd29164bc0310cb69007d9112d6b3bc4376d5c9a7b1bcecd",
+      "gitBlob": "3d30411cc29bd7d0b86a82bcb62d3639388f89bc",
+      "bytes": 387655,
+      "unchangedFromBase": true
+    },
+    {
+      "path": "tests/run_all.py",
+      "baseSha256": "e564083936d4ff65c3a1ad4eef6427438dcea64b591f91cce839544c2f86ce18",
+      "sha256": "e564083936d4ff65c3a1ad4eef6427438dcea64b591f91cce839544c2f86ce18",
+      "gitBlob": "e6ae3ce34649c2364d2facd388a54ee7dd83576a",
+      "bytes": 87568,
+      "unchangedFromBase": true
+    },
+    {
+      "path": "tests/diagnostics/p78_retry_regression.py",
+      "baseSha256": null,
+      "sha256": "8ec4e59fb247dbcf79e7dadbd6f0a78cddd6bdb43de086f08d35ae062a752adc",
+      "gitBlob": "227a8cde7cb1cedc9ff60a69f03db755a7add908",
+      "bytes": 7190,
+      "unchangedFromBase": false
+    },
+    {
+      "path": "tests/diagnostics/p78_retry_full_app.py",
+      "baseSha256": null,
+      "sha256": "eeba8d9d853559addc73bb8f9e132bdaa0ee00a3c0c4df1162b9c3205c2d057b",
+      "gitBlob": "022f2f6d074224783f08646a13955bba1cef9070",
+      "bytes": 22596,
+      "unchangedFromBase": false
+    },
+    {
+      "path": "tests/diagnostics/p78_retry_query_guard.cjs",
+      "baseSha256": null,
+      "sha256": "f083904340630320c91837d07f9dde87546ceaa60eb440fed12b897259cca18d",
+      "gitBlob": "65d2f10dfce72d4d45d2bace690d382352d4fc6d",
+      "bytes": 8126,
+      "unchangedFromBase": false
+    }
+  ]
+}

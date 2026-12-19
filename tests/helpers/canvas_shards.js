@@ -1,5 +1,7 @@
 /* Source-bound assertion journals for the canonical numeric canvas shards.
- * Routing, section order and handoff remain owned by geometry-web/canvas_shards.*. */
+ * Routing, section order and handoff remain owned by geometry-web/canvas_shards.*.
+ * The journal plan is the three-shard execution plan: two stateful legacy
+ * units and one shard that holds every independent module. */
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
 const floor=require('../../geometry-web/cdp_floor.js');
@@ -60,8 +62,8 @@ function loadPlan(root=path.resolve(__dirname,'../..')) {
   // .cjs/.mjs/JSON dependencies and static imports, without executing modules.
   for(const relative of Object.keys(registry.sourceClosure(root,
       ['tests/helpers/canvas_shards.js','geometry-web/cdp_test.js']).files))visit(relative);
-  hashes[PLAN]=current.planSha256;hashes[GOLDEN]=current.goldenSha256;
-  return buildPlan(current.golden,current.plan,hashes);
+  hashes[PLAN]=current.shardPlanSha256;hashes[GOLDEN]=current.goldenSha256;
+  return buildPlan(current.golden,current.shardPlan,hashes);
 }
 function unitsFor(plan,shardId) {
   requireThat(plan.shards.includes(shardId),'CANVAS_FAKE_SCOPE','unknown shard');
@@ -153,7 +155,7 @@ function verifyAggregate(plan,shards) {
   return {sections,sectionCount:Object.keys(sections).length,assertions:Object.values(sections).reduce((a,b)=>a+b,0)};
 }
 
-module.exports={get IDS(){return Object.freeze(shardIds(numeric.loadPlan()));},
+module.exports={get IDS(){return Object.freeze(shardIds(numeric.loadShardPlan()));},
   stable,sha,buildPlan,loadPlan,unitsFor,projection,createJournal,verifyTrace,verifyAggregate};
 if(require.main===module){
   const plan=loadPlan();

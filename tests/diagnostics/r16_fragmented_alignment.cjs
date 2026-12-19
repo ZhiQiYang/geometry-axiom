@@ -128,6 +128,11 @@ function selfTest() {
       within[within.indexOf(driverRegions[0][0])+Buffer.byteLength(driverRegions[0][0])]^=1;
       assert.throws(()=>projectDriver(within,accepted),/R16_DRIVER_REGION_BYTES/);
       assert.throws(()=>projectDriver(Buffer.concat([file,Buffer.from('\n')]),accepted),/R16_LEGACY_FILE_BYTES_UNCHANGED/);
+    }else if(relative===registry.DIRECTORY+'/P420.json'){
+      // The named current 187->historical 124 projection precedes this old
+      // byte pin; no other byte or inherited fragment may drift.
+      const projected=require('./r420_canvas_extension.cjs').projectFragmentRaw(file,accepted);
+      assert.ok(projected.equals(accepted),'R16_LEGACY_FILE_BYTES_UNCHANGED:' + relative);
     }else{
       assert.ok(file.equals(accepted),'R16_LEGACY_FILE_BYTES_UNCHANGED:' + relative);
     }
@@ -138,6 +143,8 @@ function selfTest() {
   // legacy drift. These are memory-only rows, never official count/cost data.
   const one = structuredClone(current);
   one.golden = structuredClone(synthetic);
+  one.golden.sections.P420 = current.golden.sections.P420;
+  one.golden.total += current.countAmendments.P420.after - current.countAmendments.P420.before;
   one.extensions = [{id:'P1231',assertions:17}];
   one.drivers = []; // This synthetic fixture deliberately contains one module only.
   one.plan = structuredClone(withR16);

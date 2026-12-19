@@ -1,0 +1,545 @@
+{
+  "schema": "pr570-b03-validation/1",
+  "acceptance": false,
+  "scope": "local real browser regression and parser-only negative evidence; GitHub natural CI remains required",
+  "source_base": "57570e0b52fa7f892b39d2b3697800aad972db3d",
+  "latest_checked_pr_head": "7fda2994249f07f3ee92dead62e2bc3c07379b3a",
+  "source_path": "tests/canvas_flake_r116_p90_regression.py",
+  "old_git_blob": "748edcd8cd7b4df03287f5443b4e9676eec1dbc7",
+  "new_git_blob": "9ab9f3e279304a1cfccb9e0e14d316bf52415df0",
+  "new_source_sha256": "cf6efffa2d9083d7216f552cf055e8e1583ba1810c123f4d6ceec754db3a3062",
+  "runtime_version": "0eec11f905de49eb245f1f117ec7cc1f4a0a7f2241879bbc3fd617ff066fddf0",
+  "runtime_source_verification": {
+    "base": "57570e0b52fa7f892b39d2b3697800aad972db3d",
+    "runtime_source_count": 839,
+    "mismatches": [],
+    "version": "0eec11f905de49eb245f1f117ec7cc1f4a0a7f2241879bbc3fd617ff066fddf0"
+  },
+  "node_version": "v24.22.3",
+  "chrome_version": "156.0.8078.129",
+  "chrome_binary_sha256": "051958040909e20447c5eecd2309516b6004ff2581da5827a8d5d0024f26ce1a",
+  "actual_four_run_results": {
+    "T2": {
+      "exit_code": 1,
+      "verdict": {
+        "schema": "canvas-flake-r116-p90-regression/1",
+        "problems": [
+          "P90 withdrawal did not end as a failing run without other assertions"
+        ],
+        "withdrawals": [
+          "R116_REVERT_NATIVE_SETTLE",
+          "P90_REVERT_SAVE_READY"
+        ]
+      },
+      "runs": [
+        {
+          "exit_code": 0,
+          "passed": 16,
+          "failed": 0,
+          "completed": true,
+          "sections": {
+            "P116": 16
+          },
+          "sections_failed": {},
+          "fatal": null,
+          "stdout": "T2-1.stdout",
+          "stderr": "T2-1.stderr"
+        },
+        {
+          "exit_code": 1,
+          "passed": 15,
+          "failed": 1,
+          "completed": true,
+          "sections": {
+            "P116": 15
+          },
+          "sections_failed": {
+            "P116": 1
+          },
+          "fatal": null,
+          "stdout": "T2-2.stdout",
+          "stderr": "T2-2.stderr"
+        },
+        {
+          "exit_code": 0,
+          "passed": 27,
+          "failed": 0,
+          "completed": true,
+          "sections": {
+            "P90": 11,
+            "P358": 16
+          },
+          "sections_failed": {},
+          "fatal": null,
+          "stdout": "T2-3.stdout",
+          "stderr": "T2-3.stderr"
+        },
+        {
+          "exit_code": 1,
+          "passed": 6,
+          "failed": 0,
+          "completed": false,
+          "sections": {
+            "P90": 6
+          },
+          "sections_failed": {},
+          "fatal": "UI condition timed out at === P90. 零房起步與房間候選跨次保存 ===: typeof window.__roomSave==='string' && !ReferenceWorkspace.busy",
+          "stdout": "T2-4.stdout",
+          "stderr": "T2-4.stderr"
+        }
+      ]
+    },
+    "P3": {
+      "exit_code": 0,
+      "verdict": {
+        "schema": "canvas-flake-r116-p90-regression/1",
+        "problems": [],
+        "withdrawals": [
+          "R116_REVERT_NATIVE_SETTLE",
+          "P90_REVERT_SAVE_READY"
+        ]
+      },
+      "runs": [
+        {
+          "exit_code": 0,
+          "passed": 16,
+          "failed": 0,
+          "completed": true,
+          "sections": {
+            "P116": 16
+          },
+          "sections_failed": {},
+          "fatal": null,
+          "stdout": "P3-1.stdout",
+          "stderr": "P3-1.stderr"
+        },
+        {
+          "exit_code": 1,
+          "passed": 15,
+          "failed": 1,
+          "completed": true,
+          "sections": {
+            "P116": 15
+          },
+          "sections_failed": {
+            "P116": 1
+          },
+          "fatal": null,
+          "stdout": "P3-2.stdout",
+          "stderr": "P3-2.stderr"
+        },
+        {
+          "exit_code": 0,
+          "passed": 27,
+          "failed": 0,
+          "completed": true,
+          "sections": {
+            "P90": 11,
+            "P358": 16
+          },
+          "sections_failed": {},
+          "fatal": null,
+          "stdout": "P3-3.stdout",
+          "stderr": "P3-3.stderr"
+        },
+        {
+          "exit_code": 1,
+          "passed": 6,
+          "failed": 0,
+          "completed": false,
+          "sections": {
+            "P90": 6
+          },
+          "sections_failed": {},
+          "fatal": "UI condition timed out at === P90. 零房起步與房間候選跨次保存 ===: typeof window.__roomSave==='string' && !ReferenceWorkspace.busy",
+          "stdout": "P3-4.stdout",
+          "stderr": "P3-4.stderr"
+        }
+      ]
+    }
+  },
+  "parser_proof": {
+    "schema": "pr570-b03-parser-proof/1",
+    "scope": "Parser-only replay and explicit corruptions of saved real outputs; no synthetic row is browser evidence.",
+    "accepted_real_P_phase": "P3",
+    "red_green_withdraw_restore": [
+      {
+        "name": "original T on its four actual browser outputs",
+        "exit": 1,
+        "problems": [
+          "P90 withdrawal did not end as a failing run without other assertions"
+        ],
+        "source_sha256": "608e05d407a327801abea338e59197906c8277890ff950515de0d875adf16fc5"
+      },
+      {
+        "name": "P on the exact same original browser outputs",
+        "exit": 0,
+        "problems": [],
+        "source_sha256": "cf6efffa2d9083d7216f552cf055e8e1583ba1810c123f4d6ceec754db3a3062"
+      },
+      {
+        "name": "withdraw semantic parser to exact original T",
+        "exit": 1,
+        "problems": [
+          "P90 withdrawal did not end as a failing run without other assertions"
+        ],
+        "source_sha256": "608e05d407a327801abea338e59197906c8277890ff950515de0d875adf16fc5"
+      },
+      {
+        "name": "restore P",
+        "exit": 0,
+        "problems": [],
+        "source_sha256": "cf6efffa2d9083d7216f552cf055e8e1583ba1810c123f4d6ceec754db3a3062"
+      },
+      {
+        "name": "P on its own four actual browser outputs",
+        "exit": 0,
+        "problems": [],
+        "source_sha256": "cf6efffa2d9083d7216f552cf055e8e1583ba1810c123f4d6ceec754db3a3062"
+      }
+    ],
+    "adversaries": [
+      {
+        "name": "additional R116 assertion remains rejected",
+        "exit": 1,
+        "problems": [
+          "R116 withdrawal must fail exactly C09_DOUBLE_CONFIRM_ONE_HISTORY"
+        ],
+        "source_sha256": "cf6efffa2d9083d7216f552cf055e8e1583ba1810c123f4d6ceec754db3a3062"
+      },
+      {
+        "name": "wrong named R116 failure remains rejected",
+        "exit": 1,
+        "problems": [
+          "R116 withdrawal first failure is not C09_DOUBLE_CONFIRM_ONE_HISTORY"
+        ],
+        "source_sha256": "cf6efffa2d9083d7216f552cf055e8e1583ba1810c123f4d6ceec754db3a3062"
+      },
+      {
+        "name": "actual P90 fixed assertion remains rejected",
+        "exit": 1,
+        "problems": [
+          "P90 fixed run is not green"
+        ],
+        "source_sha256": "cf6efffa2d9083d7216f552cf055e8e1583ba1810c123f4d6ceec754db3a3062"
+      },
+      {
+        "name": "actual P90 withdrawal assertion remains rejected",
+        "exit": 1,
+        "problems": [
+          "P90 withdrawal did not end as a failing run without other assertions"
+        ],
+        "source_sha256": "cf6efffa2d9083d7216f552cf055e8e1583ba1810c123f4d6ceec754db3a3062"
+      },
+      {
+        "name": "missing CDP_RESULT run 1",
+        "exit": 1,
+        "problems": [
+          "R116 fixed run is not green"
+        ],
+        "source_sha256": "cf6efffa2d9083d7216f552cf055e8e1583ba1810c123f4d6ceec754db3a3062"
+      },
+      {
+        "name": "missing CDP_RESULT run 2",
+        "exit": 1,
+        "problems": [
+          "R116 withdrawal must fail exactly C09_DOUBLE_CONFIRM_ONE_HISTORY"
+        ],
+        "source_sha256": "cf6efffa2d9083d7216f552cf055e8e1583ba1810c123f4d6ceec754db3a3062"
+      },
+      {
+        "name": "missing CDP_RESULT run 3",
+        "exit": 1,
+        "problems": [
+          "P90 fixed run is not green"
+        ],
+        "source_sha256": "cf6efffa2d9083d7216f552cf055e8e1583ba1810c123f4d6ceec754db3a3062"
+      },
+      {
+        "name": "missing CDP_RESULT run 4",
+        "exit": 1,
+        "problems": [
+          "P90 withdrawal did not end as a failing run without other assertions"
+        ],
+        "source_sha256": "cf6efffa2d9083d7216f552cf055e8e1583ba1810c123f4d6ceec754db3a3062"
+      },
+      {
+        "name": "duplicate CDP_RESULT is not accepted",
+        "exit": 1,
+        "problems": [
+          "P90 withdrawal did not end as a failing run without other assertions"
+        ],
+        "source_sha256": "cf6efffa2d9083d7216f552cf055e8e1583ba1810c123f4d6ceec754db3a3062"
+      },
+      {
+        "name": "boolean failure count is not integer zero",
+        "exit": 1,
+        "problems": [
+          "P90 withdrawal did not end as a failing run without other assertions"
+        ],
+        "source_sha256": "cf6efffa2d9083d7216f552cf055e8e1583ba1810c123f4d6ceec754db3a3062"
+      },
+      {
+        "name": "P90 section missing from executed sections is not green",
+        "exit": 1,
+        "problems": [
+          "P90 fixed run is not green"
+        ],
+        "source_sha256": "cf6efffa2d9083d7216f552cf055e8e1583ba1810c123f4d6ceec754db3a3062"
+      },
+      {
+        "name": "exact original P90 fatal remains required",
+        "exit": 1,
+        "problems": [
+          "P90 withdrawal must stop exactly at the original save wait"
+        ],
+        "source_sha256": "cf6efffa2d9083d7216f552cf055e8e1583ba1810c123f4d6ceec754db3a3062"
+      },
+      {
+        "name": "P90 held native write proof remains required",
+        "exit": 1,
+        "problems": [
+          "P90 withdrawal did not click Save while the canvas-pos reply was held"
+        ],
+        "source_sha256": "cf6efffa2d9083d7216f552cf055e8e1583ba1810c123f4d6ceec754db3a3062"
+      },
+      {
+        "name": "P90 native refusal trace remains required despite status marker",
+        "exit": 1,
+        "problems": [
+          "P90 withdrawal trace does not show Save refusing a pending native write"
+        ],
+        "source_sha256": "cf6efffa2d9083d7216f552cf055e8e1583ba1810c123f4d6ceec754db3a3062"
+      }
+    ],
+    "adversary_count": 14
+  },
+  "evidence_impact": {
+    "native_or_canvas_cost_recensus": false,
+    "architecture_input_change": false,
+    "bridge_mutation_oracle_change": true,
+    "reason": "B03 is invoked directly by integration-tests.yml; not a registered native suite or Canvas section. tests/*.py is in bridge oracle closure."
+  },
+  "originals": {
+    "file": "db53-pr570-b03-originals.tar.xz",
+    "bytes": 25060,
+    "sha256": "b021cd88092501e7c26410e2a337f92817a2b14198aefdc74b92d18e0dede575",
+    "files": [
+      {
+        "path": "P3-1.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "P3-1.stdout",
+        "bytes": 6071,
+        "sha256": "218356e168c9d7824549a8af9586acf9f69cfa5df897e7d6a2022eda2b9195f7"
+      },
+      {
+        "path": "P3-2.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "P3-2.stdout",
+        "bytes": 7350,
+        "sha256": "fa7f1a644e09ab5995fa89c09d73d2f57bdb5c85be3f446e512be07b249910c6"
+      },
+      {
+        "path": "P3-3.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "P3-3.stdout",
+        "bytes": 33132,
+        "sha256": "37ad7611cd00bd7d33251950cc42ddb2401ebf2e83930654d6c0a14bc48bde27"
+      },
+      {
+        "path": "P3-4.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "P3-4.stdout",
+        "bytes": 18782,
+        "sha256": "dbc79d2784aca372279e66574a40bc2adc780871c708b121e08727d51f062dd0"
+      },
+      {
+        "path": "P3-driver-exit.json",
+        "bytes": 75,
+        "sha256": "38d5d897433122fed44bfbccf32d29354290800cb162f48266c89ff7a210abb8"
+      },
+      {
+        "path": "P3-driver.log",
+        "bytes": 13024,
+        "sha256": "b8f2527a48d5332504bee654be2ba06b7c1ce276a7a30d53ca80a3ea4b4bd516"
+      },
+      {
+        "path": "P3-real-child-captures.json",
+        "bytes": 2620,
+        "sha256": "61b15d305579d9deaf65eac1102b7673a477f10a1f4bbfda1c7b3193f1c6e3df"
+      },
+      {
+        "path": "P3-runtime-probe.json",
+        "bytes": 226,
+        "sha256": "46f54fd0ad80cec48c77da8137bc2562a6c6199547f5bd95eeb7666fc80c5ce4"
+      },
+      {
+        "path": "P3-server.log",
+        "bytes": 4481,
+        "sha256": "9400ef45ba2052e8ff472eafff424132c13909bffaa3cd95ebe3dba80d55dc2a"
+      },
+      {
+        "path": "P3-source.py",
+        "bytes": 10872,
+        "sha256": "cf6efffa2d9083d7216f552cf055e8e1583ba1810c123f4d6ceec754db3a3062"
+      },
+      {
+        "path": "README.md",
+        "bytes": 2203,
+        "sha256": "a97064dbb417599b7405a9f1c4ca5487a79e5f7ba4a87a4d32c520ab7173b492"
+      },
+      {
+        "path": "T2-1.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "T2-1.stdout",
+        "bytes": 5966,
+        "sha256": "7b4b96452f6cf0d46bc6673632f6130324c94485910a56fdbc502b17b5b707a9"
+      },
+      {
+        "path": "T2-2.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "T2-2.stdout",
+        "bytes": 7566,
+        "sha256": "ff790d52edf8cef64287e9b77b7889b6c099bd772b4d72f7f7181b3c49c5b94a"
+      },
+      {
+        "path": "T2-3.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "T2-3.stdout",
+        "bytes": 33242,
+        "sha256": "9580a3e88d67e3bc1218791d08ba6cc2069529e009b0107697ae653cff923be7"
+      },
+      {
+        "path": "T2-4.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "T2-4.stdout",
+        "bytes": 18645,
+        "sha256": "cacf9b9c11481d8641e4074389bc24a17ee273aa2d91d40e69c036719626790a"
+      },
+      {
+        "path": "T2-driver-exit.json",
+        "bytes": 114,
+        "sha256": "a35b37cda84dc459170e60d508ca55c12572a5a9ec310738a72a03e95f3c5600"
+      },
+      {
+        "path": "T2-driver.log",
+        "bytes": 12938,
+        "sha256": "be5eb8c5226188f2996d98ea59ea871c54a2336cf66a01b1561761d75438407d"
+      },
+      {
+        "path": "T2-real-child-captures.json",
+        "bytes": 2620,
+        "sha256": "ad76d8efe1c3962c0c90fc76668a206330852b84a01a3c2e28dd2c03c3b4db7c"
+      },
+      {
+        "path": "T2-runtime-probe.json",
+        "bytes": 226,
+        "sha256": "cdfd8651958acbf0bc4780eeb236356124aed666144aeb79468288cda7c0f587"
+      },
+      {
+        "path": "T2-server.log",
+        "bytes": 4481,
+        "sha256": "b2ff9c0e6da43091607af64105e5c6ac5c2bc80ecaad1bfde5cf6b0e22eafe6a"
+      },
+      {
+        "path": "T2-source.py",
+        "bytes": 9827,
+        "sha256": "608e05d407a327801abea338e59197906c8277890ff950515de0d875adf16fc5"
+      },
+      {
+        "path": "capture-driver.py",
+        "bytes": 4570,
+        "sha256": "bbe914005a6cd1eda8db342c6b9d93a4e7cf22ae2df8b13aa53aaf0f10fb09a2"
+      },
+      {
+        "path": "not-accepted-attempts/P-3.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "not-accepted-attempts/P-3.stdout",
+        "bytes": 33913,
+        "sha256": "2124391fe7959faceaba7663dc8bacb4e56e9ab78496f394a3103a61699d9f57"
+      },
+      {
+        "path": "not-accepted-attempts/P-3.timeout.json",
+        "bytes": 80,
+        "sha256": "e4d12de6131d2fed8e24636f50ed943d3e9e0862a24ea93c018070ea97ddcde5"
+      },
+      {
+        "path": "not-accepted-attempts/P2-4.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "not-accepted-attempts/P2-4.stdout",
+        "bytes": 7796,
+        "sha256": "22e94c0d59348a66e7797561632d36afdede8d3ab934422f9abd94a2e34e286d"
+      },
+      {
+        "path": "not-accepted-attempts/P2-4.timeout.json",
+        "bytes": 80,
+        "sha256": "4207e5db0be375620bc622f0c63629da77bb7754c1f4f05de7f981d35891b512"
+      },
+      {
+        "path": "not-accepted-attempts/db53-pr570-browser-P.log",
+        "bytes": 4540,
+        "sha256": "e181fb5259f3bdb3fc856252f6f6a2395441f7ba546432d007ab20aadc24608a"
+      },
+      {
+        "path": "not-accepted-attempts/db53-pr570-browser-P2.log",
+        "bytes": 9174,
+        "sha256": "3b497806fb7a728d96850552979142b6052e92db9f68570bd19a242c60827a5e"
+      },
+      {
+        "path": "not-accepted-attempts/db53-pr570-browser-baseline.log",
+        "bytes": 8712,
+        "sha256": "3b859f92cf5dea40083c57f6b87e2351d0e4a4b8d2f51a03d5fb574a102114a4"
+      },
+      {
+        "path": "parser-proof.json",
+        "bytes": 5247,
+        "sha256": "5a67215bb1be498261f45de28b4b4bfafc6ae4f18f960b6b5866b64e9fa83ec9"
+      },
+      {
+        "path": "parser-replay.py",
+        "bytes": 6712,
+        "sha256": "22333e29e9360ed97897b15d719bb10f1cdb84ecf8e70679555ef84e7780fb8c"
+      },
+      {
+        "path": "runtime-source-verification.json",
+        "bytes": 189,
+        "sha256": "08bc1af185f90137b64433e76eadf1fcab4e6f40515194d26811e24f5391bbbe"
+      },
+      {
+        "path": "source.patch",
+        "bytes": 5748,
+        "sha256": "42ba76c6a027f3b864e31faf7f3545b3723d96d0b0879caef19b1e5663a26b3b"
+      }
+    ]
+  }
+}

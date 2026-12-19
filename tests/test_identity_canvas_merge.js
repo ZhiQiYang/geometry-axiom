@@ -23,7 +23,7 @@ const committedGolden = () => pf4aExtension.projectGolden(r03Extension.projectGo
 const committedPlan = () => pf4aExtension.projectPlan(r03Extension.projectPlan(census().plan));
 const r20ReasonsExtension = require('./diagnostics/r20_param_reasons_canvas_extension.cjs');
 const d18CardStaggerExtension = require('./diagnostics/d18_grid_card_stagger_canvas_extension.cjs');
-const r420Extension = require('./diagnostics/r420_canvas_extension.cjs');
+const r420Extension = require('./diagnostics/r420_canvas_extension.cjs').historical;
 const train3Tail = require('./diagnostics/train3_canvas_tail.cjs');
 const file = name => path.join(WEB, name);
 const read = name => fs.readFileSync(file(name), 'utf8');
@@ -333,6 +333,6 @@ test('R360_CANVAS_SCOPE_REJECTS_SHARD_PLUS_IDENTITY_ONLY', () => {
   const configure = new Function('fs','path','os','shards','URL', source.slice(start,end) + '\nreturn runConfiguration;')(fs, path, os, shards, URL);
   const env = {GEOMETRY_TEST_URL:'http://127.0.0.1:18839/',GEOMETRY_FEEDBACK_DIR:path.join(os.tmpdir(),'r360-identity-scope')};
   assert.equal(configure({...env,GEOMETRY_IDENTITY_LEDGER_ONLY:'1'}).mode, 'partial', 'R360_IDENTITY_ONLY_IS_PARTIAL');
-  assert.equal(configure({...env,GEOMETRY_CDP_SHARD:'2/2'}).mode, 'shard', 'R360_SECOND_SHARD_IS_FORMAL');
-  assert.throws(() => configure({...env,GEOMETRY_CDP_SHARD:'2/2',GEOMETRY_IDENTITY_LEDGER_ONLY:'1'}), /remove every scope flag/, 'R360_SHARD_AND_IDENTITY_SCOPE_REJECTED');
+  assert.equal(configure({...env,GEOMETRY_CDP_SHARD:'2/3'}).mode, 'shard', 'R360_SECOND_SHARD_IS_FORMAL');
+  assert.throws(() => configure({...env,GEOMETRY_CDP_SHARD:'2/3',GEOMETRY_IDENTITY_LEDGER_ONLY:'1'}), /remove every scope flag/, 'R360_SHARD_AND_IDENTITY_SCOPE_REJECTED');
 });

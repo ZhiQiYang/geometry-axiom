@@ -381,9 +381,9 @@ static void timber_edit_json_preview(const AppWorldCandidate *transaction,const 
 }
 static void cmd_timber_edit_preview(const char *path)
 {
+    if(reference_preview_exclusive_owner()||g_pair_interactive.active){preview_pending_error();return;} /* Y3_TIMBER_OWNER_GUARD */
     identity_drop_serials();
     if(g_history.grouping){eng_bridge_error("HISTORY_GROUP","Finish the existing history group first");return;}
-    if((g_preview.ready&&g_preview.pair_batch)||g_pair_interactive.active){eng_bridge_error("PENDING","Finish or cancel the existing boundary-pair operation first");return;}
     GeoJson j;char *text;if(!timber_edit_document(path,&j,&text))return;
     TimberEditCall call={0};char schema[40];uint64_t revision;int operations=geo_json_member(&j,0,"operations");
     if(!geo_json_keys(&j,0,"schema,expectedRevision,boundaryId,operations","")||!geo_json_string(&j,geo_json_member(&j,0,"schema"),schema,sizeof schema)||strcmp(schema,"timber-edit-transaction/1")||
@@ -417,7 +417,7 @@ static void cmd_timber_edit_preview(const char *path)
         if(!no_op){char *label="timber-edit-transaction";
             if(!reference_stage(transaction,&label,1,valid)){
                 app_world_candidate_destroy(transaction);
-                eng_bridge_error("CAPACITY","Preview token capacity exhausted; restart the service");goto done;
+                if(g_reference_preview_blocked)preview_pending_error();else eng_bridge_error("CAPACITY","Preview token capacity exhausted; restart the service");goto done;
             }
             g_preview.engineering_batch=true;g_preview.timber_batch=true;g_timber_pending=call.pending;}
         fputs("{\"ok\":true,\"preview\":",stdout);timber_edit_json_preview(transaction,&call.pending,valid,no_op,error);fputs("}\n",stdout);

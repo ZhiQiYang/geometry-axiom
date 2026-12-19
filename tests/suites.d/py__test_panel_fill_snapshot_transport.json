@@ -1,0 +1,26 @@
+{
+  "execution": {
+    "cmd": [
+      "{python}",
+      "{root}/tests/_unittest_runner.py",
+      "{root}/tests/test_panel_fill_snapshot_transport.py"
+    ],
+    "extra_env": {},
+    "kind": "unittest",
+    "label": "tests/test_panel_fill_snapshot_transport.py",
+    "needs": [],
+    "needs_node": false,
+    "timeout": 1200
+  },
+  "expected": {
+    "count": 4,
+    "mode": "count",
+    "unit": "test"
+  },
+  "files": [
+    "tests/test_panel_fill_snapshot_transport.py"
+  ],
+  "name": "py:test_panel_fill_snapshot_transport",
+  "order": "new/py__test_panel_fill_snapshot_transport",
+  "schema": "geometry-native-suite/1"
+}

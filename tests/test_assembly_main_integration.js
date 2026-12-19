@@ -225,7 +225,8 @@ test('R06 integration retains R08 pending dirty and scene notifications',()=>{
  const values={models:[],faceProjections:new Map()},events={dirty:0,scene:0,history:0};
  const scope={nativePending:0,observeNativeRevision:()=>{},pendingLoad:null,context:()=>values,
   history:{observe:()=>{events.history++;}},connection:{session:'integration'},roomTransaction:null,window:{},assemblyConfirmation:null,
-  scanGridDrafts:()=>{},importRenderingContext:null,dirty:()=>{events.dirty++;},notifySceneChange:()=>{events.scene++;},sync:()=>{}};
+  scanGridDrafts:()=>{},importRenderingContext:null,dirty:()=>{events.dirty++;},notifySceneChange:()=>{events.scene++;},sync:()=>{},
+  timberPreview:null,isTimberPresentationCommand:()=>false};
  vm.runInNewContext(pending+'\n'+observe+'\nglobalThis.begin=beginNativeOperation;globalThis.observe=observe;',scope);
  const end=scope.begin('definition-import-confirm 21');
  assert.equal(typeof end,'function','KILLER[r06-main:import-pending]');assert.equal(scope.nativePending,1);

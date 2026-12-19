@@ -1,12 +1,15 @@
 """依固定CI耗時配置確定性分片；每個套件恰好出現一次。"""
 import argparse
+import builtins
 from collections import Counter
 from itertools import chain, combinations
 import hashlib
 import json
 import math
+import os
 from pathlib import Path
 import re
+import types
 import native_registry
 import native_shard_workspace
 
@@ -18,6 +21,37 @@ ADDED_R17_EVIDENCE = Path(__file__).with_name('native_shard_added_evidence_r17.j
 ADDED_R12_RECEIPTS = Path(__file__).with_name('native_shard_added_receipts_r12.json')
 ADDED_PF4A_EVIDENCE = Path(__file__).with_name('native_shard_added_evidence_pf4a.json')
 ADDED_R03_EVIDENCE = Path(__file__).with_name('native_shard_added_evidence_r03.json')
+
+# The one source for the CI native job count. integration-tests.yml repeats it
+# in its matrix, job name, max-parallel, runner --shard and coverage --parts;
+# NativeShardCoverage pins every one of those sites to this value. Each job
+# keeps 35 minutes and every receipt stays strictly below 1200 s; the count is
+# an implementation detail (決策佇列 🔒 2026-11-02). R378 used six shards;
+# NSN went to nine and then twelve (stacked train plus #567 under the high
+# cost assumption needs more than nine).
+CI_SHARD_COUNT = 12
+# Since R378 every CI plan uses the 20-minute envelope gate in _scenario_owners.
+# Below six shards are the frozen three/four-shard replays, which keep their
+# original plans unchanged.
+ENVELOPE_GATE_MIN_SHARDS = 6
+
+# Opt-in, cross-process cache of scenario plans. Only the coverage proof
+# (native_sharding_mutation_check.py) sets PLAN_CACHE_DIR, for its children.
+# The key binds the suite names in order, the count, every cost the planner
+# reads, the sha256 of this file's bytes (CRLF->LF, so any on-disk edit such as
+# a changed default misses), and the live code, default arguments and
+# resolved builtins of every function reachable from _scenario_owners (so an
+# in-memory withdrawal misses too); a withdrawn planner never reads an
+# unwithdrawn plan. Anything that cannot be fingerprinted (e.g. a Mock)
+# bypasses the cache. A stored plan is used only if it is a valid assignment of
+# exactly these suites to exactly `count` parts whose recorded per-part loads
+# and peak equal the loads recomputed from the costs; otherwise it is refused
+# and recomputed. Residual risk: a forged file that is a valid, internally
+# consistent but worse assignment is accepted (proving "not worse than a fresh
+# plan" costs a fresh plan). Production CI never sets the directory.
+PLAN_CACHE_DIR = None
+PLAN_CACHE_STATS = {'hits': 0, 'misses': 0, 'bypass': 0, 'rejected': 0}
+_PLANNER_SOURCE = Path(__file__)
 
 
 def _legacy_added_suite_costs():
@@ -371,15 +405,149 @@ def _greedy_scenarios(costs, count, colocated=()):
     return parts, loads
 
 
+def _code_names(code, h, names):
+    h.update(code.co_code)
+    h.update(repr(code.co_names).encode())
+    names.update(code.co_names)
+    for const in code.co_consts:
+        if isinstance(const, types.CodeType):
+            _code_names(const, h, names)
+        elif isinstance(const, frozenset):
+            # A set literal's repr follows the per-process hash seed.
+            h.update(repr(sorted(const, key=repr)).encode())
+        else:
+            h.update(repr(const).encode())
+
+
+def _planner_source_digest():
+    """sha256 of the planner module's bytes on disk, CRLF normalized to LF."""
+    return hashlib.sha256(_PLANNER_SOURCE.read_bytes().replace(b'\r\n', b'\n')).hexdigest()
+
+
+def _plan_fingerprint(root):
+    """Digest of root's code, defaults and every global or builtin it can reach; None if opaque."""
+    module, builtin = globals(), vars(builtins)
+    h, seen, pending = hashlib.sha256(), set(), [('_scenario_owners', root)]
+    while pending:
+        name, value = pending.pop()
+        if name in seen:
+            continue
+        seen.add(name)
+        h.update(b'\0' + name.encode() + b'\0')
+        if isinstance(value, types.FunctionType):
+            names = set()
+            _code_names(value.__code__, h, names)
+            for i, cell in enumerate(value.__closure__ or ()):
+                pending.append(('%s<cell%d>' % (name, i), cell.cell_contents))
+            # Default arguments are not part of the code object.
+            for i, default in enumerate(value.__defaults__ or ()):
+                pending.append(('%s<default%d>' % (name, i), default))
+            for key, default in sorted((value.__kwdefaults__ or {}).items()):
+                pending.append(('%s<kwdefault:%s>' % (name, key), default))
+            pending.extend((n, module[n]) for n in sorted(names)
+                           if n in module and not n.startswith('PLAN_CACHE'))
+            # A name that is not a module global resolves to a builtin; a
+            # patched builtin is fingerprinted (or bypasses) like any value.
+            pending.extend(('<builtin>' + n, builtin[n]) for n in sorted(names)
+                           if n not in module and n in builtin)
+        elif isinstance(value, (types.ModuleType, type, types.BuiltinFunctionType)):
+            h.update(repr(value).encode())
+        elif callable(value):
+            return None
+        elif isinstance(value, (int, float, str, bytes, bool, type(None), tuple, frozenset, Path)):
+            h.update(repr(value).encode())
+        else:
+            return None
+    return h.hexdigest()
+
+
+def _plan_cache_key(costs, count):
+    if PLAN_CACHE_DIR is None:
+        return None
+    fingerprint = _plan_fingerprint(globals()['_scenario_owners'])
+    if fingerprint is None:
+        PLAN_CACHE_STATS['bypass'] += 1
+        return None
+    payload = json.dumps([_planner_source_digest(), fingerprint, count, list(costs.items())],
+                         separators=(',', ':'))
+    return hashlib.sha256(payload.encode('utf-8')).hexdigest()
+
+
+def _plan_loads(owners, costs, count):
+    loads = [[0] * len(next(iter(costs.values()))) for _ in range(count)]
+    for name, index in owners.items():
+        loads[index] = [a + b for a, b in zip(loads[index], costs[name])]
+    return loads
+
+
+def _unique_pairs(pairs):
+    data = {}
+    for key, value in pairs:
+        if key in data:
+            raise ValueError('duplicate key: ' + key)
+        data[key] = value
+    return data
+
+
+def _plan_cache_valid(stored, costs, count):
+    """A stored plan must be a valid assignment of exactly these suites to count parts."""
+    if type(stored) is not dict or sorted(stored) != ['count', 'loads', 'owners', 'peak']:
+        return False
+    owners = stored['owners']
+    if stored['count'] != count or type(stored['count']) is not int:
+        return False
+    if type(owners) is not dict or owners.keys() != costs.keys():
+        return False
+    if any(type(i) is not int or not 0 <= i < count for i in owners.values()):
+        return False
+    # Each part's recorded load must equal the sum of its members' costs in
+    # every scenario, and the recorded peak must be the maximum of those loads.
+    loads = _plan_loads(owners, costs, count)
+    return stored['loads'] == loads and stored['peak'] == max(max(load) for load in loads)
+
+
+def _plan_cache_read(key, costs, count):
+    path = Path(PLAN_CACHE_DIR) / (key + '.json')
+    try:
+        # A repeated suite name is refused, not silently collapsed.
+        stored = json.loads(path.read_text(encoding='utf-8'), object_pairs_hook=_unique_pairs)
+    except FileNotFoundError:
+        PLAN_CACHE_STATS['misses'] += 1
+        return None
+    except (OSError, ValueError):
+        PLAN_CACHE_STATS['rejected'] += 1
+        return None
+    if not _plan_cache_valid(stored, costs, count):
+        PLAN_CACHE_STATS['rejected'] += 1
+        return None
+    PLAN_CACHE_STATS['hits'] += 1
+    return stored['owners']
+
+
+def _plan_cache_write(key, owners, costs, count):
+    loads = _plan_loads(owners, costs, count)
+    stored = dict(count=count, owners=owners, loads=loads, peak=max(max(load) for load in loads))
+    directory = Path(PLAN_CACHE_DIR)
+    directory.mkdir(parents=True, exist_ok=True)
+    temp = directory / ('%s.%d.tmp' % (key, os.getpid()))
+    temp.write_text(json.dumps(stored, sort_keys=True), encoding='utf-8')
+    os.replace(temp, directory / (key + '.json'))
+
+
 def _scenario_owners(suites, count, profiles):
     missing = sorted({s.name for s in suites if any(s.name not in p for p in profiles)})
     if missing:
         raise ValueError('R386_NATIVE_NO_UNMEASURED_COST: ' + ', '.join(missing))
     costs = {s.name: [p[s.name] for p in profiles] for s in suites}
+    cache_key = _plan_cache_key(costs, count)
+    if cache_key is not None:
+        cached = _plan_cache_read(cache_key, costs, count)
+        if cached is not None:
+            return cached
     parts, loads = _greedy_scenarios(costs, count)
     _improve_scenarios(parts, loads, costs)
-    if count == 6:
-        # Six-shard CI allows 20 minutes, including 120 s overhead and 30 s margin.
+    if count >= ENVELOPE_GATE_MIN_SHARDS:
+        # Each CI shard allows 20 minutes, including 120 s overhead and 30 s margin.
         # Keep the measured plan when it also fits the per-suite worst-case gate.
         usable_ms = (20 * 60 - 120 - 30) * 1000
         envelope = {name: max(observations) for name, observations in costs.items()}
@@ -389,7 +557,10 @@ def _scenario_owners(suites, count, profiles):
             candidate, peaks = _greedy_scenarios({name: [ms] for name, ms in envelope.items()}, count)
             if all(peak[0] < usable_ms for peak in peaks):
                 parts = candidate
-    return {name: i for i, part in enumerate(parts) for name in part}
+    owners = {name: i for i, part in enumerate(parts) for name in part}
+    if cache_key is not None:
+        _plan_cache_write(cache_key, owners, costs, count)
+    return owners
 
 
 def validate_partition(suites, partitions):
@@ -411,7 +582,7 @@ def partition_suites(suites, count, weights=None):
     else:
         # Historical scalar replay only: its original 224-entry table and
         # default remain frozen for the old budget regressions. The production
-        # six-shard scenario route above never invents a missing suite's cost.
+        # CI scenario route above never invents a missing suite's cost.
         costs = {s.name: weights.get(s.name, 1000) for s in suites}
         loads, owners = [0] * count, {}
         for suite in sorted(suites, key=lambda s: (-costs[s.name], s.name)):

@@ -162,7 +162,7 @@ window.BoundaryPairWorkspace = (() => {
     value.operation=proposed.op;
     // Acquire before every await. R11's candidate retains its own lease and
     // is never cancelled merely because this separate entry was requested.
-    value.lease=ReferenceWorkspace.beginTimberPreview();value.busy=true;lock();
+    value.lease=ReferenceWorkspace.beginTimberPreview('boundary-pair');value.busy=true;lock();
     try{
       const result=await read(value.stamp);
       ReferenceWorkspace.assertTimberPreview(value.lease);

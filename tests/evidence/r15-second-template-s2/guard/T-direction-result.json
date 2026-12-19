@@ -1,0 +1,35 @@
+{
+ "file": "tests/test_r15_second_template_direction.py",
+ "total": 8,
+ "run": 8,
+ "passed": 5,
+ "failed": 3,
+ "skipped": 0,
+ "explicit_skipped": 0,
+ "unrun_skipped": 0,
+ "blocked_by_error": 0,
+ "expected_failed": 0,
+ "expected_failures": [],
+ "failures": [
+  {
+   "test": "test_r15_second_template_direction.SecondTemplateDirection.test_actual_native_core_cannot_include_each_installed_template",
+   "kind": "failure",
+   "message": "AssertionError: 1 != 0 : R15_SECOND_TEMPLATE_W_REGISTRATION: geometry-templates/suspended_ceiling/native.h"
+  },
+  {
+   "test": "test_r15_second_template_direction.SecondTemplateDirection.test_actual_native_core_cannot_reach_any_template_through_header",
+   "kind": "failure",
+   "message": "AssertionError: 1 != 0 : R15_SECOND_TEMPLATE_W_REGISTRATION: geometry-templates/suspended_ceiling/native.h"
+  },
+  {
+   "test": "test_r15_second_template_direction.SecondTemplateDirection.test_native_second_template_is_registered_and_uses_only_core",
+   "kind": "failure",
+   "message": "AssertionError: 1 != 0 : R15_SECOND_TEMPLATE_W_REGISTRATION: geometry-templates/suspended_ceiling/native.h"
+  }
+ ],
+ "skip_reasons": {},
+ "skip_items": [],
+ "import_error": null,
+ "extra_errors": 0,
+ "seconds": 1.59
+}

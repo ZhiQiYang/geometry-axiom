@@ -1,0 +1,11 @@
+--- a/geometry-web/source-inspector.js
++++ b/geometry-web/source-inspector.js
+@@ -156,7 +156,7 @@
+       }
+       return {...want,saved:saved?.incarnation??null,current:node?.incarnation??null,status};
+     };
+-    const result=rows.map(row=>{
++    const result=rows.slice(0,1).map(row=>{
+       const timberRoot={kind:'timber',id:row.id},placementRoot={kind:'placement',id:row.surface};
+       const roots=[key('timber',row.id),key('placement',row.surface)];
+       // P472-1: an index key is not a typed root; the node must name itself.

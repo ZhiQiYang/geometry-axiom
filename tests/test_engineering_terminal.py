@@ -79,6 +79,29 @@ def project_identity_capability(case, value):
     return projected
 
 
+def project_panel_fill_snapshot(case, value):
+    """Check #562's partial snapshot descriptor before the R02 reader check.
+
+    The descriptor, its three fixed values and its slot directly after
+    native_capabilities are taken from the reviewed bridge contract, not from
+    the reply under test. Once checked it is removed so every other field and
+    its order still reach the original K1 comparison.
+    """
+    projected = json.loads(json.dumps(value))
+    state = projected["engineering-read"]["state"]
+    expected = {"schema": "panel-fill-snapshot-native/1", "supported": True, "complete": False}
+    case.assertIn("panel_fill_snapshot", state, "K1_PF_SNAPSHOT_PRESENT")
+    case.assertEqual(json.dumps(expected, separators=(",", ":")),
+                     json.dumps(state["panel_fill_snapshot"], separators=(",", ":")),
+                     "K1_PF_SNAPSHOT_EXACT_CONTRACT")
+    keys = list(state)
+    at = keys.index("panel_fill_snapshot")
+    case.assertEqual(["native_capabilities", "panel_fill_snapshot", "panel_fill_reader"], keys[at - 1:at + 2],
+                     "K1_PF_SNAPSHOT_INSERTION_ORDER")
+    del state["panel_fill_snapshot"]
+    return projected
+
+
 def project_panel_fill_reader(case, value):
     """Check the scoped R02 reader before comparing the independent K1 reply.
 
@@ -300,6 +323,7 @@ class EngineeringTerminal(unittest.TestCase):
 
         def compare(value):
             projected = project_pf6_native_capability(self, value)
+            projected = project_panel_fill_snapshot(self, projected)
             projected = project_panel_fill_reader(self, projected)
             projected = project_r14_rule_capability(self, projected)
             projected = project_identity_capability(self, without_terminal(projected))

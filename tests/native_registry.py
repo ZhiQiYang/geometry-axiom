@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import base64
+import contextlib
 import hashlib
 import io
 import json
@@ -15,9 +16,11 @@ import math
 import os
 from pathlib import Path, PurePosixPath
 import re
+import signal
 import stat
 import subprocess
 import sys
+import time
 import urllib.request
 import urllib.parse
 import zipfile
@@ -671,9 +674,234 @@ def _historical(data):
     return weights, profiles
 
 
+# T9 (issue 455): CI checks out a shallow (depth 2) `blob:none` partial clone,
+# so the historical migration base is not local.  Reading it used to rely on
+# Git's implicit lazy fetch: the first read pulled the base commit with its
+# whole history of commits and trees, and `git archive` then prefetched every
+# missing blob of the *entire* base tree (11367 blobs, about 2.5 GB) although
+# its pathspec needed 27.  Those fetches have no time bound, and their
+# git-remote-https grandchildren outlive a timed-out parent.  Every Git read
+# here therefore runs with lazy fetching disabled; the only network access is
+# `_ensure_git_objects()`: a bounded, retried fetch of exactly the missing
+# commit (depth 1 in a shallow clone) and blobs, failing with a named error.
+FETCH_ATTEMPTS = 3
+FETCH_ATTEMPT_SECONDS = 10
+FETCH_BUDGET_SECONDS = 30
+# 清理與回報也算在 30 秒內；不是在截止後另加寬限。
+FETCH_CLEANUP_SECONDS = 1
+# 每次 registry 檢查（行程）第一次真正補抓才開始計時。即使 commit 與
+# blob 是在不同次 _ensure_git_objects 補抓，也不能取得新的 30 秒。
+_FETCH_DEADLINE = None
+_UNAVAILABLE = {}
+
+
+class GitObjectsUnavailable(OSError):
+    """Needed Git objects could not be fetched; never read as "absent in base"."""
+
+
+def _git(root, *argv, timeout=30, text=False, input=None):
+    return subprocess.run(['git', '-C', str(root), *argv], capture_output=True, text=text, input=input,
+                          timeout=timeout, check=False, env={**os.environ, 'GIT_NO_LAZY_FETCH': '1'})
+
+
+def _git_key(root, revision):
+    # A failed Git probe must also be cacheable when rev-parse itself failed.
+    # Scope the cache to this checkout and revision without another Git read.
+    return (str(Path(root).resolve()), revision)
+
+
+def _cached_git_failure(root, revision):
+    previous = _UNAVAILABLE.get(_git_key(root, revision))
+    if previous is not None:
+        raise GitObjectsUnavailable(previous)
+
+
+def _git_failure(root, revision, stage, result=None, detail=''):
+    if result is not None:
+        error = result.stderr
+        if isinstance(error, bytes):
+            error = error.decode('utf-8', 'replace')
+        detail = 'exit %d: %s%s' % (result.returncode, error.strip(),
+                                    ('; ' + detail) if detail else '')
+    message = 'R386_NATIVE_BASE_OBJECTS_UNAVAILABLE: %s for %s: %s' % (stage, revision, detail)
+    _UNAVAILABLE[_git_key(root, revision)] = message
+    raise GitObjectsUnavailable(message)
+
+
+def _git_probe(root, revision, stage, *argv, allow_nonzero=False, **kwargs):
+    _cached_git_failure(root, revision)
+    try:
+        result = _git(root, *argv, **kwargs)
+    except (OSError, subprocess.TimeoutExpired) as error:
+        detail = str(error)
+        stderr = getattr(error, 'stderr', None)
+        if stderr:
+            detail += ': ' + (stderr.decode('utf-8', 'replace') if isinstance(stderr, bytes) else stderr)
+        _git_failure(root, revision, stage, detail=detail)
+    if result.returncode and not allow_nonzero:
+        _git_failure(root, revision, stage, result)
+    return result
+
+
+def _missing_git_blobs(root, revision, blobs, stage):
+    query = ''.join(blob + '\n' for blob in blobs)
+    result = _git_probe(root, revision, stage, 'cat-file', '--batch-check', text=True, input=query)
+    lines = result.stdout.splitlines()
+    # stdout is a protocol: successful exit alone does not prove that all
+    # requested OIDs were answered, or that a response describes that OID.
+    if len(lines) != len(blobs) or (query and not result.stdout.endswith('\n')):
+        _git_failure(root, revision, stage, result, 'incomplete OID replies')
+    missing = []
+    for oid, line in zip(blobs, lines):
+        fields = line.split()
+        if fields == [oid, 'missing']:
+            missing.append(oid)
+        elif (len(fields) != 3 or fields[:2] != [oid, 'blob']
+              or not re.fullmatch(r'[0-9]+', fields[2])):
+            _git_failure(root, revision, stage, result, 'invalid OID reply: ' + line)
+    return missing
+
+
+def _promisor_remote(root, revision):
+    result = _git_probe(root, revision, 'promisor-config', 'config', '--get-regexp',
+                        r'^(extensions\.partialclone|remote\..*\.promisor)$',
+                        text=True, allow_nonzero=True)
+    # `git config --get-regexp` uses exit 1 for a successful no-match query.
+    if result.returncode not in (0, 1):
+        _git_failure(root, revision, 'promisor-config', result)
+    listing = result.stdout.splitlines()
+    for line in listing:
+        name, _, value = line.partition(' ')
+        if name == 'extensions.partialclone' and value:
+            return value
+    for line in listing:
+        name, _, value = line.partition(' ')
+        if name.endswith('.promisor') and value.lower() in ('true', 'yes', 'on', '1'):
+            return name[len('remote.'):-len('.promisor')]
+    return None
+
+
+def _bounded_fetch(root, remote, argv, label, stdin=b''):
+    global _FETCH_DEADLINE
+    if _FETCH_DEADLINE is None:
+        _FETCH_DEADLINE = time.monotonic() + FETCH_BUDGET_SECONDS
+    wait_until = _FETCH_DEADLINE - FETCH_CLEANUP_SECONDS
+    errors = []
+    for attempt in range(1, FETCH_ATTEMPTS + 1):
+        if wait_until - time.monotonic() < 1:
+            break
+        # A new session lets a timeout kill git *and* its git-remote-https child.
+        child = subprocess.Popen(
+            ['git', '-C', str(root), '-c', 'http.lowSpeedLimit=1024',
+             '-c', 'http.lowSpeedTime=%d' % FETCH_ATTEMPT_SECONDS, *argv],
+            stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+            start_new_session=(os.name == 'posix'), env={**os.environ, 'GIT_NO_LAZY_FETCH': '1'})
+        timeout = max(0, min(FETCH_ATTEMPT_SECONDS, wait_until - time.monotonic()))
+        try:
+            _, error = child.communicate(stdin, timeout=timeout)
+        except subprocess.TimeoutExpired:
+            if os.name == 'posix':
+                with contextlib.suppress(ProcessLookupError):
+                    os.killpg(child.pid, signal.SIGKILL)
+            else:
+                # 非 POSIX 的 kill() 只終止 git 本身，不保證終止 transport
+                # 子孫；它們可能繼續持有管線，因此收尾也不能無限等 EOF。
+                child.kill()
+            errors.append('attempt %d: no answer within %.0fs' % (attempt, timeout))
+            try:
+                child.communicate(timeout=max(0, _FETCH_DEADLINE - time.monotonic()))
+            except subprocess.TimeoutExpired:
+                errors.append('cleanup timed out')
+                break
+        else:
+            if child.returncode == 0:
+                return
+            errors.append('attempt %d: exit %d: %s' % (
+                attempt, child.returncode, error.decode('utf-8', 'replace').strip()[-300:]))
+        if attempt < FETCH_ATTEMPTS:
+            time.sleep(max(0, min(attempt, wait_until - time.monotonic() - 1)))
+    raise GitObjectsUnavailable('R386_NATIVE_BASE_OBJECTS_UNAVAILABLE: %s could not be fetched from '
+                                'promisor remote %r within the shared %ds budget: %s'
+                                % (label, remote, FETCH_BUDGET_SECONDS, ' | '.join(errors) or 'no time left'))
+
+
+def _ensure_git_objects(root, revision, paths=()):
+    """Make `revision` (and the blobs at `paths`) local, or fail by name.
+
+    Return the paths actually present in a successful tree query. Only that
+    query may establish absence; failed probes never enter legacy fallback.
+    """
+    if not re.fullmatch(r'[a-f0-9]{40}', revision or ''):
+        _git_failure(root, revision, 'revision', detail='full commit SHA required')
+    _cached_git_failure(root, revision)
+    try:
+        commit = _git_probe(root, revision, 'commit', 'cat-file', '-e', revision + '^{commit}',
+                            allow_nonzero=True)
+        if commit.returncode:
+            remote = _promisor_remote(root, revision)
+            if remote is None:
+                _git_failure(root, revision, 'commit', commit, 'no promisor remote')
+            shallow = _git_probe(root, revision, 'shallow', 'rev-parse', '--is-shallow-repository',
+                                 text=True).stdout.strip() == 'true'
+            _bounded_fetch(root, remote, ['fetch', '--no-tags', '--no-write-fetch-head', '--recurse-submodules=no',
+                                          '--filter=blob:none', *(['--depth=1'] if shallow else []),
+                                          remote, revision], 'commit ' + revision)
+            _git_probe(root, revision, 'commit-after-fetch', 'cat-file', '-e', revision + '^{commit}')
+        if not paths:
+            return set()
+        listing = _git_probe(root, revision, 'ls-tree', 'ls-tree', '-r', '-z', revision, '--', *paths)
+        names, blobs = set(), set()
+        try:
+            if listing.stdout and not listing.stdout.endswith(b'\0'):
+                raise ValueError('truncated tree reply')
+            for entry in listing.stdout.split(b'\0'):
+                if not entry:
+                    continue
+                meta, name = entry.split(b'\t', 1)
+                mode, kind, oid = meta.decode('ascii').split()
+                if not re.fullmatch(r'[a-f0-9]{40}', oid) or kind not in ('blob', 'commit'):
+                    raise ValueError('invalid tree object')
+                names.add(name.decode('utf-8'))
+                if kind == 'blob':
+                    blobs.add(oid)
+        except (ValueError, UnicodeError) as error:
+            _git_failure(root, revision, 'ls-tree', listing, str(error))
+        blobs = sorted(blobs)
+        if not blobs:
+            return names
+        missing = _missing_git_blobs(root, revision, blobs, 'batch-check-before')
+        if not missing:
+            return names
+        remote = _promisor_remote(root, revision)
+        if remote is None:
+            _git_failure(root, revision, 'batch-check-before', detail='%d blobs missing; no promisor remote' % len(missing))
+        _bounded_fetch(root, remote, ['-c', 'fetch.negotiationAlgorithm=noop', 'fetch', remote, '--no-tags',
+                                      '--no-write-fetch-head', '--recurse-submodules=no', '--filter=blob:none',
+                                      '--stdin'],
+                       '%d blobs of %s' % (len(missing), revision), ''.join(m + '\n' for m in missing).encode())
+        still = _missing_git_blobs(root, revision, blobs, 'batch-check-after')
+        if still:
+            raise GitObjectsUnavailable('R386_NATIVE_BASE_OBJECTS_UNAVAILABLE: %d blobs of %s still missing after fetch'
+                                        % (len(still), revision))
+        return names
+    except GitObjectsUnavailable as error:
+        _UNAVAILABLE[_git_key(root, revision)] = str(error)
+        raise
+    except (OSError, subprocess.TimeoutExpired) as error:
+        _git_failure(root, revision, 'object-fetch', detail=str(error))
+
+
+def _git_show(root, revision, path):
+    result = _git_probe(root, revision, 'show', 'show', revision + ':' + path, allow_nonzero=True)
+    if result.returncode:
+        present = _ensure_git_objects(root, revision, [path])
+        if path in present:
+            result = _git_probe(root, revision, 'show', 'show', revision + ':' + path)
+    return result
+
+
 def _git_bytes(root, revision, path):
-    result = subprocess.run(['git', '-C', str(root), 'show', revision + ':' + path],
-                            capture_output=True, timeout=30, check=False)
+    result = _git_show(root, revision, path)
     if result.returncode:
         raise ValueError('R386_NATIVE_BASE_ORIGINAL_REQUIRED: ' + path)
     return result.stdout
@@ -682,10 +910,9 @@ def _git_bytes(root, revision, path):
 def _legacy_base_sources(root, base_sha):
     if not re.fullmatch(r'[a-f0-9]{40}', base_sha or ''):
         raise ValueError('R386_NATIVE_LEGACY_BASE_FULL_SHA_REQUIRED')
-    result = subprocess.run(['git', '-C', str(root), 'ls-tree', '-r', '--name-only', base_sha, '--', 'tests'],
-                            capture_output=True, text=True, timeout=30, check=False)
-    if result.returncode:
-        raise ValueError('R386_NATIVE_LEGACY_BASE_GIT_TREE_REQUIRED')
+    _ensure_git_objects(root, base_sha)
+    result = _git_probe(root, base_sha, 'ls-tree-sources', 'ls-tree', '-r', '--name-only',
+                        base_sha, '--', 'tests', text=True)
     paths = [path for path in result.stdout.splitlines()
              if path == 'tests/native_shard_timings.json'
              or re.fullmatch(r'tests/native_shard_added_receipts[A-Za-z0-9_]*\.json', path)
@@ -811,15 +1038,12 @@ def legacy_execution_from_git(root, sha, hint=None):
     the derived files/cmd and therefore fails closed, never open.
     """
     root = Path(root)
-    gitdir = subprocess.run(['git', '-C', str(root), 'rev-parse', '--absolute-git-dir'],
-                            capture_output=True, text=True, timeout=30, check=False).stdout.strip()
+    gitdir = _git_probe(root, sha, 'git-dir', 'rev-parse', '--absolute-git-dir', text=True).stdout.strip()
     cache = (gitdir, sha, canonical_bytes(hint) if hint else b'')
     if cache in _DERIVED:
         return _DERIVED[cache]
-    listing = subprocess.run(['git', '-C', str(root), 'ls-tree', '-r', '--name-only', '-z', sha],
-                             capture_output=True, timeout=60, check=False)
-    if listing.returncode:
-        raise ValueError('R386_NATIVE_LEGACY_BASE_GIT_TREE_REQUIRED')
+    _ensure_git_objects(root, sha)
+    listing = _git_probe(root, sha, 'ls-tree-archive', 'ls-tree', '-r', '--name-only', '-z', sha, timeout=60)
     names = set(listing.stdout.decode('utf-8').split('\0')) - {''}
     if 'tests/run_all.expected.json' not in names or MARKER.as_posix() in names:
         raise ValueError('R386_NATIVE_LEGACY_EXECUTION_BASE_FORMAT: base %s is neither sealed nor pre-migration' % sha)
@@ -829,15 +1053,23 @@ def legacy_execution_from_git(root, sha, hint=None):
         for arg in entry['execution']['cmd'] or ():
             wanted.add(arg[len('{root}/'):] if arg.startswith('{root}/') else arg)
     wanted &= names
+    # Preserve #508's historical export-ignore/export-subst semantics. Git
+    # must read root and nested attributes from this same SHA, not HEAD or
+    # worktree bytes; hydrate only the selected files and their attribute chain.
+    attributes = set()
+    for name in wanted:
+        for parent in PurePosixPath(name).parents:
+            candidate = (parent / '.gitattributes').as_posix()
+            if candidate in names:
+                attributes.add(candidate)
+    _ensure_git_objects(root, sha, sorted(wanted | attributes))
     import tarfile
     import tempfile
     with tempfile.TemporaryDirectory(prefix='r386-legacy-execution-') as temporary:
         base = Path(temporary) / 'base'
         base.mkdir()
-        archive = subprocess.run(['git', '-C', str(root), '--attr-source=' + sha, 'archive', '--worktree-attributes', '--format=tar', sha, '--', *sorted(wanted)],
-                                 capture_output=True, timeout=120, check=False)
-        if archive.returncode:
-            raise ValueError('R386_NATIVE_LEGACY_BASE_ARCHIVE: ' + archive.stderr.decode('utf-8', 'replace')[-500:])
+        archive = _git_probe(root, sha, 'archive', '--attr-source=' + sha, 'archive',
+                             '--worktree-attributes', '--format=tar', sha, '--', *sorted(wanted), timeout=120)
         with tarfile.open(fileobj=io.BytesIO(archive.stdout)) as bundle:
             for member in bundle.getmembers():
                 if not (member.isfile() or member.isdir()) or not _relative(member.name):
@@ -1056,8 +1288,7 @@ def verify_ci_sources(root, fetch=None, *, trusted_ref=None):
     for digest in sorted(digests):
         if trusted_ref is not None:
             relative = (SOURCES / (digest + '.json')).as_posix()
-            before = subprocess.run(['git', '-C', str(root), 'show', trusted_ref + ':' + relative],
-                                    capture_output=True, timeout=30, check=False)
+            before = _git_show(root, trusted_ref, relative)
             current = (root / relative).read_bytes()
             if before.returncode == 0 and before.stdout == current and _sha(before.stdout) == digest:
                 inherited += 1

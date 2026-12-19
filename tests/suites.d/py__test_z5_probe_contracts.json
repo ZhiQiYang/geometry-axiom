@@ -1,0 +1,28 @@
+{
+  "execution": {
+    "cmd": [
+      "{python}",
+      "{root}/tests/_unittest_runner.py",
+      "{root}/tests/test_z5_probe_contracts.py"
+    ],
+    "extra_env": {},
+    "kind": "unittest",
+    "label": "tests/test_z5_probe_contracts.py",
+    "needs": [
+      "bridge"
+    ],
+    "needs_node": false,
+    "timeout": 90
+  },
+  "expected": {
+    "count": 3,
+    "mode": "count",
+    "unit": "test"
+  },
+  "files": [
+    "tests/test_z5_probe_contracts.py"
+  ],
+  "name": "py:test_z5_probe_contracts",
+  "order": "new/py__test_z5_probe_contracts",
+  "schema": "geometry-native-suite/1"
+}

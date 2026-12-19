@@ -1,0 +1,58 @@
+{
+  "suite": "py:test_r15_suspended_ceiling_native",
+  "run_id": 48031570251,
+  "job_id": 147357639196,
+  "artifact_id": 16155345959,
+  "member": "report.json",
+  "planning_upper_ms": 5000,
+  "planning_upper_is_measured_duration": false,
+  "api_retrieval": "/tmp/r15-research/ci/native/api-retrieval.json",
+  "importer_source_sha256": "aede3536cae91ff53ca17b1548562ecdda4e41f1cecbf4c3b9651ad1cd777eac",
+  "importer": "native_registry.import_ci_cost",
+  "transport": "exact pre-fetched official API JSON and original artifact ZIP bytes",
+  "requests": [
+    {
+      "endpoint": "/actions/jobs/147357639196",
+      "bytes": 2660,
+      "sha256": "17116322f1c42abde9838d9bc5943d7f2d0206087a31a79c30cde10279f1d83b"
+    },
+    {
+      "endpoint": "/actions/artifacts/16155345959",
+      "bytes": 731,
+      "sha256": "8d0cc2fcaac17e7ff551f481fe7ea3677977893daa72ebd3e66014c7cbf5fd96"
+    },
+    {
+      "endpoint": "/actions/artifacts/16155345959/zip",
+      "bytes": 1576,
+      "sha256": "182323b7ead014e913ffb05729a6e692d3c7b54ee1f727cf306a68390baaa63a"
+    },
+    {
+      "endpoint": "/actions/runs/48031570251/attempts/1",
+      "bytes": 12841,
+      "sha256": "ac7a48803fcdbe8e90119bba29981a78ac71bbea9196c89567f7f9ff52928fb3"
+    },
+    {
+      "endpoint": "/git/commits/fbaf5bb56d054dee0dccaa7dae9aba9d878b430c",
+      "bytes": 1221,
+      "sha256": "587f34ea67c6977c977d79d9738132e4b4831c197dc789833df0ec392cd96e59"
+    }
+  ],
+  "stage": "/tmp/r15-research/ci/native/import-stage",
+  "files": [
+    {
+      "path": "tests/native-costs.d/py__test_r15_suspended_ceiling_native.json",
+      "bytes": 230,
+      "sha256": "fd92d177c9c1e3108b420b9a00797f30abf3f91fc4ec39f313ff634e1281cf66"
+    },
+    {
+      "path": "tests/registry-evidence/native/d93df851017d8718bac71b9d6c586e234b670265c59ac6cdcabd8f1c1fffa233.json",
+      "bytes": 43078,
+      "sha256": "d93df851017d8718bac71b9d6c586e234b670265c59ac6cdcabd8f1c1fffa233"
+    },
+    {
+      "path": "tests/suites.d/py__test_r15_suspended_ceiling_native.json",
+      "bytes": 619,
+      "sha256": "a7cf0f31e07cef463a392c7efe3aaef74ee171190a6c2a4cd0fb38b93c2d1022"
+    }
+  ]
+}

@@ -34,7 +34,7 @@ const RoomOutlineWorkspace=(()=>{
   const current=d=>sourceCurrent(d)&&P.outlineFingerprint(oc.bmap[d.bid])===d.baseGeometry;
   function stamp(bid) {
     W.assertEditable();const p=W.active(bid);
-    if(!p?.calibration)throw Error('請先校準目前來源頁，再取得房間候選。');
+    if(!p?.calibration)throw Error(`位置：面 #${bid} 的房間輪廓／目前底圖。\n原因：來源頁尚未校準，無法把圖上距離換成毫米。\n修改：先在底圖上選兩個不同的點，填入實際距離完成校準，再重新選房間。\n診斷：請先校準目前來源頁，再取得房間候選。`);
     return {bid,contextToken:W.getProjectState().contextToken,incarnation:W.history.frame.ids.get(bid),pageId:p.id,basis:P.reviewBasis(p),baseGeometry:P.outlineFingerprint(oc.bmap[bid])};
   }
   function refresh(){if(oc.edit){drawFaceEditor();renderFaceInspector();document.getElementById('refOutlineDetails')?.setAttribute('open','');}W.present();}
@@ -46,7 +46,7 @@ const RoomOutlineWorkspace=(()=>{
   function readOptions(pane,bid) {
     const pdf=W.context().sources.get(W.active(bid)?.sourceId)?.meta.type==='application/pdf';
     const o={mode:pane.querySelector('#refRoomMethod')?.value||'auto',minWidth:Number(pane.querySelector('#refRoomMinWidth')?.value|| (pdf?1:2)),minLength:Number(pane.querySelector('#refRoomMinLength')?.value||(pdf?8:24))};
-    if(!Number.isFinite(o.minWidth)||o.minWidth<=0||o.minWidth>1000||!Number.isFinite(o.minLength)||o.minLength<=0||o.minLength>1e6)throw Error('線寬與最短線須為正值。');
+    if(!Number.isFinite(o.minWidth)||o.minWidth<=0||o.minWidth>1000||!Number.isFinite(o.minLength)||o.minLength<=0||o.minLength>1e6)throw Error(`位置：房間輪廓的「線寬至少」與「最短線」。\n原因：分析門檻不是有效正數，或超出允許範圍。\n修改：線寬填大於 0 且不超過 1000，最短線填大於 0 且不超過 1000000；此頁單位為${pdf?'頁面單位':'原圖 px'}。填妥後重新選房間。\n診斷：線寬與最短線須為正值。`);
     return o;
   }
   function start(bid,pane,mode='room') {
@@ -54,7 +54,7 @@ const RoomOutlineWorkspace=(()=>{
       if(window.RoomCollectionWorkspace?.hasWork)throw Error('請先暫停或取消目前房間候選，再畫分隔。');
       const s=stamp(bid),o=readOptions(pane,bid);
       if(barrierStamp&&!current(barrierStamp)){barriers=[];barrierStamp=null;}
-      if(fe.draft?.pts?.length&&!draft)throw Error('請先套用或取消人工外環草稿。');
+      if(fe.draft?.pts?.length&&!draft)throw Error(`位置：面 #${bid} 的房間輪廓。\n原因：人工外環草稿尚未處理，不能開始另一份輪廓候選。\n修改：先在面編輯器套用草稿，或取消草稿，再重新選房間。\n診斷：請先套用或取消人工外環草稿。`);
       if(o.mode==='manual'&&mode==='room'){reset();feSetTool('redraw');if(innerWidth<=680)closePanels();return;}
       generation++;stopAnalysis();draft=null;acquiring=null;fe.draft=PolyDraft.createState();fe.draftPreview=null;feSyncDraftMirror();feSetTool('redraw');options=o;picking={...s,mode,down:null,move:null};
       message=mode==='room'?'點房間內空白處，或拖框限縮來源取景內的搜尋範圍；不受既有外環裁切，框選不會建立矩形。':`依兩端明確畫出${mode==='horizontal'?'水平':'垂直'}分隔；不會寫入正式面。`;
@@ -157,7 +157,7 @@ const RoomOutlineWorkspace=(()=>{
   }
   function editPoints(points,dimensions=[],keepRows=false,appliedEdge=null) {
     W.assertEditable();if(!current(draft))throw Error('候選已過期，請重新取得。');
-    if(points.length<4||points.length>256||!points.every(p=>p.length===2&&p.every(n=>Number.isSafeInteger(n)&&Math.abs(n)<=1e8))||!R.orthogonal(points))throw Error('頂點須為整數 mm、至少四點且每邊正交，不能偷偷修整斜邊。');
+    if(points.length<4||points.length>256||!points.every(p=>p.length===2&&p.every(n=>Number.isSafeInteger(n)&&Math.abs(n)<=1e8))||!R.orthogonal(points))throw Error('位置：房間輪廓／候選頂點。\n原因：點數、座標或邊的方向不符合正交整數輪廓要求。\n修改：依外環順序填 4～256 個 u,v 整數 mm 頂點，座標在 ±100000000 mm 內，每邊須水平或垂直，再按「更新候選頂點」。\n診斷：頂點須為整數 mm、至少四點且每邊正交，不能偷偷修整斜邊。');
     fe.draft={...fe.draft,pts:points.map(p=>[...p])};draft.dimensions=dimensions;draft.reviewed=false;draft.revision=(draft.revision||0)+1;draft.rawInputs={...(draft.rawInputs||{}),refRoomVertices:points.map(p=>p.join(',')).join('\n')};fe.draftPreview=null;feSyncDraftMirror();
     // Retire raw input only after the candidate passes both ownership and shape validation.
     if(appliedEdge===null)pendingRows.delete(draft);else rowsFor(draft)?.delete(appliedEdge);

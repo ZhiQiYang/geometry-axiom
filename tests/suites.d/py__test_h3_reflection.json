@@ -1,0 +1,29 @@
+{
+  "execution": {
+    "cmd": [
+      "{python}",
+      "{root}/tests/_unittest_runner.py",
+      "{root}/tests/test_h3_reflection.py"
+    ],
+    "extra_env": {},
+    "kind": "unittest",
+    "label": "tests/test_h3_reflection.py",
+    "needs": [
+      "bridge",
+      "model-base"
+    ],
+    "needs_node": false,
+    "timeout": 1200
+  },
+  "expected": {
+    "count": 3,
+    "mode": "count",
+    "unit": "test"
+  },
+  "files": [
+    "tests/test_h3_reflection.py"
+  ],
+  "name": "py:test_h3_reflection",
+  "order": "new/py__test_h3_reflection",
+  "schema": "geometry-native-suite/1"
+}

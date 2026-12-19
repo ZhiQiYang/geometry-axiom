@@ -1,0 +1,2314 @@
+{
+  "cases": [
+    {
+      "id": "rectangle",
+      "input": {
+        "ceiling_z": 2500,
+        "layout": {
+          "A": "x",
+          "a_start": "min",
+          "b_start": "min"
+        },
+        "obstacles": [],
+        "outer": [
+          [
+            0,
+            0
+          ],
+          [
+            3740,
+            0
+          ],
+          [
+            3740,
+            3301
+          ],
+          [
+            0,
+            3301
+          ]
+        ],
+        "params": {
+          "L": 1830,
+          "M": 367,
+          "P": 915,
+          "X": 8,
+          "gap": 2,
+          "h": 33,
+          "min_piece": 27,
+          "t": 6,
+          "w": 27
+        }
+      },
+      "kind": null,
+      "members": [
+        {
+          "axis": "x",
+          "kind": "boundary",
+          "length": 3740,
+          "priority": 1,
+          "rect": [
+            0,
+            0,
+            3740,
+            27
+          ],
+          "role": "boundary"
+        },
+        {
+          "axis": "x",
+          "kind": "boundary",
+          "length": 3740,
+          "priority": 1,
+          "rect": [
+            0,
+            3274,
+            3740,
+            3301
+          ],
+          "role": "boundary"
+        },
+        {
+          "axis": "y",
+          "kind": "main",
+          "length": 3247,
+          "priority": 2,
+          "rect": [
+            903,
+            27,
+            930,
+            3274
+          ],
+          "role": "primary"
+        },
+        {
+          "axis": "y",
+          "kind": "main",
+          "length": 3247,
+          "priority": 2,
+          "rect": [
+            1820,
+            27,
+            1847,
+            3274
+          ],
+          "role": "primary"
+        },
+        {
+          "axis": "y",
+          "kind": "main",
+          "length": 3247,
+          "priority": 2,
+          "rect": [
+            2737,
+            27,
+            2764,
+            3274
+          ],
+          "role": "primary"
+        },
+        {
+          "axis": "y",
+          "kind": "main",
+          "length": 3247,
+          "priority": 2,
+          "rect": [
+            3654,
+            27,
+            3681,
+            3274
+          ],
+          "role": "primary"
+        },
+        {
+          "axis": "y",
+          "kind": "rc_parallel",
+          "length": 3247,
+          "priority": 2,
+          "rect": [
+            0,
+            27,
+            27,
+            3274
+          ],
+          "role": "primary"
+        },
+        {
+          "axis": "y",
+          "kind": "rc_parallel",
+          "length": 3247,
+          "priority": 2,
+          "rect": [
+            3713,
+            27,
+            3740,
+            3274
+          ],
+          "role": "primary"
+        },
+        {
+          "axis": "x",
+          "kind": "secondary:mark",
+          "length": 876,
+          "priority": 3,
+          "rect": [
+            27,
+            350,
+            903,
+            377
+          ],
+          "role": "secondary"
+        },
+        {
+          "axis": "x",
+          "kind": "secondary:mark",
+          "length": 876,
+          "priority": 3,
+          "rect": [
+            27,
+            717,
+            903,
+            744
+          ],
+          "role": "secondary"
+        },
+        {
+          "axis": "x",
+          "kind": "secondary:mark",
+          "length": 876,
+          "priority": 3,
+          "rect": [
+            27,
+            1084,
+            903,
+            1111
+          ],
+          "role": "secondary"
+        },
+        {
+          "axis": "x",
+          "kind": "secondary:mark",
+          "length": 876,
+          "priority": 3,
+          "rect": [
+            27,
+            1451,
+            903,
+            1478
+          ],
+          "role": "secondary"
+        },
+        {
+          "axis": "x",
+          "kind": "secondary:mark",
+          "length": 876,
+          "priority": 3,
+          "rect": [
+            27,
+            2185,
+            903,
+            2212
+          ],
+          "role": "secondary"
+        },
+        {
+          "axis": "x",
+          "kind": "secondary:mark",
+          "length": 876,
+          "priority": 3,
+          "rect": [
+            27,
+            2552,
+            903,
+            2579
+          ],
+          "role": "secondary"
+        },
+        {
+          "axis": "x",
+          "kind": "secondary:mark",
+          "length": 876,
+          "priority": 3,
+          "rect": [
+            27,
+            2919,
+            903,
+            2946
+          ],
+          "role": "secondary"
+        },
+        {
+          "axis": "x",
+          "kind": "secondary:mark",
+          "length": 876,
+          "priority": 3,
+          "rect": [
+            27,
+            3104,
+            903,
+            3131
+          ],
+          "role": "secondary"
+        },
+        {
+          "axis": "x",
+          "kind": "secondary:mark",
+          "length": 890,
+          "priority": 3,
+          "rect": [
+            930,
+            350,
+            1820,
+            377
+          ],
+          "role": "secondary"
+        },
+        {
+          "axis": "x",
+          "kind": "secondary:mark",
+          "length": 890,
+          "priority": 3,
+          "rect": [
+            930,
+            717,
+            1820,
+            744
+          ],
+          "role": "secondary"
+        },
+        {
+          "axis": "x",
+          "kind": "secondary:mark",
+          "length": 890,
+          "priority": 3,
+          "rect": [
+            930,
+            1084,
+            1820,
+            1111
+          ],
+          "role": "secondary"
+        },
+        {
+          "axis": "x",
+          "kind": "secondary:mark",
+          "length": 890,
+          "priority": 3,
+          "rect": [
+            930,
+            1451,
+            1820,
+            1478
+          ],
+          "role": "secondary"
+        },
+        {
+          "axis": "x",
+          "kind": "secondary:mark",
+          "length": 890,
+          "priority": 3,
+          "rect": [
+            930,
+            2185,
+            1820,
+            2212
+          ],
+          "role": "secondary"
+        },
+        {
+          "axis": "x",
+          "kind": "secondary:mark",
+          "length": 890,
+          "priority": 3,
+          "rect": [
+            930,
+            2552,
+            1820,
+            2579
+          ],
+          "role": "secondary"
+        },
+        {
+          "axis": "x",
+          "kind": "secondary:mark",
+          "length": 890,
+          "priority": 3,
+          "rect": [
+            930,
+            2919,
+            1820,
+            2946
+          ],
+          "role": "secondary"
+        },
+        {
+          "axis": "x",
+          "kind": "secondary:mark",
+          "length": 890,
+          "priority": 3,
+          "rect": [
+            930,
+            3104,
+            1820,
+            3131
+          ],
+          "role": "secondary"
+        },
+        {
+          "axis": "x",
+          "kind": "secondary:mark",
+          "length": 890,
+          "priority": 3,
+          "rect": [
+            1847,
+            350,
+            2737,
+            377
+          ],
+          "role": "secondary"
+        },
+        {
+          "axis": "x",
+          "kind": "secondary:mark",
+          "length": 890,
+          "priority": 3,
+          "rect": [
+            1847,
+            717,
+            2737,
+            744
+          ],
+          "role": "secondary"
+        },
+        {
+          "axis": "x",
+          "kind": "secondary:mark",
+          "length": 890,
+          "priority": 3,
+          "rect": [
+            1847,
+            1084,
+            2737,
+            1111
+          ],
+          "role": "secondary"
+        },
+        {
+          "axis": "x",
+          "kind": "secondary:mark",
+          "length": 890,
+          "priority": 3,
+          "rect": [
+            1847,
+            1451,
+            2737,
+            1478
+          ],
+          "role": "secondary"
+        },
+        {
+          "axis": "x",
+          "kind": "secondary:mark",
+          "length": 890,
+          "priority": 3,
+          "rect": [
+            1847,
+            2185,
+            2737,
+            2212
+          ],
+          "role": "secondary"
+        },
+        {
+          "axis": "x",
+          "kind": "secondary:mark",
+          "length": 890,
+          "priority": 3,
+          "rect": [
+            1847,
+            2552,
+            2737,
+            2579
+          ],
+          "role": "secondary"
+        },
+        {
+          "axis": "x",
+          "kind": "secondary:mark",
+          "length": 890,
+          "priority": 3,
+          "rect": [
+            1847,
+            2919,
+            2737,
+            2946
+          ],
+          "role": "secondary"
+        },
+        {
+          "axis": "x",
+          "kind": "secondary:mark",
+          "length": 890,
+          "priority": 3,
+          "rect": [
+            1847,
+            3104,
+            2737,
+            3131
+          ],
+          "role": "secondary"
+        },
+        {
+          "axis": "x",
+          "kind": "secondary:mark",
+          "length": 890,
+          "priority": 3,
+          "rect": [
+            2764,
+            350,
+            3654,
+            377
+          ],
+          "role": "secondary"
+        },
+        {
+          "axis": "x",
+          "kind": "secondary:mark",
+          "length": 890,
+          "priority": 3,
+          "rect": [
+            2764,
+            717,
+            3654,
+            744
+          ],
+          "role": "secondary"
+        },
+        {
+          "axis": "x",
+          "kind": "secondary:mark",
+          "length": 890,
+          "priority": 3,
+          "rect": [
+            2764,
+            1084,
+            3654,
+            1111
+          ],
+          "role": "secondary"
+        },
+        {
+          "axis": "x",
+          "kind": "secondary:mark",
+          "length": 890,
+          "priority": 3,
+          "rect": [
+            2764,
+            1451,
+            3654,
+            1478
+          ],
+          "role": "secondary"
+        },
+        {
+          "axis": "x",
+          "kind": "secondary:mark",
+          "length": 890,
+          "priority": 3,
+          "rect": [
+            2764,
+            2185,
+            3654,
+            2212
+          ],
+          "role": "secondary"
+        },
+        {
+          "axis": "x",
+          "kind": "secondary:mark",
+          "length": 890,
+          "priority": 3,
+          "rect": [
+            2764,
+            2552,
+            3654,
+            2579
+          ],
+          "role": "secondary"
+        },
+        {
+          "axis": "x",
+          "kind": "secondary:mark",
+          "length": 890,
+          "priority": 3,
+          "rect": [
+            2764,
+            2919,
+            3654,
+            2946
+          ],
+          "role": "secondary"
+        },
+        {
+          "axis": "x",
+          "kind": "secondary:mark",
+          "length": 890,
+          "priority": 3,
+          "rect": [
+            2764,
+            3104,
+            3654,
+            3131
+          ],
+          "role": "secondary"
+        },
+        {
+          "axis": "x",
+          "kind": "secondary:mark",
+          "length": 32,
+          "priority": 3,
+          "rect": [
+            3681,
+            350,
+            3713,
+            377
+          ],
+          "role": "secondary"
+        },
+        {
+          "axis": "x",
+          "kind": "secondary:mark",
+          "length": 32,
+          "priority": 3,
+          "rect": [
+            3681,
+            717,
+            3713,
+            744
+          ],
+          "role": "secondary"
+        },
+        {
+          "axis": "x",
+          "kind": "secondary:mark",
+          "length": 32,
+          "priority": 3,
+          "rect": [
+            3681,
+            1084,
+            3713,
+            1111
+          ],
+          "role": "secondary"
+        },
+        {
+          "axis": "x",
+          "kind": "secondary:mark",
+          "length": 32,
+          "priority": 3,
+          "rect": [
+            3681,
+            1451,
+            3713,
+            1478
+          ],
+          "role": "secondary"
+        },
+        {
+          "axis": "x",
+          "kind": "secondary:mark",
+          "length": 32,
+          "priority": 3,
+          "rect": [
+            3681,
+            2185,
+            3713,
+            2212
+          ],
+          "role": "secondary"
+        },
+        {
+          "axis": "x",
+          "kind": "secondary:mark",
+          "length": 32,
+          "priority": 3,
+          "rect": [
+            3681,
+            2552,
+            3713,
+            2579
+          ],
+          "role": "secondary"
+        },
+        {
+          "axis": "x",
+          "kind": "secondary:mark",
+          "length": 32,
+          "priority": 3,
+          "rect": [
+            3681,
+            2919,
+            3713,
+            2946
+          ],
+          "role": "secondary"
+        },
+        {
+          "axis": "x",
+          "kind": "secondary:mark",
+          "length": 32,
+          "priority": 3,
+          "rect": [
+            3681,
+            3104,
+            3713,
+            3131
+          ],
+          "role": "secondary"
+        },
+        {
+          "axis": "x",
+          "kind": "secondary:seam",
+          "length": 876,
+          "priority": 3,
+          "rect": [
+            27,
+            1818,
+            903,
+            1845
+          ],
+          "role": "secondary"
+        },
+        {
+          "axis": "x",
+          "kind": "secondary:seam",
+          "length": 890,
+          "priority": 3,
+          "rect": [
+            930,
+            1818,
+            1820,
+            1845
+          ],
+          "role": "secondary"
+        },
+        {
+          "axis": "x",
+          "kind": "secondary:seam",
+          "length": 890,
+          "priority": 3,
+          "rect": [
+            1847,
+            1818,
+            2737,
+            1845
+          ],
+          "role": "secondary"
+        },
+        {
+          "axis": "x",
+          "kind": "secondary:seam",
+          "length": 890,
+          "priority": 3,
+          "rect": [
+            2764,
+            1818,
+            3654,
+            1845
+          ],
+          "role": "secondary"
+        },
+        {
+          "axis": "x",
+          "kind": "secondary:seam",
+          "length": 32,
+          "priority": 3,
+          "rect": [
+            3681,
+            1818,
+            3713,
+            1845
+          ],
+          "role": "secondary"
+        }
+      ],
+      "rect": null
+    },
+    {
+      "id": "light_clear",
+      "input": {
+        "ceiling_z": 2500,
+        "layout": {
+          "A": "x",
+          "a_start": "min",
+          "b_start": "min"
+        },
+        "obstacles": [
+          {
+            "classification_source": "explicit research fixture; not a rated installation",
+            "id": "hole-1",
+            "rect": [
+              200,
+              500,
+              280,
+              580
+            ],
+            "subtype": "light_recessed",
+            "type": "hole"
+          }
+        ],
+        "outer": [
+          [
+            0,
+            0
+          ],
+          [
+            3740,
+            0
+          ],
+          [
+            3740,
+            3301
+          ],
+          [
+            0,
+            3301
+          ]
+        ],
+        "params": {
+          "L": 1830,
+          "M": 367,
+          "P": 915,
+          "X": 8,
+          "gap": 2,
+          "h": 33,
+          "min_piece": 27,
+          "t": 6,
+          "w": 27
+        }
+      },
+      "kind": "light_recessed",
+      "members": [
+        {
+          "axis": "x",
+          "kind": "boundary",
+          "length": 3740,
+          "priority": 1,
+          "rect": [
+            0,
+            0,
+            3740,
+            27
+          ],
+          "role": "boundary"
+        },
+        {
+          "axis": "x",
+          "kind": "boundary",
+          "length": 3740,
+          "priority": 1,
+          "rect": [
+            0,
+            3274,
+            3740,
+            3301
+          ],
+          "role": "boundary"
+        },
+        {
+          "axis": "y",
+          "kind": "main",
+          "length": 3247,
+          "priority": 2,
+          "rect": [
+            903,
+            27,
+            930,
+            3274
+          ],
+          "role": "primary"
+        },
+        {
+          "axis": "y",
+          "kind": "main",
+          "length": 3247,
+          "priority": 2,
+          "rect": [
+            1820,
+            27,
+            1847,
+            3274
+          ],
+          "role": "primary"
+        },
+        {
+          "axis": "y",
+          "kind": "main",
+          "length": 3247,
+          "priority": 2,
+          "rect": [
+            2737,
+            27,
+            2764,
+            3274
+          ],
+          "role": "primary"
+        },
+        {
+          "axis": "y",
+          "kind": "main",
+          "length": 3247,
+          "priority": 2,
+          "rect": [
+            3654,
+            27,
+            3681,
+            3274
+          ],
+          "role": "primary"
+        },
+        {
+          "axis": "y",
+          "kind": "rc_parallel",
+          "length": 3247,
+          "priority": 2,
+          "rect": [
+            0,
+            27,
+            27,
+            3274
+          ],
+          "role": "primary"
+        },
+        {
+          "axis": "y",
+          "kind": "rc_parallel",
+          "length": 3247,
+          "priority": 2,
+          "rect": [
+            3713,
+            27,
+            3740,
+            3274
+          ],
+          "role": "primary"
+        },
+        {
+          "axis": "x",
+          "kind": "secondary:mark",
+          "length": 876,
+          "priority": 3,
+          "rect": [
+            27,
+            350,
+            903,
+            377
+          ],
+          "role": "secondary"
+        },
+        {
+          "axis": "x",
+          "kind": "secondary:mark",
+          "length": 876,
+          "priority": 3,
+          "rect": [
+            27,
+            717,
+            903,
+            744
+          ],
+          "role": "secondary"
+        },
+        {
+          "axis": "x",
+          "kind": "secondary:mark",
+          "length": 876,
+          "priority": 3,
+          "rect": [
+            27,
+            1084,
+            903,
+            1111
+          ],
+          "role": "secondary"
+        },
+        {
+          "axis": "x",
+          "kind": "secondary:mark",
+          "length": 876,
+          "priority": 3,
+          "rect": [
+            27,
+            1451,
+            903,
+            1478
+          ],
+          "role": "secondary"
+        },
+        {
+          "axis": "x",
+          "kind": "secondary:mark",
+          "length": 876,
+          "priority": 3,
+          "rect": [
+            27,
+            2185,
+            903,
+            2212
+          ],
+          "role": "secondary"
+        },
+        {
+          "axis": "x",
+          "kind": "secondary:mark",
+          "length": 876,
+          "priority": 3,
+          "rect": [
+            27,
+            2552,
+            903,
+            2579
+          ],
+          "role": "secondary"
+        },
+        {
+          "axis": "x",
+          "kind": "secondary:mark",
+          "length": 876,
+          "priority": 3,
+          "rect": [
+            27,
+            2919,
+            903,
+            2946
+          ],
+          "role": "secondary"
+        },
+        {
+          "axis": "x",
+          "kind": "secondary:mark",
+          "length": 876,
+          "priority": 3,
+          "rect": [
+            27,
+            3104,
+            903,
+            3131
+          ],
+          "role": "secondary"
+        },
+        {
+          "axis": "x",
+          "kind": "secondary:mark",
+          "length": 890,
+          "priority": 3,
+          "rect": [
+            930,
+            350,
+            1820,
+            377
+          ],
+          "role": "secondary"
+        },
+        {
+          "axis": "x",
+          "kind": "secondary:mark",
+          "length": 890,
+          "priority": 3,
+          "rect": [
+            930,
+            717,
+            1820,
+            744
+          ],
+          "role": "secondary"
+        },
+        {
+          "axis": "x",
+          "kind": "secondary:mark",
+          "length": 890,
+          "priority": 3,
+          "rect": [
+            930,
+            1084,
+            1820,
+            1111
+          ],
+          "role": "secondary"
+        },
+        {
+          "axis": "x",
+          "kind": "secondary:mark",
+          "length": 890,
+          "priority": 3,
+          "rect": [
+            930,
+            1451,
+            1820,
+            1478
+          ],
+          "role": "secondary"
+        },
+        {
+          "axis": "x",
+          "kind": "secondary:mark",
+          "length": 890,
+          "priority": 3,
+          "rect": [
+            930,
+            2185,
+            1820,
+            2212
+          ],
+          "role": "secondary"
+        },
+        {
+          "axis": "x",
+          "kind": "secondary:mark",
+          "length": 890,
+          "priority": 3,
+          "rect": [
+            930,
+            2552,
+            1820,
+            2579
+          ],
+          "role": "secondary"
+        },
+        {
+          "axis": "x",
+          "kind": "secondary:mark",
+          "length": 890,
+          "priority": 3,
+          "rect": [
+            930,
+            2919,
+            1820,
+            2946
+          ],
+          "role": "secondary"
+        },
+        {
+          "axis": "x",
+          "kind": "secondary:mark",
+          "length": 890,
+          "priority": 3,
+          "rect": [
+            930,
+            3104,
+            1820,
+            3131
+          ],
+          "role": "secondary"
+        },
+        {
+          "axis": "x",
+          "kind": "secondary:mark",
+          "length": 890,
+          "priority": 3,
+          "rect": [
+            1847,
+            350,
+            2737,
+            377
+          ],
+          "role": "secondary"
+        },
+        {
+          "axis": "x",
+          "kind": "secondary:mark",
+          "length": 890,
+          "priority": 3,
+          "rect": [
+            1847,
+            717,
+            2737,
+            744
+          ],
+          "role": "secondary"
+        },
+        {
+          "axis": "x",
+          "kind": "secondary:mark",
+          "length": 890,
+          "priority": 3,
+          "rect": [
+            1847,
+            1084,
+            2737,
+            1111
+          ],
+          "role": "secondary"
+        },
+        {
+          "axis": "x",
+          "kind": "secondary:mark",
+          "length": 890,
+          "priority": 3,
+          "rect": [
+            1847,
+            1451,
+            2737,
+            1478
+          ],
+          "role": "secondary"
+        },
+        {
+          "axis": "x",
+          "kind": "secondary:mark",
+          "length": 890,
+          "priority": 3,
+          "rect": [
+            1847,
+            2185,
+            2737,
+            2212
+          ],
+          "role": "secondary"
+        },
+        {
+          "axis": "x",
+          "kind": "secondary:mark",
+          "length": 890,
+          "priority": 3,
+          "rect": [
+            1847,
+            2552,
+            2737,
+            2579
+          ],
+          "role": "secondary"
+        },
+        {
+          "axis": "x",
+          "kind": "secondary:mark",
+          "length": 890,
+          "priority": 3,
+          "rect": [
+            1847,
+            2919,
+            2737,
+            2946
+          ],
+          "role": "secondary"
+        },
+        {
+          "axis": "x",
+          "kind": "secondary:mark",
+          "length": 890,
+          "priority": 3,
+          "rect": [
+            1847,
+            3104,
+            2737,
+            3131
+          ],
+          "role": "secondary"
+        },
+        {
+          "axis": "x",
+          "kind": "secondary:mark",
+          "length": 890,
+          "priority": 3,
+          "rect": [
+            2764,
+            350,
+            3654,
+            377
+          ],
+          "role": "secondary"
+        },
+        {
+          "axis": "x",
+          "kind": "secondary:mark",
+          "length": 890,
+          "priority": 3,
+          "rect": [
+            2764,
+            717,
+            3654,
+            744
+          ],
+          "role": "secondary"
+        },
+        {
+          "axis": "x",
+          "kind": "secondary:mark",
+          "length": 890,
+          "priority": 3,
+          "rect": [
+            2764,
+            1084,
+            3654,
+            1111
+          ],
+          "role": "secondary"
+        },
+        {
+          "axis": "x",
+          "kind": "secondary:mark",
+          "length": 890,
+          "priority": 3,
+          "rect": [
+            2764,
+            1451,
+            3654,
+            1478
+          ],
+          "role": "secondary"
+        },
+        {
+          "axis": "x",
+          "kind": "secondary:mark",
+          "length": 890,
+          "priority": 3,
+          "rect": [
+            2764,
+            2185,
+            3654,
+            2212
+          ],
+          "role": "secondary"
+        },
+        {
+          "axis": "x",
+          "kind": "secondary:mark",
+          "length": 890,
+          "priority": 3,
+          "rect": [
+            2764,
+            2552,
+            3654,
+            2579
+          ],
+          "role": "secondary"
+        },
+        {
+          "axis": "x",
+          "kind": "secondary:mark",
+          "length": 890,
+          "priority": 3,
+          "rect": [
+            2764,
+            2919,
+            3654,
+            2946
+          ],
+          "role": "secondary"
+        },
+        {
+          "axis": "x",
+          "kind": "secondary:mark",
+          "length": 890,
+          "priority": 3,
+          "rect": [
+            2764,
+            3104,
+            3654,
+            3131
+          ],
+          "role": "secondary"
+        },
+        {
+          "axis": "x",
+          "kind": "secondary:mark",
+          "length": 32,
+          "priority": 3,
+          "rect": [
+            3681,
+            350,
+            3713,
+            377
+          ],
+          "role": "secondary"
+        },
+        {
+          "axis": "x",
+          "kind": "secondary:mark",
+          "length": 32,
+          "priority": 3,
+          "rect": [
+            3681,
+            717,
+            3713,
+            744
+          ],
+          "role": "secondary"
+        },
+        {
+          "axis": "x",
+          "kind": "secondary:mark",
+          "length": 32,
+          "priority": 3,
+          "rect": [
+            3681,
+            1084,
+            3713,
+            1111
+          ],
+          "role": "secondary"
+        },
+        {
+          "axis": "x",
+          "kind": "secondary:mark",
+          "length": 32,
+          "priority": 3,
+          "rect": [
+            3681,
+            1451,
+            3713,
+            1478
+          ],
+          "role": "secondary"
+        },
+        {
+          "axis": "x",
+          "kind": "secondary:mark",
+          "length": 32,
+          "priority": 3,
+          "rect": [
+            3681,
+            2185,
+            3713,
+            2212
+          ],
+          "role": "secondary"
+        },
+        {
+          "axis": "x",
+          "kind": "secondary:mark",
+          "length": 32,
+          "priority": 3,
+          "rect": [
+            3681,
+            2552,
+            3713,
+            2579
+          ],
+          "role": "secondary"
+        },
+        {
+          "axis": "x",
+          "kind": "secondary:mark",
+          "length": 32,
+          "priority": 3,
+          "rect": [
+            3681,
+            2919,
+            3713,
+            2946
+          ],
+          "role": "secondary"
+        },
+        {
+          "axis": "x",
+          "kind": "secondary:mark",
+          "length": 32,
+          "priority": 3,
+          "rect": [
+            3681,
+            3104,
+            3713,
+            3131
+          ],
+          "role": "secondary"
+        },
+        {
+          "axis": "x",
+          "kind": "secondary:seam",
+          "length": 876,
+          "priority": 3,
+          "rect": [
+            27,
+            1818,
+            903,
+            1845
+          ],
+          "role": "secondary"
+        },
+        {
+          "axis": "x",
+          "kind": "secondary:seam",
+          "length": 890,
+          "priority": 3,
+          "rect": [
+            930,
+            1818,
+            1820,
+            1845
+          ],
+          "role": "secondary"
+        },
+        {
+          "axis": "x",
+          "kind": "secondary:seam",
+          "length": 890,
+          "priority": 3,
+          "rect": [
+            1847,
+            1818,
+            2737,
+            1845
+          ],
+          "role": "secondary"
+        },
+        {
+          "axis": "x",
+          "kind": "secondary:seam",
+          "length": 890,
+          "priority": 3,
+          "rect": [
+            2764,
+            1818,
+            3654,
+            1845
+          ],
+          "role": "secondary"
+        },
+        {
+          "axis": "x",
+          "kind": "secondary:seam",
+          "length": 32,
+          "priority": 3,
+          "rect": [
+            3681,
+            1818,
+            3713,
+            1845
+          ],
+          "role": "secondary"
+        }
+      ],
+      "rect": [
+        200,
+        500,
+        280,
+        580
+      ]
+    },
+    {
+      "id": "large_frame",
+      "input": {
+        "ceiling_z": 2500,
+        "layout": {
+          "A": "x",
+          "a_start": "min",
+          "b_start": "min"
+        },
+        "obstacles": [
+          {
+            "classification_source": "explicit research fixture; not a rated installation",
+            "id": "hole-1",
+            "rect": [
+              200,
+              500,
+              500,
+              900
+            ],
+            "subtype": "large_opening",
+            "type": "hole"
+          }
+        ],
+        "outer": [
+          [
+            0,
+            0
+          ],
+          [
+            3740,
+            0
+          ],
+          [
+            3740,
+            3301
+          ],
+          [
+            0,
+            3301
+          ]
+        ],
+        "params": {
+          "L": 1830,
+          "M": 367,
+          "P": 915,
+          "X": 8,
+          "gap": 2,
+          "h": 33,
+          "min_piece": 27,
+          "t": 6,
+          "w": 27
+        }
+      },
+      "kind": "large_opening",
+      "members": [
+        {
+          "axis": "x",
+          "kind": "boundary",
+          "length": 3740,
+          "priority": 1,
+          "rect": [
+            0,
+            0,
+            3740,
+            27
+          ],
+          "role": "boundary"
+        },
+        {
+          "axis": "x",
+          "kind": "boundary",
+          "length": 3740,
+          "priority": 1,
+          "rect": [
+            0,
+            3274,
+            3740,
+            3301
+          ],
+          "role": "boundary"
+        },
+        {
+          "axis": "y",
+          "kind": "main",
+          "length": 3247,
+          "priority": 2,
+          "rect": [
+            903,
+            27,
+            930,
+            3274
+          ],
+          "role": "primary"
+        },
+        {
+          "axis": "y",
+          "kind": "main",
+          "length": 3247,
+          "priority": 2,
+          "rect": [
+            1820,
+            27,
+            1847,
+            3274
+          ],
+          "role": "primary"
+        },
+        {
+          "axis": "y",
+          "kind": "main",
+          "length": 3247,
+          "priority": 2,
+          "rect": [
+            2737,
+            27,
+            2764,
+            3274
+          ],
+          "role": "primary"
+        },
+        {
+          "axis": "y",
+          "kind": "main",
+          "length": 3247,
+          "priority": 2,
+          "rect": [
+            3654,
+            27,
+            3681,
+            3274
+          ],
+          "role": "primary"
+        },
+        {
+          "axis": "x",
+          "kind": "opening:header",
+          "length": 876,
+          "priority": 3,
+          "rect": [
+            27,
+            473,
+            903,
+            500
+          ],
+          "role": "secondary"
+        },
+        {
+          "axis": "x",
+          "kind": "opening:header",
+          "length": 876,
+          "priority": 3,
+          "rect": [
+            27,
+            900,
+            903,
+            927
+          ],
+          "role": "secondary"
+        },
+        {
+          "axis": "x",
+          "kind": "opening:residual",
+          "length": 146,
+          "priority": 5,
+          "rect": [
+            27,
+            717,
+            173,
+            744
+          ],
+          "role": "custom"
+        },
+        {
+          "axis": "x",
+          "kind": "opening:residual",
+          "length": 376,
+          "priority": 5,
+          "rect": [
+            527,
+            717,
+            903,
+            744
+          ],
+          "role": "custom"
+        },
+        {
+          "axis": "y",
+          "kind": "opening:trimmer",
+          "length": 400,
+          "priority": 4,
+          "rect": [
+            173,
+            500,
+            200,
+            900
+          ],
+          "role": "custom"
+        },
+        {
+          "axis": "y",
+          "kind": "opening:trimmer",
+          "length": 400,
+          "priority": 4,
+          "rect": [
+            500,
+            500,
+            527,
+            900
+          ],
+          "role": "custom"
+        },
+        {
+          "axis": "y",
+          "kind": "rc_parallel",
+          "length": 3247,
+          "priority": 2,
+          "rect": [
+            0,
+            27,
+            27,
+            3274
+          ],
+          "role": "primary"
+        },
+        {
+          "axis": "y",
+          "kind": "rc_parallel",
+          "length": 3247,
+          "priority": 2,
+          "rect": [
+            3713,
+            27,
+            3740,
+            3274
+          ],
+          "role": "primary"
+        },
+        {
+          "axis": "x",
+          "kind": "secondary:mark",
+          "length": 876,
+          "priority": 3,
+          "rect": [
+            27,
+            350,
+            903,
+            377
+          ],
+          "role": "secondary"
+        },
+        {
+          "axis": "x",
+          "kind": "secondary:mark",
+          "length": 876,
+          "priority": 3,
+          "rect": [
+            27,
+            1084,
+            903,
+            1111
+          ],
+          "role": "secondary"
+        },
+        {
+          "axis": "x",
+          "kind": "secondary:mark",
+          "length": 876,
+          "priority": 3,
+          "rect": [
+            27,
+            1451,
+            903,
+            1478
+          ],
+          "role": "secondary"
+        },
+        {
+          "axis": "x",
+          "kind": "secondary:mark",
+          "length": 876,
+          "priority": 3,
+          "rect": [
+            27,
+            2185,
+            903,
+            2212
+          ],
+          "role": "secondary"
+        },
+        {
+          "axis": "x",
+          "kind": "secondary:mark",
+          "length": 876,
+          "priority": 3,
+          "rect": [
+            27,
+            2552,
+            903,
+            2579
+          ],
+          "role": "secondary"
+        },
+        {
+          "axis": "x",
+          "kind": "secondary:mark",
+          "length": 876,
+          "priority": 3,
+          "rect": [
+            27,
+            2919,
+            903,
+            2946
+          ],
+          "role": "secondary"
+        },
+        {
+          "axis": "x",
+          "kind": "secondary:mark",
+          "length": 876,
+          "priority": 3,
+          "rect": [
+            27,
+            3104,
+            903,
+            3131
+          ],
+          "role": "secondary"
+        },
+        {
+          "axis": "x",
+          "kind": "secondary:mark",
+          "length": 890,
+          "priority": 3,
+          "rect": [
+            930,
+            350,
+            1820,
+            377
+          ],
+          "role": "secondary"
+        },
+        {
+          "axis": "x",
+          "kind": "secondary:mark",
+          "length": 890,
+          "priority": 3,
+          "rect": [
+            930,
+            717,
+            1820,
+            744
+          ],
+          "role": "secondary"
+        },
+        {
+          "axis": "x",
+          "kind": "secondary:mark",
+          "length": 890,
+          "priority": 3,
+          "rect": [
+            930,
+            1084,
+            1820,
+            1111
+          ],
+          "role": "secondary"
+        },
+        {
+          "axis": "x",
+          "kind": "secondary:mark",
+          "length": 890,
+          "priority": 3,
+          "rect": [
+            930,
+            1451,
+            1820,
+            1478
+          ],
+          "role": "secondary"
+        },
+        {
+          "axis": "x",
+          "kind": "secondary:mark",
+          "length": 890,
+          "priority": 3,
+          "rect": [
+            930,
+            2185,
+            1820,
+            2212
+          ],
+          "role": "secondary"
+        },
+        {
+          "axis": "x",
+          "kind": "secondary:mark",
+          "length": 890,
+          "priority": 3,
+          "rect": [
+            930,
+            2552,
+            1820,
+            2579
+          ],
+          "role": "secondary"
+        },
+        {
+          "axis": "x",
+          "kind": "secondary:mark",
+          "length": 890,
+          "priority": 3,
+          "rect": [
+            930,
+            2919,
+            1820,
+            2946
+          ],
+          "role": "secondary"
+        },
+        {
+          "axis": "x",
+          "kind": "secondary:mark",
+          "length": 890,
+          "priority": 3,
+          "rect": [
+            930,
+            3104,
+            1820,
+            3131
+          ],
+          "role": "secondary"
+        },
+        {
+          "axis": "x",
+          "kind": "secondary:mark",
+          "length": 890,
+          "priority": 3,
+          "rect": [
+            1847,
+            350,
+            2737,
+            377
+          ],
+          "role": "secondary"
+        },
+        {
+          "axis": "x",
+          "kind": "secondary:mark",
+          "length": 890,
+          "priority": 3,
+          "rect": [
+            1847,
+            717,
+            2737,
+            744
+          ],
+          "role": "secondary"
+        },
+        {
+          "axis": "x",
+          "kind": "secondary:mark",
+          "length": 890,
+          "priority": 3,
+          "rect": [
+            1847,
+            1084,
+            2737,
+            1111
+          ],
+          "role": "secondary"
+        },
+        {
+          "axis": "x",
+          "kind": "secondary:mark",
+          "length": 890,
+          "priority": 3,
+          "rect": [
+            1847,
+            1451,
+            2737,
+            1478
+          ],
+          "role": "secondary"
+        },
+        {
+          "axis": "x",
+          "kind": "secondary:mark",
+          "length": 890,
+          "priority": 3,
+          "rect": [
+            1847,
+            2185,
+            2737,
+            2212
+          ],
+          "role": "secondary"
+        },
+        {
+          "axis": "x",
+          "kind": "secondary:mark",
+          "length": 890,
+          "priority": 3,
+          "rect": [
+            1847,
+            2552,
+            2737,
+            2579
+          ],
+          "role": "secondary"
+        },
+        {
+          "axis": "x",
+          "kind": "secondary:mark",
+          "length": 890,
+          "priority": 3,
+          "rect": [
+            1847,
+            2919,
+            2737,
+            2946
+          ],
+          "role": "secondary"
+        },
+        {
+          "axis": "x",
+          "kind": "secondary:mark",
+          "length": 890,
+          "priority": 3,
+          "rect": [
+            1847,
+            3104,
+            2737,
+            3131
+          ],
+          "role": "secondary"
+        },
+        {
+          "axis": "x",
+          "kind": "secondary:mark",
+          "length": 890,
+          "priority": 3,
+          "rect": [
+            2764,
+            350,
+            3654,
+            377
+          ],
+          "role": "secondary"
+        },
+        {
+          "axis": "x",
+          "kind": "secondary:mark",
+          "length": 890,
+          "priority": 3,
+          "rect": [
+            2764,
+            717,
+            3654,
+            744
+          ],
+          "role": "secondary"
+        },
+        {
+          "axis": "x",
+          "kind": "secondary:mark",
+          "length": 890,
+          "priority": 3,
+          "rect": [
+            2764,
+            1084,
+            3654,
+            1111
+          ],
+          "role": "secondary"
+        },
+        {
+          "axis": "x",
+          "kind": "secondary:mark",
+          "length": 890,
+          "priority": 3,
+          "rect": [
+            2764,
+            1451,
+            3654,
+            1478
+          ],
+          "role": "secondary"
+        },
+        {
+          "axis": "x",
+          "kind": "secondary:mark",
+          "length": 890,
+          "priority": 3,
+          "rect": [
+            2764,
+            2185,
+            3654,
+            2212
+          ],
+          "role": "secondary"
+        },
+        {
+          "axis": "x",
+          "kind": "secondary:mark",
+          "length": 890,
+          "priority": 3,
+          "rect": [
+            2764,
+            2552,
+            3654,
+            2579
+          ],
+          "role": "secondary"
+        },
+        {
+          "axis": "x",
+          "kind": "secondary:mark",
+          "length": 890,
+          "priority": 3,
+          "rect": [
+            2764,
+            2919,
+            3654,
+            2946
+          ],
+          "role": "secondary"
+        },
+        {
+          "axis": "x",
+          "kind": "secondary:mark",
+          "length": 890,
+          "priority": 3,
+          "rect": [
+            2764,
+            3104,
+            3654,
+            3131
+          ],
+          "role": "secondary"
+        },
+        {
+          "axis": "x",
+          "kind": "secondary:mark",
+          "length": 32,
+          "priority": 3,
+          "rect": [
+            3681,
+            350,
+            3713,
+            377
+          ],
+          "role": "secondary"
+        },
+        {
+          "axis": "x",
+          "kind": "secondary:mark",
+          "length": 32,
+          "priority": 3,
+          "rect": [
+            3681,
+            717,
+            3713,
+            744
+          ],
+          "role": "secondary"
+        },
+        {
+          "axis": "x",
+          "kind": "secondary:mark",
+          "length": 32,
+          "priority": 3,
+          "rect": [
+            3681,
+            1084,
+            3713,
+            1111
+          ],
+          "role": "secondary"
+        },
+        {
+          "axis": "x",
+          "kind": "secondary:mark",
+          "length": 32,
+          "priority": 3,
+          "rect": [
+            3681,
+            1451,
+            3713,
+            1478
+          ],
+          "role": "secondary"
+        },
+        {
+          "axis": "x",
+          "kind": "secondary:mark",
+          "length": 32,
+          "priority": 3,
+          "rect": [
+            3681,
+            2185,
+            3713,
+            2212
+          ],
+          "role": "secondary"
+        },
+        {
+          "axis": "x",
+          "kind": "secondary:mark",
+          "length": 32,
+          "priority": 3,
+          "rect": [
+            3681,
+            2552,
+            3713,
+            2579
+          ],
+          "role": "secondary"
+        },
+        {
+          "axis": "x",
+          "kind": "secondary:mark",
+          "length": 32,
+          "priority": 3,
+          "rect": [
+            3681,
+            2919,
+            3713,
+            2946
+          ],
+          "role": "secondary"
+        },
+        {
+          "axis": "x",
+          "kind": "secondary:mark",
+          "length": 32,
+          "priority": 3,
+          "rect": [
+            3681,
+            3104,
+            3713,
+            3131
+          ],
+          "role": "secondary"
+        },
+        {
+          "axis": "x",
+          "kind": "secondary:seam",
+          "length": 876,
+          "priority": 3,
+          "rect": [
+            27,
+            1818,
+            903,
+            1845
+          ],
+          "role": "secondary"
+        },
+        {
+          "axis": "x",
+          "kind": "secondary:seam",
+          "length": 890,
+          "priority": 3,
+          "rect": [
+            930,
+            1818,
+            1820,
+            1845
+          ],
+          "role": "secondary"
+        },
+        {
+          "axis": "x",
+          "kind": "secondary:seam",
+          "length": 890,
+          "priority": 3,
+          "rect": [
+            1847,
+            1818,
+            2737,
+            1845
+          ],
+          "role": "secondary"
+        },
+        {
+          "axis": "x",
+          "kind": "secondary:seam",
+          "length": 890,
+          "priority": 3,
+          "rect": [
+            2764,
+            1818,
+            3654,
+            1845
+          ],
+          "role": "secondary"
+        },
+        {
+          "axis": "x",
+          "kind": "secondary:seam",
+          "length": 32,
+          "priority": 3,
+          "rect": [
+            3681,
+            1818,
+            3713,
+            1845
+          ],
+          "role": "secondary"
+        }
+      ],
+      "rect": [
+        200,
+        500,
+        500,
+        900
+      ]
+    }
+  ],
+  "schema": "r03q-openings-browser-fixture/1",
+  "sources": {
+    "fixtures.py": "7f3b3ace0dfbc9dcc8e0a009c3519bf264df2dad2af63c70b1fe877695c2eb07",
+    "geometry-core/framing-template/oracle/framing_oracle.py": "7aa56990aa36abab695aee816c64710ffa60974cf1880879634885259406b359",
+    "obstacle_check.py": "e5a906eb986cab31485287235b838c51c829f3a1d976b4c5fcc02f9ec170ef26",
+    "obstacle_oracle.py": "40458176160c02a1c119bf791f1466512e9ba096965f79292cabb14c35c73f55"
+  }
+}

@@ -13,13 +13,33 @@
   if(d.code==='MISSING_SETTING')text+='（'+d.detail.map(k=>({kerf:'鋸縫',allowance:'加工餘量',minRemnant:'留用下限'})[k]).join('、')+'）';
   return text;
  }
- function createSession(host){
-  let identity=host.state().context??host.state().contextToken,scopes=[],plan=null,receipt=null,generation=0,exporting=false;
-  function current(){const state=host.state(),context=state.context??state.contextToken;if(context!==identity){identity=context;scopes=[];plan=receipt=null;generation++;}return state;}
+ /* 只改畫面上的承載面名稱。D4（公理層.md:124）衍生承載面保存來源 D42 試排 id，D42（:867）試排保存完成面 id，
+    D41（:851）完成面保存 D3 邊界引用；原生 scheduleScopes 已逐筆宣告這條鏈（reference_bridge.inc）。
+    需求範圍、方案件與 CSV 仍用真實承載面 id（D49 :958、R50 :2706），不以名稱改歸屬。 */
+ function surfaceLabels(references){
+  const labels=new Map(),index=references?.scheduleScopes,id=v=>Number.isSafeInteger(v)&&v>=0;
+  if(index?.schema!=='native-timber-scopes/1'||index.ok!==true||!Array.isArray(index.scopes))return labels;
+  const boundaries=new Map();
+  for(const scope of index.scopes){
+   if(!id(scope?.surface)||!id(scope.boundaryId)||!Array.isArray(scope.hosts))continue;
+   for(const h of scope.hosts){
+    if(!id(h?.surface)||h.surface===scope.surface||!id(h.fillId)||!id(h.finishId))continue;
+    const seen=boundaries.get(h.surface);boundaries.set(h.surface,seen===undefined||seen===scope.boundaryId?scope.boundaryId:null);
+   }
+  }
+  for(const [surface,boundary] of boundaries)if(boundary!==null)labels.set(surface,`面 ${boundary} 的鋪排（承載面 ${surface}）`);
+  return labels;
+ }
+ function createSession(host,initialLabels=new Map()){
+  let identity=host.state().context??host.state().contextToken,scopes=[],plan=null,receipt=null,generation=0,exporting=false,labels=new Map(initialLabels),planLabels=new Map();
+  function current(){const state=host.state(),context=state.context??state.contextToken;if(context!==identity){identity=context;scopes=[];plan=receipt=null;labels=new Map();planLabels=new Map();generation++;}return state;}
   const scopeKey=()=>JSON.stringify(scopes);
   function capture(){const state=current();return {contextToken:state.contextToken,revision:state.revision,scopes:scopeKey(),settings:Settings.canonical(host.settings()||Settings.empty()),generation};}
   function guard(before){if(JSON.stringify(capture())!==JSON.stringify(before))throw Error('裁切來源、設定或範圍已變更，請重新求方案。');}
   const session={host,get scopes(){current();return copy(scopes);},get plan(){current();return plan;},
+   surfaceText(surface){current();return labels.get(surface)||`承載面 ${surface}`;},
+   pieceSurfaceText(surface){current();return planLabels.get(surface)||String(surface);},
+   setLabels(next){current();labels=new Map(next);},
    invalidate(){plan=receipt=null;generation++;},
    addScope(scope){
     current();
@@ -32,7 +52,7 @@
    },
    removeScope(index){current();scopes.splice(index,1);this.invalidate();},
    async calculate(){const before=capture(),request={world:{kind:'live'},scopes:copy(scopes)},settings=copy(host.settings()||Settings.empty());
-    const references=await host.references();guard(before);const candidate=await Plan.evaluate(references,settings,request);guard(before);plan=candidate;receipt=before;return candidate;},
+    const references=await host.references();guard(before);const candidate=await Plan.evaluate(references,settings,request);guard(before);plan=candidate;receipt=before;labels=planLabels=surfaceLabels(references);return candidate;},
    async exportCSV(){if(exporting)return false;exporting=true;try{
     current();if(!plan||plan.status!=='COMPLETE'||!receipt)throw Error('請先重新求出 COMPLETE 方案，再匯出。');guard(receipt);
     const candidate=plan,before=receipt,latest=await host.references();guard(before);
@@ -43,15 +63,16 @@
   };return session;
  }
  let activeSession=null,activeDialog=null;
- function open({workspace,references,scope,scopes,locate}){
+ function open({workspace,references,scope,scopes,locate,labels}){
   activeDialog?.remove();
   const host={state:()=>({...workspace.getProjectState(),context:workspace.context()}),settings:()=>workspace.readFeatureAttachment(Settings.KIND),references,
    download:csv=>{const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download='cutting-plan.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}};
   if(!activeSession)activeSession=createSession(host);else Object.assign(activeSession.host,host);
+  if(labels)activeSession.setLabels(labels);
   const session=activeSession;for(const selected of scopes||[scope])session.addScope(selected);const contextToken=workspace.getProjectState().contextToken;
   let draft=copy(host.settings()||Settings.empty()),baseSettings=Settings.canonical(draft),edited=false,calculating=false;
   const dialog=document.createElement('dialog');dialog.id='cuttingDialog';dialog.className='cutting-dialog';activeDialog=dialog;
-  dialog.innerHTML='<form method="dialog" class="cutting-heading"><h2>裁切與採購</h2><button class="btn" aria-label="關閉裁切與採購">關閉</button></form><div class="cutting-body"><p class="fi-note">尺寸一律宣告為整數 mm。未填的鋸縫、加工餘量與留用下限保持未設定；剩料須由使用者另行宣告。</p><section><h3>裁切設定</h3><div id="cuttingGlobals" class="cutting-fields"></div><h4>原材種類</h4><div id="cuttingStocks"></div><button type="button" id="cuttingAddStock" class="btn">新增原材種類</button><h4>宣告餘料</h4><div id="cuttingRemnants"></div><button type="button" id="cuttingAddRemnant" class="btn">新增宣告餘料</button><button type="button" id="cuttingSave" class="btn">保存設定</button></section><section><h3>本次需求範圍</h3><ol id="cuttingScopes"></ol></section><div class="cutting-actions"><button type="button" id="cuttingCalculate" class="btn">求本次方案</button><button type="button" id="cuttingExport" class="btn" disabled>匯出精確 mm CSV</button><label>顯示單位<select id="cuttingUnit"><option>mm</option><option>cm</option></select></label><label>件的排序<select id="cuttingOrder"><option value="id">構件身分</option><option value="length">完成長度</option></select></label></div><p id="cuttingStatus" role="status"></p><div id="cuttingPlan"></div></div>';
+  dialog.innerHTML='<form method="dialog" class="cutting-heading"><h2>裁切與採購</h2><button class="btn" aria-label="關閉裁切與採購">關閉</button></form><div class="cutting-body"><p class="fi-note">尺寸一律宣告為整數 mm。未填的鋸縫、加工餘量與留用下限保持未設定；剩料須由使用者另行宣告。</p><section><h3>裁切設定</h3><div id="cuttingGlobals" class="cutting-fields"></div><h4>原材種類</h4><div id="cuttingStocks"></div><button type="button" id="cuttingAddStock" class="btn">新增原材種類</button><h4>宣告餘料</h4><div id="cuttingRemnants"></div><button type="button" id="cuttingAddRemnant" class="btn">新增宣告餘料</button><button type="button" id="cuttingSave" class="btn">保存設定</button></section><section><h3>本次需求範圍</h3><ol id="cuttingScopes"></ol></section><div class="cutting-actions"><button type="button" id="cuttingCalculate" class="btn">求本次方案</button><button type="button" id="cuttingExport" class="btn" disabled>匯出採購裁切表（精確 mm CSV）</button><label>顯示單位<select id="cuttingUnit"><option>mm</option><option>cm</option></select></label><label>件的排序<select id="cuttingOrder"><option value="id">構件身分</option><option value="length">完成長度</option></select></label></div><p id="cuttingStatus" role="status"></p><div id="cuttingPlan"></div></div>';
   const $=id=>dialog.querySelector('#'+id),message=text=>{$('cuttingStatus').textContent=text;};
   function changed(){edited=true;session.invalidate();$('cuttingExport').disabled=true;message('設定尚未保存。');}
   function input(parent,label,value,onchange,type='text'){
@@ -75,7 +96,7 @@
     const remove=document.createElement('button');remove.type='button';remove.className='btn';remove.textContent='移除餘料 R'+r.key;remove.onclick=()=>{draft.remnants=draft.remnants.filter(x=>x!==r);changed();renderSettings();};row.append(remove);$('cuttingRemnants').append(row);
    }
   }
-  function renderScopes(){$('cuttingScopes').replaceChildren();session.scopes.forEach((s,i)=>{const li=document.createElement('li'),remove=document.createElement('button');li.append(`承載面 ${s.surface}：${s.ids===null?'全部角材':'構件 '+s.ids.join('、')}`);remove.type='button';remove.className='btn';remove.textContent='移除此範圍';remove.onclick=()=>{session.removeScope(i);renderScopes();renderPlan();};li.append(remove);$('cuttingScopes').append(li);});}
+  function renderScopes(){$('cuttingScopes').replaceChildren();session.scopes.forEach((s,i)=>{const li=document.createElement('li'),remove=document.createElement('button');li.append(`${session.surfaceText(s.surface)}：${s.ids===null?'全部角材':'構件 '+s.ids.join('、')}`);remove.type='button';remove.className='btn';remove.textContent='移除此範圍';remove.onclick=()=>{session.removeScope(i);renderScopes();renderPlan();};li.append(remove);$('cuttingScopes').append(li);});}
   function renderPlan(){const p=session.plan,area=$('cuttingPlan');area.replaceChildren();$('cuttingExport').disabled=edited||p?.status!=='COMPLETE';if(!p)return;
    message(`${p.status} · ${p.label}`);for(const d of p.diagnostics){const text=document.createElement('p');text.textContent=diagnosticText(d);area.append(text);}
    const unit=$('cuttingUnit').value,dimension=n=>unit==='cm'?String(n/10):String(n);
@@ -86,7 +107,7 @@
     for(const s of g.stocks){const title=document.createElement('h4');title.textContent=`${s.label} · 實長 ${dimension(s.length)} ${unit} · 下刀 ${s.cuts} 次`;section.append(title);
      const table=document.createElement('table'),head=document.createElement('tr');for(const label of ['構件','承載面','完成長度 '+unit,'加工長度 '+unit,'在料上的區間 '+unit]){const th=document.createElement('th');th.textContent=label;head.append(th);}table.append(head);
      const pieces=[...s.pieces].sort($('cuttingOrder').value==='length'?(a,b)=>a.L-b.L||a.timberId-b.timberId:(a,b)=>a.timberId-b.timberId);
-     for(const piece of pieces){const tr=document.createElement('tr');tr.dataset.cuttingTimber=piece.timberId;for(const value of [piece.timberId,piece.surface,dimension(piece.L),dimension(piece.C),`${dimension(piece.start)}–${dimension(piece.end)}`]){const td=document.createElement('td');td.textContent=value;tr.append(td);}if(locate)tr.onclick=()=>{
+     for(const piece of pieces){const tr=document.createElement('tr');tr.dataset.cuttingTimber=piece.timberId;for(const value of [piece.timberId,session.pieceSurfaceText(piece.surface),dimension(piece.L),dimension(piece.C),`${dimension(piece.start)}–${dimension(piece.end)}`]){const td=document.createElement('td');td.textContent=value;tr.append(td);}if(locate)tr.onclick=()=>{
        if(activeDialog!==dialog||activeSession!==session||!dialog.open||session.plan!==p||workspace.getProjectState().contextToken!==contextToken)return;
        dialog.close();locate(piece,p);
      };table.append(tr);}section.append(table);
@@ -98,10 +119,13 @@
   $('cuttingAddStock').onclick=()=>{try{addDraft('stockTypes','nextStockKey',{name:'',section:['',''],material:undefined,length:'',endTrim:''});}catch(e){message(e.message);}};
   $('cuttingAddRemnant').onclick=()=>{try{addDraft('remnants','nextRemnantKey',{stockType:'',length:'',headTrim:'',tailTrim:''});}catch(e){message(e.message);}};
   $('cuttingSave').onclick=()=>{try{if(Settings.canonical(host.settings()||Settings.empty())!==baseSettings)throw Error('裁切設定已變更，請關閉後重新開啟核對。');Settings.validate(draft);workspace.setFeatureAttachment(Settings.KIND,draft,contextToken);draft=copy(host.settings());baseSettings=Settings.canonical(draft);edited=false;session.invalidate();renderSettings();renderPlan();message('裁切設定已保存。');}catch(e){message(e.message);}};
-  $('cuttingCalculate').onclick=async()=>{if(calculating)return;calculating=true;try{if(edited)throw Error('請先保存設定，再求方案。');await session.calculate();renderPlan();}catch(e){message(e.message);}finally{calculating=false;}};
+  $('cuttingCalculate').onclick=async()=>{if(calculating)return;calculating=true;try{if(edited)throw Error('請先保存設定，再求方案。');await session.calculate();renderScopes();renderPlan();
+   if (dialog.open && session.plan?.status === 'COMPLETE' && window.matchMedia('(max-width: 680px)').matches)
+     $('cuttingPlan').querySelector('h3')?.scrollIntoView({block:'start'});
+  }catch(e){message(e.message);}finally{calculating=false;}};
   $('cuttingExport').onclick=async()=>{try{await session.exportCSV();}catch(e){message(e.message);$('cuttingExport').disabled=true;}};
   $('cuttingUnit').onchange=$('cuttingOrder').onchange=renderPlan;
   dialog.addEventListener('close',()=>{session.invalidate();dialog.remove();if(activeDialog===dialog)activeDialog=null;});document.body.append(dialog);renderSettings();renderScopes();renderPlan();dialog.showModal();return session;
  }
- return {createSession,open,diagnosticText};
+ return {createSession,open,diagnosticText,surfaceLabels};
 });

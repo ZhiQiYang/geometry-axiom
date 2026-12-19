@@ -1,0 +1,56 @@
+{
+  "schema": "geometry-native-measurement/1",
+  "shard": null,
+  "commit_sha": "fbaf5bb56d054dee0dccaa7dae9aba9d878b430c",
+  "universe": [
+    "py:test_r15_suspended_ceiling_native"
+  ],
+  "selected": [
+    "py:test_r15_suspended_ceiling_native"
+  ],
+  "rows": [
+    {
+      "name": "py:test_r15_suspended_ceiling_native",
+      "counted": true,
+      "total": 18,
+      "passed": 18,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.5229096412658691,
+      "ran": true,
+      "process_exit_code": 0,
+      "allowed_skips": 0,
+      "env_problem": false,
+      "crashed": false,
+      "expected_problem": ""
+    }
+  ],
+  "exit_code": 0,
+  "seconds": 118.141516269,
+  "registry_errors": [],
+  "expected_problems": [],
+  "expected_sha256": "46d7f40fa9ee48c5397e5afcddea7f51339aee7832b4bd7e1ce2d7f604f4e2df",
+  "timings_sha256": null,
+  "acceptance": false,
+  "census_pending": true,
+  "expected_candidate": {
+    "mode": "count",
+    "count": 18,
+    "unit": "test"
+  },
+  "suite_binding": {
+    "name": "py:test_r15_suspended_ceiling_native",
+    "declaration_sha256": "9df2d13b9fcd6b18647b56568c930b07900b712cf50603af650c59cc3d14cdc7",
+    "files": {
+      "tests/test_r15_suspended_ceiling_native.py": {
+        "bytes": 13908,
+        "sha256": "cb20427a501ecb1e5b5221fb8c170f3827012699d29d9af046000c18ef9e2a62",
+        "lf_sha256": "cb20427a501ecb1e5b5221fb8c170f3827012699d29d9af046000c18ef9e2a62"
+      }
+    }
+  },
+  "source_stable": true,
+  "ci_run_id": "48031570251",
+  "ci_run_attempt": "1",
+  "ci_job": "measure"
+}

@@ -67,6 +67,25 @@ def tagged(lines, tag):
     return rows
 
 
+def failed_count(run, section=None):
+    """Use the harness's explicit verdicts, never a marker inside page data."""
+    receipt = run['result']
+    count = receipt.get('failedAssertions')
+    if (receipt.get('schema') != 'geometry-cdp-result/1'
+            or type(count) is not int or count < 0):
+        return None
+    if section is not None:
+        sections = receipt.get('sections', {})
+        failed = receipt.get('sectionsFailed', {})
+        if not isinstance(sections, dict) or section not in sections or not isinstance(failed, dict):
+            return None
+        section_count = failed.get(section, 0)
+        if type(section_count) is not int or not 0 <= section_count <= count:
+            return None
+        return section_count
+    return count
+
+
 def run(label, extra, port):
     env = {k: v for k, v in os.environ.items()
            if not (k.startswith('GEOMETRY_') and (k.endswith('_ONLY') or k.endswith('_CASE') or k.endswith('_REVERT')
@@ -77,16 +96,20 @@ def run(label, extra, port):
     proc = subprocess.run(['node', 'geometry-web/cdp_test.js'], cwd=ROOT, env=env,
                           capture_output=True, text=True, timeout=300)
     lines = proc.stdout.splitlines()
+    receipts = tagged(lines, 'CDP_RESULT')
     result = {'label': label, 'exit': proc.returncode, 'seconds': round(time.monotonic() - start, 1),
-              'failed': [line for line in lines if '✗' in line],
+              # Product status text can contain ✗ inside a JSON trace. Keep
+              # those lines as diagnostics; they are not assertion verdicts.
+              'marker_lines': [line for line in lines if '✗' in line],
               'fatal': [line[len('FATAL: '):] for line in lines if line.startswith('FATAL: ')],
               'cases': tagged(lines, 'R116_CASE_RESULT'), 'diag': tagged(lines, 'R116_DIAG'),
               'late_body': tagged(lines, 'R116_LATE_REPLY_BODY'), 'late_canvas_pos': tagged(lines, 'P90_LATE_CANVAS_POS'),
               'save_traces': tagged(lines, 'P90_SAVE_TRACE'),
               'p90_complete': any(line.startswith('P90 這段沒有新的未捕捉例外 ✓') for line in lines),
-              'result': (tagged(lines, 'CDP_RESULT') or [{}])[-1]}
-    summary = {k: result[k] for k in ('label', 'exit', 'seconds', 'failed', 'fatal', 'diag', 'late_body', 'late_canvas_pos')}
+              'result': receipts[0] if len(receipts) == 1 else {}}
+    summary = {k: result[k] for k in ('label', 'exit', 'seconds', 'marker_lines', 'fatal', 'diag', 'late_body', 'late_canvas_pos')}
     summary['passedAssertions'] = result['result'].get('passedAssertions')
+    summary['failedAssertions'] = failed_count(result)
     summary['p90Complete'] = result['p90_complete']
     print('CANVAS_FLAKE_RUN ' + json.dumps(summary, ensure_ascii=False), flush=True)
     return result
@@ -95,7 +118,7 @@ def run(label, extra, port):
 def r116(port, problems):
     base = {'GEOMETRY_TIMBER_REUSE_ONLY': '1', 'GEOMETRY_TIMBER_REUSE_CASE': 'C09', 'GEOMETRY_R116_LATE_REPLY_BODY': '1'}
     fixed = run('R116 fixed', base, port)
-    if fixed['exit'] != 0 or fixed['failed'] or fixed['fatal']:
+    if fixed['exit'] != 0 or failed_count(fixed) != 0 or fixed['fatal']:
         problems.append('R116 fixed run is not green')
     if not any(c.get('id') == 'C09' and c.get('status') == 'pass' for c in fixed['cases']):
         problems.append('R116 fixed run has no passing C09')
@@ -109,7 +132,7 @@ def r116(port, problems):
     # drains normally and the only failure is the assertion itself.
     if withdrawn['exit'] != 1 or withdrawn['fatal']:
         problems.append('R116 withdrawal did not end as a normal failing run')
-    if [line.split()[1] for line in withdrawn['failed']] != [R116_ASSERTION]:
+    if failed_count(withdrawn) != 1 or withdrawn['result'].get('sectionsFailed') != {'P116': 1}:
         problems.append('R116 withdrawal must fail exactly ' + R116_ASSERTION)
     if first.get('kind') != 'assertion' or first.get('assertion') != R116_ASSERTION:
         problems.append('R116 withdrawal first failure is not ' + R116_ASSERTION)
@@ -127,7 +150,7 @@ def p90(port, problems):
     # GEOMETRY_ROOM_CANDIDATE_ONLY also runs P358/R358 after P90.  Those are
     # covered by the shard's own full sequence; this proof only judges P90, so
     # an unrelated later section cannot turn this script into another flake.
-    if (any(line.startswith('P90 ') for line in fixed['failed']) or any('P90' in f for f in fixed['fatal'])
+    if (failed_count(fixed, 'P90') != 0 or any('P90' in f for f in fixed['fatal'])
             or not fixed['p90_complete']):
         problems.append('P90 fixed run is not green')
     if not any(x.get('phase') == 'delivered' and x.get('acceptedWhileHeld') == [] and x.get('releasedBy') == 'room-confirmed'
@@ -135,7 +158,7 @@ def p90(port, problems):
         problems.append('P90 fixed run did not prove its confirm wait refused while the canvas-pos reply was held')
 
     withdrawn = run('P90 withdrawn P90_REVERT_SAVE_READY', {**base, 'GEOMETRY_P90_REVERT': 'P90_REVERT_SAVE_READY'}, port + 1)
-    if withdrawn['exit'] != 1 or withdrawn['failed']:
+    if withdrawn['exit'] != 1 or failed_count(withdrawn) != 0:
         problems.append('P90 withdrawal did not end as a failing run without other assertions')
     if withdrawn['fatal'] != [P90_WAIT]:
         problems.append('P90 withdrawal must stop exactly at the original save wait')

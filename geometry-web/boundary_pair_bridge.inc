@@ -132,7 +132,7 @@ static void cmd_boundary_pair_preview(const char *path)
     }
     if(revision!=g_definition_revision){eng_bridge_error("STALE","來源已變更，請重新讀取並預覽整組");goto done;}
     if(g_history.grouping){eng_bridge_error("HISTORY_GROUP","請先結束目前的歷史群組");goto done;}
-    if(g_preview.ready||g_pair_interactive.active){eng_bridge_error("PENDING","已有待確認的候選或成組輸入；請由原操作確認或取消");goto done;}
+    if(g_preview.ready||g_pair_interactive.active){preview_pending_error();goto done;}
     bool creating=!strcmp(kind,"create"),redeclaring=!strcmp(kind,"redeclare"),deleting=!strcmp(kind,"delete");
     if(!creating&&!redeclaring&&!deleting){eng_bridge_error("BOUNDARY_PAIR_SCHEMA","只接受 create、redeclare 或 delete");goto done;}
     if(!geo_json_keys(&j,operation,creating?"op,on,members":redeclaring?"op,on,ids,members":"op,ids","")){

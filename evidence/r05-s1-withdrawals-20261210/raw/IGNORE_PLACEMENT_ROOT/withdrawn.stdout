@@ -1,0 +1,149 @@
+✖ R05_F4B_NATIVE_DIAGNOSTIC_ROWS: native two-root checks are readonly, not physical identity (14.20359ms)
+✔ R05_F4B_EQUAL_DISTINCT_ROOTS: two ordinary timbers stay two diagnostics and two rows (5.227015ms)
+✖ R05_F4B_OLD_MODEL_UNKNOWN: no retroactive pins and historical CSV remains usable (3.948753ms)
+✖ R05_F4B_LOCAL_IDENTITY: activation, placement and same-id recreation are separate checks (2.457688ms)
+✔ R05_F4B_SEPARATE_AXES: real same-value source change cannot pass definition checks (2.180391ms)
+✔ R05_F4B_TYPED_SOURCE_CLOSURE: referenced closure is checked beyond the two roots (2.378289ms)
+✔ R05_F4B_SUPPORT_AXIS: exact native endpoint changes do not hide behind opaque pins (3.778668ms)
+✔ R05_F4B_INCOMPLETE_READ: incomplete or missing facts never certify equal source (4.993695ms)
+✔ R05_F4B_TYPED_PLACEMENT_ROOT_REQUIRED: a present key whose node kind/id differs is not a typed root (18.223349ms)
+✔ R05_F4B_NO_MERGE_AUTHORITY: repeated saved representations remain independent (3.636934ms)
+✖ J5_R05_LOCAL_TYPED_ROOT: malformed baseline/current roots never certify the same mark (3.405503ms)
+✔ J5_R05_LEDGER_TYPED_GRAPH: true native nodes must match key/kind/string-id before continuous (7.16997ms)
+✔ J5_R05_FIXTURE_ORIGINAL_BYTES: the historical native fixture is unchanged (2.231976ms)
+✔ R05_S1_INVALID_READ_CANNOT_PREVIEW: unreadable roots cannot use the manual unknown path (1.759755ms)
+✔ R05_S1_INVALID_READ_CANNOT_CONFIRM: unchanged unknown marks cannot hide a late read fault (0.52919ms)
+✔ R05_S1_READ_FAULT_MESSAGE: invalid reads request another read, not retarget or remove (2.968658ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 12
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 155.775369
+
+✖ failing tests:
+
+test at tests/test_j5_r05_source_diagnostics.cjs:27:1
+✖ R05_F4B_NATIVE_DIAGNOSTIC_ROWS: native two-root checks are readonly, not physical identity (14.20359ms)
+  AssertionError [ERR_ASSERTION]: R05_F4B_LOCAL_TWO_ROOTS
+  + actual - expected
+  
+    [
+      [
+        'timber',
+        0,
+        'same-mark'
+      ],
+      [
+  +     'timber',
+  -     'placement',
+        0,
+        'same-mark'
+      ]
+    ]
+  
+      at TestContext.<anonymous> (/tmp/claude-0/-home-user-geometry-axiom/0956dffb-6196-51b6-92f4-1795c1c4dacb/scratchpad/w-train2-wt/tests/test_j5_r05_source_diagnostics.cjs:35:10)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.start (node:internal/test_runner/test:944:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ [ 'timber', 0, 'same-mark' ], [ 'timber', 0, 'same-mark' ] ],
+    expected: [ [ 'timber', 0, 'same-mark' ], [ 'placement', 0, 'same-mark' ] ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests/test_j5_r05_source_diagnostics.cjs:51:1
+✖ R05_F4B_OLD_MODEL_UNKNOWN: no retroactive pins and historical CSV remains usable (3.948753ms)
+  AssertionError [ERR_ASSERTION]: R05_F4B_NO_BACKFILLED_PIN
+  + actual - expected
+  
+    [
+      [
+        'timber',
+        0,
+        'unknown'
+      ],
+      [
+  +     'timber',
+  -     'placement',
+        0,
+        'unknown'
+      ]
+    ]
+  
+      at TestContext.<anonymous> (/tmp/claude-0/-home-user-geometry-axiom/0956dffb-6196-51b6-92f4-1795c1c4dacb/scratchpad/w-train2-wt/tests/test_j5_r05_source_diagnostics.cjs:54:10)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19)
+      at Test.run (node:internal/test_runner/test:1101:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ [ 'timber', 0, 'unknown' ], [ 'timber', 0, 'unknown' ] ],
+    expected: [ [ 'timber', 0, 'unknown' ], [ 'placement', 0, 'unknown' ] ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests/test_j5_r05_source_diagnostics.cjs:57:1
+✖ R05_F4B_LOCAL_IDENTITY: activation, placement and same-id recreation are separate checks (2.457688ms)
+  AssertionError [ERR_ASSERTION]: R05_F4B_ACTIVE_LEDGER_REQUIRED
+  + actual - expected
+  
+    [
+      [
+        'timber',
+        0,
+        'inactive'
+      ],
+      [
+  +     'timber',
+  -     'placement',
+        0,
+        'inactive'
+      ]
+    ]
+  
+      at TestContext.<anonymous> (/tmp/claude-0/-home-user-geometry-axiom/0956dffb-6196-51b6-92f4-1795c1c4dacb/scratchpad/w-train2-wt/tests/test_j5_r05_source_diagnostics.cjs:59:10)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19)
+      at Test.run (node:internal/test_runner/test:1101:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ [ 'timber', 0, 'inactive' ], [ 'timber', 0, 'inactive' ] ],
+    expected: [ [ 'timber', 0, 'inactive' ], [ 'placement', 0, 'inactive' ] ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests/test_j5_r05_source_diagnostics.cjs:192:1
+✖ J5_R05_LOCAL_TYPED_ROOT: malformed baseline/current roots never certify the same mark (3.405503ms)
+  AssertionError [ERR_ASSERTION]: J5_R05_LOCAL_TYPED_ROOT:baseline:wrong-id
+  + actual - expected
+  
+  + 'same-mark'
+  - 'unknown'
+  
+      at TestContext.<anonymous> (/tmp/claude-0/-home-user-geometry-axiom/0956dffb-6196-51b6-92f4-1795c1c4dacb/scratchpad/w-train2-wt/tests/test_j5_r05_source_diagnostics.cjs:208:12)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19)
+      at Test.run (node:internal/test_runner/test:1101:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'same-mark',
+    expected: 'unknown',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

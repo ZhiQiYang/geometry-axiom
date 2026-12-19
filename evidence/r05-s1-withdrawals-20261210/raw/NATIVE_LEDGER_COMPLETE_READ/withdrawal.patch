@@ -1,0 +1,11 @@
+--- a/geometry-web/identity-ledger.js
++++ b/geometry-web/identity-ledger.js
+@@ -125,7 +125,7 @@
+         (node ? node.key !== liveKey(root) || node.kind !== root.kind || node.id !== String(root.id) :
+           entries.some(([, value]) => value?.kind === root.kind &&
+             (value.id === String(root.id) || value.id === root.id)));
+-      if (!active || !rootValid(root) || root.incarnation == null || root.uncovered || malformedNativeRoot || incompleteNativeRead) {
++      if (!active || !rootValid(root) || root.incarnation == null || root.uncovered || malformedNativeRoot) {
+         // An invalid read is not R57's valid legacy/foreign-project unknown.
+         // Keep the five statuses for diagnostics; neither update gate may use it.
+         return {...copy(root), id: savedId, currentIncarnation, status: "unknown", confirmed: false,

@@ -2,7 +2,7 @@
 'use strict';
 const fs=require('fs'),path=require('path'),os=require('os'),{spawn}=require('child_process');
 const harness=require('./cdp_test.js');
-const cfg=harness.runConfiguration(),port=+(process.env.GEOMETRY_CDP_PORT||9366);
+const cfg=harness.isolatedBrowserConfiguration(),port=+(process.env.GEOMETRY_CDP_PORT||9366);
 const output=process.env.GEOMETRY_DOCUMENT_SCREENSHOT_DIR||path.join(os.tmpdir(),'geometry-document-screens');
 const delay=ms=>new Promise(r=>setTimeout(r,ms));
 let browser,ws,endpoint='',id=0,checks=0;const pending=new Map(),exceptions=[],failures=[],remoteRequests=[];

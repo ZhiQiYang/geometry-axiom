@@ -1,0 +1,9 @@
+{
+  "name": "geometry-browser-diagnostics",
+  "private": true,
+  "version": "1.0.0",
+  "description": "CI 專用診斷測試依賴；不加入產品執行環境。",
+  "dependencies": {
+    "playwright": "1.62.1"
+  }
+}

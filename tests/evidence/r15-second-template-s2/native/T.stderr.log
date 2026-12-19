@@ -1,0 +1,829 @@
+test_closed_face_scope_and_invalid_geometry (__main__.SuspendedCeilingNative.test_closed_face_scope_and_invalid_geometry) ... 
+  test_closed_face_scope_and_invalid_geometry (__main__.SuspendedCeilingNative.test_closed_face_scope_and_invalid_geometry) (rejection='concave') ... FAIL
+  test_closed_face_scope_and_invalid_geometry (__main__.SuspendedCeilingNative.test_closed_face_scope_and_invalid_geometry) (rejection='hole') ... FAIL
+  test_closed_face_scope_and_invalid_geometry (__main__.SuspendedCeilingNative.test_closed_face_scope_and_invalid_geometry) (rejection='slanted') ... FAIL
+  test_closed_face_scope_and_invalid_geometry (__main__.SuspendedCeilingNative.test_closed_face_scope_and_invalid_geometry) (rejection='degenerate') ... FAIL
+test_complete_line_and_member_capacity_preserve_output (__main__.SuspendedCeilingNative.test_complete_line_and_member_capacity_preserve_output) ... 
+  test_complete_line_and_member_capacity_preserve_output (__main__.SuspendedCeilingNative.test_complete_line_and_member_capacity_preserve_output) (rejection='line-capacity') ... FAIL
+  test_complete_line_and_member_capacity_preserve_output (__main__.SuspendedCeilingNative.test_complete_line_and_member_capacity_preserve_output) (rejection='member-capacity') ... FAIL
+test_explicit_non_woodworking_700_350_rule (__main__.SuspendedCeilingNative.test_explicit_non_woodworking_700_350_rule) ... FAIL
+test_frame_world_range_and_absent_main_are_exact_refusals (__main__.SuspendedCeilingNative.test_frame_world_range_and_absent_main_are_exact_refusals) ... 
+  test_frame_world_range_and_absent_main_are_exact_refusals (__main__.SuspendedCeilingNative.test_frame_world_range_and_absent_main_are_exact_refusals) (rejection='frame') ... FAIL
+  test_frame_world_range_and_absent_main_are_exact_refusals (__main__.SuspendedCeilingNative.test_frame_world_range_and_absent_main_are_exact_refusals) (rejection='world-range') ... FAIL
+  test_frame_world_range_and_absent_main_are_exact_refusals (__main__.SuspendedCeilingNative.test_frame_world_range_and_absent_main_are_exact_refusals) (rejection='no-main') ... FAIL
+test_hand_calculated_fixtures_are_independent_and_exact (__main__.SuspendedCeilingNative.test_hand_calculated_fixtures_are_independent_and_exact) ... ok
+test_invalid_arguments_have_no_partial_output (__main__.SuspendedCeilingNative.test_invalid_arguments_have_no_partial_output) ... 
+  test_invalid_arguments_have_no_partial_output (__main__.SuspendedCeilingNative.test_invalid_arguments_have_no_partial_output) (rejection='null-face') ... FAIL
+  test_invalid_arguments_have_no_partial_output (__main__.SuspendedCeilingNative.test_invalid_arguments_have_no_partial_output) (rejection='null-rules') ... FAIL
+  test_invalid_arguments_have_no_partial_output (__main__.SuspendedCeilingNative.test_invalid_arguments_have_no_partial_output) (rejection='null-output') ... FAIL
+test_isolated_installation_has_only_five_k_files_provider_and_harness (__main__.SuspendedCeilingNative.test_isolated_installation_has_only_five_k_files_provider_and_harness) ... FAIL
+test_main_u_axis_transposes_role_relations (__main__.SuspendedCeilingNative.test_main_u_axis_transposes_role_relations) ... FAIL
+test_missing_or_wrong_typed_sources_preserve_poisoned_output (__main__.SuspendedCeilingNative.test_missing_or_wrong_typed_sources_preserve_poisoned_output) ... 
+  test_missing_or_wrong_typed_sources_preserve_poisoned_output (__main__.SuspendedCeilingNative.test_missing_or_wrong_typed_sources_preserve_poisoned_output) (rejection='face-kind') ... FAIL
+  test_missing_or_wrong_typed_sources_preserve_poisoned_output (__main__.SuspendedCeilingNative.test_missing_or_wrong_typed_sources_preserve_poisoned_output) (rejection='face-owner') ... FAIL
+  test_missing_or_wrong_typed_sources_preserve_poisoned_output (__main__.SuspendedCeilingNative.test_missing_or_wrong_typed_sources_preserve_poisoned_output) (rejection='face-id') ... FAIL
+  test_missing_or_wrong_typed_sources_preserve_poisoned_output (__main__.SuspendedCeilingNative.test_missing_or_wrong_typed_sources_preserve_poisoned_output) (rejection='face-revision') ... FAIL
+  test_missing_or_wrong_typed_sources_preserve_poisoned_output (__main__.SuspendedCeilingNative.test_missing_or_wrong_typed_sources_preserve_poisoned_output) (rejection='rules-kind') ... FAIL
+  test_missing_or_wrong_typed_sources_preserve_poisoned_output (__main__.SuspendedCeilingNative.test_missing_or_wrong_typed_sources_preserve_poisoned_output) (rejection='rules-owner') ... FAIL
+  test_missing_or_wrong_typed_sources_preserve_poisoned_output (__main__.SuspendedCeilingNative.test_missing_or_wrong_typed_sources_preserve_poisoned_output) (rejection='rules-id') ... FAIL
+  test_missing_or_wrong_typed_sources_preserve_poisoned_output (__main__.SuspendedCeilingNative.test_missing_or_wrong_typed_sources_preserve_poisoned_output) (rejection='rules-revision') ... FAIL
+test_no_hidden_spacing_or_phase_defaults (__main__.SuspendedCeilingNative.test_no_hidden_spacing_or_phase_defaults) ... 
+  test_no_hidden_spacing_or_phase_defaults (__main__.SuspendedCeilingNative.test_no_hidden_spacing_or_phase_defaults) (rejection='module-across') ... FAIL
+  test_no_hidden_spacing_or_phase_defaults (__main__.SuspendedCeilingNative.test_no_hidden_spacing_or_phase_defaults) (rejection='module-along') ... FAIL
+  test_no_hidden_spacing_or_phase_defaults (__main__.SuspendedCeilingNative.test_no_hidden_spacing_or_phase_defaults) (rejection='negative-module') ... FAIL
+  test_no_hidden_spacing_or_phase_defaults (__main__.SuspendedCeilingNative.test_no_hidden_spacing_or_phase_defaults) (rejection='module-overflow') ... FAIL
+  test_no_hidden_spacing_or_phase_defaults (__main__.SuspendedCeilingNative.test_no_hidden_spacing_or_phase_defaults) (rejection='first-across') ... FAIL
+  test_no_hidden_spacing_or_phase_defaults (__main__.SuspendedCeilingNative.test_no_hidden_spacing_or_phase_defaults) (rejection='first-along') ... FAIL
+  test_no_hidden_spacing_or_phase_defaults (__main__.SuspendedCeilingNative.test_no_hidden_spacing_or_phase_defaults) (rejection='phase-across') ... FAIL
+  test_no_hidden_spacing_or_phase_defaults (__main__.SuspendedCeilingNative.test_no_hidden_spacing_or_phase_defaults) (rejection='phase-along') ... FAIL
+  test_no_hidden_spacing_or_phase_defaults (__main__.SuspendedCeilingNative.test_no_hidden_spacing_or_phase_defaults) (rejection='main-every') ... FAIL
+  test_no_hidden_spacing_or_phase_defaults (__main__.SuspendedCeilingNative.test_no_hidden_spacing_or_phase_defaults) (rejection='main-axis') ... FAIL
+test_omitting_grid_object_proves_real_shared_kernel_dependency (__main__.SuspendedCeilingNative.test_omitting_grid_object_proves_real_shared_kernel_dependency) ... FAIL
+test_one_main_small_face (__main__.SuspendedCeilingNative.test_one_main_small_face) ... FAIL
+test_original_boundary_edge_indices_survive_outline_order (__main__.SuspendedCeilingNative.test_original_boundary_edge_indices_survive_outline_order) ... 
+  test_original_boundary_edge_indices_survive_outline_order (__main__.SuspendedCeilingNative.test_original_boundary_edge_indices_survive_outline_order) (shift=1, reverse=False) ... FAIL
+  test_original_boundary_edge_indices_survive_outline_order (__main__.SuspendedCeilingNative.test_original_boundary_edge_indices_survive_outline_order) (shift=2, reverse=True) ... FAIL
+  test_original_boundary_edge_indices_survive_outline_order (__main__.SuspendedCeilingNative.test_original_boundary_edge_indices_survive_outline_order) (shift=3, reverse=True) ... FAIL
+test_partial_border_spans_all_members_and_bom (__main__.SuspendedCeilingNative.test_partial_border_spans_all_members_and_bom) ... FAIL
+test_rectangle_1200_all_members_and_bom (__main__.SuspendedCeilingNative.test_rectangle_1200_all_members_and_bom) ... FAIL
+test_result_owns_sources_and_values_and_explicit_edits_recompute (__main__.SuspendedCeilingNative.test_result_owns_sources_and_values_and_explicit_edits_recompute) ... FAIL
+test_square_600_all_members_and_bom (__main__.SuspendedCeilingNative.test_square_600_all_members_and_bom) ... FAIL
+test_translated_face_and_rotated_world_frame (__main__.SuspendedCeilingNative.test_translated_face_and_rotated_world_frame) ... FAIL
+
+======================================================================
+FAIL: test_closed_face_scope_and_invalid_geometry (__main__.SuspendedCeilingNative.test_closed_face_scope_and_invalid_geometry) (rejection='concave')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 236, in rejects
+    out = self.command("reject", name)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 185, in command
+    build = self.native()
+            ^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 181, in native
+    type(self).build = NativeBuild(self)
+                       ^^^^^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 130, in __init__
+    testcase.assertTrue((ROOT/name).is_file(), "R15_NATIVE_TEMPLATE_MISSING:" + name)
+AssertionError: False is not true : R15_NATIVE_TEMPLATE_MISSING:geometry-templates/suspended_ceiling/native.h
+
+======================================================================
+FAIL: test_closed_face_scope_and_invalid_geometry (__main__.SuspendedCeilingNative.test_closed_face_scope_and_invalid_geometry) (rejection='hole')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 236, in rejects
+    out = self.command("reject", name)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 185, in command
+    build = self.native()
+            ^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 181, in native
+    type(self).build = NativeBuild(self)
+                       ^^^^^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 130, in __init__
+    testcase.assertTrue((ROOT/name).is_file(), "R15_NATIVE_TEMPLATE_MISSING:" + name)
+AssertionError: False is not true : R15_NATIVE_TEMPLATE_MISSING:geometry-templates/suspended_ceiling/native.h
+
+======================================================================
+FAIL: test_closed_face_scope_and_invalid_geometry (__main__.SuspendedCeilingNative.test_closed_face_scope_and_invalid_geometry) (rejection='slanted')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 236, in rejects
+    out = self.command("reject", name)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 185, in command
+    build = self.native()
+            ^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 181, in native
+    type(self).build = NativeBuild(self)
+                       ^^^^^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 130, in __init__
+    testcase.assertTrue((ROOT/name).is_file(), "R15_NATIVE_TEMPLATE_MISSING:" + name)
+AssertionError: False is not true : R15_NATIVE_TEMPLATE_MISSING:geometry-templates/suspended_ceiling/native.h
+
+======================================================================
+FAIL: test_closed_face_scope_and_invalid_geometry (__main__.SuspendedCeilingNative.test_closed_face_scope_and_invalid_geometry) (rejection='degenerate')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 236, in rejects
+    out = self.command("reject", name)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 185, in command
+    build = self.native()
+            ^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 181, in native
+    type(self).build = NativeBuild(self)
+                       ^^^^^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 130, in __init__
+    testcase.assertTrue((ROOT/name).is_file(), "R15_NATIVE_TEMPLATE_MISSING:" + name)
+AssertionError: False is not true : R15_NATIVE_TEMPLATE_MISSING:geometry-templates/suspended_ceiling/native.h
+
+======================================================================
+FAIL: test_complete_line_and_member_capacity_preserve_output (__main__.SuspendedCeilingNative.test_complete_line_and_member_capacity_preserve_output) (rejection='line-capacity')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 236, in rejects
+    out = self.command("reject", name)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 185, in command
+    build = self.native()
+            ^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 181, in native
+    type(self).build = NativeBuild(self)
+                       ^^^^^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 130, in __init__
+    testcase.assertTrue((ROOT/name).is_file(), "R15_NATIVE_TEMPLATE_MISSING:" + name)
+AssertionError: False is not true : R15_NATIVE_TEMPLATE_MISSING:geometry-templates/suspended_ceiling/native.h
+
+======================================================================
+FAIL: test_complete_line_and_member_capacity_preserve_output (__main__.SuspendedCeilingNative.test_complete_line_and_member_capacity_preserve_output) (rejection='member-capacity')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 236, in rejects
+    out = self.command("reject", name)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 185, in command
+    build = self.native()
+            ^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 181, in native
+    type(self).build = NativeBuild(self)
+                       ^^^^^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 130, in __init__
+    testcase.assertTrue((ROOT/name).is_file(), "R15_NATIVE_TEMPLATE_MISSING:" + name)
+AssertionError: False is not true : R15_NATIVE_TEMPLATE_MISSING:geometry-templates/suspended_ceiling/native.h
+
+======================================================================
+FAIL: test_explicit_non_woodworking_700_350_rule (__main__.SuspendedCeilingNative.test_explicit_non_woodworking_700_350_rule)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 215, in test_explicit_non_woodworking_700_350_rule
+    def test_explicit_non_woodworking_700_350_rule(self): self.case("E")
+                                                          ^^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 198, in case
+    return self.layout(fixtures()[name]["input"])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 192, in layout
+    actual = json.loads(self.command("emit", *values))
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 185, in command
+    build = self.native()
+            ^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 181, in native
+    type(self).build = NativeBuild(self)
+                       ^^^^^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 130, in __init__
+    testcase.assertTrue((ROOT/name).is_file(), "R15_NATIVE_TEMPLATE_MISSING:" + name)
+AssertionError: False is not true : R15_NATIVE_TEMPLATE_MISSING:geometry-templates/suspended_ceiling/native.h
+
+======================================================================
+FAIL: test_frame_world_range_and_absent_main_are_exact_refusals (__main__.SuspendedCeilingNative.test_frame_world_range_and_absent_main_are_exact_refusals) (rejection='frame')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 236, in rejects
+    out = self.command("reject", name)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 185, in command
+    build = self.native()
+            ^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 181, in native
+    type(self).build = NativeBuild(self)
+                       ^^^^^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 130, in __init__
+    testcase.assertTrue((ROOT/name).is_file(), "R15_NATIVE_TEMPLATE_MISSING:" + name)
+AssertionError: False is not true : R15_NATIVE_TEMPLATE_MISSING:geometry-templates/suspended_ceiling/native.h
+
+======================================================================
+FAIL: test_frame_world_range_and_absent_main_are_exact_refusals (__main__.SuspendedCeilingNative.test_frame_world_range_and_absent_main_are_exact_refusals) (rejection='world-range')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 236, in rejects
+    out = self.command("reject", name)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 185, in command
+    build = self.native()
+            ^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 181, in native
+    type(self).build = NativeBuild(self)
+                       ^^^^^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 130, in __init__
+    testcase.assertTrue((ROOT/name).is_file(), "R15_NATIVE_TEMPLATE_MISSING:" + name)
+AssertionError: False is not true : R15_NATIVE_TEMPLATE_MISSING:geometry-templates/suspended_ceiling/native.h
+
+======================================================================
+FAIL: test_frame_world_range_and_absent_main_are_exact_refusals (__main__.SuspendedCeilingNative.test_frame_world_range_and_absent_main_are_exact_refusals) (rejection='no-main')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 236, in rejects
+    out = self.command("reject", name)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 185, in command
+    build = self.native()
+            ^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 181, in native
+    type(self).build = NativeBuild(self)
+                       ^^^^^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 130, in __init__
+    testcase.assertTrue((ROOT/name).is_file(), "R15_NATIVE_TEMPLATE_MISSING:" + name)
+AssertionError: False is not true : R15_NATIVE_TEMPLATE_MISSING:geometry-templates/suspended_ceiling/native.h
+
+======================================================================
+FAIL: test_invalid_arguments_have_no_partial_output (__main__.SuspendedCeilingNative.test_invalid_arguments_have_no_partial_output) (rejection='null-face')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 236, in rejects
+    out = self.command("reject", name)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 185, in command
+    build = self.native()
+            ^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 181, in native
+    type(self).build = NativeBuild(self)
+                       ^^^^^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 130, in __init__
+    testcase.assertTrue((ROOT/name).is_file(), "R15_NATIVE_TEMPLATE_MISSING:" + name)
+AssertionError: False is not true : R15_NATIVE_TEMPLATE_MISSING:geometry-templates/suspended_ceiling/native.h
+
+======================================================================
+FAIL: test_invalid_arguments_have_no_partial_output (__main__.SuspendedCeilingNative.test_invalid_arguments_have_no_partial_output) (rejection='null-rules')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 236, in rejects
+    out = self.command("reject", name)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 185, in command
+    build = self.native()
+            ^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 181, in native
+    type(self).build = NativeBuild(self)
+                       ^^^^^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 130, in __init__
+    testcase.assertTrue((ROOT/name).is_file(), "R15_NATIVE_TEMPLATE_MISSING:" + name)
+AssertionError: False is not true : R15_NATIVE_TEMPLATE_MISSING:geometry-templates/suspended_ceiling/native.h
+
+======================================================================
+FAIL: test_invalid_arguments_have_no_partial_output (__main__.SuspendedCeilingNative.test_invalid_arguments_have_no_partial_output) (rejection='null-output')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 236, in rejects
+    out = self.command("reject", name)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 185, in command
+    build = self.native()
+            ^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 181, in native
+    type(self).build = NativeBuild(self)
+                       ^^^^^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 130, in __init__
+    testcase.assertTrue((ROOT/name).is_file(), "R15_NATIVE_TEMPLATE_MISSING:" + name)
+AssertionError: False is not true : R15_NATIVE_TEMPLATE_MISSING:geometry-templates/suspended_ceiling/native.h
+
+======================================================================
+FAIL: test_isolated_installation_has_only_five_k_files_provider_and_harness (__main__.SuspendedCeilingNative.test_isolated_installation_has_only_five_k_files_provider_and_harness)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 259, in test_isolated_installation_has_only_five_k_files_provider_and_harness
+    build = self.native()
+            ^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 181, in native
+    type(self).build = NativeBuild(self)
+                       ^^^^^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 130, in __init__
+    testcase.assertTrue((ROOT/name).is_file(), "R15_NATIVE_TEMPLATE_MISSING:" + name)
+AssertionError: False is not true : R15_NATIVE_TEMPLATE_MISSING:geometry-templates/suspended_ceiling/native.h
+
+======================================================================
+FAIL: test_main_u_axis_transposes_role_relations (__main__.SuspendedCeilingNative.test_main_u_axis_transposes_role_relations)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 217, in test_main_u_axis_transposes_role_relations
+    def test_main_u_axis_transposes_role_relations(self): self.case("G")
+                                                          ^^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 198, in case
+    return self.layout(fixtures()[name]["input"])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 192, in layout
+    actual = json.loads(self.command("emit", *values))
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 185, in command
+    build = self.native()
+            ^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 181, in native
+    type(self).build = NativeBuild(self)
+                       ^^^^^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 130, in __init__
+    testcase.assertTrue((ROOT/name).is_file(), "R15_NATIVE_TEMPLATE_MISSING:" + name)
+AssertionError: False is not true : R15_NATIVE_TEMPLATE_MISSING:geometry-templates/suspended_ceiling/native.h
+
+======================================================================
+FAIL: test_missing_or_wrong_typed_sources_preserve_poisoned_output (__main__.SuspendedCeilingNative.test_missing_or_wrong_typed_sources_preserve_poisoned_output) (rejection='face-kind')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 236, in rejects
+    out = self.command("reject", name)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 185, in command
+    build = self.native()
+            ^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 181, in native
+    type(self).build = NativeBuild(self)
+                       ^^^^^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 130, in __init__
+    testcase.assertTrue((ROOT/name).is_file(), "R15_NATIVE_TEMPLATE_MISSING:" + name)
+AssertionError: False is not true : R15_NATIVE_TEMPLATE_MISSING:geometry-templates/suspended_ceiling/native.h
+
+======================================================================
+FAIL: test_missing_or_wrong_typed_sources_preserve_poisoned_output (__main__.SuspendedCeilingNative.test_missing_or_wrong_typed_sources_preserve_poisoned_output) (rejection='face-owner')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 236, in rejects
+    out = self.command("reject", name)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 185, in command
+    build = self.native()
+            ^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 181, in native
+    type(self).build = NativeBuild(self)
+                       ^^^^^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 130, in __init__
+    testcase.assertTrue((ROOT/name).is_file(), "R15_NATIVE_TEMPLATE_MISSING:" + name)
+AssertionError: False is not true : R15_NATIVE_TEMPLATE_MISSING:geometry-templates/suspended_ceiling/native.h
+
+======================================================================
+FAIL: test_missing_or_wrong_typed_sources_preserve_poisoned_output (__main__.SuspendedCeilingNative.test_missing_or_wrong_typed_sources_preserve_poisoned_output) (rejection='face-id')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 236, in rejects
+    out = self.command("reject", name)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 185, in command
+    build = self.native()
+            ^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 181, in native
+    type(self).build = NativeBuild(self)
+                       ^^^^^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 130, in __init__
+    testcase.assertTrue((ROOT/name).is_file(), "R15_NATIVE_TEMPLATE_MISSING:" + name)
+AssertionError: False is not true : R15_NATIVE_TEMPLATE_MISSING:geometry-templates/suspended_ceiling/native.h
+
+======================================================================
+FAIL: test_missing_or_wrong_typed_sources_preserve_poisoned_output (__main__.SuspendedCeilingNative.test_missing_or_wrong_typed_sources_preserve_poisoned_output) (rejection='face-revision')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 236, in rejects
+    out = self.command("reject", name)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 185, in command
+    build = self.native()
+            ^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 181, in native
+    type(self).build = NativeBuild(self)
+                       ^^^^^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 130, in __init__
+    testcase.assertTrue((ROOT/name).is_file(), "R15_NATIVE_TEMPLATE_MISSING:" + name)
+AssertionError: False is not true : R15_NATIVE_TEMPLATE_MISSING:geometry-templates/suspended_ceiling/native.h
+
+======================================================================
+FAIL: test_missing_or_wrong_typed_sources_preserve_poisoned_output (__main__.SuspendedCeilingNative.test_missing_or_wrong_typed_sources_preserve_poisoned_output) (rejection='rules-kind')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 236, in rejects
+    out = self.command("reject", name)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 185, in command
+    build = self.native()
+            ^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 181, in native
+    type(self).build = NativeBuild(self)
+                       ^^^^^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 130, in __init__
+    testcase.assertTrue((ROOT/name).is_file(), "R15_NATIVE_TEMPLATE_MISSING:" + name)
+AssertionError: False is not true : R15_NATIVE_TEMPLATE_MISSING:geometry-templates/suspended_ceiling/native.h
+
+======================================================================
+FAIL: test_missing_or_wrong_typed_sources_preserve_poisoned_output (__main__.SuspendedCeilingNative.test_missing_or_wrong_typed_sources_preserve_poisoned_output) (rejection='rules-owner')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 236, in rejects
+    out = self.command("reject", name)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 185, in command
+    build = self.native()
+            ^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 181, in native
+    type(self).build = NativeBuild(self)
+                       ^^^^^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 130, in __init__
+    testcase.assertTrue((ROOT/name).is_file(), "R15_NATIVE_TEMPLATE_MISSING:" + name)
+AssertionError: False is not true : R15_NATIVE_TEMPLATE_MISSING:geometry-templates/suspended_ceiling/native.h
+
+======================================================================
+FAIL: test_missing_or_wrong_typed_sources_preserve_poisoned_output (__main__.SuspendedCeilingNative.test_missing_or_wrong_typed_sources_preserve_poisoned_output) (rejection='rules-id')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 236, in rejects
+    out = self.command("reject", name)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 185, in command
+    build = self.native()
+            ^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 181, in native
+    type(self).build = NativeBuild(self)
+                       ^^^^^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 130, in __init__
+    testcase.assertTrue((ROOT/name).is_file(), "R15_NATIVE_TEMPLATE_MISSING:" + name)
+AssertionError: False is not true : R15_NATIVE_TEMPLATE_MISSING:geometry-templates/suspended_ceiling/native.h
+
+======================================================================
+FAIL: test_missing_or_wrong_typed_sources_preserve_poisoned_output (__main__.SuspendedCeilingNative.test_missing_or_wrong_typed_sources_preserve_poisoned_output) (rejection='rules-revision')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 236, in rejects
+    out = self.command("reject", name)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 185, in command
+    build = self.native()
+            ^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 181, in native
+    type(self).build = NativeBuild(self)
+                       ^^^^^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 130, in __init__
+    testcase.assertTrue((ROOT/name).is_file(), "R15_NATIVE_TEMPLATE_MISSING:" + name)
+AssertionError: False is not true : R15_NATIVE_TEMPLATE_MISSING:geometry-templates/suspended_ceiling/native.h
+
+======================================================================
+FAIL: test_no_hidden_spacing_or_phase_defaults (__main__.SuspendedCeilingNative.test_no_hidden_spacing_or_phase_defaults) (rejection='module-across')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 236, in rejects
+    out = self.command("reject", name)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 185, in command
+    build = self.native()
+            ^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 181, in native
+    type(self).build = NativeBuild(self)
+                       ^^^^^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 130, in __init__
+    testcase.assertTrue((ROOT/name).is_file(), "R15_NATIVE_TEMPLATE_MISSING:" + name)
+AssertionError: False is not true : R15_NATIVE_TEMPLATE_MISSING:geometry-templates/suspended_ceiling/native.h
+
+======================================================================
+FAIL: test_no_hidden_spacing_or_phase_defaults (__main__.SuspendedCeilingNative.test_no_hidden_spacing_or_phase_defaults) (rejection='module-along')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 236, in rejects
+    out = self.command("reject", name)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 185, in command
+    build = self.native()
+            ^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 181, in native
+    type(self).build = NativeBuild(self)
+                       ^^^^^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 130, in __init__
+    testcase.assertTrue((ROOT/name).is_file(), "R15_NATIVE_TEMPLATE_MISSING:" + name)
+AssertionError: False is not true : R15_NATIVE_TEMPLATE_MISSING:geometry-templates/suspended_ceiling/native.h
+
+======================================================================
+FAIL: test_no_hidden_spacing_or_phase_defaults (__main__.SuspendedCeilingNative.test_no_hidden_spacing_or_phase_defaults) (rejection='negative-module')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 236, in rejects
+    out = self.command("reject", name)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 185, in command
+    build = self.native()
+            ^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 181, in native
+    type(self).build = NativeBuild(self)
+                       ^^^^^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 130, in __init__
+    testcase.assertTrue((ROOT/name).is_file(), "R15_NATIVE_TEMPLATE_MISSING:" + name)
+AssertionError: False is not true : R15_NATIVE_TEMPLATE_MISSING:geometry-templates/suspended_ceiling/native.h
+
+======================================================================
+FAIL: test_no_hidden_spacing_or_phase_defaults (__main__.SuspendedCeilingNative.test_no_hidden_spacing_or_phase_defaults) (rejection='module-overflow')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 236, in rejects
+    out = self.command("reject", name)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 185, in command
+    build = self.native()
+            ^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 181, in native
+    type(self).build = NativeBuild(self)
+                       ^^^^^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 130, in __init__
+    testcase.assertTrue((ROOT/name).is_file(), "R15_NATIVE_TEMPLATE_MISSING:" + name)
+AssertionError: False is not true : R15_NATIVE_TEMPLATE_MISSING:geometry-templates/suspended_ceiling/native.h
+
+======================================================================
+FAIL: test_no_hidden_spacing_or_phase_defaults (__main__.SuspendedCeilingNative.test_no_hidden_spacing_or_phase_defaults) (rejection='first-across')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 236, in rejects
+    out = self.command("reject", name)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 185, in command
+    build = self.native()
+            ^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 181, in native
+    type(self).build = NativeBuild(self)
+                       ^^^^^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 130, in __init__
+    testcase.assertTrue((ROOT/name).is_file(), "R15_NATIVE_TEMPLATE_MISSING:" + name)
+AssertionError: False is not true : R15_NATIVE_TEMPLATE_MISSING:geometry-templates/suspended_ceiling/native.h
+
+======================================================================
+FAIL: test_no_hidden_spacing_or_phase_defaults (__main__.SuspendedCeilingNative.test_no_hidden_spacing_or_phase_defaults) (rejection='first-along')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 236, in rejects
+    out = self.command("reject", name)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 185, in command
+    build = self.native()
+            ^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 181, in native
+    type(self).build = NativeBuild(self)
+                       ^^^^^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 130, in __init__
+    testcase.assertTrue((ROOT/name).is_file(), "R15_NATIVE_TEMPLATE_MISSING:" + name)
+AssertionError: False is not true : R15_NATIVE_TEMPLATE_MISSING:geometry-templates/suspended_ceiling/native.h
+
+======================================================================
+FAIL: test_no_hidden_spacing_or_phase_defaults (__main__.SuspendedCeilingNative.test_no_hidden_spacing_or_phase_defaults) (rejection='phase-across')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 236, in rejects
+    out = self.command("reject", name)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 185, in command
+    build = self.native()
+            ^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 181, in native
+    type(self).build = NativeBuild(self)
+                       ^^^^^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 130, in __init__
+    testcase.assertTrue((ROOT/name).is_file(), "R15_NATIVE_TEMPLATE_MISSING:" + name)
+AssertionError: False is not true : R15_NATIVE_TEMPLATE_MISSING:geometry-templates/suspended_ceiling/native.h
+
+======================================================================
+FAIL: test_no_hidden_spacing_or_phase_defaults (__main__.SuspendedCeilingNative.test_no_hidden_spacing_or_phase_defaults) (rejection='phase-along')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 236, in rejects
+    out = self.command("reject", name)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 185, in command
+    build = self.native()
+            ^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 181, in native
+    type(self).build = NativeBuild(self)
+                       ^^^^^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 130, in __init__
+    testcase.assertTrue((ROOT/name).is_file(), "R15_NATIVE_TEMPLATE_MISSING:" + name)
+AssertionError: False is not true : R15_NATIVE_TEMPLATE_MISSING:geometry-templates/suspended_ceiling/native.h
+
+======================================================================
+FAIL: test_no_hidden_spacing_or_phase_defaults (__main__.SuspendedCeilingNative.test_no_hidden_spacing_or_phase_defaults) (rejection='main-every')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 236, in rejects
+    out = self.command("reject", name)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 185, in command
+    build = self.native()
+            ^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 181, in native
+    type(self).build = NativeBuild(self)
+                       ^^^^^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 130, in __init__
+    testcase.assertTrue((ROOT/name).is_file(), "R15_NATIVE_TEMPLATE_MISSING:" + name)
+AssertionError: False is not true : R15_NATIVE_TEMPLATE_MISSING:geometry-templates/suspended_ceiling/native.h
+
+======================================================================
+FAIL: test_no_hidden_spacing_or_phase_defaults (__main__.SuspendedCeilingNative.test_no_hidden_spacing_or_phase_defaults) (rejection='main-axis')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 236, in rejects
+    out = self.command("reject", name)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 185, in command
+    build = self.native()
+            ^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 181, in native
+    type(self).build = NativeBuild(self)
+                       ^^^^^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 130, in __init__
+    testcase.assertTrue((ROOT/name).is_file(), "R15_NATIVE_TEMPLATE_MISSING:" + name)
+AssertionError: False is not true : R15_NATIVE_TEMPLATE_MISSING:geometry-templates/suspended_ceiling/native.h
+
+======================================================================
+FAIL: test_omitting_grid_object_proves_real_shared_kernel_dependency (__main__.SuspendedCeilingNative.test_omitting_grid_object_proves_real_shared_kernel_dependency)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 269, in test_omitting_grid_object_proves_real_shared_kernel_dependency
+    build = self.native()
+            ^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 181, in native
+    type(self).build = NativeBuild(self)
+                       ^^^^^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 130, in __init__
+    testcase.assertTrue((ROOT/name).is_file(), "R15_NATIVE_TEMPLATE_MISSING:" + name)
+AssertionError: False is not true : R15_NATIVE_TEMPLATE_MISSING:geometry-templates/suspended_ceiling/native.h
+
+======================================================================
+FAIL: test_one_main_small_face (__main__.SuspendedCeilingNative.test_one_main_small_face)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 216, in test_one_main_small_face
+    def test_one_main_small_face(self): self.case("F")
+                                        ^^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 198, in case
+    return self.layout(fixtures()[name]["input"])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 192, in layout
+    actual = json.loads(self.command("emit", *values))
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 185, in command
+    build = self.native()
+            ^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 181, in native
+    type(self).build = NativeBuild(self)
+                       ^^^^^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 130, in __init__
+    testcase.assertTrue((ROOT/name).is_file(), "R15_NATIVE_TEMPLATE_MISSING:" + name)
+AssertionError: False is not true : R15_NATIVE_TEMPLATE_MISSING:geometry-templates/suspended_ceiling/native.h
+
+======================================================================
+FAIL: test_original_boundary_edge_indices_survive_outline_order (__main__.SuspendedCeilingNative.test_original_boundary_edge_indices_survive_outline_order) (shift=1, reverse=False)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 224, in test_original_boundary_edge_indices_survive_outline_order
+    self.layout(f)
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 192, in layout
+    actual = json.loads(self.command("emit", *values))
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 185, in command
+    build = self.native()
+            ^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 181, in native
+    type(self).build = NativeBuild(self)
+                       ^^^^^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 130, in __init__
+    testcase.assertTrue((ROOT/name).is_file(), "R15_NATIVE_TEMPLATE_MISSING:" + name)
+AssertionError: False is not true : R15_NATIVE_TEMPLATE_MISSING:geometry-templates/suspended_ceiling/native.h
+
+======================================================================
+FAIL: test_original_boundary_edge_indices_survive_outline_order (__main__.SuspendedCeilingNative.test_original_boundary_edge_indices_survive_outline_order) (shift=2, reverse=True)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 224, in test_original_boundary_edge_indices_survive_outline_order
+    self.layout(f)
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 192, in layout
+    actual = json.loads(self.command("emit", *values))
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 185, in command
+    build = self.native()
+            ^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 181, in native
+    type(self).build = NativeBuild(self)
+                       ^^^^^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 130, in __init__
+    testcase.assertTrue((ROOT/name).is_file(), "R15_NATIVE_TEMPLATE_MISSING:" + name)
+AssertionError: False is not true : R15_NATIVE_TEMPLATE_MISSING:geometry-templates/suspended_ceiling/native.h
+
+======================================================================
+FAIL: test_original_boundary_edge_indices_survive_outline_order (__main__.SuspendedCeilingNative.test_original_boundary_edge_indices_survive_outline_order) (shift=3, reverse=True)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 224, in test_original_boundary_edge_indices_survive_outline_order
+    self.layout(f)
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 192, in layout
+    actual = json.loads(self.command("emit", *values))
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 185, in command
+    build = self.native()
+            ^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 181, in native
+    type(self).build = NativeBuild(self)
+                       ^^^^^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 130, in __init__
+    testcase.assertTrue((ROOT/name).is_file(), "R15_NATIVE_TEMPLATE_MISSING:" + name)
+AssertionError: False is not true : R15_NATIVE_TEMPLATE_MISSING:geometry-templates/suspended_ceiling/native.h
+
+======================================================================
+FAIL: test_partial_border_spans_all_members_and_bom (__main__.SuspendedCeilingNative.test_partial_border_spans_all_members_and_bom)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 213, in test_partial_border_spans_all_members_and_bom
+    def test_partial_border_spans_all_members_and_bom(self): self.case("C")
+                                                             ^^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 198, in case
+    return self.layout(fixtures()[name]["input"])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 192, in layout
+    actual = json.loads(self.command("emit", *values))
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 185, in command
+    build = self.native()
+            ^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 181, in native
+    type(self).build = NativeBuild(self)
+                       ^^^^^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 130, in __init__
+    testcase.assertTrue((ROOT/name).is_file(), "R15_NATIVE_TEMPLATE_MISSING:" + name)
+AssertionError: False is not true : R15_NATIVE_TEMPLATE_MISSING:geometry-templates/suspended_ceiling/native.h
+
+======================================================================
+FAIL: test_rectangle_1200_all_members_and_bom (__main__.SuspendedCeilingNative.test_rectangle_1200_all_members_and_bom)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 212, in test_rectangle_1200_all_members_and_bom
+    def test_rectangle_1200_all_members_and_bom(self): self.case("B")
+                                                       ^^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 198, in case
+    return self.layout(fixtures()[name]["input"])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 192, in layout
+    actual = json.loads(self.command("emit", *values))
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 185, in command
+    build = self.native()
+            ^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 181, in native
+    type(self).build = NativeBuild(self)
+                       ^^^^^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 130, in __init__
+    testcase.assertTrue((ROOT/name).is_file(), "R15_NATIVE_TEMPLATE_MISSING:" + name)
+AssertionError: False is not true : R15_NATIVE_TEMPLATE_MISSING:geometry-templates/suspended_ceiling/native.h
+
+======================================================================
+FAIL: test_result_owns_sources_and_values_and_explicit_edits_recompute (__main__.SuspendedCeilingNative.test_result_owns_sources_and_values_and_explicit_edits_recompute)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 227, in test_result_owns_sources_and_values_and_explicit_edits_recompute
+    actual = json.loads(self.command("ownership"))
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 185, in command
+    build = self.native()
+            ^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 181, in native
+    type(self).build = NativeBuild(self)
+                       ^^^^^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 130, in __init__
+    testcase.assertTrue((ROOT/name).is_file(), "R15_NATIVE_TEMPLATE_MISSING:" + name)
+AssertionError: False is not true : R15_NATIVE_TEMPLATE_MISSING:geometry-templates/suspended_ceiling/native.h
+
+======================================================================
+FAIL: test_square_600_all_members_and_bom (__main__.SuspendedCeilingNative.test_square_600_all_members_and_bom)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 211, in test_square_600_all_members_and_bom
+    def test_square_600_all_members_and_bom(self): self.case("A")
+                                                   ^^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 198, in case
+    return self.layout(fixtures()[name]["input"])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 192, in layout
+    actual = json.loads(self.command("emit", *values))
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 185, in command
+    build = self.native()
+            ^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 181, in native
+    type(self).build = NativeBuild(self)
+                       ^^^^^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 130, in __init__
+    testcase.assertTrue((ROOT/name).is_file(), "R15_NATIVE_TEMPLATE_MISSING:" + name)
+AssertionError: False is not true : R15_NATIVE_TEMPLATE_MISSING:geometry-templates/suspended_ceiling/native.h
+
+======================================================================
+FAIL: test_translated_face_and_rotated_world_frame (__main__.SuspendedCeilingNative.test_translated_face_and_rotated_world_frame)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 214, in test_translated_face_and_rotated_world_frame
+    def test_translated_face_and_rotated_world_frame(self): self.case("D")
+                                                            ^^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 198, in case
+    return self.layout(fixtures()[name]["input"])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 192, in layout
+    actual = json.loads(self.command("emit", *values))
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 185, in command
+    build = self.native()
+            ^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 181, in native
+    type(self).build = NativeBuild(self)
+                       ^^^^^^^^^^^^^^^^^
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_suspended_ceiling_native.py", line 130, in __init__
+    testcase.assertTrue((ROOT/name).is_file(), "R15_NATIVE_TEMPLATE_MISSING:" + name)
+AssertionError: False is not true : R15_NATIVE_TEMPLATE_MISSING:geometry-templates/suspended_ceiling/native.h
+
+----------------------------------------------------------------------
+Ran 18 tests in 0.009s
+
+FAILED (failures=43)

@@ -1,0 +1,13 @@
+diff --git a/tests/suites.d/py__test_x7_performance.json b/tests/suites.d/py__test_x7_performance.json
+index e7b9a63f4053e938267955677a697ec69654a4d0..1d98ef23d297b31a129b47b0c20273213f00aa9f 100644
+--- a/tests/suites.d/py__test_x7_performance.json
++++ b/tests/suites.d/py__test_x7_performance.json
+@@ -11,7 +11,7 @@
+     "needs": [
+       "bridge"
+     ],
+-    "needs_node": false,
++    "needs_node": true,
+     "timeout": 1200
+   },
+   "expected": {

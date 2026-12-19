@@ -20,6 +20,7 @@ function fixture(root){
 }
 test('R386 canvas fragments preserve every legacy assertion, pin, owner and handoff',async()=>{
   assert.ok(fs.existsSync(API_FILE),'R386_CANVAS_REGISTRY_API_MISSING: per-section registry is not implemented');
+  await require('./r550_p420_contract_check.cjs').run();
   const R=require(API_FILE),root=fs.mkdtempSync(path.join(os.tmpdir(),'r386-canvas-'));
   try{
     fixture(root);

@@ -1,0 +1,11 @@
+--- a/geometry-web/source-inspector.js
++++ b/geometry-web/source-inspector.js
+@@ -151,7 +151,7 @@
+       let status='unknown';
+       if(saved&&found&&typed(baseline,want)&&current.data.live===true&&current.data.complete===true){
+         if(saved.uncovered)status='untracked';
+-        else if(current.data.identityLedger?.active!==true)status='inactive';
++        else if(current.data.identityLedger?.active!==true)status='same-mark';
+         else status=found.status==='continuous'?(typed(current,want)?'same-mark':'unknown'):found.status;
+       }
+       return {...want,saved:saved?.incarnation??null,current:node?.incarnation??null,status};

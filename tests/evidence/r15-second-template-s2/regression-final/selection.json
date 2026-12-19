@@ -1,0 +1,42 @@
+{
+  "mode": "local non-acceptance --measure-suite runs",
+  "names": [
+    "node:woodworking_frontend",
+    "py:test_domain_decoupling_compatibility",
+    "py:test_geo261_assembly_sources",
+    "py:test_geo261_contact_sources",
+    "py:test_geo261_default_native",
+    "py:test_geo261_domain_product",
+    "py:test_geo261_finish_sources",
+    "py:test_geo261_panel_native",
+    "py:test_geo261_wood_assembly",
+    "py:test_geo261_wood_contact_world",
+    "py:test_geo261_wood_contacts",
+    "py:test_geo261_wood_contacts_product",
+    "py:test_geo261_wood_derived_placement",
+    "py:test_geo261_wood_engineering",
+    "py:test_geo261_wood_engineering_operations",
+    "py:test_geo261_wood_finish",
+    "py:test_geo261_wood_grid_application",
+    "py:test_geo261_wood_grid_cells",
+    "py:test_geo261_wood_grid_engineering",
+    "py:test_geo261_wood_member_declaration",
+    "py:test_geo261_wood_members",
+    "py:test_geo261_wood_product",
+    "py:test_geo261_wood_report_policy",
+    "py:test_geo261_wood_section_profile",
+    "py:test_geo261_wood_supports",
+    "py:test_geo261_wood_supports_product",
+    "py:test_geo261_wood_world_validation",
+    "py:test_rectangular_bridge",
+    "py:test_rectangular_python",
+    "py:test_rectangular_template"
+  ],
+  "count": 30,
+  "expected_tests": 344,
+  "unchanged_existing_registry_fields": [
+    "expected",
+    "execution",
+    "files"
+  ]
+}

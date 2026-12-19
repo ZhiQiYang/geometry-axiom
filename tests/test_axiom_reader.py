@@ -59,6 +59,35 @@ class SourceDOM(HTMLParser):
             self.section = None
 
 
+class TocCountsDOM(HTMLParser):
+    """Count actual TOC members independently of the renderer's regexes."""
+    def __init__(self, markup):
+        super().__init__(convert_charrefs=True)
+        self.groups, self.current, self.in_count = {}, None, False
+        self.feed(markup)
+
+    def handle_starttag(self, tag, attributes):
+        attrs = dict(attributes)
+        if tag == "section" and attrs.get("class") == "toc-group":
+            self.current = attrs.get("id", "").removeprefix("toc-")
+            self.groups.setdefault(self.current, {"labels": [], "members": []})
+        if self.current and "data-reader-count-group" in attrs:
+            self.groups[self.current]["labels"].append([attrs["data-reader-count-group"], ""])
+            self.in_count = True
+        if self.current and tag == "a" and attrs.get("class") == "toc-item":
+            self.groups[self.current]["members"].append(attrs["data-clause"])
+
+    def handle_data(self, value):
+        if self.current and self.in_count:
+            self.groups[self.current]["labels"][-1][1] += value
+
+    def handle_endtag(self, tag):
+        if tag == "span":
+            self.in_count = False
+        if tag == "section":
+            self.current = None
+
+
 def independent_source_slices(source):
     # Line offsets deliberately independent of source_sections() and its regex.
     lines = source.splitlines(keepends=True)
@@ -827,6 +856,11 @@ class CanonicalReader(unittest.TestCase):
         self.assertEqual(restored_report["witness"], counts["witness"])
         restored_counts = json.loads(reader.script_text(restored, reader.COUNTS_ID))
         self.assertEqual(reader.stale_counts(restored, restored_counts), [])
+        for output, increment in ((added, 1), (restored, 0)):
+            toc = TocCountsDOM(output)
+            initial = sum(c["id"].startswith("R") for c in self.state["clauses"])
+            self.assertEqual(toc.groups["R"]["labels"], [["R", str(initial + increment)]],
+                             "J8_READER_GROUP_COUNT_EVOLVES")
         for output in (added, restored):
             state = json.loads(reader.script_text(output, "axiom-review-data"))
             for key in ("documentId", "baseDocumentHash", "comments", "proposals", "revisions", "draft"):
@@ -861,12 +895,42 @@ class CanonicalReader(unittest.TestCase):
         self.assertEqual(counts["clauses"], len(self.state["clauses"]))
         self.assertEqual(counts["comments"], len(self.state["comments"]))
         self.assertEqual(reader.stale_counts(self.html, counts), [])
+        self._assert_toc_group_counts_share_source_and_match_actual_members()
+        self._assert_toc_group_count_tampering_is_rejected()
         # 過期的硬編碼字樣不得再出現(這幾個是 2026-09-20 審查 R2 實際抓到的)。
         # 要帶數字邊界:textRevision 走到 r10 之後,「文字 r1」變成真值的子字串,
         # 純子字串比對會誤判(GEO-168 實際踩到);「1 / 63」對「11 / 63」同理。
         for ghost in ("66 條", "1 / 63", "12 / 63", "文字 r1"):
             self.assertIsNone(
                 re.search(r"(?<!\d)" + re.escape(ghost) + r"(?!\d)", self.html), ghost)
+
+    def _assert_toc_group_counts_share_source_and_match_actual_members(self):
+        counts = json.loads(reader.script_text(self.html, reader.COUNTS_ID))
+        expected = {g: [c["id"] for c in self.state["clauses"] if c["id"].startswith(g)]
+                    for g in ("D", "I", "R")}
+        self.assertEqual(counts.get("groups"), {g: len(ids) for g, ids in expected.items()},
+                         "J8_READER_GROUP_COUNTS_SINGLE_SOURCE")
+        toc = TocCountsDOM(self.html)
+        self.assertEqual(set(toc.groups), set(expected), "J8_READER_GROUP_COUNTS_ALL_GROUPS")
+        for group, ids in expected.items():
+            self.assertEqual(toc.groups[group]["labels"], [[group, str(len(ids))]],
+                             "J8_READER_GROUP_COUNTS_LABEL")
+            self.assertEqual(toc.groups[group]["members"], ids,
+                             "J8_READER_GROUP_COUNTS_MEMBERS")
+
+    def _assert_toc_group_count_tampering_is_rejected(self):
+        for group in ("D", "I", "R"):
+            label = f'data-reader-count-group="{group}">'
+            self.assertIn(label, self.html, "J8_READER_GROUP_COUNT_TAG_MISSING")
+            amount = sum(c["id"].startswith(group) for c in self.state["clauses"])
+            before = f'<span {label}{amount}</span>'
+            changes = [before.replace(f'>{amount}<', f'>{amount + 1}<'),
+                       before.replace(f'="{group}"', '="unknown"'), before + before, ""]
+            for after in changes:
+                with self.subTest(group=group, after=after):
+                    corrupted = self.html.replace(before, after, 1)
+                    with self.assertRaisesRegex(AssertionError, "GEO-140.*toc-" ):
+                        reader.validate(corrupted, self.axiom, self.plain)
 
     def test_witness_figures_match_manifest_and_files(self):
         # GEO-132:manifest 裡每條有 svg 的條文,閱讀器都嵌一張;嵌的內容必須是同步器由當前檔案算出的那一張(讀檔,不跑引擎)。

@@ -60,3 +60,15 @@ class WoodworkingModelProvider:
     def annotate_profile(self, definition, mesh):
         from .section_profile import annotate_profile
         return annotate_profile(definition, mesh)
+
+
+class SpacePanelFillModelProvider(WoodworkingModelProvider):
+    """Opt-in saved-space source support; legacy producers keep their old gate.
+
+    Panel-fill supplies native region/frame/box sources. It does not become a
+    model root or add geometry inferred by Python/the viewer.
+    """
+    identity = ("woodworking-space-panel-fill", 1)
+    source_capabilities = WoodworkingModelProvider.source_capabilities | {"panel-fill/1"}
+    capabilities = (*WoodworkingModelProvider.capabilities, "panel-fill/1")
+    native_indexed_edges = True

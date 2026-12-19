@@ -1,0 +1,7 @@
+Z6_BUILD {"command": ["cc", "-std=c11", "-O2", "-Werror=implicit-function-declaration", "/tmp/r15-research/z6-source/geometry-templates/suspended_ceiling/grid_client.c", "/tmp/r15-research/z6-source/geometry-core/kernel/geometry.c", "/tmp/r15-research/z6-source/geometry-core/kernel/grid.c", "-o", "/tmp/z6-public-k-5ia73zmm/grid-client"], "exit": 0, "stderr": "", "stdout": ""}
+Z6_CHECKER_NEGATIVES cases=9 all_named=true
+Z6_GAPS fractional_profile=COORD_RANGE symmetric_2.5mm=COORD_RANGE diagonal_profile=REGION_EDGE diagonal_frame=FACE_FRAME
+Z6_BUILD {"command": ["cc", "-std=c11", "-O2", "-Werror=implicit-function-declaration", "/tmp/z6-isolation-uo3jhwx_/geometry-templates/suspended_ceiling/grid_client.c", "/tmp/z6-isolation-uo3jhwx_/geometry-core/kernel/geometry.c", "/tmp/z6-isolation-uo3jhwx_/geometry-core/kernel/grid.c", "-o", "/tmp/z6-isolation-uo3jhwx_/grid-client"], "exit": 0, "stderr": "", "stdout": ""}
+Z6_ISOLATION solids=11 host=absent other_templates=absent loaded_kernel_files=9
+Z6_SCAN {"cases": 1764, "hangers": 7056, "members": 33516, "panels": 28224}
+Z6_CORE solids=51 typed_sources=52 volumes_bounds_provenance=51
