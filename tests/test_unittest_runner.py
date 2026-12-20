@@ -612,7 +612,8 @@ class NativeShardCoverage(unittest.TestCase):
             'node:workspace_context_menu_state': {'mode': 'exit-code-only'},
         }, {name: expected['suites'].get(name) for name in R396_ADDED_SUITES},
                          'R396_COMPLETE_EXPECTED_REGISTRY')
-        # #531 adds test_H02b_dsl_route_settles_host_built_pair_by_token.
+        # #531 adds H02b (test_H02b_dsl_route_settles_host_built_pair_by_token,
+        # since I8b(c) rewritten as test_H02b_dsl_route_refuses_host_built_pair).
         # Project only that one addition; retain R17's exact 19/12/8/7
         # census and named kill while requiring the current host count of 20.
         r17_before_531 = deepcopy({name: expected['suites'].get(name)

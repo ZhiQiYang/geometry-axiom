@@ -1,5 +1,9 @@
 /* I8/I8a: one atomic entry point shared by file parser, CLI, GDI and bridge. */
 static bool g_pair_internal;   /* D16a: set only while a boundary-pair route re-enters the parser */
+/* I8b(c): token of the pair candidate the host entry built (0 = none), and the
+ * host entry ending that candidate with its token and owner key. */
+static uint32_t g_pair_host_token;
+static bool g_pair_host_route;
 typedef struct {
     bool ready, valid;
     bool engineering_batch, assembly_batch, profile_batch, finish_batch, definition_import, timber_batch, pair_batch, pf6_batch, panel_fill_snapshot_batch;
@@ -993,6 +997,9 @@ static bool boundary_pair_route(const char *path,int line_no,char *tokens[],int 
     if(!strcmp(verb,"end"))return boundary_pair_route_refuse(NULL,path,line_no,"D16a: 沒有進行中的 boundary-pair 輸入");
     if(g_parsing_scene_file&&(!strcmp(verb,"confirm")||!strcmp(verb,"cancel")))
         return boundary_pair_route_refuse(NULL,path,line_no,"D16a/R4: 場景檔不保存 token；confirm／cancel 只用於互動");
+    if((!strcmp(verb,"cancel")||!strcmp(verb,"confirm"))&&!g_pair_host_route&&
+        g_preview.ready&&g_preview.pair_batch&&g_pair_host_token&&g_preview.token==g_pair_host_token)
+        return boundary_pair_route_refuse(NULL,path,line_no,"I8b: 這份兩支互頂壁邊材候選由宿主入口建立；請回兩支互頂壁邊材原操作以 token 及擁有碼確認或取消");
     if(!strcmp(verb,"cancel")&&count==2){
         if(g_preview.ready&&g_preview.pair_batch){boundary_pair_discard_preview();return true;}
         return boundary_pair_route_refuse(NULL,path,line_no,"D16a: 沒有可取消的 boundary-pair 輸入或預覽");
