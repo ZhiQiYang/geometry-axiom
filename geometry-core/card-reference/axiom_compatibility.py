@@ -6,6 +6,10 @@ deliberately retained: dropping its incidental I38/R33 coverage would weaken
 the existing pins. Only the two exact, approved J8 replacements can bridge
 that old coverage to the new source, while the actual three clause bodies
 remain byte-identical. Every other source or approval delta fails closed.
+The I8b adoption (approved 2026-12-20) adds the host-contract clause I8b and
+replaces one I8a line and one D16a line; it touches none of D64/I74/R60
+or the I38/R33 neighbours, so its exact source is reviewed with the same
+two J8 replacements and produces the same hashes.
 """
 from __future__ import annotations
 
@@ -16,6 +20,8 @@ from pathlib import Path
 import re
 
 J8_SOURCE_SHA256 = '1ad22e43f20db11e1305c95f376151129e6323ba859320ebb3602b49884b1594'
+I8B_SOURCE_SHA256 = 'b81124125ac4559bad4bb4ea12746d206a2e3c3437a89ce9e81aba6e2f9834c7'
+_REVIEWED_SOURCES = frozenset({J8_SOURCE_SHA256, I8B_SOURCE_SHA256})
 J8_CARD_CHANGES_SHA256 = '7efa349a80a4df29a8c32b4660af987cafce5a76eab01f5a36e7058063097dd3'
 _FORMAL_HEADS = {
     'D64': ('**D64 網格卡片引用（GridCardReference）**：', '**D65 '),
@@ -66,8 +72,8 @@ def prove_compatibility(text, approved_delta):
     if type(text) is not str or type(approved_delta) is not dict:
         raise ValueError('CARD_COMPAT_INPUT: expected source text and approved delta')
     text = text.replace('\r\n', '\n')
-    if _sha(text) != J8_SOURCE_SHA256:
-        raise ValueError('CARD_COMPAT_SOURCE: source is not the reviewed J8 adoption')
+    if _sha(text) not in _REVIEWED_SOURCES:
+        raise ValueError('CARD_COMPAT_SOURCE: source is not the reviewed J8 or I8b adoption')
     rows = approved_delta.get('blocks')
     if approved_delta.get('schema') != 'j8-approved-delta/1' or type(rows) is not list:
         raise ValueError('CARD_COMPAT_APPROVAL: expected the recorded J8 delta')

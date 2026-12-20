@@ -44,6 +44,9 @@ R13_ADOPTION_VERSION = ("fd52705bbcbc387679b02b8bef0bb80db174a6e9", "3628b16ba37
 # R09b (#44, Q1-A + Q2-A) adopts the approved text only; the executor retains its current capabilities.
 R09B_ADOPTION_VERSION = ("4423f5b76ed37db71edf28f7d22c97358711efe4", "480708e9b2547b31bd29164bc0310cb69007d9112d6b3bc4376d5c9a7b1bcecd")
 J8_ADOPTION_VERSION = ("3255c089bbefbe92dc1545eca24e9ca4f5558967", "1ad22e43f20db11e1305c95f376151129e6323ba859320ebb3602b49884b1594")
+# I8b (2026-12-20) adopts the host-contract preview-scheduling text only; geometry, formats and
+# capabilities are unchanged and the released J8 pair stays accepted with every source-era gate.
+I8B_ADOPTION_VERSION = ("e5dbd7317ed4baf90a493e3cba4e55204fdf4dd8", "b81124125ac4559bad4bb4ea12746d206a2e3c3437a89ce9e81aba6e2f9834c7")
 # The #309 commit's executor pair (#260 A/B text). #309 reaches main only as the second parent
 # of a merge commit, so no first-parent state of main ever declared it (P-181): like the
 # interim digests listed in modeling/__init__.py it is deliberately NOT an accepted version.
@@ -54,7 +57,7 @@ NEVER_DECLARED_309_AB_VERSION = ("0d9015bc5a83fbb0b39e52555ce2da78f1c668ea", "f1
 POST_D64_MAIN_VERSIONS = (D64_ADOPTION_MAIN_VERSION, PRE_ONE_AXIS_STAGGER_MAIN_VERSION,
                           PRE_READING_A_MAIN_VERSION, PRE_R14_MAIN_VERSION, PRE_BOUNDARY_PAIR_MAIN_VERSION,
                           BOUNDARY_PAIR_ADOPTION_VERSION, R14_ON_R17_ADOPTION_VERSION, R03_ADOPTION_VERSION,
-                          R13_ADOPTION_VERSION, R09B_ADOPTION_VERSION)
+                          R13_ADOPTION_VERSION, R09B_ADOPTION_VERSION, J8_ADOPTION_VERSION)
 # SHA-256 of the D64 / I74 / R60 blocks of 公理層.md (see card_clause_sha256), recorded per
 # revision from the committed 公理層.md bytes (LF). The pairs that may carry
 # grid-card-reference/1 -- b3c79615 (adoption), e744f531 (GEO-261 release), a00ba9e9 (#260)
@@ -85,7 +88,15 @@ CARD_CLAUSE_SHA256 = {
         'I74': '9925536849dd62c9f52a7d2e02c49c88c820b29be4404ca39d952b404adba551',
         'R60': '8c1513dfa65831b34a54a53ad3d6000b3234d4d09945a43071fe5992e70d50e7',
     },
+    # I8b touches none of D64/I74/R60 or I38/R33; recorded as actually committed.
+    'e5dbd7317ed4baf90a493e3cba4e55204fdf4dd8': {
+        'D64': 'aa15eddcf4e6e78b8f9aa26bb3b58526b024cb14215f72d52975a6ff4edde3f0',
+        'I74': '9925536849dd62c9f52a7d2e02c49c88c820b29be4404ca39d952b404adba551',
+        'R60': '8c1513dfa65831b34a54a53ad3d6000b3234d4d09945a43071fe5992e70d50e7',
+    },
 }
+# Revisions whose text already carries the J8 A29/A43 neighbours (current broad-block hashes).
+POST_J8_CARD_REVISIONS = frozenset({J8_ADOPTION_VERSION[0], I8B_ADOPTION_VERSION[0]})
 
 
 def card_clause_sha256(text):
@@ -476,7 +487,7 @@ class EngineeringModelCompatibility(unittest.TestCase):
             'R60': '1b1a6848b73d39e02baa720388e36a2fd9bb8eb188a20821af3e3358c0b4cf10',
         }, 'CARD_COMPAT_FORMAL_CLAUSES_UNCHANGED')
         for revision, hashes in CARD_CLAUSE_SHA256.items():
-            proved = proof['current_hashes'] if revision == current else proof['legacy_hashes']
+            proved = proof['current_hashes'] if revision in POST_J8_CARD_REVISIONS else proof['legacy_hashes']
             self.assertEqual(proved, hashes,
                              'CARD_CLAUSE_TEXT: %s has no exact approved D64/I74/R60 compatibility proof' % revision)
         self.assertEqual(proof_module.prove_compatibility(ssot.replace('\n', '\r\n'), delta), proof,
@@ -810,8 +821,10 @@ class BoundaryPairAdoptionCompatibility(unittest.TestCase):
 
     def test_r17_adopted_source_pair_and_executor_scope_are_exact(self):
         self.assertEqual((modeling.AXIOM_REVISION, modeling.AXIOM_SHA256),
-                         J8_ADOPTION_VERSION, "J8_APPROVED_SOURCE_PAIR")
-        self.assertEqual(modeling._axiom_hash(), J8_ADOPTION_VERSION[1])
+                         I8B_ADOPTION_VERSION, "I8B_APPROVED_SOURCE_PAIR")
+        self.assertEqual(modeling._axiom_hash(), I8B_ADOPTION_VERSION[1])
+        self.assertEqual(getattr(modeling, "PRE_I8B_AXIOM_VERSIONS", frozenset()),
+                         frozenset({J8_ADOPTION_VERSION}), "J8_RELEASED_SOURCE_PAIR")
         self.assertEqual(getattr(modeling, "PRE_J8_AXIOM_VERSIONS", frozenset()),
                          frozenset({R09B_ADOPTION_VERSION}), "R09B_APPROVED_SOURCE_PAIR")
         self.assertEqual(getattr(modeling, "PRE_SOURCE_REASSOCIATION_AXIOM_VERSIONS", frozenset()),
@@ -850,7 +863,7 @@ class BoundaryPairAdoptionCompatibility(unittest.TestCase):
                 before = deepcopy(package)
                 rebuilt = verify_package(package)
                 expected = deepcopy(package)
-                expected["manifest"]["axiom_revision"], expected["manifest"]["axiom_sha256"] = J8_ADOPTION_VERSION
+                expected["manifest"]["axiom_revision"], expected["manifest"]["axiom_sha256"] = I8B_ADOPTION_VERSION
                 self.assertEqual(rebuilt, expected, "R03_REOPEN_PRESERVES_FULL_PACKAGE")
                 self.assertEqual(package, before, "R03_REOPEN_READONLY")
 
@@ -893,7 +906,7 @@ class BoundaryPairAdoptionCompatibility(unittest.TestCase):
                 before = deepcopy(package)
                 rebuilt = verify_package(package)
                 expected = deepcopy(package)
-                expected["manifest"]["axiom_revision"], expected["manifest"]["axiom_sha256"] = J8_ADOPTION_VERSION
+                expected["manifest"]["axiom_revision"], expected["manifest"]["axiom_sha256"] = I8B_ADOPTION_VERSION
                 self.assertEqual(rebuilt, expected, "R13_REOPEN_PRESERVES_FULL_PACKAGE")
                 self.assertEqual(package, before, "R13_REOPEN_READONLY")
 
@@ -923,6 +936,50 @@ class BoundaryPairAdoptionCompatibility(unittest.TestCase):
                     self.assertEqual((caught.exception.status, caught.exception.code, caught.exception.clause),
                                      ("UNSUPPORTED", "CAPABILITY", "I32"), "R13_TEXT_ADOPTION_IS_NOT_PRODUCT_CAPABILITY")
 
+    I8B_PREVIOUS_FIXTURES = {'profile': (96374, 'd03e279b2e7cfc095ba39fd75af9ca90999ddcd9c8e9af38339f8b9cd6612852'), 'stagger': (8826, '07868936412074dab0e7f7948a23942e2f4195880fef7d82ca9051ce03493574'), 'card': (37934, '4410f70cb436e338383f7a008eb5f2e2ac757e6ec5411b1777558310003dc268')}
+
+    def check_i8b_previous_main_packages(self):
+        """Frozen outputs of the real J8 main executor (8e2af989); see provenance.json."""
+        for name, (size, pin) in self.I8B_PREVIOUS_FIXTURES.items():
+            with self.subTest(i8b_previous=name):
+                raw = (ROOT / "tests/fixtures/i8b-main-8e2af989" / (name + ".json")).read_bytes()
+                self.assertEqual((len(raw), hashlib.sha256(raw).hexdigest()), (size, pin), "I8B_REAL_PRODUCER_BYTES")
+                package = json.loads(raw)
+                self.assertEqual((package["manifest"]["axiom_revision"], package["manifest"]["axiom_sha256"]),
+                                 J8_ADOPTION_VERSION, "I8B_REAL_PRODUCER_PAIR")
+                before = deepcopy(package)
+                rebuilt = verify_package(package)
+                expected = deepcopy(package)
+                expected["manifest"]["axiom_revision"], expected["manifest"]["axiom_sha256"] = I8B_ADOPTION_VERSION
+                self.assertEqual(rebuilt, expected, "I8B_REOPEN_PRESERVES_FULL_PACKAGE")
+                self.assertEqual(package, before, "I8B_REOPEN_READONLY")
+
+    def check_i8b_cross_pairs_and_unsupported_capabilities(self):
+        class ReachedRebuild(Exception):
+            pass
+        previous, current = J8_ADOPTION_VERSION, I8B_ADOPTION_VERSION
+        for version in ((previous[0], current[1]), (current[0], previous[1]), ("0" * 40, current[1])):
+            package = deepcopy(self.saved()["card"])
+            package["manifest"]["axiom_revision"], package["manifest"]["axiom_sha256"] = version
+            with self.subTest(i8b_cross_pair=version), mock.patch.object(modeling, "build_package", side_effect=ReachedRebuild):
+                with self.assertRaises(ModelError, msg="I8B_CROSS_PAIR_REJECTED") as caught:
+                    verify_package(package)
+                self.assertEqual((caught.exception.status, caught.exception.code, caught.exception.clause),
+                                 ("UNSUPPORTED", "AXIOM_VERSION", "I32"), "I8B_CROSS_PAIR_REJECTED")
+                self.assertIn("does not implement the supplied axiom revision", caught.exception.message)
+        # I8b is a host scheduling clause; it adopts no package capability.
+        for version in (previous, current):
+            for capability in ("cutting-plan/2", "timber-takeoff-sets/1"):
+                package = deepcopy(self.saved()["card"])
+                package["manifest"]["axiom_revision"], package["manifest"]["axiom_sha256"] = version
+                package["definitions"]["base_scene"] += "requires " + capability + "\n"
+                package["manifest"]["source_sha256"] = digest(package["definitions"])
+                with self.subTest(i8b_unsupported=(version, capability)):
+                    with self.assertRaises(ModelError, msg="I8B_TEXT_ADOPTION_IS_NOT_PRODUCT_CAPABILITY") as caught:
+                        verify_package(package)
+                    self.assertEqual((caught.exception.status, caught.exception.code, caught.exception.clause),
+                                     ("UNSUPPORTED", "CAPABILITY", "I32"), "I8B_TEXT_ADOPTION_IS_NOT_PRODUCT_CAPABILITY")
+
     J8_PREVIOUS_FIXTURES = {'profile': (96374, 'ff45733a9f8769319d139044853535cbebf5384deef9dad333bf3ebb6de427ce'), 'stagger': (8826, '5fa9236a31a865eafea8fdc0e0328f08bf05c0bf37d69fb4362e9bfb964ed9f3'), 'card': (37934, '2034cbdf609cb44475ff02d5da97025317776723b67243262058bad3ea139e8e')}
 
     def check_j8_previous_main_packages(self):
@@ -937,7 +994,7 @@ class BoundaryPairAdoptionCompatibility(unittest.TestCase):
                 before = deepcopy(package)
                 rebuilt = verify_package(package)
                 expected = deepcopy(package)
-                expected["manifest"]["axiom_revision"], expected["manifest"]["axiom_sha256"] = J8_ADOPTION_VERSION
+                expected["manifest"]["axiom_revision"], expected["manifest"]["axiom_sha256"] = I8B_ADOPTION_VERSION
                 self.assertEqual(rebuilt, expected, "J8_REOPEN_PRESERVES_FULL_PACKAGE")
                 self.assertEqual(package, before, "J8_REOPEN_READONLY")
 
@@ -981,7 +1038,7 @@ class BoundaryPairAdoptionCompatibility(unittest.TestCase):
                 before = deepcopy(package)
                 rebuilt = verify_package(package)
                 expected = deepcopy(package)
-                expected["manifest"]["axiom_revision"], expected["manifest"]["axiom_sha256"] = J8_ADOPTION_VERSION
+                expected["manifest"]["axiom_revision"], expected["manifest"]["axiom_sha256"] = I8B_ADOPTION_VERSION
                 self.assertEqual(rebuilt, expected, "R09B_REOPEN_PRESERVES_FULL_PACKAGE")
                 self.assertEqual(package, before, "R09B_REOPEN_READONLY")
 
@@ -1012,6 +1069,7 @@ class BoundaryPairAdoptionCompatibility(unittest.TestCase):
                                      ("UNSUPPORTED", "CAPABILITY", "I32"), "R09B_TEXT_ADOPTION_IS_NOT_PRODUCT_CAPABILITY")
 
     def test_r17_previous_main_packages_reopen_without_losing_any_source_or_geometry(self):
+        self.check_i8b_previous_main_packages()
         self.check_j8_previous_main_packages()
         self.check_r09b_previous_main_packages()
         self.check_r13_previous_main_packages()
@@ -1024,11 +1082,12 @@ class BoundaryPairAdoptionCompatibility(unittest.TestCase):
                 except ModelError as error:
                     self.fail("R17_RELEASED_PACKAGE_REOPEN: " + name + ": " + str(error.as_dict()))
                 expected = deepcopy(original)
-                expected["manifest"]["axiom_revision"], expected["manifest"]["axiom_sha256"] = J8_ADOPTION_VERSION
+                expected["manifest"]["axiom_revision"], expected["manifest"]["axiom_sha256"] = I8B_ADOPTION_VERSION
                 self.assertEqual(rebuilt, expected, "R17_ONLY_TWO_VERSION_FIELDS_MAY_CHANGE: " + name)
                 self.assertEqual(package, original, "R17_REOPEN_MUST_NOT_REWRITE_PRODUCER_INPUT: " + name)
 
     def test_r17_unknown_and_cross_paired_versions_are_rejected_before_rebuild(self):
+        self.check_i8b_cross_pairs_and_unsupported_capabilities()
         self.check_j8_cross_pairs_and_unsupported_capabilities()
         self.check_r09b_cross_pairs_and_unsupported_capabilities()
         self.check_r13_cross_pairs_and_unsupported_capabilities()
@@ -1100,6 +1159,14 @@ class BoundaryPairAdoptionCompatibility(unittest.TestCase):
         subdivision["definitions"]["base_scene"] += "requires grid-subdivision-rules/1\n"
         subdivision["manifest"]["source_sha256"] = digest(subdivision["definitions"])
         packages["j8-previous-subdivision-era-only"] = subdivision
+        # The newly retired J8 pair keeps the same permissions (real 8e2af989 outputs).
+        for name in self.I8B_PREVIOUS_FIXTURES:
+            packages["i8b-previous-" + name] = json.loads(
+                (ROOT / "tests/fixtures/i8b-main-8e2af989" / (name + ".json")).read_bytes())
+        subdivision = deepcopy(packages["i8b-previous-stagger"])
+        subdivision["definitions"]["base_scene"] += "requires grid-subdivision-rules/1\n"
+        subdivision["manifest"]["source_sha256"] = digest(subdivision["definitions"])
+        packages["i8b-previous-subdivision-era-only"] = subdivision
         with mock.patch.object(modeling, "build_package", side_effect=ReachedRebuild):
             for name, package in packages.items():
                 with self.subTest(fixture=name):

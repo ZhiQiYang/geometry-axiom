@@ -3,8 +3,8 @@
 四種分析分類已採納，見 PR #331 留言 6368586510 與 main 決策佇列的 #350 S1；不重開三類／四類決策。分類表不是公理文首 K／W／H／M 的改名，也不更動 `公理層.md`。以下保留原稿的獨有分析，並把條號覆蓋、混合反向引用和新增條文分析接到 current main。
 
 本次核對 main：`43d7e01f98515d894cbd3a539391efcb0cc51e7c`。現行依據只取 `公理層.md` 一～三章；FT1 三個已採納暫用條號逐條列入，不當成 D51 內文吞掉。粗體 I／R 條號也納入。分類是分析意見，不授權改條文或擴張產品。
-現行來源 LF SHA-256：`1ad22e43f20db11e1305c95f376151129e6323ba859320ebb3602b49884b1594`。
-分類 231 條。核心 35、宿主 50、木工 39、混合 107。
+現行來源 LF SHA-256：`b81124125ac4559bad4bb4ea12746d206a2e3c3437a89ce9e81aba6e2f9834c7`。
+分類 232 條。核心 35、宿主 51、木工 39、混合 107。
 
 **閱讀界線**：原有 207 列的理由、程式落點、逐條摘句和文末政策分析，保留自 PR #331 head `02086a3689d27d41fbfac470f707e4d6b17b7e70`，其條文／產品掃描基底為 `f6a1589153ce1f910cbec5d705b5b3bf9df6488d`。這些是有來源的歷史分析，不能當成目前產品完成度或現行條文逐字本。現在新增的 21 列已依本次 SSOT 正文核對；原 207 列分析分類不藉本片重新決策。每個「拆開後要跟著改的引用」均由本次 SSOT 重產；它是直接字面條號反引，保留原來不展開破折號範圍的規則。全文引用權威仍是現行 `公理層.md`。
 
@@ -17,6 +17,8 @@
 新增集合是 D16a、GEO-198 補資料八條、R09b 九條與 FT1 三條。分類表逐條列理由；公理文首未列 R09b／FT1 自標時明寫未列，沒有替公理增補 K／W／H／M。I63a、I⟨FT1⟩ 另有混合分析小節；其餘新增條款沒有另造未核可的拆條方案。
 
 整疊合流補記：列車四段一（#587）採入 J8A 的 D41a、I52a、R41a 三條，本稿原以列車三條文為基底而缺這三列。整疊分支依現行正文補上三列（D41a 混合，I52a、R41a 宿主），公理文首未列其自標，照寫未列；D41a 的混合分析見文末小節。這三列是合流時補的分析意見，待審查方確認，不是新的產品決策。
+
+I8b 補記：2026-12-20 使用者核可並採入 I8b（待確認候選的排程，條文自標宿主契約 H）。本稿依現行正文補 I8b 一列（宿主）；I8a、D16a 各改一行不改其分類。這一列是採入時補的分析意見，待審查方確認，不是新的產品決策。
 
 ## 原稿的歷史引言與分析（f6a15891）
 
@@ -155,6 +157,7 @@
 | I7a | 核心 | K | 共用基準交線唯一性是領域無關的幾何、來源或交易，任何模板都成立。 | 未拆單體 current_geometry.c；偏K references.inc | — |
 | I8 | 混合 | M | 原子候選交易是核心；依賴鏈寫死邊界面、參考線和角材，是木工物件圖。 | 未拆單體 current_geometry.c；偏K references.inc、subgrid_rebind.inc、transactions.inc；偏W engineering_commands.inc；偏H card_reference.inc、app.js、engineering_bridge.inc（共5個） | 木工內容的條號在未拆單體 |
 | I8a | 混合 | M | 改動已被引用的來源要先預覽，這是核心；預覽單位寫死每一支角材和它的擋面，是木工。 | 未拆單體 current_geometry.c；偏K references.inc、subgrid_commands.inc、transactions.inc；偏W finish_surfaces.inc；偏H app.css、app.js、grid_binding_bridge.inc（共6個） | 木工內容的條號在未拆單體 |
+| I8b | 宿主 | H | 候選槽、獨占與軟候選、PENDING 拒絕、只由原操作結算與回收是待確認候選的排程，不改正式 World、定義或保存格式，是沒有木工政策的宿主機制；條文點名的獨占操作（平釘天花骨架、角材編輯、互頂組、建議角材選定、鋪排快照）只是既有功能入口，木工驗收仍由各自條文持有。 | 本次未做產品條號掃描；只核現行條文 | 分析分類，條文自標宿主契約 H |
 | I9 | 混合 | M | DSL 順序即依賴順序前段是可共用的幾何或交易，後段把木工驗收寫在同一條，要拆開。 | 未拆單體 current_geometry.c；偏K model_base.c、modeling/base.py、modeling/engine.py（共5個）；偏W framing-template/core-probe/parse_results.py；偏H engineering_bridge.inc、feedback_cli.py、model_update.py（共5個） | 木工內容的條號在未拆單體 |
 | I10 | 混合 | M | 網格前段是可共用的幾何或交易，後段把木工驗收寫在同一條，要拆開。 | 未拆單體 current_geometry.c；偏K grid_systems.inc、subgrid_commands.inc、subgrid_world.inc（共4個）；偏W engineering.inc、engineering_commands.inc；偏H app.js、engineering_bridge.inc、prototypes/engineering-spec/tests/catalog.test.mjs | 木工內容的條號在未拆單體 |
 | I11 | 混合 | M | 實體不重疊前段是可共用的幾何或交易，後段把木工驗收寫在同一條，要拆開。 | 未拆單體 current_geometry.c；偏K references.inc | 木工內容的條號在未拆單體 |
@@ -1423,7 +1426,7 @@ Space 建構：成員數 ≥0；零成員 = 空容器，直接成立。
 ### I8a
 
 現行位置：公理層第 1176 行，影響預覽。公理自標 M。
-拆開後要跟著改的引用：D16a、D18、D19、D19a、D29、D43、D7、I10、I13、I23、I30、I37、I39、I49、I55、I64、I69、I71、R2、R21、R31、R44、R5、R56、R57、R58、R6、R60。
+拆開後要跟著改的引用：D16a、D18、D19、D19a、D29、D43、D7、I10、I13、I23、I30、I37、I39、I49、I55、I64、I69、I71、I8b、R2、R21、R31、R44、R5、R56、R57、R58、R6、R60。
 
 現行條文的第二段是宿主及相容契約，不是木工模板契約。下面兩段是拆分草稿，不是把現行句子搬家。
 
