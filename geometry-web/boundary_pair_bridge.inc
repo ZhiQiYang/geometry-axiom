@@ -184,7 +184,7 @@ static void cmd_boundary_pair_preview(const char *path)
         g_pair_interactive.active=false;
         if(!report.written)eng_bridge_error("BOUNDARY_PAIR_INVALID",scene_last_error()[0]?scene_last_error():"無法建立成組候選");goto done;
     }
-    pending.token=g_preview.token;g_boundary_pair_host_pending=pending;
+    pending.token=g_preview.token;g_boundary_pair_host_pending=pending;g_pair_host_token=pending.token;
     printf("{\"ok\":true,\"history_changed\":false,\"revision\":\"%llu\",\"ownerKey\":",(unsigned long long)g_definition_revision);js_string(pending.owner);
     fputs(",\"preview\":{\"type\":\"boundary-pair\",\"kind\":",stdout);js_string(kind);
     printf(",\"noOp\":%s,",world_definitions_equal(&g_preview.transaction->before,&g_preview.transaction->after)?"true":"false");
@@ -207,7 +207,7 @@ static void cmd_boundary_pair_token(const char *arg,bool cancel)
     }
     uint64_t before=g_definition_revision;char line[80];
     snprintf(line,sizeof line,cancel?"boundary-pair cancel":"boundary-pair confirm %u",token);
-    bool ok=feed_line("boundary-pair-host",++g_input_line_no,line,&g_world);
+    g_pair_host_route=true;bool ok=feed_line("boundary-pair-host",++g_input_line_no,line,&g_world);g_pair_host_route=false;
     /* R4: a failed confirm retires its token. A confirm refused before the
      * route reached the candidate leaves it staged: end it with its owner key. */
     if(g_preview.ready&&g_preview.pair_batch&&g_preview.token==token)boundary_pair_discard_preview();

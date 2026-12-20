@@ -287,32 +287,47 @@ class BoundaryPairHostNative(unittest.TestCase):
                 cancelled = self.token(fresh, cancel=True)
                 self.assertTrue(cancelled.get('ok') and cancelled.get('cancelled'), marker + name + ': ' + repr(cancelled))
 
-    def test_H02b_dsl_route_settles_host_built_pair_by_token(self):
-        """R4 (公理層.md:2158, 2160): the DSL route settles a pair candidate by token alone.
+    def test_H02b_dsl_route_refuses_host_built_pair(self):
+        """I8b(c) / D16a: a pair candidate built via the host entry ends only at the host entry.
 
-        `boundary-pair confirm <token>` confirms the same candidate and
-        `boundary-pair cancel` cancels the preview; the clause names no other
-        condition, so a candidate staged by the host is no exception (#531
-        item 6 withdrawn, decision 12). Afterwards the token is spent: the
-        owner's own confirm or cancel settles nothing a second time.
+        `boundary-pair confirm <token>` and `boundary-pair cancel` end the
+        candidate that D16a interactive input built (H02 keeps that route).
+        For a host-built candidate both are refused with zero write: no
+        commit, the token is not spent and the candidate keeps its slot until
+        the host entry ends it with its token and owner key. This tightens
+        the earlier R4 reading (#531 item 6) per 決策佇列 2026-12-20.
         """
-        marker = 'R4_DSL_SETTLES_HOST_BUILT_PAIR: '
+        marker = 'I8B_DSL_CANNOT_SETTLE_HOST_BUILT_PAIR: '
         before = self.snapshot()
-        pending = self.accepted()
-        cancelled = self.cmd('line boundary-pair cancel')
-        self.assertTrue(cancelled.get('ok'), marker + 'cancel: ' + repr(cancelled)[:300])
-        self.assertEqual(before, self.snapshot(), marker + 'cancel zero write')
-        for cancel in (False, True):
-            self.assertEqual('TOKEN', self.token(pending, cancel=cancel).get('code'), marker + 'token spent by cancel')
-        pending = self.accepted()
-        done = self.cmd('line boundary-pair confirm ' + str(pending['preview']['token']))
-        self.assertTrue(done.get('ok') and done.get('history_changed'), marker + 'confirm: ' + repr(done)[:300])
-        after = self.snapshot()
-        self.assertEqual(str(before[1] + 1), str(after[1]), marker + 'one publication')
-        for cancel in (False, True):
-            self.assertEqual('TOKEN', self.token(pending, cancel=cancel).get('code'), marker + 'token spent by confirm')
-        self.assertFalse(self.cmd('line boundary-pair confirm ' + str(pending['preview']['token'])).get('ok'),
-                         marker + 'no second commit')
+        for cancel in (True, False):
+            pending = self.accepted()
+            token = pending['preview']['token']
+            for command in ('line boundary-pair cancel', 'line boundary-pair confirm ' + str(token)):
+                refused = self.cmd(command)
+                self.assertFalse(refused.get('ok'), marker + command + ': ' + repr(refused)[:300])
+                self.assertFalse(refused.get('history_changed'), marker + command)
+                self.assertIn('I8b', refused.get('error', ''), marker + command + ': ' + repr(refused)[:300])
+                self.assertNotIn(pending['ownerKey'], json.dumps(refused), marker + 'owner key not disclosed')
+                self.assertEqual(before, self.snapshot(), marker + command + ': zero write')
+            blocked = self.preview()
+            self.assertEqual(('PENDING', 'boundary-pair'), (blocked.get('code'), blocked.get('pendingOwner')),
+                             marker + 'candidate keeps its slot: ' + repr(blocked)[:300])
+            settled = self.token(pending, cancel=cancel)
+            self.assertTrue(settled.get('ok'), marker + 'host route settles: ' + repr(settled)[:300])
+            if cancel:
+                self.assertTrue(settled.get('cancelled'), marker + repr(settled)[:300])
+                self.assertFalse(settled.get('history_changed'), marker + 'cancel')
+                self.assertEqual(before, self.snapshot(), marker + 'host cancel zero write')
+            else:
+                self.assertTrue(settled.get('history_changed'), marker + 'confirm: ' + repr(settled)[:300])
+                after = self.snapshot()
+                self.assertEqual(str(before[1] + 1), str(after[1]), marker + 'one publication')
+                self.assertEqual([[pending['preview']['boundaryPairs'][0]['first'],
+                                   pending['preview']['boundaryPairs'][0]['second']]],
+                                 [group['ids'] for group in self.read()['groups']], marker + 'the host candidate')
+            for again in (False, True):
+                self.assertEqual('TOKEN', self.token(pending, cancel=again).get('code'), marker + 'token spent by host route')
+            self.assertFalse(self.cmd('line boundary-pair confirm ' + str(token)).get('ok'), marker + 'no second commit')
         self.assertEqual(after, self.snapshot(), marker + 'no second commit')
 
     def test_H03_cancel_expires_owned_token_without_world_or_identity_write(self):
