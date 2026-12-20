@@ -1,0 +1,30 @@
+{
+  "schema": "i8b-previous-main-producer/1",
+  "producer_head": "8e2af989629a511cc63c03fc6eab7bc924814a5e",
+  "producer_axiom_revision": "3255c089bbefbe92dc1545eca24e9ca4f5558967",
+  "producer_axiom_sha256": "1ad22e43f20db11e1305c95f376151129e6323ba859320ebb3602b49884b1594",
+  "method": "Unmodified producer verify_package (rebuild through build_package with the native C adapter) at main 8e2af989 (git archive export) on the R17 previous-main inputs; json.dumps(indent=2, ensure_ascii=False) + newline; no manifest restamping.",
+  "outputs": [
+    {
+      "name": "profile",
+      "bytes": 96374,
+      "sha256": "d03e279b2e7cfc095ba39fd75af9ca90999ddcd9c8e9af38339f8b9cd6612852",
+      "input": "tests/fixtures/r17-main-343a8abe/profile.json",
+      "input_sha256": "fdb8bac718acb0534ec37fa30b4c86ec8a0336d430f9984bb9993ce65a0e84fb"
+    },
+    {
+      "name": "stagger",
+      "bytes": 8826,
+      "sha256": "07868936412074dab0e7f7948a23942e2f4195880fef7d82ca9051ce03493574",
+      "input": "tests/fixtures/r17-main-343a8abe/stagger.json",
+      "input_sha256": "aea91c046bee429c4b04fef724c3f27754949059bc1ef58c2f74f73a25fabf66"
+    },
+    {
+      "name": "card",
+      "bytes": 37934,
+      "sha256": "4410f70cb436e338383f7a008eb5f2e2ac757e6ec5411b1777558310003dc268",
+      "input": "tests/fixtures/r17-main-343a8abe/card.json",
+      "input_sha256": "98a0b5b927ff56afe06d722ffd932ca193db9f81b1c24b8dce1d627f4e370952"
+    }
+  ]
+}

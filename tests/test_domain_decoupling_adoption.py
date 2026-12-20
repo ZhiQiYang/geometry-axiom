@@ -871,8 +871,113 @@ def restore_pre_j8_source(current_bytes, delta_bytes=None):
     return previous
 
 
+# I8b (exclusive-preview scheduling, host contract H) is the next separately
+# approved overlay: on 2026-12-20 the user approved the full §3 text of the
+# reviewed clause draft (第 2 版; new I8b plus one whole line each in I8a and
+# D16a) with 「照建議核可」, recorded in 決策佇列.md under I8B_DECISION_HEADING.
+# Its exact bytes are reversed before the J8 gate.  The draft is not under
+# version control, so tests/make_i8b_approved_delta.py freezes the approved text
+# itself ("approvedText", draft SHA-256 recorded) together with the reversible
+# blocks; this gate re-derives every block from that text against the restored
+# J8 bytes and requires forward application to reproduce the current document.
+I8B_APPROVED_SHA256 = "b81124125ac4559bad4bb4ea12746d206a2e3c3437a89ce9e81aba6e2f9834c7"
+I8B_APPROVED_BLOB = "38f6218c8f63c2f6eda6a1d842871620ac520b18"
+I8B_DELTA_SHA256 = "3c85e925d59b982409ab576df0b79cd156b8e1b525763d73028b6b50edbd6a67"
+I8B_SOURCE_DRAFT_SHA256 = "f1be63d931acb28af916aca5f901674b0ab6435d52d766385666008b4b5e1403"
+I8B_APPROVED_TEXT_SHA256 = "5b61b631df436e8fe610ccb1b3d5ecb735597ecd3740bcfffe8dfedb801bf204"
+I8B_DECISION_HEADING = "### 2026-12-20 獨占預覽條文 I8b 全文核可（含 D16a、I8a 各改一行）🔒"
+I8B_APPROVAL_ANSWER = "- 使用者原話（2026-12-20）：「照建議核可」"
+
+
+def verify_i8b_approval(queue_bytes):
+    """The I8b answer must sit in the bullet list directly under its own dated heading."""
+    queue = normalized(queue_bytes)
+    lines = queue.split("\n")
+    starts = [i for i, line in enumerate(lines) if line == I8B_DECISION_HEADING]
+    answers = [i for i, line in enumerate(lines) if line == I8B_APPROVAL_ANSWER]
+    require(len(starts) == len(answers) == 1 and starts[0] + 2 < answers[0]
+            and lines[starts[0] + 1] == ""
+            and all(line.startswith(("- ", "  ")) for line in lines[starts[0] + 2:answers[0]]),
+            "I8B_APPROVAL", "I8b needs one exact full-text answer under its dated heading")
+    require(starts[0] in r14_section_heads(lines), "I8B_APPROVAL", "I8b approval must be outside Markdown containers")
+    return queue.encode("utf-8")
+
+
+def i8b_blocks(previous_text, approved):
+    """Reversible blocks of the approved §3 text, derived against the J8 bytes."""
+    lines = previous_text[:-1].split("\n")
+    nine = [i for i, line in enumerate(lines) if re.match(r"I9 ", line)]
+    require(len(nine) == 1 and lines[nine[0] - 1] == "", "I8B_ANCHOR", "I9 heading")
+    anchor = nine[0] - 2
+    heads = [i for i in range(anchor + 1) if re.match(r"I\d+[a-z]? ", lines[i])]
+    require(lines[heads[-1]].startswith("I8a "), "I8B_ANCHOR", "I8b follows the last line of I8a")
+    require(approved["I8b"].startswith("I8b ") and "\n\n" not in approved["I8b"],
+            "I8B_ANCHOR", "I8b is one clause block")
+    blocks = [{"item": "3.1", "label": "I8b", "op": "append", "first": anchor + 1, "last": anchor + 1,
+               "old": lines[anchor], "new": lines[anchor] + "\n\n" + approved["I8b"]}]
+    require([edit["clause"] for edit in approved["edits"]] == ["I8a", "D16a"]
+            and [edit["indent"] for edit in approved["edits"]] == ["    ", ""],
+            "I8B_ANCHOR", "§3.2 replaces exactly one I8a line and one D16a line")
+    for edit in approved["edits"]:
+        old = edit["indent"] + edit["before"]
+        at = [i for i, line in enumerate(lines) if line == old]
+        require(len(at) == 1, "I8B_ANCHOR", edit["clause"] + " before text must occur exactly once")
+        blocks.append({"item": "3.2", "label": edit["clause"], "op": "replace", "first": at[0] + 1,
+                       "last": at[0] + 1, "old": old, "new": edit["indent"] + edit["after"]})
+    return sorted(blocks, key=lambda block: block["first"])
+
+
+def apply_i8b_blocks(previous_text, blocks):
+    lines = previous_text[:-1].split("\n")
+    for block in sorted(blocks, key=lambda block: block["first"], reverse=True):
+        require(lines[block["first"] - 1] == block["old"], "I8B_ANCHOR", block["label"])
+        lines[block["first"] - 1:block["last"]] = block["new"].split("\n")
+    return "\n".join(lines) + "\n"
+
+
+def restore_pre_i8b_source(current_bytes, queue_bytes, delta_bytes=None):
+    """Reverse only the approved I8b text (new I8b, one I8a line, one D16a line)."""
+    verify_i8b_approval(queue_bytes)
+    current = normalized(current_bytes).encode("utf-8")
+    require(hashlib.sha256(current).hexdigest() == I8B_APPROVED_SHA256
+            and hashlib.sha1(b"blob " + str(len(current)).encode() + bytes([0]) + current).hexdigest() == I8B_APPROVED_BLOB,
+            "I8B_APPROVED_SOURCE", "I8b requires the exact user-approved text")
+    if delta_bytes is None:
+        delta_bytes = (ROOT / "tests/fixtures/i8b-approved-delta.json").read_bytes()
+    delta_bytes = delta_bytes.replace(b"\r\n", b"\n")
+    require(hashlib.sha256(delta_bytes).hexdigest() == I8B_DELTA_SHA256,
+            "I8B_FROZEN_DELTA", "I8b uses the delta frozen from the approved draft")
+    delta = json.loads(delta_bytes)
+    approved_text = json.dumps(delta["approvedText"], ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+    require(delta["schema"] == "i8b-approved-delta/1"
+            and delta["beforeBlob"] == J8_APPROVED_BLOB and delta["approvedBlob"] == I8B_APPROVED_BLOB
+            and delta["sourceDraftSha256"] == I8B_SOURCE_DRAFT_SHA256
+            and delta["approvalRecord"] == ["決策佇列.md", I8B_DECISION_HEADING, I8B_APPROVAL_ANSWER]
+            and hashlib.sha256(approved_text.encode("utf-8")).hexdigest() == I8B_APPROVED_TEXT_SHA256
+            and [block["label"] for block in delta["blocks"]] == ["I8a", "I8b", "D16a"],
+            "I8B_DELTA_SCOPE", "I8b scope is exactly §3.1 (I8b) and §3.2 (I8a, D16a one line each)")
+    text = current.decode("utf-8")
+    for block in reversed(delta["blocks"]):
+        require(text.count(block["new"]) == 1, "I8B_REVERSE_ANCHOR", block["label"])
+        text = text.replace(block["new"], block["old"], 1)
+    previous = text.encode("utf-8")
+    require(hashlib.sha256(previous).hexdigest() == J8_APPROVED_SHA256
+            and hashlib.sha1(b"blob " + str(len(previous)).encode() + bytes([0]) + previous).hexdigest() == J8_APPROVED_BLOB,
+            "I8B_PREVIOUS_SOURCE", "I8b reversal must restore the unchanged released J8 bytes")
+    derived = i8b_blocks(text, delta["approvedText"])
+    require(derived == delta["blocks"], "I8B_APPROVED_TEXT", "every block is derived from the approved text")
+    require(apply_i8b_blocks(text, derived).encode("utf-8") == current,
+            "I8B_FORWARD", "J8 bytes plus exactly the approved text reproduce the current document")
+    return previous
+
+
+def previous_i8b_source():
+    return restore_pre_i8b_source((ROOT / "公理層.md").read_bytes(),
+                                  (ROOT / "決策佇列.md").read_bytes())
+
+
 def previous_j8_source():
-    return restore_pre_j8_source((ROOT / "公理層.md").read_bytes())
+    return restore_pre_j8_source(previous_i8b_source())
 
 
 def previous_r03_queue():
@@ -1042,9 +1147,51 @@ class AdoptionIntegrity(unittest.TestCase):
                     queue.replace(section, b"<!DOCTYPE\n" + section + b"## faux boundary\n>\n", 1))
         self.assertEqual(restore_pre_r03_source(actual, b"<!DOCTYPE html>\n\n" + queue), previous)
 
+    def check_i8b_exact_adoption(self):
+        """Additional I8b obligations; the J8 bytes and every older gate stay unchanged."""
+        actual = (ROOT / "公理層.md").read_bytes().replace(b"\r\n", b"\n")
+        queue = (ROOT / "決策佇列.md").read_bytes().replace(b"\r\n", b"\n")
+        delta_bytes = (ROOT / "tests/fixtures/i8b-approved-delta.json").read_bytes()
+        delta = json.loads(delta_bytes)
+        previous = restore_pre_i8b_source(actual, queue)
+        self.assertEqual(hashlib.sha256(previous).hexdigest(), J8_APPROVED_SHA256, "I8B_OLD_SOURCE_UNCHANGED")
+        self.assertEqual(restore_pre_i8b_source(actual.replace(b"\n", b"\r\n"), queue.replace(b"\n", b"\r\n")), previous)
+        # Forward: the J8 bytes plus exactly the approved §3 text are the current document.
+        blocks = i8b_blocks(previous.decode("utf-8"), delta["approvedText"])
+        self.assertEqual(blocks, delta["blocks"], "I8B_BLOCKS_FROM_APPROVED_TEXT")
+        self.assertEqual(apply_i8b_blocks(previous.decode("utf-8"), blocks).encode("utf-8"), actual, "I8B_FORWARD")
+        self.assertEqual([(block["label"], block["first"]) for block in blocks],
+                         [("I8a", 1402), ("I8b", 1423), ("D16a", 2288)], "I8B_PLACES")
+        altered = deepcopy(delta["approvedText"])
+        altered["I8b"] = altered["I8b"].replace("唯讀分頁不送。", "唯讀分頁也送。", 1)
+        self.assertNotEqual(i8b_blocks(previous.decode("utf-8"), altered), delta["blocks"], "I8B_TEXT_IS_BINDING")
+        unapproved = "\n\nI8c 未核可的追加條文：\n    本段不在 I8b 核可範圍內。".encode()
+        for changed in (actual + b"\n", actual.replace(b"\n", b"\r\r\n"), previous,
+                        actual.replace("不揭露原候選的 token 或擁有碼".encode(), "不揭露原候選的 token".encode(), 1),
+                        actual.replace("唯讀分頁不送。".encode(), "唯讀分頁不送。".encode() + unapproved, 1),
+                        actual.replace("新預覽與既有待確認候選的關係依 I8b。".encode(), b"", 1),
+                        *(actual.replace(block["new"].encode(), block["old"].encode(), 1) for block in delta["blocks"])):
+            with self.subTest(i8b_source=hashlib.sha256(changed).hexdigest()):
+                self.assertNotEqual(changed, actual)
+                self.reject("I8B_APPROVED_SOURCE", restore_pre_i8b_source, changed, queue)
+        for changed in (delta_bytes + b"\n", delta_bytes.replace("唯讀分頁不送。".encode(), "唯讀分頁也送。".encode()),
+                        delta_bytes.replace(b'"label": "D16a"', b'"label": "D16b"', 1)):
+            self.assertNotEqual(changed, delta_bytes)
+            self.reject("I8B_FROZEN_DELTA", restore_pre_i8b_source, actual, queue, changed)
+        heading = (I8B_DECISION_HEADING + "\n").encode()
+        answer = (I8B_APPROVAL_ANSWER + "\n").encode()
+        for altered_queue in (queue.replace(answer, b"", 1),
+                              queue.replace(answer, answer.replace("照建議核可".encode(), "核可".encode()), 1),
+                              queue + b"\n" + answer,
+                              queue.replace(heading, heading.replace(b"I8b", b"I8c"), 1),
+                              queue.replace(heading, b"```\n" + heading + b"```\n", 1),
+                              queue.replace(answer, b"\n### other\n\n" + answer, 1)):
+            self.assertNotEqual(altered_queue, queue)
+            self.reject("I8B_APPROVAL", restore_pre_i8b_source, actual, altered_queue)
+
     def check_j8_exact_adoption(self):
         """Additional J8 obligations; the R09b bytes and every older gate stay unchanged."""
-        actual = (ROOT / "公理層.md").read_bytes().replace(b"\r\n", b"\n")
+        actual = previous_i8b_source()
         delta_bytes = (ROOT / "tests/fixtures/j8-approved-delta.json").read_bytes()
         delta = json.loads(delta_bytes)
         previous = restore_pre_j8_source(actual)
@@ -1123,6 +1270,7 @@ class AdoptionIntegrity(unittest.TestCase):
             self.reject("R13_APPROVAL", restore_pre_r13_source, actual, altered)
 
     def test_actual_ssot_is_the_full_approved_upstream_preserving_adoption(self):
+        self.check_i8b_exact_adoption()
         self.check_j8_exact_adoption()
         self.check_r09b_exact_adoption()
         self.check_r13_exact_adoption()
