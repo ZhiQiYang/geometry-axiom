@@ -1,5 +1,28 @@
 # BACKLOG — current_geometry.c 工單庫
 
+## 2026-12-20 I8b 落地後的待辦（#614、#615 終審非阻擋項）
+
+- 來源：
+  - #614 終審：[7882953878](https://github.com/ZhiQiYang/geometry-axiom/pull/614#issuecomment-7882953878)、[7884737646](https://github.com/ZhiQiYang/geometry-axiom/pull/614#issuecomment-7884737646)。
+  - #615 終審：[7886966159](https://github.com/ZhiQiYang/geometry-axiom/pull/615#issuecomment-7886966159)。
+  - 都不擋合併：條文 I8b 已隨 #614 併入 main（merge `2aec3c553e434b2ff64225170f80e1b1f971043a`），宿主互頂組禁 DSL 結算已隨 #615 併入 main（merge `d32cf70a1025bdfb462f522386cba01d291029b0`）。
+  - 本條只列工作，不改任何守門；非 UI 變更，不涉及 UI 減重。
+- 上一條「獨占預覽……條文空缺仍在」已由 I8b 補上（使用者 2026-12-20「照建議核可」，見 `決策佇列.md`），`preview-recover-exclusive` 已寫進範圍。該條保留原文，不再是待辦。
+- 提示文字：宿主建立的互頂候選待確認時，通用 `line cancel-preview` 仍回 `D16a: boundary-pair 預覽請用 boundary-pair cancel`（`geometry-core/transactions.inc`，既有碼）。依 I8b 這條路會被拒，提示會誤導。
+  - 改成依候選來源給提示：宿主建立的指回宿主入口，互動建立的維持原文。
+  - 這一改會讓全部突變證據過期（`transactions.inc` 在每個突變的 include 閉包內），宜與下一個動到 `transactions.inc` 的產品工單一起做。
+  - 同類小項：宿主候選待確認時，格式錯的 `boundary-pair confirm abc`、`boundary-pair cancel extra` 回 I8b 拒絕訊息，不是語法錯誤。結果仍是拒絕、零寫入，可一併整理。
+- 條文張力（只回報，不動條文）：
+  - W-C7 寫「取消、拒絕、過期均不……遺留本次可確認 token／lease」。I8b 第 3 點核可「過期的獨占候選仍佔槽，直到原入口結束或回收」。
+  - 兩者可以讀成相容：過期候選不可確認，但仍佔槽。
+  - 若審查方認為有衝突，依 AGENTS.md 回報給使用者，不自行改條文。
+- 白話：`geometry-guide/公理層-白話.md` 的 I8b 段有幾處省略（#614 審查列為不阻擋）。下次動到白話時對照條文補齊。
+- 瀏覽器測試偶發紅，根因都未定：
+  - #615 第一輪 CI 的 `browser (canvas 3/3)` 在 `P20531. R03 沿 RC 對接第一片` 390 寬度跑完 43 條斷言後，等 `#workspaceToggleRight` 可點逾時（[job 156147366386](https://github.com/ZhiQiYang/geometry-axiom/actions/runs/50604658553/job/156147366386)）。同一片在其他 run 全綠。
+  - #612 的 `browser (space)` GEO210「review disclosure opens the actual generated face list」紅一次，整 run 重跑後綠。
+  - 兩者都要先在本機重現，再判斷是測具等待條件還是產品時序。
+- 層級：各項 L0（只是待辦）。
+
 ## 2026-12-19 #593 整疊合併後的待辦（終審非阻擋項）
 
 - 來源：#593 的四份獨立審查（f593a～f593d，彙整於 [7866750587](https://github.com/ZhiQiYang/geometry-axiom/pull/593#issuecomment-7866750587)）與第 4 線的核對留言。都不擋合併；整疊已於 2026-12-19 併入 main（merge `ce005c31c59e609f9472fcb8c9730a6c79b0632b`）。本條只列工作，不改任何守門；非 UI 變更，不涉及 UI 減重。
